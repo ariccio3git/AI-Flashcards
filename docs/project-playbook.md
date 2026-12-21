@@ -31,11 +31,8 @@ Scope changes, architectural changes, destructive operations, remote pushes, ext
 
 ## Backup and recovery
 
-Current state: one local repository and a local bundle in the sibling folder `AI-Flashcards-backups`, **no off-machine copy**. The bundle made before the 2026-12-21 email rewrite holds the old commit metadata: keep it local and never push from it.
+Off-machine copy: the private GitHub repository <https://github.com/ariccio3git/AI-Flashcards> (`origin`). Push `main` after each milestone, with approval. Never force-push.
 
-Before substantial implementation, set up one of:
+A local bundle in the sibling folder `AI-Flashcards-backups` was made before the 2026-12-21 email rewrite. It holds the old commit metadata: keep it local and never push from it.
 
-- an approved private remote (preferred), or
-- `git bundle create <backup-folder>/ai-flashcards.bundle --all` to a drive or synced folder outside this project, repeated after each milestone and checked with `git bundle verify`.
-
-Recovery: clone from the remote or the bundle. Undo committed changes with `git revert` rather than rewriting history. Stored user data is not in git: export decks before any change to the stored data shape, and never unpublish or delete an Artifact without approval.
+Recovery: clone from `origin`. Undo committed changes with `git revert` rather than rewriting history. Stored user data is not in git: export decks before any change to the stored data shape, and never unpublish or delete an Artifact without approval.

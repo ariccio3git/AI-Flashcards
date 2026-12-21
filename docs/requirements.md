@@ -86,6 +86,8 @@ Three kinds of content, kept separate:
 - Native AI and persistent workspaces are provided in the user's copy, not on the original public page.
 - Accepted: users must duplicate the Artifact, and existing copies may not receive later updates automatically.
 - Accepted: anonymous visitors cannot use AI generation.
+- License: MIT.
+- The GitHub repository is private for now. PLT-03 is met only once it is public.
 
 ## Out of scope
 
@@ -95,8 +97,7 @@ Document uploads, webpage URL ingestion, collaborative workspaces.
 
 | ID | Question |
 |---|---|
-| Q-03 | Licence for the public repository (none chosen; without one, others have no reuse rights). |
 | Q-06 | Interface and card languages: English only for the first release? |
 | Q-08 | Is a second paid account available for testing the duplication path? |
 
-Closed on 2026-12-21: Q-01 and Q-02 (duplication workflow approved), Q-04 (GitHub `noreply` address), Q-05 (Free account tested; paid account moved to Q-08), Q-07 (no longer needed).
+Closed on 2026-12-21: Q-01 and Q-02 (duplication workflow approved), Q-04 (GitHub `noreply` address), Q-05 (Free account tested; paid account moved to Q-08), Q-07 (no longer needed), Q-03 (MIT license).

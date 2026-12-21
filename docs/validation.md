@@ -93,7 +93,7 @@ Service check on the prototype database, run with a temporary record that was th
 | R-05 | Platform rules are new, changing and inconsistently documented | Duplication or capabilities could stop working | Re-run duplication tests before each release; isolate platform calls |
 | R-06 | Model-generated errors presented as facts | Learner harm, reputation | Review before save, uncertainty labels, sourced-only references |
 | R-07 | Unpublish or delete destroys stored data | Irrecoverable loss | Never unpublish without export and approval |
-| R-08 | No off-machine backup until a remote exists | Loss of work | See playbook, Backup and recovery |
+| R-08 | Off-machine copy covers only what has been pushed | Loss of recent work | Push after each milestone; see playbook, Backup and recovery |
 | R-09 | Old copies keep old defects, and data may be stranded | Users miss fixes | Export/import across versions; visible version number |
 | R-10 | Duplication is an unfamiliar step | Visitors give up | Clear in-app instructions; test on phones |
 

@@ -36,3 +36,9 @@ Run the tests with `npm test` (Node 22 or later and Microsoft Edge; no packages 
 - [Architecture](docs/architecture.md)
 - [Feasibility and validation](docs/validation.md)
 - [Project playbook](docs/project-playbook.md)
+
+Repository: <https://github.com/ariccio3git/AI-Flashcards>
+
+## License
+
+[MIT](LICENSE) © 2026 Anthony Riccio

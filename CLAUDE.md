@@ -1,6 +1,6 @@
 # AI Flashcards
 
-AI-powered flashcard app, intended for deployment as a Claude Artifact with a public GitHub repository.
+AI-powered flashcard app, intended for deployment as a Claude Artifact with a public GitHub repository (private for now). MIT license.
 
 **Status:** feasibility confirmed and architecture approved (users duplicate the public Artifact to get AI and a workspace). No application code yet; `prototype/` is throwaway. Implementation stack not final. Tests: `npm test` (needs Microsoft Edge).
 
