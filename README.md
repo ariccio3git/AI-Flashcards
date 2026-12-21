@@ -2,7 +2,9 @@
 
 A flashcard app for any subject: generate cards from a topic or your own study material, review them before saving, and study with spaced repetition.
 
-**Status: planning.** There is no working application yet.
+**Status: feasibility testing.** There is no working application yet. [prototype/](prototype/) is a throwaway page that checks what the Claude platform allows.
+
+Run its tests with `npm test` (Node 22 or later and Microsoft Edge; no packages to install).
 
 ## Planned
 

@@ -76,6 +76,10 @@ Three kinds of content, kept separate:
 | UX-03 | Four sections: Generate, My Decks, Study, Progress | All four reachable from persistent navigation. |
 | UX-04 | Preloaded sample decks for first-time visitors | At least 3 decks usable with no sign-in, no AI and no storage. |
 
+## Approved clarifications
+
+- 2026-12-21: manual prompt copying does not satisfy native AI generation (GEN-01, GEN-02).
+
 ## Out of scope
 
 Document uploads, webpage URL ingestion, collaborative workspaces.
@@ -84,9 +88,10 @@ Document uploads, webpage URL ingestion, collaborative workspaces.
 
 | ID | Question |
 |---|---|
-| Q-01 | If public visitors cannot use AI in a Pro owner's artifact (R-01), which matters more: a public link with a reduced experience, full AI for visitors, or staying Artifact-only? |
+| Q-01 | If link visitors cannot use AI (R-01): is "make your own copy" acceptable if it works, or which requirement gives way? Options in [architecture.md](architecture.md#where-the-proposal-is-weak). |
 | Q-02 | If visitors cannot save to platform storage (R-02), is storage in the visitor's own browser an acceptable "individual workspace"? |
 | Q-03 | Licence for the public repository (none chosen; without one, others have no reuse rights). |
 | Q-04 | Which email should appear in public commit history? A GitHub `noreply` address can be set before the first push. |
 | Q-05 | Are test accounts available: a Claude Free account and a second paid account? |
 | Q-06 | Interface and card languages: English only for the first release? |
+| Q-07 | Do you have any chat artifact published before 2026-09-16? |
