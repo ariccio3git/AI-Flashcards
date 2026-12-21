@@ -2,11 +2,25 @@
 
 A flashcard app for any subject: generate cards from a topic or your own study material, review them before saving, and study with spaced repetition.
 
-**Status: feasibility testing.** There is no working application yet. [prototype/](prototype/) is a throwaway page that checks what the Claude platform allows.
+**Status: design approved, application not built yet.** Platform feasibility has been tested with a throwaway [prototype](prototype/).
 
-Run its tests with `npm test` (Node 22 or later and Microsoft Edge; no packages to install).
+## How it will work
 
-## Planned
+The app runs as a Claude Artifact.
+
+| You want to | You need |
+|---|---|
+| Study the sample decks | Just the link |
+| Generate and save your own cards | A Claude account: make your own copy of the app and allow it to use Claude |
+
+Your copy is your workspace. AI generation uses your own Claude plan's usage.
+
+Good to know:
+
+- Without signing in, AI generation is not available.
+- A copy may not update when the app does. Export your decks to move them to a newer copy.
+
+## Planned features
 
 - Generate flashcards with chosen count, difficulty, focus and detail
 - Classic, reverse and multiple-choice study, with confidence ratings
@@ -14,11 +28,11 @@ Run its tests with `npm test` (Node 22 or later and Microsoft Edge; no packages 
 - Progress tracking and spaced repetition
 - Responsive, accessible interface
 
-Availability of AI features and saving for visitors depends on Claude platform rules that are still being tested.
+## Development
 
-## Documentation
+Run the tests with `npm test` (Node 22 or later and Microsoft Edge; no packages to install).
 
 - [Requirements](docs/requirements.md)
-- [Architecture (proposed)](docs/architecture.md)
+- [Architecture](docs/architecture.md)
 - [Feasibility and validation](docs/validation.md)
 - [Project playbook](docs/project-playbook.md)

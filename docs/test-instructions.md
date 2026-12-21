@@ -2,11 +2,13 @@
 
 Link: <https://claude.ai/artifact/RoQkN852vqq5AzdoVevJwU>
 
-Record each result in [validation.md](validation.md#published-environment-tests) as Pass, Fail or Not Tested. "Fail" with the page's message is a useful answer: these tests exist to find out what does not work.
+Owner, anonymous and Free-account duplication tests were reported on 2026-12-21. What remains is listed under [Remaining validation](validation.md#remaining-validation).
+
+Record each result in [validation.md](validation.md#coverage-by-persona) as Pass, Fail or Not Tested. "Fail" with the page's message is a useful answer: these tests exist to find out what does not work.
 
 ## Before external testing (owner)
 
-The page is private. Personas other than the owner cannot open it until you change that.
+A new artifact is private, and other personas cannot open it until you change that. This prototype was public when last checked (2026-12-21).
 
 1. Run the owner test below first.
 2. On claude.ai on the web or Claude Desktop, open the page, choose **Share**, then **Anyone with the link**. This makes the prototype public to anyone who has the link.

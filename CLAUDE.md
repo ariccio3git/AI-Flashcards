@@ -2,13 +2,13 @@
 
 AI-powered flashcard app, intended for deployment as a Claude Artifact with a public GitHub repository.
 
-**Status:** feasibility prototype in `prototype/` (throwaway); no application code. Stack not final. Tests: `npm test` (needs Microsoft Edge).
+**Status:** feasibility confirmed and architecture approved (users duplicate the public Artifact to get AI and a workspace). No application code yet; `prototype/` is throwaway. Implementation stack not final. Tests: `npm test` (needs Microsoft Edge).
 
 Read what the task needs:
 
 - [docs/project-playbook.md](docs/project-playbook.md): roles, approvals, workflow, backup
 - [docs/requirements.md](docs/requirements.md): requirement IDs, open questions
-- [docs/architecture.md](docs/architecture.md): proposed design and prototype
+- [docs/architecture.md](docs/architecture.md): approved architecture, proposed implementation
 - [docs/validation.md](docs/validation.md): platform findings, risks, test results
 - [docs/test-instructions.md](docs/test-instructions.md): how to test the prototype as each persona
 

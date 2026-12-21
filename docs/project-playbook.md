@@ -31,7 +31,7 @@ Scope changes, architectural changes, destructive operations, remote pushes, ext
 
 ## Backup and recovery
 
-Current state: one local repository, **no off-machine copy**.
+Current state: one local repository and a local bundle in the sibling folder `AI-Flashcards-backups`, **no off-machine copy**. The bundle made before the 2026-12-21 email rewrite holds the old commit metadata: keep it local and never push from it.
 
 Before substantial implementation, set up one of:
 
