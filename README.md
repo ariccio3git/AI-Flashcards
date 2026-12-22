@@ -2,7 +2,7 @@
 
 A flashcard app for any subject: generate cards from a topic or your own study material, review them before saving, and study with spaced repetition.
 
-**Status: application not built yet.** The UI/UX design milestone is complete and production development is ready to begin. Platform feasibility was tested with a throwaway [prototype](prototype/), and the design was validated with an [interactive design prototype](design-prototype/) that uses mock data and simulated behaviour. Real AI generation, storage and import/export are [still to be validated](docs/validation.md#required-production-validation).
+**Status: application not usable yet.** The UI/UX design milestone is complete, and the first production part, the [scheduling and mastery engine](docs/engine.md), is built. There is no production interface. Platform feasibility was tested with a throwaway [prototype](prototype/), and the design was validated with an [interactive design prototype](design-prototype/) that uses mock data and simulated behaviour. Real AI generation, storage and import/export are [still to be validated](docs/validation.md#required-production-validation).
 
 ## How it will work
 
@@ -36,6 +36,7 @@ Run the tests with `npm test` (Node 22 or later and Microsoft Edge; no packages 
 - [Architecture](docs/architecture.md)
 - [Design specification](docs/design.md)
 - [Learning model](docs/learning-model.md)
+- [Scheduling and mastery engine](docs/engine.md)
 - [Storage and analytics](docs/storage-analytics.md)
 - [Feasibility and validation](docs/validation.md)
 - [Project playbook](docs/project-playbook.md)

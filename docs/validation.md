@@ -139,7 +139,7 @@ How to run them: [test-instructions.md](test-instructions.md).
 
 ## Automated and service checks
 
-`npm test`, Node 26, headless Microsoft Edge: **15 of 15 Pass** on the prototype.
+`npm test`, Node 26, headless Microsoft Edge: **15 of 15 Pass** on the feasibility prototype: 5 core tests, 9 browser checks and 1 parent test that wraps them. These are separate from the [design prototype tests](#design-prototype-build-c).
 
 | Group | Covers |
 |---|---|
@@ -167,6 +167,38 @@ Service check on the prototype database, run with a temporary record that was th
 
 Latest reported results: design prototype **35 of 35 Pass**, feasibility prototype **15 of 15 Pass**. They were not rerun for the documentation-only closure: the build C hash still matches, and `prototype/` and `tests/` are unchanged from commit `f5a1883`.
 
+## Production engine (Step 1.6.1)
+
+Automated, run by Claude on 2026-12-22 with Node 26.13.1 on Windows: `node --test tests/engine.test.js`, **45 of 45 Pass** after the DEF-03 correction. Before it, the 37 tests then present passed, as did `npm test` (those 37 plus the 15 feasibility prototype tests), **52 of 52**. `npm test` was not rerun after the correction: it changed only `src/core/session.js` and `tests/engine.test.js`, which the feasibility prototype does not use. The separate design prototype tests (35) were not rerun: `design-prototype/` is unchanged.
+
+| Covered | Detail |
+|---|---|
+| Worked examples | E1 to E23 of [learning-model.md](learning-model.md#worked-examples), all Pass. E17 (skip) holds by design: a skipped card is never passed to the engine |
+| Scheduling | Every rating on new, early, due, overdue and lapsed cards; steps capped at 5 |
+| Mastery and multiple choice | Reset by Again and Hard; unrated, later-rated and refused ratings |
+| Integrity | Invalid events and states, repeats, arguments never modified, closed and open ratings after a JSON round trip |
+| Modes | Reverse ratings and recall; one card state moved by all three modes |
+| Dates and loading | Month, year and leap boundaries, a daylight-saving change, stored dates read in another time zone, loading as browser scripts (simulated with `node:vm`, not run in a browser) |
+
+**Status: complete at the engine level.** Accepted by ChatGPT QA (reported by the product owner, 2026-12-22). After acceptance, only rule-status labels in source comments changed; the 45 engine tests were run again and passed.
+
+- **Decisions:** Q-28 (P1 to P12, U1, U2) and Q-29 to Q-31 approved and closed ([requirements.md](requirements.md#approved-decisions-2026-12-22-step-161)). No material conflict found with the approved historical analytics ([engine.md](engine.md#analytics-compatibility-p1)).
+- **Outstanding:** browser and Artifact execution; [PRG-08](requirements.md#future-requirements) future-dated progress recovery; session lifecycle questions Q-32 and Q-33; Study missed again (approved, deferred); keeping option order (study screen).
+- **Next milestone:** storage layer.
+
+### DEF-03: a restored card could be rated again
+
+| | |
+|---|---|
+| Found | Step 1.6.1 acceptance review; reproduced by a probe on the uncorrected engine |
+| Defect | Answer a multiple-choice card, edit it, restore the original content: the pending rating was accepted, against the approved rule |
+| Root cause | Eligibility only compared current content with what was answered |
+| Correction | `noteCardChange` closes the pending rating when the change is made |
+| Evidence | With the check removed from a scratch copy, 3 of the 45 tests fail; with it, all pass |
+| Remaining | **Not validated in a production interface**, which does not exist. Every production card change must call `noteCardChange`; centralized handling and end-to-end tests are [required safeguards](engine.md#integration-expectations) |
+
+This covers the logic only. The engine has not been run in a browser or an Artifact (outstanding: PV-04, PV-06), and no screen, storage or analytics uses it yet. PRG-01 on-screen session progress is not implemented, and keeping option order is left to the study screen.
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files.
@@ -176,7 +208,7 @@ None of this is established by the design milestone: the design prototype simula
 | PV-01 | Real AI generation and topic relevance | GEN-01 to GEN-03, OBS-01 |
 | PV-02 | Requested card count is met or the shortfall stated; distractor quality | GEN-03, STU-05, T-12 |
 | PV-03 | Actual storage capacity and persistence | PLT-06, T-13 |
-| PV-04 | Scheduling and analytics correctness in production code | PRG-02 to PRG-07 |
+| PV-04 | Scheduling and analytics correctness in production code. Scheduling logic: [tested](#production-engine-step-161). Analytics and use in the app: outstanding | PRG-02 to PRG-07 |
 | PV-05 | Import, export and data recovery with real files and storage | DCK-04, T-07, T-11 |
 | PV-06 | Claude Artifact integration, including publication and duplication | PLT-02, PLT-07 |
 | PV-07 | Accessibility audit, and testing on physical mobile devices | UX-01, UX-02 |

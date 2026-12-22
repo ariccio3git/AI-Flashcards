@@ -48,7 +48,7 @@ A card is eligible for multiple choice when it has three non-empty distractors, 
 | Field | Notes |
 |---|---|
 | `schemaVersion`, `deckId`, `deckName`, `rev` | `deckName` survives deck deletion |
-| `cards{cardId}` | `step`, `due`, `last`, `lapse`, `from`, `good` |
+| `cards{cardId}` | `step`, `due`, `last`, `lapse`, `from`, `good` **[A]** (P1) |
 | `sessions[]` | `id`, `date`, `mode`, `answered`, `correct`, newest 200 |
 | `days[]` | `date`, `mode`, `sessions`, `answered`, `correct`, for older sessions |
 | `totals` | Lifetime `sessions`, `answered`, `correct` |

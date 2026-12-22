@@ -1,8 +1,8 @@
 # Learning model specification
 
-For PRG-01 to PRG-05, STU-04 and STU-05. No production code implements this; the design prototype simulates the scheduling rules.
+For PRG-01 to PRG-05, STU-04 and STU-05. Implemented by the [production engine](engine.md) (Step 1.6.1).
 
-**Status:** **[A]** = approved by the product owner (2026-12-21). **[P]** = proposed, needs approval. Q numbers refer to the decisions in [requirements.md](requirements.md).
+**Status:** **[A]** = approved by the product owner (2026-12-21, or 2026-12-22 in Step 1.6.1). **[P]** = proposed, needs approval. Q numbers refer to the decisions in [requirements.md](requirements.md).
 
 ## Terms
 
@@ -11,7 +11,7 @@ For PRG-01 to PRG-05, STU-04 and STU-05. No production code implements this; the
 - **Step:** position on the interval ladder. A card with no step has never been assessed.
 - **Success:** an assessment that counts as successful recall.
 
-## Card state [P]
+## Card state [A]
 
 | Field | Meaning |
 |---|---|
@@ -40,9 +40,10 @@ Apply the first rule that matches. **[A]** (Q-17, Q-18)
 - Steps stop at 5. Where a step is given, `due` = today + that step's interval.
 - **No change** means `step` and `due` stay as they were. The assessment still counts for recall and mastery.
 - **Overdue** cards get no bonus: the interval counts from today, not from the missed date.
-- **Due** means assessed at least once and `due` on or before today. New cards are not "due"; they are studied through "All cards". There is no daily new-card limit.
+- **[A]** **Due** means assessed at least once and `due` on or before today. New cards are not "due"; they are studied through "All cards". There is no daily new-card limit.
+- **[A]** A due date is a recommendation, not a deadline: the user may study cards through "All cards" whether or not they are due.
 
-## Dates and time zones [P]
+## Dates and time zones [A]
 
 - Due dates are calendar dates. Add days to the date, never multiples of 24 hours, so daylight saving cannot shift them.
 - "Today" is the device's current local date. Stored dates are not converted when the time zone changes.
@@ -50,10 +51,12 @@ Apply the first rule that matches. **[A]** (Q-17, Q-18)
 - If today is earlier than a card's `last` (travel or a clock change), treat today as `last`. Time never runs backwards for a card.
 - A session belongs to the date it started, for history and analytics. Card state uses each assessment's own date.
 
+A wrongly set device date can leave a card dated in the future and stuck until the real date passes it. Recovery is a [future requirement](requirements.md#future-requirements); the rules above are unchanged.
+
 ## Mastery
 
 - **[A]** A card is mastered after two consecutive Good or Easy ratings on different days.
-- **[P]** Derived states: **New** = no assessment. **Mastered** = `from` and `good` exist and `good` is later than `from`. **Learning** = everything else.
+- **[A]** Derived states: **New** = no assessment. **Mastered** = `from` and `good` exist and `good` is later than `from`. **Learning** = everything else.
 - Again or Hard clears `from` and `good`, so a mastered card returns to Learning.
 - Good or Easy sets `from` if absent, then sets `good` to today. Repeats on one day do not master a card.
 - **[A]** Early Good and Easy ratings count toward mastery, although they do not move the schedule (Q-18).
@@ -66,15 +69,16 @@ Apply the first rule that matches. **[A]** (Q-17, Q-18)
 - A correct answer may then be rated once. **[A]** If it is not rated (Q-19): the schedule treats it as Hard (step kept, due date set by rules 1 to 4), and mastery is left untouched, because no rating was given.
 - **[A]** A correct answer later rated Again (a lucky guess) still counts as a success for recall, but schedules and breaks mastery as Again (Q-20).
 - **[A]** Options are shuffled without bias for each new attempt, and keep their order through the attempt, its feedback and session resumption.
+- **[A]** A rating added later keeps the date the answer was selected, even after midnight or an overnight pause (Q-29).
 - **[P]** An attempt is one card in one session. Returning to a card in the same session is the same attempt.
 
 ## Recall
 
 - **[A]** Hard, Good and Easy are successes in Classic and Reverse. Again is not.
-- **[P]** In Multiple choice, success is choosing the correct option, whatever the later rating.
-- **[P]** All three modes feed one card state and are counted the same way.
+- **[A]** In Multiple choice, success is choosing the correct option, whatever the later rating.
+- **[A]** All three modes feed one card state and are counted the same way.
 
-Recall = successes ÷ assessments, over the scope asked for. With no assessments, show a dash, not 0%.
+**[A]** Recall = successes ÷ assessments, over the scope asked for. With no assessments, show a dash, not 0%.
 
 | Measure | Scope |
 |---|---|
@@ -87,14 +91,18 @@ Recall = successes ÷ assessments, over the scope asked for. With no assessments
 
 ## Sessions, skips and repeats
 
-- **[P]** **Skipped:** no assessment, no state change, not in any count. Revealing a card without rating it is a skip.
+- **[A]** **Skipped:** no assessment, no state change, not in any count. Revealing a card without rating it is a skip.
 - **[A]** **Saving:** every assessment is saved as it happens.
 - **[P]** **Abandonment:** ending a session, starting another or closing the app loses nothing already assessed. A session appears in history once it has one assessment.
-- **[P]** **Once only:** (session id, card id) identifies an assessment. A second one is ignored. The one exception is adding the optional rating to a correct multiple-choice answer.
+- **[A]** **Once only:** (session id, card id) identifies an assessment. A second one is ignored. The one exception is adding the optional rating to a correct multiple-choice answer.
 - **[A]** **First assessment is final** in every mode, so Previous cannot turn a failure into a success (Q-21).
-- **[P]** **"Study missed again"** is a new session. Its assessments count; rule 2 stops same-day repeats from advancing the schedule.
+- **[A]** **"Study missed again"** (Q-31, not yet built) is a new session with a new id, in the same mode, of the cards not successfully recalled in the immediately preceding completed session:
+  - Included: Classic or Reverse rated Again; a wrong multiple-choice answer.
+  - Excluded: Hard, Good or Easy; any correct multiple-choice answer, even if then rated Again; skipped or unassessed cards; deleted cards and cards no longer eligible for the mode.
+  - A missed card edited in between is included with its new content, if it is still eligible.
+  - Scheduling and mastery rules apply as usual, so rule 2 stops same-day repeats from advancing the schedule. Each card can be assessed once in the new session, and the assessments count in history and analytics.
 - **Resumption:** **[P]** within the same launch, a paused session keeps its position, answers and option order. **[A]** Resuming after a reload is deferred (Q-25).
-- **[P]** **Card changed while a session is paused:** an unanswered card's options are rebuilt; if it no longer qualifies for multiple choice, or was deleted, it leaves the session with a notice. **[A]** A previously answered card whose content changes during a paused session cannot receive another rating in that session (2026-12-22). **[P]** It keeps what was on screen when it was answered, so a rating cannot restore progress that an edit has just reset.
+- **[P]** **Card changed while a session is paused:** an unanswered card's options are rebuilt; if it no longer qualifies for multiple choice, or was deleted, it leaves the session with a notice. **[A]** A previously answered card whose content changes during a paused session cannot receive another rating in that session (2026-12-22). **[A]** It keeps what was on screen when it was answered, so a rating cannot restore progress that an edit has just reset. **[A]** The pending rating is lost when the change is made, and restoring the old content does not bring it back. This includes a change to the distractors only, which keeps progress (Q-30).
 
 ## Card and deck lifecycle
 
@@ -108,7 +116,7 @@ Recall = successes ÷ assessments, over the scope asked for. With no assessments
 | Card deleted | Removed with the card | Removed with the card | Kept in aggregate figures |
 | Deck deleted | Removed | Removed | The deck's sessions stay in Progress |
 
-**[A]** The app cannot tell a cosmetic correction from a substantive one, so the user says which. It asks only when the text changed and the card has learning progress (2026-12-22). **[A]** Distractors cleared by the change can be restored for review. **[P]** Changing only the distractors keeps progress and asks nothing.
+**[A]** The app cannot tell a cosmetic correction from a substantive one, so the user says which. It asks only when the text changed and the card has learning progress (2026-12-22). **[A]** Distractors cleared by the change can be restored for review. **[A]** Changing only the distractors keeps progress and asks nothing.
 
 ## Worked examples
 
@@ -142,4 +150,4 @@ Each row is a test case with a fixed clock. Ratings are Classic unless stated.
 
 ## Testability
 
-The scheduler is a pure function: card state, outcome and local date in; new card state out. The clock and the random source are passed in (D-04), so every row above runs without a browser.
+The scheduler is a pure function: card state, outcome and local date in; new card state out. The clock and the random source are passed in (D-04), so every row above runs without a browser, in [tests/engine.test.js](../tests/engine.test.js).

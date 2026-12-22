@@ -54,7 +54,15 @@ Details: [storage-analytics.md](storage-analytics.md), [learning-model.md](learn
 
 ## Status
 
-The UI/UX design milestone was completed and approved on 2026-12-22, and production development is ready to begin. No production code exists. It starts fresh (D-03): neither prototype's code is reused as is. Design approval does not verify platform behaviour; see [required production validation](validation.md#required-production-validation).
+The UI/UX design milestone was completed and approved on 2026-12-22. Production development starts fresh (D-03): neither prototype's code is reused as is.
+
+| Production step | Status |
+|---|---|
+| 1.6.1 Scheduling and mastery engine, `src/core/` ([engine.md](engine.md)) | **Complete at the engine level** (2026-12-22): [tested](validation.md#production-engine-step-161) in Node; not yet used by an application or run in a browser or Artifact |
+| Storage layer ([storage-analytics.md](storage-analytics.md)) | Next milestone; needs its own assignment |
+| User interface, AI generation, Artifact integration, import/export, Progress dashboard | Not started |
+
+Design approval does not verify platform behaviour; see [required production validation](validation.md#required-production-validation).
 
 ## Platform behaviour this relies on
 

@@ -148,6 +148,27 @@ The owner gave final approval of the UI/UX design milestone. These are productio
 | Import labels | An imported deck's labels distinguish inherited learning progress from new study activity | DCK-04 |
 | Changed cards (Step 1.5.12) | A previously answered card whose content changes during a paused session cannot receive another rating in that session | STU-04, DCK-02 |
 
+## Approved decisions (2026-12-22, Step 1.6.1)
+
+The rules are stated in [learning-model.md](learning-model.md), where they are now marked [A].
+
+| Closes | Decision |
+|---|---|
+| Q-28 | P1 per-card progress state (on condition that the approved history and analytics stay possible); P2 local calendar-day scheduling; P3 stored dates kept across time-zone changes; P4 backward-clock protection; P5 a session belongs to its start date; P6 New, Learning and Mastered; P7 multiple-choice recall follows correctness; P8 progress shared across modes; P9 skips record nothing; P10 one assessment per card per session; P11 distractor-only edits keep progress; P12 content changes invalidate pending ratings |
+| Q-28 | U1 new cards are not due; U2 recall is successful recalls ÷ assessed cards, with no value when there are none |
+| | Due dates are recommendations, not deadlines: the approved study scopes stay available whatever is due |
+| Q-29 | A multiple-choice rating uses the original answer date, including after midnight or an overnight pause |
+| Q-30 | Editing distractors after a card is answered removes its pending rating for that session, without resetting progress |
+| Q-31 | [Study missed again](learning-model.md#sessions-skips-and-repeats) takes the unsuccessful recalls of the preceding completed session. Not built |
+
+## Future requirements
+
+Approved, not built.
+
+| ID | Requirement | Related |
+|---|---|---|
+| PRG-08 | Detect progress dated in the future because of a wrong device date, warn the user, and offer a safe way to recover. Scheduling behaviour is unchanged. Detection thresholds and the recovery action are still to be designed; travel across time zones can legitimately put a date one day ahead | P4, PRG-04 |
+
 ## Release limitations
 
 | ID | Limitation | Required before publication |
@@ -163,7 +184,9 @@ Document uploads, webpage URL ingestion, collaborative workspaces. Deferred (202
 | ID | Question | Status |
 |---|---|---|
 | Q-26 | REL-01: publish with paid-account duplication untested? | Deferred until publication; not needed for development |
+| Q-32 | For Study missed again, does a session the user exited or abandoned ever count as completed? | Open; needed for the study screen |
+| Q-33 | Approve the remaining [P] [session rules](learning-model.md#sessions-skips-and-repeats): what counts as an attempt, abandonment, resumption within a launch, and rebuilding an unanswered card that changed? | Open; needed for the study screen |
 
-Closed on 2026-12-21: Q-01 and Q-02 (duplication workflow approved), Q-03 (MIT license), Q-04 (GitHub `noreply` address), Q-05 (Free account tested; paid account moved to Q-08), Q-07 (no longer needed), Q-06 and Q-08 to Q-16 (Step 1.5.7), Q-17 to Q-25 and Q-27 (Step 1.5.9).
+Closed on 2026-12-21: Q-01 and Q-02 (duplication workflow approved), Q-03 (MIT license), Q-04 (GitHub `noreply` address), Q-05 (Free account tested; paid account moved to Q-08), Q-07 (no longer needed), Q-06 and Q-08 to Q-16 (Step 1.5.7), Q-17 to Q-25 and Q-27 (Step 1.5.9). Closed on 2026-12-22: Q-28 to Q-31 (Step 1.6.1).
 
-Proposed detail that no question covered is marked **[P]** in [learning-model.md](learning-model.md) and [storage-analytics.md](storage-analytics.md), for example card field length limits and time-zone handling.
+Proposed detail that no question covered is marked **[P]** in [learning-model.md](learning-model.md) and [storage-analytics.md](storage-analytics.md), for example card field length limits.
