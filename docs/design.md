@@ -1,0 +1,192 @@
+# Design specification
+
+Requirement IDs refer to [requirements.md](requirements.md); the platform rules to [architecture.md](architecture.md).
+
+## Approval status
+
+**UI/UX design milestone: complete.** The product owner gave final approval on 2026-12-22 (Step 1.5.11).
+
+| Stage | Status |
+|---|---|
+| Conceptual navigation, visual direction ("Modern Professional") and wireframes for the four sections | **Approved** (Step 1.4, 2026-12-21). The wireframes are not stored in this repository; this work followed the written brief |
+| Interactive prototype | **Approved**; owner's [manual results](validation.md#manual-validation-of-the-design-prototype) recorded |
+| [Final design refinements](#final-approved-refinements) | **Approved** production requirements, not all reflected in the prototype |
+| Items still marked *proposed* or [P] | Not individually approved |
+
+## Final approved refinements
+
+Approved 2026-12-22 for production. The prototype is not to be changed to apply them.
+
+| # | Requirement | In the prototype |
+|---|---|---|
+| 1 | Cleared distractors can be restored for review | Present |
+| 2 | Ask "cosmetic or substantive?" only when the card has learning progress | Present |
+| 3 | A wrong multiple-choice answer is recorded as Again automatically; show Continue | Present |
+| 4 | Suspend studying a deck with missing progress data until recovery or explicit reset | Present, simulated |
+| 5 | Rename "Report card" to **Flag incorrect card** | Not applied: it still says "Report" |
+| 6 | Flagging is local to the user's workspace, not a submission to an external support service | Reports are local, simulated |
+| 7 | A flagged card can be corrected by hand or regenerated with AI from the user's feedback, then reviewed | Editing and mock regeneration only; real feedback-driven regeneration does not exist |
+| 8 | No unnecessary trailing period on years, dates, numbers, names, terms and other non-sentence answers; sentences keep theirs. Applies to answers and distractors, so punctuation does not give the answer away | Not applied |
+| 9 | Imported deck labels distinguish inherited learning progress from new study activity | Not applied |
+
+## The prototype
+
+Open `design-prototype/index.html` in a browser. No build, server or account is needed.
+
+The strip at the top is a review aid, not part of the product. **View as** switches between a returning user, a first-time user and an anonymous visitor. **Next generation** makes the next generate attempt (including answer options) succeed or fail. **Storage simulation** holds **Workspace** (ready, loading, loading too long, unavailable, access lost, damaged data) and **Saving** (succeeds, fails, storage full).
+
+It uses mock data and simulated behaviour: no Claude calls, no saved decks or progress (reload resets), no network and no browser storage. It is throwaway code and does not set the production structure.
+
+Test with `node --test design-prototype/smoke.test.js` (add `SCREENSHOTS=1` for images in `design-prototype/screenshots/`, which git ignores). `npm test` does not include it.
+
+## Visual direction
+
+Quiet, neutral surfaces with one blue accent. The one motif is the index card: a ruled blue line under a deck title or card face. Card content is set in a serif so that study material reads differently from the controls around it. No gradients, badges, sparkle icons or web fonts.
+
+## Tokens
+
+Defined at the top of [styles.css](../design-prototype/styles.css).
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `bg` / `surface` / `sunken` | `#f4f5f7` / `#ffffff` / `#eceef2` | `#101216` / `#181b21` / `#22262e` | Page, panels, wells |
+| `ink` / `muted` | `#171a21` / `#545c6c` | `#e9ebf0` / `#a6adbb` | Text |
+| `line` / `line-strong` | `#dcdfe6` / `#858d9d` | `#2c313c` / `#6b7383` | Dividers, control borders |
+| `accent` | `#2456c7` | `#8fb0ff` | Primary action, links, current section |
+| `mastered` / `learning` / `new` | `#12805c` / `#b97700` / `#9aa1af` | `#1f9d74` / `#c4860f` / `#6b7383` | Card states, always with a text label |
+| `series` | `#2456c7` | `#5b8cf0` | Single-series charts |
+| `danger` | `#b3261e` | `#ff9f97` | Destructive actions, errors |
+
+- Spacing: 4, 8, 12, 16, 24, 32, 48 px. Radius: 6 px controls and deck cards, 10 px panels. Shadow only on deck cards and the flashcard, light theme only.
+- Type: system UI stack at 15 px; headings 1.6 / 1.05 / 0.95 rem; card face 1.3 to 1.75 rem serif (Charter, Cambria, Georgia).
+
+## Appearance control
+
+Owner requirement UX-05. One icon button, at the right end of the brand header: top of the sidebar on desktop, top bar on mobile. It replaces the former dropdown.
+
+- Default: the system appearance, followed live until the button is used.
+- The icon shows where a click goes: a sun while dark, a moon while light. Its accessible name and tooltip say "Switch to light appearance" or "Switch to dark appearance".
+- A click switches to the opposite appearance. The override is held in memory, so it lasts until the page is closed or reloaded, and a new launch follows the system again.
+- There is no control to return to "follow the system" within a launch; reloading does that.
+- Like navigation, it is hidden during an active study session.
+- In a published Artifact the Claude viewer can set the theme itself. How that interacts with this button is **not tested**.
+
+## Multiple-choice options
+
+**Root cause of the reported problem:** a card held only a front and a back, and the prototype built the wrong answers from the backs of three random cards in the same deck. Nothing tied an option to the question. The shuffle it used was also biased.
+
+**Now:** every mock card carries three distractors written for its own question. Options are never borrowed from other cards. Order is a Fisher-Yates shuffle, fixed for the session.
+
+**Fallback (approved, STU-05):** a card without three valid distractors is left out of multiple choice. The mode dialog says how many cards will be used. If none qualify, the mode is disabled with the reason. The card stays available in Classic and Reverse. Editing or regenerating a card's text removes its distractors, because they were written for the old text. The editor offers to put them back for review. Cards added by hand have none until the user types or generates them.
+
+**What checks can and cannot do:** the code rejects missing, empty, extra and textually duplicate options (ignoring case, spacing and trailing punctuation; accents and symbols count). It cannot tell whether a distractor is plausible, or is also correct in different words. That needs reading.
+
+### Production requirement
+
+STU-05 in [requirements.md](requirements.md), approved 2026-12-21. Implications:
+
+| Area | Implication |
+|---|---|
+| Data model | A card gains an optional `distractors` list of three strings. It must be cleared or re-checked when front or back changes. The list is part of the stored deck and the export format (D-07, DCK-04). Deck documents grow, within the 256 KiB limit (F-07) |
+| Generation prompt | Ask for three distractors per card in the same call: same kind of answer and format as the correct one, similar length, each definitely wrong for this question, none equivalent to the answer or each other, no "all / none of the above". With pasted material, a distractor must not be supported by it |
+| Validation | Structural checks in code. Plausibility and "is it also correct" need a second model pass (uses more of the user's allowance, L-04), the user's review, or both. Neither guarantees correctness |
+| Review step | Show the distractors with each card so the user can edit or reject them (AIQ-02). Simulated in the prototype |
+| Existing, manual and imported cards | No distractors, so excluded from multiple choice until supplied. The user can type them or generate them on request. Older exports must still import (DCK-04) |
+
+No production generation or storage was changed.
+
+## Components
+
+Buttons (default, primary, quiet, danger, icon, disabled); segmented choice (radio buttons); text fields; panel; note (info, warning, error); empty state; dialog; toast; deck card; mastery meter with legend; stat tile; column chart; line chart with tooltips; flashcard; rating bar; resume banner.
+
+## Navigation and responsive behaviour
+
+| Width | Navigation | Layout |
+|---|---|---|
+| 1024 px and up | Left sidebar | Two-column Generate; deck grid; four KPI tiles; charts side by side |
+| 768 to 1023 px | Left sidebar | Single-column Generate and charts; two-by-two tiles |
+| Below 768 px | Top bar and fixed bottom bar, padded for safe areas | Single column; 2×2 ratings; stacked card editor |
+
+Landing page: first-time user → Generate; returning user → My Decks; anonymous visitor → sample decks (*proposed*). An active session hides all navigation and has one Exit control.
+
+Each screen has its own hash (`#generate`, `#decks`, `#deck-<id>`, `#study`, `#study-session`, `#progress`), as Artifacts allow plain hashes only. Dialogs are built into the page because `alert` and `confirm` are blocked there.
+
+## Pages and workflows
+
+- **Generate:** topic or pasted material, then count (5 to 30), difficulty, answer detail and subtopic focus → loading with Cancel → review (edit, remove, regenerate, report, confidence, source excerpt, quality flag) → name and save → Study now or My Decks.
+- **My Decks:** resume banner, search, sort, deck cards with mastery and direct Study. Deck menu: view cards, rename, export, delete. Deck page: add, edit, regenerate, report and delete cards. Import from the list page.
+- **Study:** choose deck → Classic, Reverse or Multiple choice, and all cards or due only → reveal → Again / Hard / Good / Easy → summary, with a "study missed again" action. Exit pauses; Resume continues.
+- **Progress:** date range, four tiles, reviews and recall over time, mastery now, mastery by deck, cards due, study history.
+
+Keyboard in a session: Space or Enter reveals; 1–4 rate (in multiple choice, 1–4 choose and A, H, G, E rate); ← → move; Esc exits.
+
+## Empty, loading and error states
+
+| State | Shown in the prototype |
+|---|---|
+| No decks, no sessions, no search result, empty deck, visitor on Generate or Progress | Yes, each with a next action |
+| Generating (with Cancel) | Yes |
+| Unreadable reply, usage limit, permission declined; input kept | Yes |
+| Material over 20,000 characters; fewer cards than asked; damaged import | Yes |
+| Workspace loading or unreachable, unavailable, access lost | Yes, simulated |
+| Saving, save failed with Retry and Export, storage full | Yes, simulated. No success message appears after a failed save |
+| Content and progress documents that disagree | Yes, simulated |
+| Rate-limited ("Saving slowed") | No; it needs real write timing |
+
+## Accessibility
+
+Target: WCAG 2.2 AA (UX-02). Built in: 44 px controls, visible focus, skip link, labelled controls, native radios and dialogs, keyboard study, reduced motion, status messages announced, card state never shown by color alone, history table behind the charts.
+
+**Not yet verified:** a full automated audit, screen readers, real phones and safe areas, browsers other than Edge.
+
+## Metrics
+
+Approved decisions and proposed rules are in [learning-model.md](learning-model.md); storage and analytics in [storage-analytics.md](storage-analytics.md). The prototype computes its figures from mock records and **simulates** the scheduling rules (`schedule` in `data.js`) so that states and due dates stay coherent. It has no time zones or storage and is not the production scheduler.
+
+## Requirements conflicts and deferred items
+
+| Topic | Status |
+|---|---|
+| Study modes, study history, recall over time, cards due, generate options | Added to the brief because requirements call for them |
+| 360 px width (UX-01) | Tested in addition to the briefed widths |
+| Search, sort, date filters, appearance toggle | Approved (DCK-05, PRG-07, UX-05). Search covers both groups |
+| Deck duplication, Classic card shuffle | Deferred |
+| Spaced repetition (PRG-04) | Ladder and transitions approved; simulated in the prototype |
+| Sourced references (AIQ-04) | Platform support untested (T-09); no references shown |
+| Import and export (DCK-04) | Behaviour approved; simulated, no files are read or written |
+
+The regenerate, confidence, excerpt and duplicate-flag controls show where AIQ features would sit. Their content is invented example text.
+
+## Prototype corrections (Step 1.5.9)
+
+| # | Item | In the prototype |
+|---|---|---|
+| P1–P3 | DEF-01, DEF-02 and the answer rules | Corrected; see [validation.md](validation.md#defects) |
+| P4 | Search both deck groups | Done, for visitors and first-time users too |
+| P5 | Distractor workflow | Three fields in the card editor and review screen, mock generation, validation, clearing on text change, "small correction or meaning changed", eligibility per card |
+| P6 | Loading, storage and recovery states | Done, chosen from the review strip |
+| P7 | Deck recall | Recall with counts and a thin bar per deck in Progress and on the deck page |
+| P8 | Card progress | State and next due date per card; next due date on deck tiles |
+| P9 | Export and import | Single deck and library export; import preview, duplicate warnings, damaged and newer-version errors |
+| P10 | Smaller gaps | Report reason required, shown and removable; visitor wording on sample cards; version number |
+
+### Choices made while building
+
+Items 1, 2, 3 and 5 were approved on 2026-12-22. Item 4 was not in that list and remains proposed.
+
+1. After a text change the old distractors are cleared, with "Put them back to review" so a typo fix does not force retyping.
+2. The "small correction or meaning changed" question appears only for a card that has progress.
+3. A wrong multiple-choice answer shows Continue and no rating buttons.
+4. A card changed after it was answered can no longer be rated in that session.
+5. With damaged progress, studying that deck is paused until the user restores or restarts it.
+
+### Not demonstrated
+
+| Item | Why |
+|---|---|
+| Folding sessions past 200 per deck, dropping summaries past 400 days | Invisible without years of data; a unit-test matter for production |
+| Reaching the 200-card, 200-deck and 200 KiB limits | Only the card and deck count messages exist; no size measurement |
+| Parsing real files, duplicate ids inside a file, partial import failure | Import uses built-in example files |
+| Verifiable references (AIQ-04) | Platform support untested (T-09) |
+| Two devices editing at once, rate limiting, automatic retry | Need the real platform |
+| Resuming after a reload | Deferred |

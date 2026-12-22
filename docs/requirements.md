@@ -4,7 +4,7 @@ Three kinds of content, kept separate:
 
 - **Approved**: the requirement statements in the tables and the approved clarifications. Changing one needs owner approval.
 - **Proposed**: every acceptance criterion and threshold, until the owner or QA accepts it.
-- **Unresolved**: the open questions at the end of this file.
+- **Unresolved**: the [open questions](#open-questions) at the end of this file.
 
 **Feasibility flag:** ⚠ marks a requirement whose platform support is still untested and may not be achievable as written. See [validation.md](validation.md).
 
@@ -39,15 +39,17 @@ Three kinds of content, kept separate:
 | STU-02 | Multiple choice | 4 options, exactly 1 correct, order shuffled; result shown after answering. |
 | STU-03 | Reverse flashcards | Back shown first; same controls as STU-01. |
 | STU-04 | Confidence ratings | Each reviewed card can be rated; the rating is stored and drives PRG-04. |
+| STU-05 | Every multiple-choice question, including AI-generated ones, has meaningful, validated distractors written for that question (approved 2026-12-21) | Exactly one unambiguously correct answer and three plausible wrong ones; same kind of answer and format; none duplicated or equivalent; none borrowed from unrelated cards; correct answer in no predictable position and not given away by length or wording. A card that fails is left out of multiple choice and the user is told; unrelated answers are never substituted. Editing the question or answer text invalidates the card's distractors. |
 
 ## Deck management
 
 | ID | Approved requirement | Proposed acceptance criteria |
 |---|---|---|
 | DCK-01 | Save, reopen, rename, delete | Changes persist across reload; delete asks for confirmation in-page. |
-| DCK-02 | Edit and manually add cards | Edited and added cards persist and appear in every study mode. |
+| DCK-02 | Edit and manually add cards | Edited and added cards persist and appear in every study mode they have the content for (multiple choice needs distractors, STU-05). |
 | DCK-03 | Regenerate individual cards | Only the chosen card changes; the old card is restorable until the new one is accepted. |
-| DCK-04 | Import and export, supporting data portability and upgrades to a newer version | Export then import reproduces the content exactly; an export from an older version imports into a newer one; malformed input is rejected without altering existing data. |
+| DCK-04 | Import and export, supporting data portability and upgrades to a newer version | A single deck or the whole library can be exported. Export then import reproduces the content exactly, including progress and distractors; duplicates are warned about and a historical session is never counted twice; an import creates new decks and never overwrites; an export from an older version imports into a newer one; malformed input is rejected without altering existing data. |
+| DCK-05 | Deck search and sorting, searching both personal and sample decks (approved 2026-12-21) | Matches from both groups are shown; "no match" appears only when neither group has one; sorting works within each group. |
 
 ## Progress
 
@@ -59,6 +61,7 @@ Three kinds of content, kept separate:
 | PRG-04 | Spaced repetition | Due dates follow a documented schedule; unit tests cover each rating with a fixed clock. |
 | PRG-05 | Study history | Past sessions listed with date, deck, mode and accuracy. |
 | PRG-06 | Performance dashboard | Shows accuracy over time, mastery counts and cards due; correct for empty and populated data. |
+| PRG-07 | Dashboard date filters (approved 2026-12-21) | 7, 30 and 90 days; period figures follow the filter, snapshot figures do not and are labelled. |
 
 ## AI quality
 
@@ -68,7 +71,7 @@ Three kinds of content, kept separate:
 | AIQ-02 | Review before saving | No generated card is saved until the user accepts; each can be edited or discarded. |
 | AIQ-03 | Source-grounded generation | With pasted material, each card carries a supporting excerpt; an excerpt not found in the material is flagged. |
 | AIQ-04 ⚠ | Verifiable references when available | Only links returned by a search are shown as references; model-recalled citations are never presented as verified. |
-| AIQ-05 | Incorrect-card reporting and regeneration | A card can be marked incorrect with a reason; the reason is included in regeneration. Reports stay in the user's workspace. |
+| AIQ-05 | Incorrect-card flagging and regeneration (action named "Flag incorrect card", 2026-12-22) | A card can be flagged with a reason. The user can correct it by hand or regenerate it with AI using that reason, and reviews the result before it replaces the card. Flags stay in the user's workspace; nothing is sent to a support service. |
 | AIQ-06 | Uncertainty indicators | Cards carry a confidence level, labelled as the model's self-assessment, not a fact check. |
 
 ## Interface
@@ -79,6 +82,8 @@ Three kinds of content, kept separate:
 | UX-02 | Modern, minimalist, accessible | WCAG 2.2 AA: automated check with no violations, full keyboard operation, visible focus, contrast ≥ 4.5:1. |
 | UX-03 | Four sections: Generate, My Decks, Study, Progress | All four reachable from persistent navigation. |
 | UX-04 | Preloaded sample decks for first-time visitors | At least 3 decks usable with no sign-in, no AI and no storage. |
+| UX-05 | Appearance follows the system by default; one icon button switches between light and dark for the current launch (added by the owner, 2026-12-21) | System changes are followed until the button is used; sun shown while dark, moon while light; accessible action label; a new launch follows the system; same header position on desktop and mobile. |
+| UX-06 | English application interface; flashcard content in any supported language (approved 2026-12-21) | All interface text is English; non-Latin card text is entered, displayed, searched, saved and exported intact. |
 
 ## Approved clarifications (2026-12-21)
 
@@ -89,15 +94,75 @@ Three kinds of content, kept separate:
 - License: MIT.
 - The GitHub repository is private for now. PLT-03 is met only once it is public.
 
+## Approved decisions (2026-12-21, Step 1.5.7)
+
+| Closes | Decision | Affects |
+|---|---|---|
+| Q-11 | Hard counts as successful recall | PRG-02 |
+| Q-12 | Mastery: two consecutive Good or Easy ratings on different days | PRG-03 |
+| | Interval ladder: 1, 3, 7, 14, 30 and 60 days | PRG-04 |
+| | A wrong multiple-choice answer forces an Again rating | STU-04, PRG-04 |
+| | The answer locks on selection and the outcome is recorded even with no later rating | STU-02, STU-04 |
+| Q-15 | STU-05 approved; cards without valid distractors are left out, and the mode is disabled when none qualify | STU-05 |
+| Q-13 | Distractors can be typed in or generated by AI on request | STU-05, DCK-02 |
+| Q-16 | Structural checks and user review; no mandatory second AI call | STU-05 |
+| | Unbiased shuffle for each new attempt; order kept through the attempt, feedback and resumption | STU-02 |
+| Q-14 | Sample-deck sessions are excluded from personal Progress | PRG-05, PRG-06 |
+| | Design loading, storage-unavailable and failed-save states; save each assessment; keep card state and bounded history sufficient for the analytics | PLT-06, STU-04 |
+| | Exports include progress and distractors; imports create new decks and never silently overwrite | DCK-04 |
+| Q-09 | Deck search, sorting and dashboard date filters | DCK-05, PRG-07 |
+| Q-10 | Deck duplication and Classic card-sequence shuffling are **deferred**; answer-position shuffling is still required | STU-02 |
+| Q-06 | English interface; card content in any supported language | UX-06 |
+| Q-08 | No second paid account is available | REL-01 |
+
+Detailed rules that go beyond these decisions are proposals: [learning-model.md](learning-model.md), [storage-analytics.md](storage-analytics.md).
+
+## Approved decisions (2026-12-21, Step 1.5.9)
+
+The owner approved D-01 to D-08 including both amendments ([architecture.md](architecture.md)), Q-17 to Q-25 and Q-27.
+
+| Area | Decision | Closes |
+|---|---|---|
+| Scheduling | A new card rated Again stays due today. Early reviews count toward recall and mastery; the schedule is unchanged unless the rating is Again | Q-17, Q-18 |
+| Multiple choice | A correct answer with no rating schedules as Hard and leaves mastery unchanged. A correct choice then rated Again counts as recall but resets scheduling | Q-19, Q-20 |
+| Ratings | The first rating is final in every study mode | Q-21 |
+| Card lifecycle | Editing question or answer text invalidates distractors. Cosmetic corrections keep mastery and scheduling. Substantive edits and regeneration reset both. Past assessments stay in aggregate analytics | Q-22 |
+| Deck lifecycle | A deleted deck's past sessions stay in Progress | Q-23 |
+| Limits | 200 cards per deck, 200 decks, 200 KiB per deck, 200 detailed sessions per deck, 400 days of daily aggregates. 7-, 30- and 90-day figures stay exact. Capacity estimates are provisional until validated on the platform | Q-24 |
+| Sessions | Resuming an unfinished session after a full reload is deferred | Q-25 |
+| Export and import | Single deck and whole library; progress and distractors preserved; imports create new decks; duplicates warned about; repeated sessions never inflate analytics | Q-27 |
+| Storage recovery | D-06 includes recovery handling for inconsistent content and progress documents | |
+
+## Approved decisions (2026-12-22, Step 1.5.11: design closure)
+
+The owner gave final approval of the UI/UX design milestone. These are production requirements; the design prototype was deliberately not changed to match all of them.
+
+| Area | Decision | Affects |
+|---|---|---|
+| Distractors | Distractors cleared by a text change can be restored for review | STU-05, DCK-02 |
+| Editing | Ask whether an edit is cosmetic or substantive only when the card has learning progress | DCK-02, PRG-03 |
+| Multiple choice | A wrong answer is recorded as Again automatically and the screen offers Continue | STU-02, STU-04 |
+| Recovery | A deck whose progress data is missing cannot be studied until it is recovered or the user explicitly resets it | PLT-06 |
+| Flagging | "Report card" is renamed "Flag incorrect card". Flags are local to the user's workspace. The user corrects the card by hand or regenerates it with AI using their feedback, then reviews it | AIQ-05 |
+| Answer punctuation | No unnecessary trailing period on years, dates, numbers, names, terms and other non-sentence answers; sentences keep their punctuation | GEN-01, GEN-02, STU-05 |
+| Import labels | An imported deck's labels distinguish inherited learning progress from new study activity | DCK-04 |
+
+## Release limitations
+
+| ID | Limitation | Required before publication |
+|---|---|---|
+| REL-01 | Duplication, generation and saving on a second **paid** account are **not tested** (T-05). No second paid account is available. This is not a pass | The product owner's explicit decision to publish with it untested, or a completed test |
+
 ## Out of scope
 
-Document uploads, webpage URL ingestion, collaborative workspaces.
+Document uploads, webpage URL ingestion, collaborative workspaces. Deferred (2026-12-21): deck duplication, Classic card-sequence shuffling, resuming an unfinished session after a full reload.
 
-## Unresolved questions (owner decisions)
+## Open questions
 
-| ID | Question |
-|---|---|
-| Q-06 | Interface and card languages: English only for the first release? |
-| Q-08 | Is a second paid account available for testing the duplication path? |
+| ID | Question | Status |
+|---|---|---|
+| Q-26 | REL-01: publish with paid-account duplication untested? | Deferred until publication; not needed for development |
 
-Closed on 2026-12-21: Q-01 and Q-02 (duplication workflow approved), Q-04 (GitHub `noreply` address), Q-05 (Free account tested; paid account moved to Q-08), Q-07 (no longer needed), Q-03 (MIT license).
+Closed on 2026-12-21: Q-01 and Q-02 (duplication workflow approved), Q-03 (MIT license), Q-04 (GitHub `noreply` address), Q-05 (Free account tested; paid account moved to Q-08), Q-07 (no longer needed), Q-06 and Q-08 to Q-16 (Step 1.5.7), Q-17 to Q-25 and Q-27 (Step 1.5.9).
+
+Proposed detail that no question covered is marked **[P]** in [learning-model.md](learning-model.md) and [storage-analytics.md](storage-analytics.md), for example card field length limits and time-zone handling.

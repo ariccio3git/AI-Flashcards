@@ -18,6 +18,7 @@ Scope changes, architectural changes, destructive operations, remote pushes, ext
 - One assignment groups implementation, tests, documentation and local commits.
 - Prefer automated tests and independent evidence. Ask for manual testing only where a person adds value (real accounts, devices, visual judgement).
 - Manual results are Pass, Fail or Not Tested, with a comment and a screenshot where useful, recorded in [validation.md](validation.md).
+- Present each manual test separately (owner preference, 2026-12-22), with: prerequisites, exact navigation steps, expected outcomes, Pass / Fail / Not Tested controls, a comment field and screenshot evidence.
 - Never commit credentials, private user data or sensitive configuration.
 - Reference requirement IDs in commits and tests.
 
