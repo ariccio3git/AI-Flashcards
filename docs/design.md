@@ -28,6 +28,7 @@ Approved 2026-12-22 for production. The prototype is not to be changed to apply 
 | 7 | A flagged card can be corrected by hand or regenerated with AI from the user's feedback, then reviewed | Editing and mock regeneration only; real feedback-driven regeneration does not exist |
 | 8 | No unnecessary trailing period on years, dates, numbers, names, terms and other non-sentence answers; sentences keep theirs. Applies to answers and distractors, so punctuation does not give the answer away | Not applied |
 | 9 | Imported deck labels distinguish inherited learning progress from new study activity | Not applied |
+| 10 | A card already answered, whose content changes while the session is paused, cannot be rated again in that session | Present |
 
 ## The prototype
 
@@ -172,7 +173,7 @@ The regenerate, confidence, excerpt and duplicate-flag controls show where AIQ f
 
 ### Choices made while building
 
-Items 1, 2, 3 and 5 were approved on 2026-12-22. Item 4 was not in that list and remains proposed.
+All five were approved on 2026-12-22 (items 1, 2, 3 and 5 in Step 1.5.11, item 4 in Step 1.5.12).
 
 1. After a text change the old distractors are cleared, with "Put them back to review" so a typo fix does not force retyping.
 2. The "small correction or meaning changed" question appears only for a card that has progress.

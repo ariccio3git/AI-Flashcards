@@ -146,6 +146,7 @@ The owner gave final approval of the UI/UX design milestone. These are productio
 | Flagging | "Report card" is renamed "Flag incorrect card". Flags are local to the user's workspace. The user corrects the card by hand or regenerates it with AI using their feedback, then reviews it | AIQ-05 |
 | Answer punctuation | No unnecessary trailing period on years, dates, numbers, names, terms and other non-sentence answers; sentences keep their punctuation | GEN-01, GEN-02, STU-05 |
 | Import labels | An imported deck's labels distinguish inherited learning progress from new study activity | DCK-04 |
+| Changed cards (Step 1.5.12) | A previously answered card whose content changes during a paused session cannot receive another rating in that session | STU-04, DCK-02 |
 
 ## Release limitations
 

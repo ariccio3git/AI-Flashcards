@@ -94,7 +94,7 @@ Recall = successes ÷ assessments, over the scope asked for. With no assessments
 - **[A]** **First assessment is final** in every mode, so Previous cannot turn a failure into a success (Q-21).
 - **[P]** **"Study missed again"** is a new session. Its assessments count; rule 2 stops same-day repeats from advancing the schedule.
 - **Resumption:** **[P]** within the same launch, a paused session keeps its position, answers and option order. **[A]** Resuming after a reload is deferred (Q-25).
-- **[P]** **Card changed while a session is paused:** an unanswered card's options are rebuilt; if it no longer qualifies for multiple choice, or was deleted, it leaves the session with a notice. An answered card keeps what was on screen when it was answered and can no longer be rated, so a rating cannot restore progress that an edit has just reset.
+- **[P]** **Card changed while a session is paused:** an unanswered card's options are rebuilt; if it no longer qualifies for multiple choice, or was deleted, it leaves the session with a notice. **[A]** A previously answered card whose content changes during a paused session cannot receive another rating in that session (2026-12-22). **[P]** It keeps what was on screen when it was answered, so a rating cannot restore progress that an edit has just reset.
 
 ## Card and deck lifecycle
 

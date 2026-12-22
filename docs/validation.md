@@ -48,7 +48,7 @@ These refer to the feasibility prototype, not to the design prototype.
 
 ## Manual validation of the design prototype
 
-Performed and reported by the product owner; recorded 2026-12-21 (D, M, R, F) and 2026-12-22 (G). Claude did not witness any of it. The check descriptions behind the IDs were not supplied, apart from the G05 and G08 subjects.
+Performed and reported by the product owner; recorded 2026-12-21 (D, M, R, F) and 2026-12-22 (G). Claude did not witness any of it. The check descriptions behind the IDs were not supplied, apart from the subjects of G01–G03, G05 and G08.
 
 | IDs | Scope | Result | Prototype version |
 |---|---|---|---|
@@ -56,20 +56,26 @@ Performed and reported by the product owner; recorded 2026-12-21 (D, M, R, F) an
 | M01–M09 | Mobile visual, **browser emulation only** (no physical phone) | 9 Pass | Build A |
 | R01–R08 | Refinements | 8 Pass | Build B |
 | F01–F15 | Functional | 15 Pass | Build B |
-| G01–G10 | Checks of the Step 1.5.9 corrections and additions | 10 Pass | Build C (see below) |
+| G01–G10 | Checks of the Step 1.5.9 corrections and additions | 10 Pass | Build C |
 
 **Total: 51 reported manual passes, across three prototype versions.** They were not all run against the final build: only G01–G10 apply to build C.
 
 - **Build A:** the prototype as first delivered (Step 1.4), before the appearance toggle and multiple-choice refinements. Reported in Step 1.5.3. It was never committed and was overwritten by build B, so it cannot be reproduced.
 - **Build B:** after the refinements (Step 1.5.3), uncommitted. SHA-256 of `index.html`, `styles.css`, `data.js` and `app.js` in `design-prototype/`, concatenated in that order: `07ebe5aa5a1d07b05de54afff69e3525686693568d8dc4045074d9b61d6eb054`.
 - R01–R08 and F01–F15 were reported in Step 1.5.6. In Step 1.5.9 the owner confirmed that F01–F15 were tested against the refined prototype, after the appearance and multiple-choice improvements (build B).
-- **Build C:** after the Step 1.5.9 corrections, uncommitted, version `0.5.9-prototype`. SHA-256 computed as for build B: `c0034698e931376837cfaf9144bc553e8e0c0da107ea123c0dad14d85c065381`. Only G01–G10 apply to it; the other passes belong to builds A and B. The report did not name the build for G01–G10; build C is recorded because the distractor and import workflows they cover first appear in it.
+- **Build C:** after the Step 1.5.9 corrections, first committed in `6a136a5`, version `0.5.9-prototype`. SHA-256 computed as for build B: `c0034698e931376837cfaf9144bc553e8e0c0da107ea123c0dad14d85c065381`. Only G01–G10 apply to it; the other passes belong to builds A and B. The owner confirmed on 2026-12-22 (Step 1.5.12) that G01–G10 were run on build C.
 
 Build A was accepted visually subject to two refinements. The multiple-choice distractor quality problem was corrected in build B and **manually revalidated** by the owner.
 
 The owner states that screenshot evidence was supplied for the multiple-choice problem, for observations OBS-01 and OBS-02, and, in the ChatGPT conversation, for G04, G06, G07 and G08. None is stored in this repository or was seen by Claude. No screenshot evidence is claimed for other checks.
 
-### G05 and G08
+### G01 to G03, G05 and G08
+
+| ID | Manually validates | Result |
+|---|---|---|
+| G01 | DEF-02 correction | Pass |
+| G02 | DEF-01 correction | Pass |
+| G03 | Search correction (OBS-02) | Pass |
 
 **G05:** distractor generation (simulated), manual editing and validation passed owner testing.
 
@@ -91,11 +97,11 @@ The duplicate import preserved card state (cards and due count rose again) witho
 | ID | Observation | Status |
 |---|---|---|
 | OBS-01 | A request about SQL returned biology cards | Known prototype limitation: generation always returns the same mock set |
-| OBS-02 | Searching "Solar" showed "No decks match" while the Solar system sample deck stayed visible: search covered personal decks only | **Corrected in build C**, automated test passes; no owner result was reported against this ID |
+| OBS-02 | Searching "Solar" showed "No decks match" while the Solar system sample deck stayed visible: search covered personal decks only | **Corrected in build C**, automated test passes; owner check G03 Pass |
 
 ### Defects
 
-Found by reading build B's code after F01–F15. Both were **reproduced on unchanged build B by failing automated tests** before any code change, then corrected in build C. The same tests now pass: both defects are reproduced, corrected and regression tested. No owner result was reported against these IDs.
+Found by reading build B's code after F01–F15. Both were **reproduced on unchanged build B by failing automated tests** before any code change, then corrected in build C. The same tests now pass: both defects are reproduced, corrected and regression tested. Owner manual checks: DEF-01 by G02 Pass, DEF-02 by G01 Pass.
 
 | ID | Reproduced on build B | Root cause | Correction |
 |---|---|---|---|
