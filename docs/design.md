@@ -4,7 +4,7 @@ Requirement IDs refer to [requirements.md](requirements.md); the platform rules 
 
 ## Approval status
 
-**UI/UX design milestone: complete.** The product owner gave final approval on 2026-12-22 (Step 1.5.11).
+**UI/UX design milestone: complete.** The product owner gave final approval on 2026-12-22 (Step 1.5.11). Behaviour approved since then is [below](#screens-and-behaviour-added-after-the-prototype); it has no mock-up and uses the approved components and tokens. The design applies to every deployment, as far as the platform allows (PLT-10).
 
 | Stage | Status |
 |---|---|
@@ -29,6 +29,16 @@ Approved 2026-12-22 for production. The prototype is not to be changed to apply 
 | 8 | No unnecessary trailing period on years, dates, numbers, names, terms and other non-sentence answers; sentences keep theirs. Applies to answers and distractors, so punctuation does not give the answer away | Not applied |
 | 9 | Imported deck labels distinguish inherited learning progress from new study activity | Not applied |
 | 10 | A card already answered, whose content changes while the session is paused, cannot be rated again in that session | Present |
+
+### Where later decisions differ from the prototype
+
+The prototype is not changed. Production follows the decision.
+
+| In the prototype | Approved decision |
+|---|---|
+| On the last card, rating it, Continue or the right arrow key completes the session | Completion needs an intentional action; reaching the final card never completes a session ([Q-32](requirements.md#synchronization-and-sessions)). An explicit Finish Session action does ([Q-39](#screens-and-behaviour-added-after-the-prototype)) |
+| The delete dialog says "This can't be undone" | Regular deletion is reversible; say that the deck can be [restored](#deleted-decks) (Q-44) |
+| Reloading loses an unfinished session | It resumes (STU-06) |
 
 ## The prototype
 
@@ -90,7 +100,7 @@ STU-05 in [requirements.md](requirements.md), approved 2026-12-21. Implications:
 |---|---|
 | Data model | A card gains an optional `distractors` list of three strings. It must be cleared or re-checked when front or back changes. The list is part of the stored deck and the export format (D-07, DCK-04). Deck documents grow, within the 256 KiB limit (F-07) |
 | Generation prompt | Ask for three distractors per card in the same call: same kind of answer and format as the correct one, similar length, each definitely wrong for this question, none equivalent to the answer or each other, no "all / none of the above". With pasted material, a distractor must not be supported by it |
-| Validation | Structural checks in code. Plausibility and "is it also correct" need a second model pass (uses more of the user's allowance, L-04), the user's review, or both. Neither guarantees correctness |
+| Validation | Structural checks in code; the user's review for plausibility and "is it also correct". A second model call is not mandatory (Q-16). Neither guarantees correctness |
 | Review step | Show the distractors with each card so the user can edit or reject them (AIQ-02). Simulated in the prototype |
 | Existing, manual and imported cards | No distractors, so excluded from multiple choice until supplied. The user can type them or generate them on request. Older exports must still import (DCK-04) |
 
@@ -108,7 +118,7 @@ Buttons (default, primary, quiet, danger, icon, disabled); segmented choice (rad
 | 768 to 1023 px | Left sidebar | Single-column Generate and charts; two-by-two tiles |
 | Below 768 px | Top bar and fixed bottom bar, padded for safe areas | Single column; 2×2 ratings; stacked card editor |
 
-Landing page: first-time user → Generate; returning user → My Decks; anonymous visitor → sample decks (*proposed*). An active session hides all navigation and has one Exit control.
+Landing page (approved): new signed-in user → Generate; returning user → My Decks; anonymous visitor → sample decks. During Step 1.6.3 every signed-in user lands on My Decks (Q-53). An active session hides all navigation and has one Exit control.
 
 Each screen has its own hash (`#generate`, `#decks`, `#deck-<id>`, `#study`, `#study-session`, `#progress`), as Artifacts allow plain hashes only. Dialogs are built into the page because `alert` and `confirm` are blocked there.
 
@@ -121,14 +131,33 @@ Each screen has its own hash (`#generate`, `#decks`, `#deck-<id>`, `#study`, `#s
 
 Keyboard in a session: Space or Enter reveals; 1–4 rate (in multiple choice, 1–4 choose and A, H, G, E rate); ← → move; Esc exits.
 
-## Deleted decks (required, not designed)
+## Screens and behaviour added after the prototype
 
-Approved 2026-12-23 (Q-44). Neither prototype has this screen, and its place and look are to be designed. Storage functions: [storage.md](storage.md#deletion-and-permanent-deletion-q-44).
+Approved 2026-12-23 ([decisions](requirements.md#approved-decisions-2026-12-23-design-and-behaviour)). The last column names [technical dependencies](requirements.md#technical-dependencies); they do not reopen the requirement.
+
+| ID | Approved behaviour | Dependency |
+|---|---|---|
+| Q-39 Finishing a session | **Finish Session** completes it; the final card, a rating, Continue and the arrow keys never do. If cards are unanswered, say how many and ask first. **End Session** is a separate action for stopping early. Both keep every assessment, and neither kind of session can resume. Exit still only pauses | None |
+| Q-50 Deleted decks | [Below](#deleted-decks) | TD-05 |
+| Q-51 Card conflicts | A notice in the affected deck. The card is left out of study, and the rest of the deck stays available. The comparison shows both versions, each with its question and answer as one unit, or "deleted"; affected multiple-choice options are shown. Select one, then confirm. "Decide later" is always possible. Device and time are shown only where recorded. No merge, no "keep both" | TD-01 |
+| Q-52 Unsaved work of unknown origin | A notice that does not block the app, with four choices: recover the eligible changes (all together), export, discard (asks first), decide later. Nothing is sent until the user chooses to recover. Exporting discards nothing. Data that cannot be read or is from another version can still be exported | TD-02 |
+| Q-53 Sections not built yet | All four sections stay in the navigation. In Step 1.6.3 Generate and Progress say that they are not available yet. Placeholders appear only in private development builds | None |
+| Q-54 Missed and incorrect cards | The summary of a completed session offers **Study missed again**, a new session of the missed cards ([rules](learning-model.md#sessions-skips-and-repeats)). **Flag incorrect card** takes a reason and leads to editing by hand; "Regenerate" appears from Step 1.6.4 | None |
+| Q-56 Progress dated in the future | A warning when progress is loaded or synchronized, with a list of what is affected. Unaffected cards can be studied. Nothing is deleted or rewritten silently | TD-03, TD-04 |
+| Rule 3 Equivalent options | Say which options count as the same and that the card is left out of multiple choice until corrected. Classic and Reverse stay available | TD-06 |
+
+Still to be designed: the upload control in Generate (GEN-04, Step 1.6.5), and whole-workspace transfer (PLT-11).
+
+Supported by the data layer, but with no screen: a workspace that is read-only because a newer version wrote to it, competing deck names or notes, and a session completed, ended or set aside on another device.
+
+## Deleted decks
+
+Approved 2026-12-23 (Q-44, Q-50). Neither prototype has this screen. Storage functions: [storage.md](storage.md#deletion-and-permanent-deletion-q-44).
 
 | Element | Requirement |
 |---|---|
 | Delete deck | One confirmation. Say that the deck can be restored from Deleted decks |
-| Deleted decks list | Reachable from My Decks when there are any. Name, deletion date, whether anything changed since. No countdown: nothing expires |
+| Deleted decks list | Reachable from My Decks when there are any. Name, card count, deletion date and, where supported, the number of changes not yet seen. No countdown: nothing expires |
 | Restore | One action, no confirmation. Cards, mastery, history and an unfinished session return |
 | Delete permanently | Separate from Restore, never the default button. Shown only if `status().canDeleteForever` |
 | Its confirmation | Names the deck and says that its cards **cannot be brought back** and that past sessions stay in Progress. An unticked option removes those too. The button says "Delete permanently" |
@@ -136,7 +165,7 @@ Approved 2026-12-23 (Q-44). Neither prototype has this screen, and its place and
 | Result | Deleted; deleted, cleanup continues (`complete: false`); not deleted, storage unreachable (`not_ready`, `not_saved`, `busy`); not certain, check again after refresh (`interrupted`) |
 | Permanently deleted deck | Not in the list. Its name stays in study history, with an action to remove that history, confirmed separately |
 | Wording | "Removed from your workspace". Do not promise removal from backups, and do not say a deck was deleted before the result arrives |
-| Storage nearly full | Point to Deleted decks: restoring frees nothing, deleting permanently does |
+| Storage nearly full | Point to Deleted decks: restoring frees nothing, deleting permanently does. While permanent deletion is locked, do not suggest it as a way to free space |
 
 ## Empty, loading and error states
 

@@ -133,7 +133,7 @@ Found by reading build B's code after F01–F15. Both were **reproduced on uncha
 | T-12 | Long pasted material, larger card counts, and a Free account's usage limit | GEN-02, GEN-03 |
 | T-13 | Real storage: document size limit with non-Latin text, write rate during study, loading and failure behaviour, the capacity estimates, inconsistent documents | [storage-analytics.md](storage-analytics.md) |
 | T-09 | Web search: source links, and whether declaring it affects public sharing or duplication | AIQ-04 |
-| T-06 | Browser storage in the Artifact | Only needed if the design uses it |
+| T-06 | Browser storage in the Artifact, across reload and force-close | Now needed: [recovery of unsaved work](storage.md#unsaved-work) uses it |
 
 How to run them: [test-instructions.md](test-instructions.md).
 
@@ -183,8 +183,8 @@ Automated, run by Claude on 2026-12-22 with Node 26.13.1 on Windows: `node --tes
 **Status: complete at the engine level.** Accepted by ChatGPT QA (reported by the product owner, 2026-12-22). After acceptance, only rule-status labels in source comments changed; the 45 engine tests were run again and passed.
 
 - **Decisions:** Q-28 (P1 to P12, U1, U2) and Q-29 to Q-31 approved and closed ([requirements.md](requirements.md#approved-decisions-2026-12-22-step-161)). No material conflict found with the approved historical analytics ([engine.md](engine.md#analytics-compatibility-p1)).
-- **Outstanding:** browser and Artifact execution; [PRG-08](requirements.md#future-requirements) future-dated progress recovery; session lifecycle questions Q-32 and Q-33; Study missed again (approved, deferred); keeping option order (study screen).
-- **Next milestone:** storage layer.
+- **Outstanding:** browser and Artifact execution; [PRG-08](requirements.md#future-requirements) future-dated progress recovery; Study missed again (approved, not built). Since then, Step 1.6.2 settled Q-32 and Q-33 and stores the option order.
+- **Next steps:** [roadmap.md](roadmap.md).
 
 ### DEF-03: a restored card could be rated again
 
@@ -197,7 +197,7 @@ Automated, run by Claude on 2026-12-22 with Node 26.13.1 on Windows: `node --tes
 | Evidence | With the check removed from a scratch copy, 3 of the 45 tests fail; with it, all pass |
 | Remaining | **Not validated in a production interface**, which does not exist. Every production card change must call `noteCardChange`; centralized handling and end-to-end tests are [required safeguards](engine.md#integration-expectations) |
 
-This covers the logic only. The engine has not been run in a browser or an Artifact (outstanding: PV-04, PV-06), and no screen, storage or analytics uses it yet. PRG-01 on-screen session progress is not implemented, and keeping option order is left to the study screen.
+This covers the logic only. The engine has not been run in a browser or an Artifact (outstanding: PV-04, PV-06), and no screen or analytics uses it yet. The storage layer does, tested in memory only. PRG-01 on-screen session progress is not implemented.
 
 ## Production storage layer (Step 1.6.2)
 
@@ -252,7 +252,7 @@ These results establish underlying platform behaviour, not the correctness of pr
 
 ## Required production validation
 
-None of this is established by the design milestone: the design prototype simulates AI, storage and files.
+None of this is established by the design milestone: the design prototype simulates AI, storage and files. **All items are open.** They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).
 
 | ID | To validate | Related |
 |---|---|---|
@@ -261,7 +261,7 @@ None of this is established by the design milestone: the design prototype simula
 | PV-03 | Actual storage capacity and persistence | PLT-06, T-13 |
 | PV-04 | Scheduling and analytics correctness in production code. Scheduling logic: [tested](#production-engine-step-161). Analytics and use in the app: outstanding | PRG-02 to PRG-07 |
 | PV-05 | Import, export and data recovery with real files and storage | DCK-04, T-07, T-11 |
-| PV-06 | Claude Artifact integration, including publication and duplication | PLT-02, PLT-07 |
+| PV-06 | Claude Artifact integration, including publication, signed-out access and duplication (a duplicate should start with an empty private area). A private Artifact cannot show signed-out access | PLT-02, PLT-07 |
 | PV-07 | Accessibility audit, and testing on physical mobile devices | UX-01, UX-02 |
 | PV-08 | Concurrency (two tabs or devices) and rate limits: see PV-14 | T-13 |
 | PV-09 | Production synchronization and resumption on the platform: made up of PV-10 to PV-16 | PLT-09, STU-06, Q-41 |
@@ -275,7 +275,7 @@ None of this is established by the design milestone: the design prototype simula
 
 ### Private maintenance test
 
-**Prepared, not run.** Required before compaction or permanent deletion is unlocked, and before public release (Q-49). It needs its own assignment and approval, because it publishes a private Artifact.
+**Prepared, not run.** Required before compaction or permanent deletion is unlocked, and before public release (Q-49). Run it [early in Step 1.6.3](roadmap.md#early-maintenance-validation), so that a failure is found while the design can still change. It needs its own assignment and approval, because it publishes a private Artifact.
 
 Setup: a new private Artifact with made-up data only, on a laptop and a physical iPhone. A small test page, still to be written, opens the workspace with `openPrivateTest` ([configuration](storage.md#activation-q-49)). Go on to the next stage only if the last one passed; at any lost fact, stop and keep the data.
 
@@ -284,13 +284,19 @@ Setup: a new private Artifact with made-up data only, on a laptop and a physical
 | 1. Baseline | None | Saving, paging, reloading and two-device study work in the test area (PV-10, PV-14, PV-15). Compaction and permanent deletion are refused |
 | 2. Compaction by hand | `compaction`, `eager` | Decks, history, schedules and the open session are the same before and after, on both devices |
 | 3. Interruption | and `slowDeletes` | After a force-close partway, nothing is lost; the next run finishes (PV-12) |
-| 4. Two devices | as 2 | Both compact while the other studies; nothing is lost or counted twice |
+| 4. Two devices | as 2 | Both compact while the other studies; nothing is lost or counted twice. Record start and end times: E18 stays partial unless two runs really overlapped |
 | 5. Permanent deletion | `purge` | Restore works. Permanent deletion removes the content, keeps history, survives a force-close, and an offline device's late card is hidden and then swept. An unseen change asks again |
 | 6. Automatic | `compaction`, `purge`, `automatic` | Stage 2 to 5 results hold over several days of ordinary study, with an accurate save status |
 
-The owner then accepts compaction and permanent deletion separately. A pass shows what happened in these trials, not a platform guarantee.
+A pass shows what happened in these trials, not a platform guarantee, and unlocks nothing by itself. After the final results in Step 1.6.7 the owner decides on compaction and permanent deletion separately ([activation](storage.md#activation-q-49)).
 
 Also still open: T-05 (second paid account, REL-01; Q-26 deferred until publication), T-06 and T-09.
+
+## ChatGPT feasibility
+
+**FT-1: Not Tested.** Specified on 2026-12-23, not built and not run. Checks, acceptance criteria and what is documented so far: [chatgpt-feasibility.md](chatgpt-feasibility.md). No ChatGPT capability has been observed by this project.
+
+The accepted Claude feasibility results are unchanged, including the partial result of [E18](sync-feasibility.md#results).
 
 ## Platform limitations
 
@@ -315,6 +321,10 @@ Also still open: T-05 (second paid account, REL-01; Q-26 deferred until publicat
 | R-09 | Old copies keep old defects, and data may be stranded | Users miss fixes | Export/import across versions; visible version number |
 | R-11 | Durability of a confirmed write rests on observation, not a documented guarantee | Loss of work believed saved | Export; re-test before each release |
 | R-10 | Duplication is an unfamiliar step | Visitors give up | Clear in-app instructions; test on phones |
+| R-12 | The help page (S3, read again 2026-12-23) lists Artifact storage for Pro, Max, Ultra, Team and Enterprise, on web and Claude Desktop. Our tests saw it work on a Free account and on phones | Free or iPhone users might lose saving | Test again before release; the recorded results stand |
+| R-13 | ChatGPT plugins, Sites and sign-in are new, and their documentation disagrees on eligible plans | The ChatGPT route may be unavailable or change | FT-1 first; no commitment to a host; Claude work does not depend on it |
+| R-14 | A ChatGPT deployment that saves data probably needs hosting | Recurring cost and responsibility for users' data | Not authorized; owner decisions Q-58 to Q-61 |
+| R-15 | No reliable time reference may exist for PRG-08 | The approved behaviour cannot be built as stated | Feasibility check first (TD-03); report to the owner |
 
 R-01 (no AI by link) and R-02 (no storage by link) were observed and are handled by the duplication workflow. R-03 (no download) does not apply in a duplicate (V19).
 

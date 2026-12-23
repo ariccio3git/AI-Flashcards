@@ -8,7 +8,7 @@ Three kinds of content, kept separate:
 
 **Feasibility flag:** ⚠ marks a requirement whose platform support is still untested and may not be achievable as written. See [validation.md](validation.md).
 
-"Copy" below means a user's own duplicate of the public Artifact (see [architecture.md](architecture.md)).
+"Copy" below means a user's own duplicate of the public Artifact (see [architecture.md](architecture.md)). PLT-02, PLT-06 and PLT-07 and the older decisions that mention a copy or the Artifact describe the **Claude deployment**. Learning, study, deck and interface requirements apply to every deployment (PLT-10).
 
 ## Product principle
 
@@ -27,6 +27,9 @@ Approved 2026-12-22. A smooth and reliable user experience is the priority. Back
 | PLT-07 | Signed-in users duplicate the Artifact and authorize native AI generation | The public page explains how to duplicate; in a copy, generation works after the user allows it. |
 | PLT-08 | Anonymous visitors can study sample decks | Signed out, the public link opens and sample decks can be studied; unavailable features are explained, not broken. |
 | PLT-09 ⚠ | Saved decks, cards, learning progress and history synchronize across the user's devices (approved 2026-12-22) | On two devices signed in to the same copy, a confirmed save on one is shown on the other; independent changes merge automatically; conflicting changes are preserved. |
+| PLT-10 | One shared codebase with separate Claude and ChatGPT deployments (approved 2026-12-23, [D-11](architecture.md#platform-independence-d-11)) | Learning rules, storage logic and shared screens hold no platform calls; each adapter passes the same contract tests; no change for one platform alters behaviour on the other. |
+| PLT-11 ⚠ | A user can transfer the whole workspace between platforms: decks, learning progress and history (approved 2026-12-23). No live synchronization between AI platforms in the first release | A workspace exported on one platform and loaded on the other shows the same decks, due dates, mastery and history; repeating the transfer counts nothing twice; a damaged file changes nothing. |
+| PLT-12 ⚠ | A ChatGPT deployment, on desktop and iPhone, in which users' AI use is not paid for by the owner (approved 2026-12-23, [Step 1.7](roadmap.md#17-chatgpt-deployment)) | Set after [FT-1](chatgpt-feasibility.md#ft-1-cards-from-chatgpt-to-the-application). |
 
 ## Generation
 
@@ -35,6 +38,7 @@ Approved 2026-12-22. A smooth and reliable user experience is the priority. Back
 | GEN-01 | Generate from a topic | A topic yields the requested number of cards, each with a non-empty front and back. |
 | GEN-02 | Generate from pasted study material | Accepts at least 20,000 characters; over-limit input shows the limit instead of failing silently. |
 | GEN-03 | Settings: card count, difficulty, subtopic focus, answer detail | Each setting is selectable and reaches the request; count range 5–30, exact count returned or the shortfall stated. |
+| GEN-04 ⚠ | Generate from an uploaded document: DOCX, text-based PDF or TXT, chosen on desktop or iPhone. The extracted text feeds the existing generation workflow. Extraction errors and unsupported files are explained clearly. The original document is never stored permanently. First release, subject to feasibility (approved 2026-12-23) | One file of each type yields reviewable cards on desktop and iPhone; a scanned, damaged, unsupported or oversized file gets a specific message and changes nothing; no stored document contains the file. File size and extraction limits are set by feasibility tests in [Step 1.6.5](roadmap.md#165-document-upload--importexport). |
 
 ## Study
 
@@ -248,7 +252,7 @@ Seven decisions, based on the [platform findings](sync-feasibility.md). Behaviou
 
 | Closes | Decision |
 |---|---|
-| Q-44 | **Explicit permanent deletion** replaces the 30-day policy until a reliable automatic expiry exists. Regular deletion is reversible without a time limit. The user can restore a deleted deck or delete it permanently, which needs a clear confirmation, and a renewed one if unseen changes are found. The deletion marker is stored and verified before content is removed. Stale devices cannot bring the deck back, and late content is swept. History stays unless the user explicitly asks for its removal. No clock decides. [Interface](design.md#deleted-decks-required-not-designed) |
+| Q-44 | **Explicit permanent deletion** replaces the 30-day policy until a reliable automatic expiry exists. Regular deletion is reversible without a time limit. The user can restore a deleted deck or delete it permanently, which needs a clear confirmation, and a renewed one if unseen changes are found. The deletion marker is stored and verified before content is removed. Stale devices cannot bring the deck back, and late content is swept. History stays unless the user explicitly asks for its removal. No clock decides. [Interface](design.md#deleted-decks) |
 | Q-48 | **Lossless history:** the exact compact format stays. No cut-off after which history is final, and no exception for late answers. The 200 detailed sessions and 400 study dates limit what is shown, not what is stored. Storage is limited and grows with use ([figures](storage.md#measured-cost)) |
 | Q-49 | **Conditional activation:** automatic compaction stays off until [platform validation](validation.md#private-maintenance-test) is accepted, which is required before public release. The same applies to permanent deletion. A private test configuration is prepared; nothing is published |
 
@@ -265,13 +269,73 @@ The product owner accepted the implementation with its disclosed limitations. **
 
 Compaction and permanent deletion stay locked. Before release: [PV-10 to PV-16](validation.md#required-production-validation).
 
+## Approved decisions (2026-12-23, Step 1.6.3 preparation)
+
+| Area | Decision |
+|---|---|
+| Roadmap | Steps 1.6.3 to 1.6.8, in the order and with the scope in [roadmap.md](roadmap.md) |
+| Step 1.6.3 | [Scope and exclusions](roadmap.md#163-core-application--artifact-integration) |
+| Document upload | GEN-04, a first-release requirement in Step 1.6.5. Replaces its earlier exclusion. Scanned PDFs, handwriting and image extraction are outside the first release |
+| Maintenance validation | High-risk storage and maintenance checks run [as early as practical](roadmap.md#early-maintenance-validation), with synthetic data. Activation on real data still needs final production validation **and** the owner's explicit approval (adds to Q-49) |
+| PRG-08 | Built in Step 1.6.3, because it affects learning and storage integrity. Its presentation in the dashboard may follow in Step 1.6.6 |
+| Left open at that time | Q-39, Q-50 to Q-56 and three smaller rules. All decided later the same day: [below](#approved-decisions-2026-12-23-design-and-behaviour) |
+
+## Approved decisions (2026-12-23, platform independence)
+
+The product owner approved Option B of the platform review: one platform-independent codebase with separate Claude and ChatGPT deployments (PLT-10 to PLT-12). Structure: [architecture.md](architecture.md#platform-independence-d-11).
+
+| Area | Decision |
+|---|---|
+| Codebase | Keep the learning engine and storage architecture. Add a lightweight platform interface that isolates sign-in, AI, storage, synchronization, files and deployment. Share interface and business logic wherever technically feasible. No unnecessary abstraction, no substantial refactoring of working parts |
+| Data between platforms | Whole-workspace transfer. No live synchronization between AI platforms in the first release |
+| Desktop application | Outside the current scope |
+| Order | Early ChatGPT feasibility test; platform foundation and adapter contract tests; Claude deployment; ChatGPT deployment ([roadmap](roadmap.md#sequence)) |
+| Cost | No owner-funded AI for public users. Infrastructure and operating costs are kept to a minimum. No recurring hosting expense is authorized |
+| Commitments | None to ChatGPT Sites or any other host. No responsibility for public users' stored data without explicit approval |
+| Kept | Anonymous sample study, desktop and iPhone, isolation of each user's data, and the possibility of future monetization |
+| Storage safeguards | All approved learning, storage, synchronization, conflict, recovery and maintenance rules stay in force. Guarantees are [validated separately on each platform](storage.md#other-platforms), and activating maintenance on one platform does not authorize it on another |
+
+## Approved decisions (2026-12-23, design and behaviour)
+
+Approved product requirements. What the code does not support yet is listed [separately](#technical-dependencies) and does not reopen them. Screens: [design.md](design.md#screens-and-behaviour-added-after-the-prototype).
+
+| ID | Decision |
+|---|---|
+| Q-39 | **Finishing a session:** the final card does not complete it. An explicit **Finish Session** action does, with a confirmation when unanswered cards remain. A separate **End Session** action stops early. Assessments are kept. Completed and ended sessions cannot resume |
+| Q-50 | **Deleted decks:** reached from My Decks. Show name, card count, deletion date and, where supported, the number of unseen changes. Restore needs no confirmation. Permanent deletion is hidden while locked and needs confirmation once authorized |
+| Q-51 | **Card conflicts:** announced within the affected deck; the card is excluded from study. The versions are kept and compared, and the user selects one and confirms. Question and answer are one unit. Edit against deletion is supported, affected multiple-choice options are shown, and the choice can wait. Device and time are shown where available. No merge and no "keep both" |
+| Q-52 | **Unsaved work of unknown origin:** a notification that does not block. Never synchronized automatically. The user can recover eligible changes by explicit authorization, export without discarding, discard with confirmation, or decide later. Unreadable or incompatible data is kept for export. Recovery applies to the eligible batch |
+| Q-53 | **Navigation during development:** Generate, My Decks, Study and Progress all stay. In Step 1.6.3 My Decks and Study work; Generate and Progress are temporary placeholders, in private development builds only. The approved final navigation returns for release |
+| Q-54 | **Study missed again** and **Flag incorrect card** are both in Step 1.6.3. The first starts a separate session of the missed cards. Flagged cards are corrected by hand; AI regeneration follows in Step 1.6.4. Assessment, mastery, scheduling and editing rules are unchanged |
+| Q-55 | **Sample decks:** Solar system, World capitals and Everyday Spanish, with verified, original educational content in place of the mock content. 15 cards per deck, curated wrong options, every applicable study mode, anonymous access. The owner accepts the content before public release. Private test documents are never included |
+| Q-56 | **Progress dated in the future** (PRG-08), in Step 1.6.3. Five minutes of tolerance where a reliable time reference exists. Larger differences are detected when progress is loaded or synchronized; the user is warned and can review what is affected. Original records are kept, and never silently deleted or rewritten. Affected assessments are left out of learning calculations until safely resolved; unaffected cards stay available. The time reference and the recovery are proven feasible before implementation |
+| Rule 1 | **Landing page:** anonymous visitors: sample decks. New signed-in users: Generate. Returning users: as already approved (My Decks). During Step 1.6.3, signed-in users land on My Decks |
+| Rule 2 | **Study history:** a session enters it after its first assessment. A session without assessments can still be saved and resumed, but is not in history |
+| Rule 3 | **Equivalent answer options:** Step 1.6.3 detects duplicates that differ only by immaterial capitalization, unnecessary whitespace or non-meaningful punctuation. Meaningful differences in technical content are kept. An affected card is left out of multiple choice until corrected, and stays available in Classic and Reverse if otherwise valid. Options are never silently removed or replaced. Step 1.6.4 adds AI-assisted checks of meaning |
+
+### Technical dependencies
+
+Found by reading the code; none is built. They are work for the step named, not open product questions.
+
+| ID | For | Dependency | Step |
+|---|---|---|---|
+| TD-01 | Q-51 | Stored card edits record neither time nor device, so there is nothing to show yet. It needs an added field, for display only: clocks never decide a conflict | 1.6.3 |
+| TD-02 | Q-52 | Local copies that cannot be read are skipped: neither counted nor exportable. `exportUnsaved()` also mixes this session's unsaved work with work of unknown origin, and `discardHeld()` removes all held work | 1.6.3 |
+| TD-03 | Q-56 | **No reliable time reference is known.** The platform documents no server clock, and assessments store a date without a time, so five minutes cannot be measured. A traveller's date can rightly be one day ahead. Needs a feasibility check first | 1.6.3 |
+| TD-04 | Q-56 | A card's schedule is saved with each assessment and later ones build on it. Leaving one out means recalculating from the original records, including after compaction and with the [backward-clock rule](learning-model.md#dates-and-time-zones-a) (P4) | 1.6.3 |
+| TD-05 | Q-50 | `list()` gives the number of unseen changes, but not the card count; that needs reading each deck | 1.6.3 |
+| TD-06 | Rule 3 | The check is not built. Which capitals and punctuation carry meaning ("mW" and "MW", "C" and "C++") needs a tested rule; when in doubt, the options count as different | 1.6.3 |
+| TD-07 | PLT-11 | `importUnsaved()` rightly refuses another workspace's data. Transfer needs its own function and file format | 1.6.5 [P] |
+| TD-08 | PLT-10 | The lock that keeps maintenance off (`ACCEPTED`) is one setting for all platforms. It must become separate per platform before it is opened on any | Before activation |
+| TD-09 | PLT-10 | Detecting return to the app and telling users apart are general browser code inside the Claude adapter; `private-test.js` opens only that adapter | 1.6.3 |
+
 ## Future requirements
 
-Approved, not built.
+Approved, not built. Step 1.6.3 ([roadmap](roadmap.md#163-core-application--artifact-integration)).
 
 | ID | Requirement | Related |
 |---|---|---|
-| PRG-08 | Detect progress dated in the future because of a wrong device date, warn the user, and offer a safe way to recover. Scheduling behaviour is unchanged. Detection thresholds and the recovery action are still to be designed; travel across time zones can legitimately put a date one day ahead | P4, PRG-04 |
+| PRG-08 | Detect progress dated in the future because of a wrong device date, warn the user, and offer a safe way to recover. Behaviour: Q-56 [above](#approved-decisions-2026-12-23-design-and-behaviour). Open feasibility: TD-03, TD-04. The scheduling rules are unchanged, but affected assessments do not enter them until resolved | P4, PRG-04 |
 
 ## Release limitations
 
@@ -281,16 +345,23 @@ Approved, not built.
 
 ## Out of scope
 
-Document uploads, webpage URL ingestion, collaborative workspaces. Deferred (2026-12-21): deck duplication, Classic card-sequence shuffling.
+Webpage URL ingestion, collaborative workspaces, a separate desktop application, live synchronization between AI platforms (2026-12-23). From uploaded documents (GEN-04): scanned PDFs, handwriting and image extraction. Deferred (2026-12-21): deck duplication, Classic card-sequence shuffling.
 
 ## Open questions
 
 | ID | Question | Status |
 |---|---|---|
 | Q-26 | REL-01: publish with paid-account duplication untested? | Deferred until publication; not needed for development |
-| Q-39 | Presentation of completion on the study screen: the label and place of the action | Functional rules for skipping and explicit completion approved; presentation open |
 | Q-41 | Platform behaviour the storage design relies on | U1 to U6 [examined](sync-feasibility.md#results); remaining [assumptions](storage.md#unverified-platform-dependencies) move to production validation |
+| Q-57 | **ChatGPT route:** a plugin inside ChatGPT, a separate web app, or both. Includes how anonymous visitors study samples there | After FT-1 |
+| Q-58 | **Hosting:** where the ChatGPT deployment and its data live, at what cost, and who pays | Open. No recurring expense is authorized |
+| Q-59 | **Sign-in and isolation:** how users are identified, and how each user's data is kept apart | Open; FT-3 |
+| Q-60 | **Privacy:** who is responsible for public users' stored data, and which policies are needed | Open. The owner takes on no such responsibility without explicit approval |
+| Q-61 | **Retention:** how long data is kept, backups, deleting an account, and what happens if hosting ends | Open. No retention period is approved; decks are never removed by time (D-10) |
+| Q-62 | **Monetization:** what could be charged for, and which platform rules limit it | Open; nothing planned. [G-04](chatgpt-feasibility.md#what-is-known) restricts sales inside plugins |
+| Q-63 | **Eligibility:** which plans, countries, ages and devices can use each route, and whether OpenAI accepts a free, open-source, hosted app | Open; FT-1, FT-5 |
+| Q-64 | **Whole-workspace transfer:** what happens when the target already has data, and in which step it is built | Open. Proposed: Step 1.6.5, into an empty workspace first |
 
-Closed on 2026-12-21: Q-01 and Q-02 (duplication workflow approved), Q-03 (MIT license), Q-04 (GitHub `noreply` address), Q-05 (Free account tested; paid account moved to Q-08), Q-07 (no longer needed), Q-06 and Q-08 to Q-16 (Step 1.5.7), Q-17 to Q-25 and Q-27 (Step 1.5.9). Closed on 2026-12-22: Q-28 to Q-31 (Step 1.6.1), Q-32 to Q-38 and Q-40 (Step 1.6.2), Q-42, Q-43, Q-45 and Q-46 (Step 1.6.2 QA). Closed on 2026-12-23: Q-44, Q-47, Q-48 and Q-49.
+Closed on 2026-12-21: Q-01 and Q-02 (duplication workflow approved), Q-03 (MIT license), Q-04 (GitHub `noreply` address), Q-05 (Free account tested; paid account moved to Q-08), Q-07 (no longer needed), Q-06 and Q-08 to Q-16 (Step 1.5.7), Q-17 to Q-25 and Q-27 (Step 1.5.9). Closed on 2026-12-22: Q-28 to Q-31 (Step 1.6.1), Q-32 to Q-38 and Q-40 (Step 1.6.2), Q-42, Q-43, Q-45 and Q-46 (Step 1.6.2 QA). Closed on 2026-12-23: Q-44, Q-47, Q-48 and Q-49 (Step 1.6.2), Q-39 and Q-50 to Q-56 ([design and behaviour](#approved-decisions-2026-12-23-design-and-behaviour)).
 
-Proposed detail that no question covered is marked **[P]** in [learning-model.md](learning-model.md) and [storage-analytics.md](storage-analytics.md), for example card field length limits.
+Other proposed detail is marked **[P]** in [learning-model.md](learning-model.md), or not marked **[A]** in [storage-analytics.md](storage-analytics.md).

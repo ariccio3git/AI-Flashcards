@@ -26,7 +26,7 @@ No function modifies its arguments. Card state is `null` for a new card, otherwi
 
 **Approved in Step 1.6.1:** P1 to P12, U1, U2, Q-29 and Q-30, listed in [requirements.md](requirements.md#approved-decisions-2026-12-22-step-161).
 
-Still [P] in [learning-model.md](learning-model.md) and not the engine's job: what counts as an attempt, abandonment, resumption within a launch, and rebuilding the options of an unanswered card that changed.
+Not the engine's job, approved since and built in the [storage layer](storage.md#sessions-stu-06): what counts as an attempt, ending early, resumption, and the options of an unanswered card that changed.
 
 ## Analytics compatibility (P1)
 
@@ -36,7 +36,7 @@ The approved figures do not need past per-card states. Sessions, cards reviewed,
 
 - Multiple-choice eligibility beyond "an answer and three non-empty distractors": the equivalence checks of STU-05 belong to the distractor work.
 - Card field validation and length limits, trimming input, deck operations (stored decks: [storage.md](storage.md)).
-- "Study missed again" (Q-31) and future-dated progress recovery (PRG-08).
+- "Study missed again" (Q-31) and future-dated progress recovery (PRG-08): both in [Step 1.6.3](roadmap.md#163-core-application--artifact-integration). PRG-08 decides which assessments reach the engine ([rules](learning-model.md#dates-and-time-zones-a)).
 - Session history, retention, sample-deck exclusion and storage (now in [storage.md](storage.md)); date-range analytics, export and import.
 
 ## Integration expectations

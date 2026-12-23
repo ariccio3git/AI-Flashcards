@@ -142,7 +142,7 @@ Compaction and permanent deletion remove documents. **Both are built for testing
 
 | Lock | Effect |
 |---|---|
-| `ACCEPTED` in [maintenance.js](../src/storage/maintenance.js) | `false` for both. While it is, they refuse to run on any storage not marked `disposable`, whatever the settings. Changing it needs the owner's acceptance of the [private maintenance test](validation.md#private-maintenance-test) |
+| `ACCEPTED` in [maintenance.js](../src/storage/maintenance.js) | `false` for both. While it is, they refuse to run on any storage not marked `disposable`, whatever the settings. Changing it needs the [private maintenance test](validation.md#private-maintenance-test), final production validation ([Step 1.6.7](roadmap.md#167-production-validation)) and the owner's explicit approval, **for each platform separately** ([below](#other-platforms)) |
 | `maintenance: { compaction, purge }` | Off by default, one switch each. `purge` covers `deleteForever`, `removeHistory` and `sweep` |
 | `maintenance: { automatic }` | Off by default. Without it, compaction and sweeping run only when called. A deck is never permanently deleted automatically |
 
@@ -249,6 +249,16 @@ Calculated from these:
 
 The Artifact adapter reads pages of 200 in order of `k`, each asking for what follows the last key, because the platform has no cursor. It accepts only `fromCache: false` and leaves out the page's own unconfirmed writes. `createArtifactAdapter` resolves to `null` where there is no personal storage: use the memory adapter and warn that nothing is saved.
 
+### Other platforms
+
+Approved 2026-12-23 ([D-11](architecture.md#platform-independence-d-11)). All rules in this document hold on every platform; the evidence does not carry over.
+
+- Every adapter passes the same contract tests (to be written in [Step 1.6.3](roadmap.md#platform-foundation-first)).
+- Saving, reading, synchronization, conflicts, recovery, capacity and maintenance are validated on each platform itself. Results from Claude, including E01 to E18, say nothing about another one.
+- **Maintenance is approved per platform.** Today `ACCEPTED` is a single setting for all of them, so it must be made separate before it is opened on any (TD-08).
+- Capacity limits are passed to the workspace and can differ. The defaults are those of Artifact storage.
+- Platforms do not synchronize with each other. Moving a workspace is a deliberate [transfer](requirements.md#audience-and-platform) (PLT-11), not built (TD-07).
+
 ## Integration contract for the interface
 
 `createWorkspace({ adapter, today, appVersion, reservedDeckIds, recovery, maintenance })`, with `recovery` from `createRecovery({ storage: localStorage, scope: adapter.scope })` where the browser allows it.
@@ -260,7 +270,7 @@ The Artifact adapter reads pages of 200 in order of `k`, each asking for what fo
 | Retry and export | `retry()`, `exportUnsaved()`, `importUnsaved(file)` |
 | Work of unknown origin | `keepHeld()`, `discardHeld()` after the user chooses |
 | Conflicts | Card `conflict` → `resolveCard`; `deletion_conflict` → `keepDeck` or `deleteDeck` |
-| [Deleted decks](design.md#deleted-decks-required-not-designed) | `list()` (`status`, `name`, `deleted`, `unseen`), `keepDeck`, `deleteForever`, `removeHistory` |
+| [Deleted decks](design.md#deleted-decks) | `list()` (`status`, `name`, `deleted`, `unseen`), `keepDeck`, `deleteForever`, `removeHistory` |
 | Study | `startSession`, `activeSession`, `session`, `moveTo`, `recordAssessment`, `rateAnswer`, `completeSession`, `endSession` |
 | Session changed elsewhere | A rejected call with "The session is completed/ended/set_aside": show `activeSession` |
 | Storage nearly full | Codes `storage_restricted`, `storage_reserved` |
@@ -294,7 +304,9 @@ The first design's assumptions U1 to U6 were examined ([results](sync-feasibilit
 
 - A card whose only stored text is damaged disappears from the deck view; it is listed in `problems`.
 - Every load reads everything.
-- Multiple-choice equivalence checks (STU-05), import and export of decks are not built.
+- The multiple-choice checks for duplicate or equivalent options (STU-05) are not built: `startSession` only leaves out cards without three non-blank distractors. They are needed in [Step 1.6.3](roadmap.md#163-core-application--artifact-integration) (Rule 3).
+- Gaps against approved interface decisions (time and device of an edit, unreadable local copies, card counts, future-dated progress): [technical dependencies](requirements.md#technical-dependencies).
+- Import and export of decks are not built.
 - Conflict choices replaced by a resolution are pruned and cannot be offered again.
 
 ## Integrity defects F1 to F9

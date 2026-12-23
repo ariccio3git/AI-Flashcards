@@ -6,7 +6,7 @@ A flashcard app for any subject: generate cards from a topic or your own study m
 
 ## How it will work
 
-The app runs as a Claude Artifact.
+One application, with two planned deployments: a Claude Artifact first, then a ChatGPT version. The ChatGPT version depends on feasibility tests that have not been run. In the Claude version:
 
 | You want to | You need |
 |---|---|
@@ -22,17 +22,21 @@ Good to know:
 
 ## Planned features
 
-- Generate flashcards with chosen count, difficulty, focus and detail
+- Generate flashcards from a topic, pasted text or an uploaded document (Word, text-based PDF or plain text), with chosen count, difficulty, focus and detail
 - Classic, reverse and multiple-choice study, with confidence ratings
 - Deck editing, restoring deleted decks, import and export
 - Progress tracking and spaced repetition
 - Sync across your devices, and resume an unfinished study session (built in the data layer; not yet validated on the platform)
 - Responsive, accessible interface
+- Moving a whole workspace between the Claude and ChatGPT versions
+
+Order and scope of the work: [roadmap](docs/roadmap.md).
 
 ## Development
 
 Run the tests with `npm test` (Node 22 or later and Microsoft Edge; no packages to install).
 
+- [Roadmap](docs/roadmap.md)
 - [Requirements](docs/requirements.md)
 - [Architecture](docs/architecture.md)
 - [Design specification](docs/design.md)
@@ -42,6 +46,7 @@ Run the tests with `npm test` (Node 22 or later and Microsoft Edge; no packages 
 - [Storage layer](docs/storage.md)
 - [Feasibility and validation](docs/validation.md)
 - [Sync feasibility findings](docs/sync-feasibility.md)
+- [ChatGPT feasibility](docs/chatgpt-feasibility.md)
 - [Project playbook](docs/project-playbook.md)
 
 Repository: <https://github.com/ariccio3git/AI-Flashcards>

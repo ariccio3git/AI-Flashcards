@@ -1,12 +1,15 @@
 # AI Flashcards
 
-AI-powered flashcard app, intended for deployment as a Claude Artifact with a public GitHub repository (private for now). MIT license.
+AI-powered flashcard app: one platform-independent codebase with separate Claude Artifact and ChatGPT deployments ([D-11](docs/architecture.md#platform-independence-d-11)), with a public GitHub repository (private for now). MIT license.
 
-**Status:** UI/UX design milestone complete (2026-12-22). Production step 1.6.1, the scheduling and mastery engine (`src/core/`), is complete at the engine level. Step 1.6.2, storage, synchronization and session persistence (`src/core/`, `src/storage/`), is corrected to the [seven approved decisions](docs/requirements.md#approved-decisions-2026-12-23-step-162-architecture-review) and [accepted as an implementation checkpoint](docs/requirements.md#step-162-checkpoint-acceptance-2026-12-23) (2026-12-23): tested only in memory, **not production-validated** ([assumptions](docs/storage.md#unverified-platform-dependencies)). Stored documents are written once and never changed (D-06). Compaction and permanent deletion are locked until their [platform test](docs/validation.md#private-maintenance-test) is accepted; do not unlock them ([activation](docs/storage.md#activation-q-49)). Each step needs its own assignment. Every production card change must go through the workspace ([docs/storage.md](docs/storage.md#card-changes)). `prototype/` (feasibility) and `design-prototype/` (mock UI) are throwaway: do not reuse or refine them. Plain HTML, CSS and JavaScript (D-03). Items marked [P] are still proposals. Production validation is outstanding ([docs/validation.md](docs/validation.md#required-production-validation)). Tests: `npm test` (needs Microsoft Edge).
+**Status:** the scheduling engine (1.6.1) and the storage layer (1.6.2) are built. 1.6.2 is an accepted implementation checkpoint: tested only in memory, **not production-validated** ([assumptions](docs/storage.md#unverified-platform-dependencies)). There is no production interface. Next is FT-1, the ChatGPT feasibility test ([specification](docs/chatgpt-feasibility.md); not built or run), then 1.6.3; order, scope and open decisions: [docs/roadmap.md](docs/roadmap.md). Each step needs its own assignment.
+
+Stored documents are written once and never changed (D-06). Compaction and permanent deletion are locked; do not unlock them ([activation](docs/storage.md#activation-q-49)); each platform needs its own validation and approval. Platform calls belong only in platform adapters. Every production card change must go through the workspace ([docs/storage.md](docs/storage.md#card-changes)). `prototype/` (feasibility) and `design-prototype/` (mock UI) are throwaway: do not reuse or refine them. Plain HTML, CSS and JavaScript (D-03). Items marked [P] are still proposals. Tests: `npm test` (needs Microsoft Edge).
 
 Read what the task needs:
 
 - [docs/project-playbook.md](docs/project-playbook.md): roles, approvals, workflow, backup
+- [docs/roadmap.md](docs/roadmap.md): steps, scope, exclusions, validation per step
 - [docs/requirements.md](docs/requirements.md): requirement IDs, open questions
 - [docs/architecture.md](docs/architecture.md): approved architecture and implementation decisions
 - [docs/design.md](docs/design.md): design tokens, pages, metric definitions, design approval status
@@ -15,6 +18,7 @@ Read what the task needs:
 - [docs/storage-analytics.md](docs/storage-analytics.md): data model, limits, export (approved and proposed)
 - [docs/storage.md](docs/storage.md): storage and sync as built: layout, merging, sessions, saving, maintenance, adapter and UI contracts
 - [docs/sync-feasibility.md](docs/sync-feasibility.md): platform findings behind the storage design (closed; `feasibility/` stays as it is)
+- [docs/chatgpt-feasibility.md](docs/chatgpt-feasibility.md): ChatGPT platform findings (documented, not observed) and the FT-1 test
 - [docs/validation.md](docs/validation.md): platform findings, risks, test results
 - [docs/test-instructions.md](docs/test-instructions.md): how to test the prototype as each persona
 

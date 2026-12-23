@@ -1,8 +1,8 @@
 # Learning model specification
 
-For PRG-01 to PRG-05, STU-04 and STU-05. Implemented by the [production engine](engine.md) (Step 1.6.1).
+For PRG-01 to PRG-05, STU-04 and STU-05. Implemented by the [production engine](engine.md) (Step 1.6.1). The rules are the same on every platform (PLT-10).
 
-**Status:** **[A]** = approved by the product owner (2026-12-21, or 2026-12-22 in Step 1.6.1). **[P]** = proposed, needs approval. Q numbers refer to the decisions in [requirements.md](requirements.md).
+**Status:** **[A]** = approved by the product owner (2026-12-21, 2026-12-22 in Step 1.6.1, or as dated). **[P]** = proposed, needs approval. Q numbers refer to the decisions in [requirements.md](requirements.md).
 
 ## Terms
 
@@ -51,7 +51,12 @@ Apply the first rule that matches. **[A]** (Q-17, Q-18)
 - If today is earlier than a card's `last` (travel or a clock change), treat today as `last`. Time never runs backwards for a card.
 - A session belongs to the date it started, for history and analytics. Card state uses each assessment's own date.
 
-A wrongly set device date can leave a card dated in the future and stuck until the real date passes it. Recovery is a [future requirement](requirements.md#future-requirements); the rules above are unchanged.
+**[A]** **Progress dated in the future** (PRG-08, Q-56, 2026-12-23; not built). A wrongly set device date can leave a card dated in the future and stuck until the real date passes it. The rules above are unchanged; this decides which assessments enter them:
+
+- Up to five minutes ahead is tolerated, where a reliable time reference exists. Larger differences are detected when progress is loaded or synchronized.
+- An affected assessment is kept exactly as recorded, but left out of learning calculations until the user has resolved it safely. Other cards are unaffected.
+- Nothing is silently deleted or rewritten.
+- Not yet known to be feasible: a [time reference and the recalculation](requirements.md#technical-dependencies) (TD-03, TD-04). They are checked before implementation. A date one day ahead can be right after travel.
 
 ## Mastery
 
@@ -94,8 +99,8 @@ A wrongly set device date can leave a card dated in the future and stuck until t
 - **[A]** **Skipped:** no assessment, no state change, not in any count. Revealing a card without rating it is a skip.
 - **[A]** **Saving:** every assessment is saved as it happens.
 - **[A]** **Pausing and ending** (2026-12-22): exit, reload and closing only pause. A session ends only by an intentional action: completing it, ending it, or confirming a new one. Each deck has at most one unfinished session.
-- **[A]** **Completion** needs an intentional action; reaching the final card does not complete a session. Details are open (Q-39).
-- **[P]** Ending or pausing loses nothing already assessed. A session appears in history once it has one assessment.
+- **[A]** **Completion** needs an explicit Finish Session action; reaching the final card does not complete a session. If unanswered cards remain, the user confirms first; they count as skipped. **End Session** is separate and stops early. Neither kind can resume (Q-39).
+- **[A]** Ending or pausing loses nothing already assessed. A session enters study history after its first assessment. Without one it can still be saved and resumed, but is not in history (2026-12-23).
 - **[A]** **Once only:** (session id, card id) identifies an assessment. On one device the first stands and a repeat is ignored. If two devices assessed the card apart, [one of them counts](#across-devices). The one exception is adding the optional rating to a correct multiple-choice answer.
 - **[A]** **First assessment is final** in every mode, so Previous cannot turn a failure into a success (Q-21).
 - **[A]** **"Study missed again"** (Q-31, not yet built) is a new session with a new id, in the same mode, of the cards not successfully recalled in the immediately preceding completed session:

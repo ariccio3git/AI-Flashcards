@@ -35,9 +35,9 @@ Assumption to test: a duplicate starts with an empty private area. Observed plat
 | `cards[].distractors` | Optional, exactly 3 strings **[A]** |
 | `cards[].confidence`, `excerpt`, `flag`, `report` | Optional (AIQ-01, 03, 05, 06) |
 
-Proposed field limits, in characters: name 80; front 300; back 500; each distractor 500; excerpt and report reason 300.
+**[A]** Field limits (Q-37), in characters: name 80; front 300; back 500; each distractor 500; excerpt and report reason 300; ids 64.
 
-A card is eligible for multiple choice when it has three non-empty distractors, distinct from each other and from the back after ignoring case, spacing and trailing sentence punctuation. Accents and symbols are kept, so "año" differs from "ano" and "C++" from "C"; composed and decomposed Unicode forms count as the same text. Tested only on a few examples; other scripts need wider testing (Q-06 allows any language).
+**[A]** A card is eligible for multiple choice when it has three valid distractors, distinct from each other and from the back (STU-05). **[A]** (2026-12-23) Options count as the same when they differ only by immaterial capitalization, unnecessary whitespace or non-meaningful punctuation; meaningful differences in technical content are kept. The card is then left out of multiple choice until corrected, stays available in Classic and Reverse, and no option is silently removed or replaced. AI-assisted checks of meaning follow in Step 1.6.4. **[P]** Detail: accents and symbols are kept, so "año" differs from "ano" and "C++" from "C"; composed and decomposed Unicode forms count as the same text. Capital letters can carry meaning in units and symbols, so the exact rule needs its own tests ([TD-06](requirements.md#technical-dependencies)). Tested only on a few examples; other scripts need wider testing (Q-06 allows any language).
 
 ### Progress document
 

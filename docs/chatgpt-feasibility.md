@@ -1,0 +1,173 @@
+# ChatGPT feasibility
+
+What is known about running AI Flashcards with ChatGPT, what is not, and the first test, FT-1. The architecture is approved ([D-11](architecture.md#platform-independence-d-11)); the ChatGPT route, hosting and accounts are not decided.
+
+**Status: FT-1 is specified, not built and not run.** Building it, running it and any external setup need their own assignment and approval.
+
+## What is known
+
+Read in OpenAI's documentation on 2026-12-23. **Nothing here has been observed by us.** These products are new, and their pages sometimes disagree.
+
+| ID | Documented | Source |
+|---|---|---|
+| G-01 | A ChatGPT plugin can offer tools from a server (MCP) and show an interactive page in the conversation. ChatGPT itself writes the content it passes to a tool, so the server needs no AI key | [Plugin interface](https://developers.openai.com/plugins/build/chatgpt-ui) |
+| G-02 | Someone can add their own server privately, without directory review. It needs an HTTPS address or an OpenAI tunnel. The pages read do not say which plans allow it | [Connect to ChatGPT](https://developers.openai.com/plugins/deploy/connect-chatgpt) |
+| G-03 | Plugins are available on web, desktop and mobile; some interactive views may be limited to some devices | [Plugins](https://learn.chatgpt.com/docs/plugins) |
+| G-04 | A public plugin needs review, a verified identity, a stable public server and a privacy policy. Selling digital goods or subscriptions inside it is not allowed | [Review](https://developers.openai.com/plugins/deploy/app-review), [guidelines](https://developers.openai.com/plugins/plugin-guidelines) |
+| G-05 | A plugin's page is not a place for lasting data; that belongs on a server | [Plugin interface](https://developers.openai.com/plugins/build/chatgpt-ui) |
+| G-06 | "Sign in with ChatGPT" can let an app use the user's plan. Hosted and paid apps must apply for access. The open-source route is for software running on the user's own machine, and no iPhone route is described. Pages disagree on eligible plans | [Overview](https://developers.openai.com/cookbook/articles/sign-in-with-chatgpt), [open source](https://developers.openai.com/siwc/token-sharing-open-source), [plans](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites) |
+| G-07 | ChatGPT Sites (beta) hosts web apps with a database, sign-in by email identity and public access. No way for visitors of a public site to pay for AI with their own plan is described. Hosting is free until 2027-01-31, then uses the owner's plan credits. The site's owner is responsible for visitors' data | [Sites](https://learn.chatgpt.com/docs/sites), [cost](https://learn.chatgpt.com/docs/sites/usage-and-cost), [terms](https://openai.com/policies/chatgpt-sites-terms/) |
+
+**Assumed, not documented:** a privately added plugin works in the iPhone app with its interactive page; ChatGPT reliably fills a structured request for 5 to 30 cards with three wrong options each; the page works the same on both devices.
+
+A Claude Artifact cannot offer ChatGPT sign-in or generation (F-12, L-06), so ChatGPT needs its own deployment.
+
+## FT-1: cards from ChatGPT to the application
+
+**Question:** can a user's own ChatGPT write structured flashcards, hand them to our software for checking, and let the user review them, on a computer and an iPhone, with no AI paid for by the owner?
+
+**Not covered:** saving, accounts, user isolation, hosting, public release, study. A pass says nothing about them.
+
+### Minimal architecture
+
+```
+ChatGPT conversation (user's own plan)
+  "Make 8 flashcards about the water cycle"
+        | ChatGPT writes the cards and calls
+        v
+tool: review_flashcards ----> check (no AI, no storage) ----> review page in the conversation
+                                 |                              edit, remove, accept
+                                 v invalid                            |
+                              reasons back to ChatGPT                 v
+                                                      tool: submit_review -> count and confirmation
+
+Owner's laptop: small Node server <--- temporary HTTPS address <--- ChatGPT
+```
+
+| Part | Content |
+|---|---|
+| `review_flashcards` | Input: topic, requested count, cards (`front`, `back`, three `distractors`). Returns the accepted cards, a reason for each rejected one, and any shortfall. Marked read-only |
+| Check | [Approved field limits](storage-analytics.md#content-document); 5 to 30 cards requested; no empty text; exactly three wrong options, distinct from each other and from the answer. Unknown fields and oversized requests are refused |
+| Review page | One HTML page with no external resources: list, edit, remove, accept |
+| `submit_review` | Receives the reviewed cards, checks them again, and returns the count and a confirmation code. Keeps them in memory only |
+
+Throwaway code in a new folder, `chatgpt-feasibility/`, with its own `package.json`. It does not change or load `src/`, and it is not reused in production.
+
+### Requirements
+
+| Need | Detail |
+|---|---|
+| ChatGPT account | The owner's, with the option to add a custom server. Whether the owner's plan offers it is the first thing to find out |
+| Devices | Laptop with a browser; iPhone with the ChatGPT app, same account |
+| Software | Node 22.6 or later. Packages, in the test folder only: `@modelcontextprotocol/sdk`, `@modelcontextprotocol/ext-apps`, `zod`. MCP Inspector for checks |
+| HTTPS address | A temporary tunnel to the laptop. Proposed: a [Cloudflare Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/), documented as needing no account. It carries no streamed (SSE) responses, so the server must answer in plain JSON; whether ChatGPT accepts that is untested |
+| Alternative address | [OpenAI's Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels). It needs an OpenAI Platform organization and a runtime API key for the tunnel program, so it needs separate approval |
+
+**Permissions to give:** in ChatGPT, accept the warning for an unreviewed server, and confirm tool calls when asked. The server asks for no account, file, location or contact access.
+
+**Owner approval needed first:** building the test; installing the packages and the tunnel program; adding the private plugin to the owner's ChatGPT account; opening the temporary address.
+
+**Cost:** none expected beyond a ChatGPT plan that allows custom servers. If the owner's plan does not, stop and report; do not upgrade. No paid hosting.
+
+**Safety:** the address has no sign-in, so anyone who learns it could call the server. It therefore holds synthetic data only, listens only on the laptop itself, limits request size, writes no files, and runs only during the test.
+
+### Setup
+
+The exact commands are written when the test is built.
+
+1. Run the automated checks on the laptop, without the tunnel. Continue only if all pass.
+2. Start the server, then the tunnel. Note the HTTPS address and repeat FT1-A2 through it.
+3. In a browser, open <https://chatgpt.com/plugins>, choose the plus button, then **Add custom MCP server**.
+4. Name it "Flashcards FT-1", choose **Server URL**, and enter the address ending in `/mcp`. Choose **No authentication**.
+5. Read the warning, accept it, choose **Create as a plugin**, and install it.
+6. After testing: remove the plugin, then stop the tunnel and the server.
+
+### Automated validation
+
+Run before any manual test. All **Not Tested**.
+
+| ID | Check |
+|---|---|
+| FT1-A1 | Valid cards are accepted; each invalid case (empty, too long, two or four options, duplicate options, option equal to the answer, wrong count, unknown field, oversized request) is refused with a reason |
+| FT1-A2 | Both tools and the page are listed and callable with MCP Inspector, locally and through the tunnel |
+| FT1-A3 | The review page shows, edits, removes and submits cards with a simulated host, at laptop and iPhone widths; card text containing HTML is shown as text |
+| FT1-A4 | The server has no API key in its code or environment and makes no outgoing request |
+
+### Manual acceptance
+
+Three tests are required and one is optional. For each, record the result, a comment and a screenshot that shows no personal data.
+
+#### FT1-M1: Generate and review on a computer
+
+- **Prerequisites:** setup done, on the laptop.
+- **Steps:**
+  1. Start a new conversation, type `@` and choose Flashcards FT-1.
+  2. Send: "Make 8 flashcards about the water cycle, each with three wrong options."
+  3. Allow the tool if asked.
+  4. In the review page, edit one card, remove another, and accept.
+- **Expected:** 8 cards appear in the review page, not only as chat text. After accepting, the confirmation says 7 cards, and the server received the edited text.
+- **Result:** ☐ Pass ☐ Fail ☑ Not Tested
+- **Comment and screenshot:**
+
+#### FT1-M2: The same on iPhone
+
+- **Prerequisites:** FT1-M1 done; ChatGPT app signed in to the same account.
+- **Steps:** repeat FT1-M1 in the app, with the topic "the phases of the Moon".
+- **Expected:** as in FT1-M1. Text is readable and the buttons work without zooming or sideways scrolling.
+- **Result:** ☐ Pass ☐ Fail ☑ Not Tested
+- **Comment and screenshot:**
+
+#### FT1-M3: Who pays, and what is required
+
+- **Prerequisites:** FT1-A4 passed; FT1-M1 done.
+- **Steps:**
+  1. Note the plan, and whether **Add custom MCP server** was offered.
+  2. Note every warning, approval or limit shown.
+  3. Look at the usage shown in ChatGPT's settings, and check that no API charge appeared if an OpenAI Platform account exists.
+- **Expected:** cards were written although the server has no AI access, and no API charge appeared. An unchanged usage meter is not a failure: some chats are [documented](https://help.openai.com/en/articles/20001625) as not counted.
+- **Result:** ☐ Pass ☐ Fail ☑ Not Tested
+- **Comment and screenshot:**
+
+#### FT1-M4: A Free account (optional)
+
+- **Prerequisites:** a second ChatGPT account on the Free plan that already exists. Do not create one.
+- **Steps:** repeat the setup and FT1-M1 with it.
+- **Expected:** no fixed expectation; record what is offered and what is refused. Pass if the workflow completes.
+- **Result:** ☐ Pass ☐ Fail ☑ Not Tested
+- **Comment and screenshot:**
+
+### Acceptance
+
+| Outcome | Condition |
+|---|---|
+| **Pass** | FT1-A1 to A4 and FT1-M1 to M3 pass |
+| **Partial** | All of these pass except FT1-M2 |
+| **Fail** | FT1-M1 or FT1-M3 fails after one correction of our own mistakes |
+| **Not Tested** | It could not be run, for example because the plan does not offer custom servers |
+
+FT1-M4 does not affect the outcome. A pass covers one account, privately. It does not show that a public plugin would be approved, or which other plans can use it.
+
+### If it does not pass
+
+The Claude deployment continues in every case. The ChatGPT route is then an owner decision.
+
+| Problem | Meaning | Alternatives |
+|---|---|---|
+| Custom servers not offered on the plan | No conclusion about the workflow | Test with an account that already has it; ask OpenAI |
+| ChatGPT cannot reach the server | Usually the tunnel, not the workflow | OpenAI's tunnel, with approval for its key |
+| Cards arrive malformed or incomplete | Structured delivery is unreliable | Smaller batches; let ChatGPT correct from the reasons returned; paste or file import |
+| No interactive page, or not on iPhone | Review cannot happen in ChatGPT there | Review in a separate web app; approve in chat text; computer only |
+| Generation needs an owner key | Conflicts with PLT-05 | Apply for Sign in with ChatGPT; the user's own API key; no ChatGPT release |
+
+## Later tests
+
+Proposed; each needs its own assignment. Run them before Step 1.7 is designed in detail.
+
+| ID | Question |
+|---|---|
+| FT-2 | Can a candidate host keep write-once documents as the [adapter contract](storage.md#adapter-contract) requires, and at what cost? |
+| FT-3 | Is each user's data isolated, with a reliable identity? |
+| FT-4 | Do sign-in and recovery of unsaved work survive closing the app on an iPhone? |
+| FT-5 | What does OpenAI require of a free, open-source, publicly hosted app? (A question to OpenAI, sent by the owner) |
+
+Unresolved decisions on hosting, sign-in, privacy, retention, monetization and eligibility: [Q-57 to Q-63](requirements.md#open-questions).

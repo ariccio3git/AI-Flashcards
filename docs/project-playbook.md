@@ -10,7 +10,7 @@
 
 ## Approval required
 
-Scope changes, architectural changes, destructive operations, remote pushes, external costs, public deployment (publishing an Artifact or changing who can see it). Accepted decisions are not reopened without material new evidence.
+Scope changes, architectural changes, destructive operations, remote pushes, external costs, public deployment (publishing an Artifact, plugin or site, or changing who can see it), external accounts and keys, recurring hosting, and any responsibility for public users' stored data. Accepted decisions are not reopened without material new evidence.
 
 ## Working rules
 
@@ -24,7 +24,8 @@ Scope changes, architectural changes, destructive operations, remote pushes, ext
 
 ## Storage maintenance
 
-- Compaction and permanent deletion of decks remove stored documents. Both are [locked](storage.md#activation-q-49). Unlocking either needs the owner's acceptance of the [private maintenance test](validation.md#private-maintenance-test), and is required before public release.
+- Compaction and permanent deletion of decks remove stored documents. Both are [locked](storage.md#activation-q-49). Unlocking either needs the [private maintenance test](validation.md#private-maintenance-test), final production validation and the owner's explicit approval, and is required before public release.
+- Each deployment platform needs its own validation and its own approval; one never authorizes another ([rule](storage.md#other-platforms)).
 - Publishing the private test Artifact needs its own approval.
 - Never test them on real user data.
 - The feasibility harnesses are closed. Remaining platform checks run in the app itself.

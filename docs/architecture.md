@@ -2,7 +2,9 @@
 
 Evidence and finding IDs refer to [validation.md](validation.md); requirement IDs to [requirements.md](requirements.md).
 
-## Approved (owner, 2026-12-21)
+## Approved for the Claude deployment (owner, 2026-12-21)
+
+Since 2026-12-23 the application has [two deployment targets](#platform-independence-d-11). A-01 to A-03 describe the Claude one. A-04 and A-05 apply to both.
 
 | ID | Decision |
 |---|---|
@@ -24,10 +26,49 @@ Public original (one link)              User's copy (their workspace)
 
 The manual prompt-copying fallback considered earlier is rejected.
 
+## Platform independence (D-11)
+
+Approved by the product owner on 2026-12-23 (Option B; [decision](requirements.md#approved-decisions-2026-12-23-platform-independence)).
+
+```
+             One shared codebase
+  screens | learning engine | storage and merge logic | card checks | file formats
+                         |
+              small platform interface
+        sign-in | AI | storage and sync | files | deployment
+              /                          \
+   Claude deployment              ChatGPT deployment
+   public Artifact, user's copy   route and host not decided (Q-57, Q-58)
+              \                          /
+          whole-workspace transfer file (no live sync)
+```
+
+| Part | Shared | Claude | ChatGPT |
+|---|---|---|---|
+| Learning engine, merging, sessions, recovery | Yes, as built | | |
+| Screens and design | Wherever technically feasible | | Limits depend on the route |
+| Sign-in | Shows who is signed in, if known | The Claude account, in the user's copy | Open (Q-59) |
+| AI generation | Settings, checks, one review list | The app asks Claude and gets cards back | Expected: ChatGPT writes cards and delivers them ([FT-1](chatgpt-feasibility.md)) |
+| Storage and synchronization | Workspace logic and [adapter contract](storage.md#adapter-contract) | Artifact storage | Open (Q-58) |
+| Files | Formats and checks | Artifact download | Open |
+| Maintenance lock | Same rules | Own validation and approval | Own validation and approval |
+
+**Rules**
+
+- Platform calls exist only in platform adapters. Shared code asks what is available, not which platform it is on (extends D-01).
+- An interface covers what both platforms need now. No general plugin system and no framework (D-03).
+- Working components change only where a platform call or assumption is in the way (TD-09).
+- Any server code or packages the ChatGPT deployment needs stay inside it.
+- Generated cards may arrive as an answer or as a delivery; both end in the same checks and review, and nothing is saved before the user accepts (AIQ-02).
+
+**Evidence:** Claude behaviour is partly [observed](#platform-behaviour-this-relies-on). Everything about ChatGPT is [documented or assumed](chatgpt-feasibility.md#what-is-known), not observed.
+
+**Accepted consequences:** two deployments to test and release; no automatic synchronization between them; platform rules can change on either side.
+
 ## Implementation decisions (approved 2026-12-21)
 
 ```
-UI: Generate | My Decks | Study | Progress
+UI: Generate | My Decks | Study | Progress      (adapters shown: Claude deployment)
         |
 Core logic (no platform calls): decks, scheduling, stats, import/export, quality checks
         |
@@ -51,6 +92,7 @@ Core logic (no platform calls): decks, scheduling, stats, import/export, quality
 | D-07 | **Amended:** versioned JSON for storage and for export, which includes progress and distractors. Imports create new decks. Every version imports all earlier export formats | Copies do not update, so export and import are the upgrade path (A-05) | Each schema change needs a migration and a test with old files |
 | D-09 | **Added 2026-12-22:** saved data synchronizes across a user's devices, unfinished sessions resume, and changes merge automatically when safe (PLT-09, STU-06) | Smooth continuity between devices | Built in the data layer; remaining [platform assumptions](storage.md#unverified-platform-dependencies) |
 | D-08 | The app shows its version number | Users and support can tell an old copy from a new one | A release step sets the number; it also goes into export files |
+| D-11 | **Added 2026-12-23:** one platform-independent codebase, separate Claude and ChatGPT deployments ([above](#platform-independence-d-11)) | Users choose their AI; the core already has no platform calls | A small platform interface, shared adapter contract tests, validation per platform |
 
 Details: [storage-analytics.md](storage-analytics.md), [learning-model.md](learning-model.md).
 
@@ -58,15 +100,13 @@ Details: [storage-analytics.md](storage-analytics.md), [learning-model.md](learn
 
 The UI/UX design milestone was completed and approved on 2026-12-22. Production development starts fresh (D-03): neither prototype's code is reused as is.
 
-| Production step | Status |
-|---|---|
-| 1.6.1 Scheduling and mastery engine, `src/core/` ([engine.md](engine.md)) | **Complete at the engine level** (2026-12-22): [tested](validation.md#production-engine-step-161) in Node; not yet used by an application or run in a browser or Artifact |
-| 1.6.2 Storage, synchronization and session persistence, `src/core/`, `src/storage/` ([storage.md](storage.md)) | Corrected to the [seven approved decisions](requirements.md#approved-decisions-2026-12-23-step-162-architecture-review) and to [Q-44, Q-48 and Q-49](requirements.md#approved-decisions-2026-12-23-step-162-outstanding-decisions) (2026-12-23). **Implementation accepted** ([scope](requirements.md#step-162-checkpoint-acceptance-2026-12-23)), **not production-validated**. The Artifact adapter is tested only against a stand-in. Compaction and permanent deletion are locked |
-| Platform behaviour for sync (D-09) | [Basic behaviour observed](validation.md#cross-device-feasibility-step-162); production synchronization not validated |
-| [Extended sync feasibility](sync-feasibility.md): ordering, visibility, paging, compaction, deletion, rate | **Closed** (2026-12-23): 19 tests passed, 3 of them in reduced scope; 1 partial; 4 redundant; 2 unnecessary |
-| User interface, AI generation, Artifact integration, import/export, Progress dashboard | Not started |
+Steps, scope and status: [roadmap.md](roadmap.md). The [extended sync feasibility](sync-feasibility.md) work is closed; production synchronization is not validated on the platform.
 
 Design approval does not verify platform behaviour; see [required production validation](validation.md#required-production-validation).
+
+## Open for Step 1.6.5
+
+How to extract text from DOCX and PDF files (GEN-04) is undecided. It may need a third-party library, which must fit D-03 (no framework or bundler), the page restrictions (F-12) and the public MIT repository. Decide after feasibility tests, with owner approval.
 
 ## Platform behaviour this relies on
 
@@ -79,7 +119,7 @@ Design approval does not verify platform behaviour; see [required production val
 | The same for a second paid account | Not tested |
 | Capabilities stay declared in future duplicates of new versions | Not tested beyond the prototype |
 
-Anthropic can change these rules (R-05). Re-run the duplication test before each release.
+These are facts about Claude only. Anthropic can change these rules (R-05). Re-run the duplication test before each release.
 
 ## Prototype
 
