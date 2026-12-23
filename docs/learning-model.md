@@ -70,7 +70,7 @@ A wrongly set device date can leave a card dated in the future and stuck until t
 - **[A]** A correct answer later rated Again (a lucky guess) still counts as a success for recall, but schedules and breaks mastery as Again (Q-20).
 - **[A]** Options are shuffled without bias for each new attempt, and keep their order through the attempt, its feedback and session resumption.
 - **[A]** A rating added later keeps the date the answer was selected, even after midnight or an overnight pause (Q-29).
-- **[P]** An attempt is one card in one session. Returning to a card in the same session is the same attempt.
+- **[A]** An attempt is one card in one session, on any device. Returning to a card in the same session is the same attempt.
 
 ## Recall
 
@@ -93,16 +93,39 @@ A wrongly set device date can leave a card dated in the future and stuck until t
 
 - **[A]** **Skipped:** no assessment, no state change, not in any count. Revealing a card without rating it is a skip.
 - **[A]** **Saving:** every assessment is saved as it happens.
-- **[P]** **Abandonment:** ending a session, starting another or closing the app loses nothing already assessed. A session appears in history once it has one assessment.
-- **[A]** **Once only:** (session id, card id) identifies an assessment. A second one is ignored. The one exception is adding the optional rating to a correct multiple-choice answer.
+- **[A]** **Pausing and ending** (2026-12-22): exit, reload and closing only pause. A session ends only by an intentional action: completing it, ending it, or confirming a new one. Each deck has at most one unfinished session.
+- **[A]** **Completion** needs an intentional action; reaching the final card does not complete a session. Details are open (Q-39).
+- **[P]** Ending or pausing loses nothing already assessed. A session appears in history once it has one assessment.
+- **[A]** **Once only:** (session id, card id) identifies an assessment. On one device the first stands and a repeat is ignored. If two devices assessed the card apart, [one of them counts](#across-devices). The one exception is adding the optional rating to a correct multiple-choice answer.
 - **[A]** **First assessment is final** in every mode, so Previous cannot turn a failure into a success (Q-21).
 - **[A]** **"Study missed again"** (Q-31, not yet built) is a new session with a new id, in the same mode, of the cards not successfully recalled in the immediately preceding completed session:
   - Included: Classic or Reverse rated Again; a wrong multiple-choice answer.
   - Excluded: Hard, Good or Easy; any correct multiple-choice answer, even if then rated Again; skipped or unassessed cards; deleted cards and cards no longer eligible for the mode.
   - A missed card edited in between is included with its new content, if it is still eligible.
   - Scheduling and mastery rules apply as usual, so rule 2 stops same-day repeats from advancing the schedule. Each card can be assessed once in the new session, and the assessments count in history and analytics.
-- **Resumption:** **[P]** within the same launch, a paused session keeps its position, answers and option order. **[A]** Resuming after a reload is deferred (Q-25).
-- **[P]** **Card changed while a session is paused:** an unanswered card's options are rebuilt; if it no longer qualifies for multiple choice, or was deleted, it leaves the session with a notice. **[A]** A previously answered card whose content changes during a paused session cannot receive another rating in that session (2026-12-22). **[A]** It keeps what was on screen when it was answered, so a rating cannot restore progress that an edit has just reset. **[A]** The pending rating is lost when the change is made, and restoring the old content does not bring it back. This includes a change to the distractors only, which keeps progress (Q-30).
+- **[A]** **Resumption** (STU-06, 2026-12-22; replaces Q-25): a paused session keeps its cards, order, position, answers and option order, after a reload and on another device, from its last successfully saved state. Built in the [data layer](storage.md#sessions-stu-06); no screen yet.
+- **[A]** **Card changed while a session is paused:** an unanswered card's options are rebuilt; if it no longer qualifies for multiple choice, or was deleted, it leaves the session with a notice. **[A]** A previously answered card whose content changes during a paused session cannot receive another rating in that session (2026-12-22). **[A]** It keeps what was on screen when it was answered, so a rating cannot restore progress that an edit has just reset. **[A]** The pending rating is lost when the change is made, and restoring the old content does not bring it back. This includes a change to the distractors only, which keeps progress (Q-30).
+
+## Across devices
+
+Approved 2026-12-22 and 2026-12-23 (Q-47); built in the [data layer](storage.md#reconciliation), not validated on the platform.
+
+- **[A]** Every card change gives it a new **content version**; a change of meaning (substantive edit or accepted regeneration) also gives it a new **learning revision**. Both are unique ids, not counters. Progress earned on another learning revision does not apply to the card. A pending rating is not offered once the content version differs, even if the text was changed back.
+- **[A]** Two devices assessed the same card in the **same session** (Q-47). One assessment counts, in recall, history and schedule. It is the first of these that decides:
+  1. An incorrect answer before a correct one. In Classic and Reverse, Again is the incorrect answer.
+  2. Between correct answers, a rated one before an unrated one.
+  3. Between ratings, the less favourable: Again, Hard, Good, Easy.
+  4. The lower stable id.
+
+  Which was saved first, and what the devices' clocks said, does not matter. An answer arriving late is resolved the same way, so it can still change the schedule. There is no cut-off after which history is final (Q-48). Two ratings of one answer follow rules 3 and 4.
+- **[A]** Two unfinished sessions of one deck: the one with more distinct answered cards continues, and the other stays in history. Its assessments count.
+- **[A]** Two sessions that assessed the same card (conservative reconciliation). Both assessments always count in history:
+
+| This device's assessment date, compared with the stored one | Card state |
+|---|---|
+| Later | Apply this device's rating to the stored state |
+| Earlier | Keep the stored state |
+| Same day | Keep whichever is due sooner, then the lower step, then the one not mastered |
 
 ## Card and deck lifecycle
 
@@ -114,7 +137,8 @@ A wrongly set device date can leave a card dated in the future and stuck until t
 | Substantive edit of question or answer | Invalidated | Reset to New | Kept in aggregate figures |
 | Regeneration accepted | Invalidated | Reset to New | Kept in aggregate figures |
 | Card deleted | Removed with the card | Removed with the card | Kept in aggregate figures |
-| Deck deleted | Removed | Removed | The deck's sessions stay in Progress |
+| Deck deleted | Hidden with the deck | Hidden; return if the deck is restored | The deck's sessions stay in Progress |
+| Deck permanently deleted (Q-44) | Removed | No longer apply | The same, unless the user also chooses to remove them |
 
 **[A]** The app cannot tell a cosmetic correction from a substantive one, so the user says which. It asks only when the text changed and the card has learning progress (2026-12-22). **[A]** Distractors cleared by the change can be restored for review. **[A]** Changing only the distractors keeps progress and asks nothing.
 

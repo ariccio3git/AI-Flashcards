@@ -22,6 +22,13 @@ Scope changes, architectural changes, destructive operations, remote pushes, ext
 - Never commit credentials, private user data or sensitive configuration.
 - Reference requirement IDs in commits and tests.
 
+## Storage maintenance
+
+- Compaction and permanent deletion of decks remove stored documents. Both are [locked](storage.md#activation-q-49). Unlocking either needs the owner's acceptance of the [private maintenance test](validation.md#private-maintenance-test), and is required before public release.
+- Publishing the private test Artifact needs its own approval.
+- Never test them on real user data.
+- The feasibility harnesses are closed. Remaining platform checks run in the app itself.
+
 ## Change flow
 
 1. Confirm the assignment and its requirement IDs.

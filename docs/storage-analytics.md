@@ -1,6 +1,6 @@
 # Storage and analytics specification
 
-For PLT-06, DCK-01 to DCK-04 and PRG-01 to PRG-06. **No production code implements this.** Approved by the product owner (2026-12-21): what is marked **[A]**, including the two-document layout, retention, limits and export behaviour. Everything else is proposed. Learning rules: [learning-model.md](learning-model.md).
+For PLT-06, DCK-01 to DCK-04 and PRG-01 to PRG-06. The data layer is implemented in Step 1.6.2, without analytics, export or import, and tested only in memory ([storage.md](storage.md)). Approved by the product owner (2026-12-21): what is marked **[A]**, including separate content and progress, retention, limits and export behaviour. Everything else is proposed. Learning rules: [learning-model.md](learning-model.md).
 
 ## Platform facts and assumptions
 
@@ -9,25 +9,21 @@ From the `db` capability description for runtime contract 0.2.111, read 2026-12-
 | Fact | Effect on the design |
 |---|---|
 | 100 MB and 25,000 documents per artifact; 256 KiB per document | Byte budgets below |
-| No transactions; `set` replaces the whole document; last writer wins | One assessment must be one document write |
+| No transactions; `set` replaces the whole document; last writer wins | Documents are written once; one assessment is one document |
 | `data/users/<id>/` is private to that user, even from the artifact owner | All personal data goes there |
 | Signed-out visitors have no storage; outsiders on the original page cannot write | Sample study works with no storage (PLT-08) |
 | `db` can resolve `null`, which can take 60 s or more, without saying why | Loading and unavailable states |
-| Calls are rate-limited and limits can be full (`resource_exhausted`, `quota_exceeded`) | Serialized writes; visible failures |
+| Calls are rate-limited and limits can be full (`resource_exhausted`, `quota_exceeded`) | Few writes at once, backoff, capacity safeguards; visible failures |
 
-Assumptions to test: the 256 KiB limit counts UTF-8 bytes; a duplicate starts with an empty private area; rate limits allow one write per assessment.
+Assumption to test: a duplicate starts with an empty private area. Observed platform behaviour: [sync-feasibility.md](sync-feasibility.md#results).
+
+## Revised 2026-12-22 and 2026-12-23
+
+[Step 1.6.2](requirements.md#approved-decisions-2026-12-22-step-162) added sync (PLT-09), resumable sessions (STU-06), content versions and learning revisions; D-06 is now write-once documents. **[storage.md](storage.md) is the description of the layout, merging, saving and recovery as built.** This page keeps the approved fields, limits, analytics and export behaviour.
 
 ## Layout
 
-**[A]** Two documents per deck (D-06, amended).
-
-```
-data/users/<uid>/app                      { schemaVersion, createdWith }
-data/users/<uid>/app/content/<deckId>     deck and card text
-data/users/<uid>/app/progress/<deckId>    card states and history
-```
-
-An assessment writes only the small `progress` document, so card state and history cannot disagree. Editing text writes only `content`. Sample decks live in page code and are never stored (D-02) **[A: their sessions are excluded]**.
+**[A]** Content and progress are separate, and every save is a new document (D-06, revised; [layout](storage.md#layout)). The tables below list the information held, not the stored shape. An assessment writes only progress. Sample decks live in page code and are never stored (D-02) **[A: their sessions are excluded]**.
 
 ### Content document
 
@@ -56,15 +52,15 @@ A card is eligible for multiple choice when it has three non-empty distractors, 
 | `deleted` | Date, set when the deck is deleted |
 | `pendingImport` | Set while an import is being written, cleared when the content document exists |
 
-Single assessments are not kept. The card state holds everything the schedule and mastery rules need.
+As built, every single assessment is kept, and the rows above are worked out from them ([why](storage.md#history-folding-stopped)).
 
-## Retention **[A]** (Q-24)
+## Retention **[A]** (Q-24, amended 2026-12-22)
 
-1. Keep the newest 200 sessions per deck individually.
-2. Fold older ones into `days` rows. Counts stay exact.
-3. Drop `days` rows older than 400 days. `totals` keeps the lifetime figures.
+1. Show the newest 200 sessions per deck individually.
+2. Summarize older ones as daily rows, for the newest 400 distinct study dates. Totals keep the lifetime figures.
+3. A deleted deck's history is removed only after the user confirms, and only once the deck is permanently deleted (Q-44).
 
-The longest analytics window is 90 days, and compaction preserves dates, modes and counts, so 7-, 30- and 90-day figures are unaffected. What is lost: individual history rows beyond 200 per deck (PRG-05).
+These are views: nothing is removed by date, so analytics windows are exact and a wrong device date destroys nothing. Compaction makes history smaller without changing it; old sessions are never replaced by summaries (Q-48). Storage therefore [grows with use](storage.md#measured-cost) and is limited.
 
 ## Capacity
 
@@ -84,11 +80,11 @@ The longest analytics window is 90 days, and compaction preserves dates, modes a
 - **200 cards per deck and 200 KiB per content document**, whichever comes first. A count alone is not enough: full-length non-Latin cards would fit only about 23.
 - **200 decks** as the supported volume. At an assumed 55 KB per 50-card deck that is about 11 MB of 100 MB; the margin is deliberate, as load time and rate limits are unknown.
 
-The app measures serialized size before writing and says which limit was reached. Test with T-12 and T-13.
+The app measures serialized size before writing and says which limit was reached. Test with T-12 and T-13. These estimates predate the revised layout. Measured figures: [storage.md](storage.md#measured-cost); behaviour as storage fills: [capacity safeguards](storage.md#capacity-safeguards).
 
 ## Analytics
 
-Read every `progress` document at start, then update in memory.
+Work from the merged facts the workspace holds in memory.
 
 | Figure | Source |
 |---|---|
@@ -99,45 +95,28 @@ Read every `progress` document at start, then update in memory.
 | Mastery counts, mastery by deck, cards due | `cards` states of decks that still exist |
 
 - Session recall is `correct ÷ answered`; aggregates divide summed `correct` by summed `answered`, never average percentages.
-- **[A]** A deleted deck's past sessions stay in period figures and history, and leave mastery and due counts (Q-23). Its progress document is removed once nothing in it is inside 400 days.
+- **[A]** A deleted deck's past sessions stay in period figures and history, and leave mastery and due counts (Q-23). They are removed only if the user permanently deletes the deck and also chooses that (Q-44).
 - A content and a progress document that disagree are handled as below.
 
 ## Saving and recovery
 
-**[A]** Each assessment is saved as it happens, and loading, unavailable and failed-save states must be designed.
-
-1. Update memory, then queue a `set` of the progress document. One write at a time; later changes are combined into the next write.
-2. Before writing, apply pending assessments to the latest snapshot, skipping ids already recorded. A retry therefore cannot count twice.
-3. Never write defaults before a read has answered: an empty or cached result does not prove there is no data.
+**[A]** Each assessment is saved as it happens, and loading, unavailable and failed-save states must be designed. Never write defaults before a read has answered. Behaviour and the data-layer states: [storage.md](storage.md#saving-and-failure). What the interface shows:
 
 | Condition | What the user sees |
 |---|---|
 | Loading | Placeholder; after 10 s, "Can't reach your workspace yet". Sample decks stay usable |
 | Unavailable (`null`) on the original page | How to make a copy (existing design) |
 | Unavailable in a signed-in copy | Persistent warning: nothing will be saved; offer export |
-| Save failed (`unavailable`) | One automatic retry, then "Not saved" with Retry and Export. Study continues; changes stay in memory |
-| Rate-limited | "Saving slowed", retried with a delay |
+| Save pending or repeating | Quiet at first, then that work is not saved yet ([wording](storage.md#integration-contract-for-the-interface)). Study continues |
+| Save failed | "Not saved" with Retry and Export. Study continues; changes stay in memory |
+| Storage nearly full | First no new decks or cards, then no study, with the reason |
 | Storage full (`quota_exceeded`) | Which limit, and how to free space. No automatic retry |
+| Unsaved work found on the device that may belong to another copy | Keep it here, or discard it |
 | Access lost (`revoked`) | Terminal notice; offer export of what is in memory |
-
-**Limits of this design:** two tabs or devices studying the same deck at once can still overwrite each other, as the platform has no transactions. Unsaved changes are lost if the page closes while writes are failing, and the page cannot reliably warn about that.
-
-Deleting a deck marks `progress` as deleted first, then removes `content`. Importing writes `progress` first and `content` last.
 
 ### Inconsistent documents
 
-**[A]** Recovery handling is required (D-06). The specific behaviour below is **[P]** unless marked, and simulated in the prototype. Nothing is repaired or overwritten without the user choosing it.
-
-| Found | Meaning | Behaviour |
-|---|---|---|
-| Progress with `pendingImport`, no content | Unfinished import | Ignored, and removed at the next cleanup |
-| Progress without content, neither `deleted` nor `pendingImport` | Lost content | Past sessions stay counted; left out of mastery and due counts. Offer: import a backup, or remove the leftover card progress |
-| Content without progress | Lost or unreadable progress | **[A]** Cards are shown; studying the deck is suspended until recovery or an explicit reset (2026-12-22). Offer: import a backup, or start progress again after confirmation. Never write defaults silently |
-| Progress for card ids the content lacks | Stale entries | Ignored; dropped at the next progress write |
-| Content has cards with no progress entry | Normal | They are New |
-| Either document has a newer `schemaVersion` | Written by a newer app | Read-only, and say so |
-
-Importing a backup creates new decks (D-07), so it does not repair the damaged deck in place; the user deletes that one.
+**[A]** Recovery handling is required (D-06). Nothing is repaired or overwritten without the user choosing it. **[A]** A deck whose progress is missing cannot be studied until recovery or an explicit reset. Statuses: [storage.md](storage.md#loading-and-recovery). Importing a backup creates new decks (D-07), so it does not repair a damaged deck in place.
 
 ## Export and import
 
@@ -176,9 +155,4 @@ Export the library in the old copy, make a copy of the new app, import. Nothing 
 
 ## Open trade-offs
 
-| Trade-off | Proposed choice | Cost |
-|---|---|---|
-| Keep every assessment, or summaries | Summaries | No later re-analysis, such as changing the recall definition for past sessions |
-| Two documents per deck, or one | Two | Deck creation and deletion take two writes |
-| Guard against two devices | Re-read and merge; no lock | A rare overwrite remains possible |
-| History beyond limits | Fold, then drop after 400 days | Older per-session rows disappear |
+See [storage.md](storage.md#trade-offs-and-choices-to-confirm).

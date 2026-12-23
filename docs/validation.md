@@ -199,6 +199,57 @@ Automated, run by Claude on 2026-12-22 with Node 26.13.1 on Windows: `node --tes
 
 This covers the logic only. The engine has not been run in a browser or an Artifact (outstanding: PV-04, PV-06), and no screen, storage or analytics uses it yet. PRG-01 on-screen session progress is not implemented, and keeping option order is left to the study screen.
 
+## Production storage layer (Step 1.6.2)
+
+Automated, run by Claude on 2026-12-23 with Node on Windows: `tests/*.test.js`, **178 of 178 Pass**, after the Q-44, Q-48 and Q-49 changes.
+
+| Suite | Tests | Covers |
+|---|---|---|
+| storage | 55 | Merging, conflicts, sessions, scheduling across devices, damaged data, limits |
+| compaction | 15 | Exact encoding, verification, size limits, interruption at every step, random interleavings of several devices, late and reappearing documents |
+| deletion | 18 | Restoring, explicit permanent deletion, renewed confirmation, marker verification, stale and simultaneous devices, interruption, history removal |
+| saving | 20 | Retry and backoff, unsaved work across launches, workspace isolation, capacity, defects found in the architecture review |
+| artifact-adapter | 10 | Paging past 1,000 documents during changes, caching, error codes, subscriptions, activation locks, private test area |
+| engine | 45 | Unchanged |
+| core, browser | 15 | Feasibility prototype, unchanged |
+
+- **All storage behaviour is simulated**, including the Artifact adapter, which ran against a stand-in written from the documentation. This tests the algorithm, not persistence, capacity, error codes, rate limits or real concurrency.
+- **Safeguard check:** each of 21 safeguards was removed in a scratch copy. Tests caught 18; tests were added for the other 3, which are now caught. For permanent deletion and the locks, 17 more were removed one at a time; all 17 were caught.
+- **Equivalence:** compaction left history, mastery and schedules identical in random multi-device histories. Folding into totals was not built ([why](storage.md#history-folding-stopped)).
+- Not rerun, as nothing they use changed: the design prototype and harness smoke tests.
+
+The previous version of this layer passed 104 of 104 (59 storage, 45 engine) on 2026-12-22, yet the architecture review found [six defects](storage.md#integrity-defects-f1-to-f9) in it. The corrected version was accepted by the product owner as an implementation checkpoint on 2026-12-23 ([scope](requirements.md#step-162-checkpoint-acceptance-2026-12-23)). **It is not production-validated:** PV-10 to PV-16 are outstanding, and compaction and permanent deletion stay locked.
+
+## Cross-device feasibility (Step 1.6.2)
+
+**User-reported manual testing** by the product owner on 2026-12-22 (Mountain Time). Claude did not witness it. Private Artifact "Storage Sync Test Harness", <https://claude.ai/artifact/QPE9CpdSd29nppqTvMf1fV>, version `1797984116-ea6b`, runtime contract 0.2.111, capabilities `db` and `user`. A Windows laptop with Claude Desktop and a physical iPhone with the Claude app, same account. All 14 manual checks passed within the tested scope, and all nine stages were marked Pass.
+
+| Stage | Observed | Not established |
+|---|---|---|
+| 1. Same data on both devices | Same workspace; fresh, non-cached reads; cross-device reads in 148 and 144 ms | |
+| 2. Offline and confirmation | Offline read returned `unavailable`; offline write stayed pending and was confirmed after reconnection (38.912 s); confirmed independently on the laptop | A limit on how late a write can arrive |
+| 3. Resume a session | Laptop answered 3 cards; iPhone loaded the session at card 4 and answered; laptop loaded at card 5; answers and identity kept | |
+| 4. Leases | Acquired; second device refused while held; acquired after expiry; a `set` did not end the lease; renewal to 1 s let the other device in early | Lease persistence after `update` was not tested separately |
+| 5. Live updates | Foreground notifications both ways, about 193 and 190 ms; cache and pending flags visible | Behaviour after sleep; collection subscriptions |
+| 6. Simultaneous writes | A stale whole-document `set` lost updates; independent field updates kept both devices' changes, sequentially and near-simultaneously | Transactional behaviour; safety of same-field conflicts |
+| 7. Capacity | 204,797-byte Latin and 204,795-byte non-Latin documents accepted intact; 263,163 bytes refused with `invalid_argument`, previous document intact. 100 documents of about 50 KiB read on both devices (about 4.9 MiB), as confirmed by the owner; logs independently show the first 20 | Full production capacity |
+| 8. Interrupted write | App force-closed mid-sequence; version 4 recovered intact on both devices, confirmed by a fresh instance | |
+| 9. Rate | 15 of 15 lease-read-write cycles 1 s apart, 23.001 s, about 532 ms an operation, no errors | The maximum rate |
+
+These results establish underlying platform behaviour, not the correctness of production synchronization, which uses its own code and a different layout. What still rests on assumption: [storage.md](storage.md#unverified-platform-dependencies).
+
+## Extended synchronization feasibility (Step 1.6.2)
+
+**User-reported manual testing** by the product owner, on a laptop and a physical iPhone; adjudicated status recorded 2026-12-23. Not witnessed by Claude. Observations, scope limits and reasons: [sync-feasibility.md](sync-feasibility.md#results). They are observations, not platform guarantees.
+
+| Status | Tests |
+|---|---|
+| Passed | E01, E02, E03, E04, E06, E07, E09, E10, E11, E16, E19, E21, E22, E23, E25, E26 |
+| Passed, reduced scope | E14, E17, E24 |
+| Partial | E18: all facts kept, but overlap not demonstrated |
+| Eliminated as redundant | E08, E12, E13, E15 |
+| Closed as unnecessary | E05, E20. E20 is a harness defect, **not a pass** |
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files.
@@ -212,7 +263,32 @@ None of this is established by the design milestone: the design prototype simula
 | PV-05 | Import, export and data recovery with real files and storage | DCK-04, T-07, T-11 |
 | PV-06 | Claude Artifact integration, including publication and duplication | PLT-02, PLT-07 |
 | PV-07 | Accessibility audit, and testing on physical mobile devices | UX-01, UX-02 |
-| PV-08 | Concurrency (two tabs or devices) and rate limits | T-13 |
+| PV-08 | Concurrency (two tabs or devices) and rate limits: see PV-14 | T-13 |
+| PV-09 | Production synchronization and resumption on the platform: made up of PV-10 to PV-16 | PLT-09, STU-06, Q-41 |
+| PV-10 | The real Artifact adapter: reading, paging, saving, subscriptions, error codes | PLT-06 |
+| PV-11 | Loading a large library (about 10 MB) on a physical iPhone | T-13 |
+| PV-12 | Force-closing the app during compaction and during permanent deletion | Q-44, Q-49 |
+| PV-13 | Offline study, force-close, reopen: with and without choosing Restore | STU-06 |
+| PV-14 | Two devices studying one deck with several saves in flight | PLT-09, Q-47 |
+| PV-15 | A confirmed save is visible on the other device, and the save status shown is accurate | PLT-09 |
+| PV-16 | Safe activation of compaction and permanent deletion: the [private maintenance test](#private-maintenance-test) | Q-44, Q-49 |
+
+### Private maintenance test
+
+**Prepared, not run.** Required before compaction or permanent deletion is unlocked, and before public release (Q-49). It needs its own assignment and approval, because it publishes a private Artifact.
+
+Setup: a new private Artifact with made-up data only, on a laptop and a physical iPhone. A small test page, still to be written, opens the workspace with `openPrivateTest` ([configuration](storage.md#activation-q-49)). Go on to the next stage only if the last one passed; at any lost fact, stop and keep the data.
+
+| Stage | Switches | Pass if |
+|---|---|---|
+| 1. Baseline | None | Saving, paging, reloading and two-device study work in the test area (PV-10, PV-14, PV-15). Compaction and permanent deletion are refused |
+| 2. Compaction by hand | `compaction`, `eager` | Decks, history, schedules and the open session are the same before and after, on both devices |
+| 3. Interruption | and `slowDeletes` | After a force-close partway, nothing is lost; the next run finishes (PV-12) |
+| 4. Two devices | as 2 | Both compact while the other studies; nothing is lost or counted twice |
+| 5. Permanent deletion | `purge` | Restore works. Permanent deletion removes the content, keeps history, survives a force-close, and an offline device's late card is hidden and then swept. An unseen change asks again |
+| 6. Automatic | `compaction`, `purge`, `automatic` | Stage 2 to 5 results hold over several days of ordinary study, with an accurate save status |
+
+The owner then accepts compaction and permanent deletion separately. A pass shows what happened in these trials, not a platform guarantee.
 
 Also still open: T-05 (second paid account, REL-01; Q-26 deferred until publication), T-06 and T-09.
 
@@ -231,12 +307,13 @@ Also still open: T-05 (second paid account, REL-01; Q-26 deferred until publicat
 
 | ID | Risk | Impact | Response |
 |---|---|---|---|
-| R-04 | 100 MB / 25,000-document ceiling per artifact (F-07) | Affects a heavily used workspace | One document per deck; cap history |
+| R-04 | 100 MB / 25,000-document ceiling per artifact, and a per-collection quota (F-07) | Every save is a document, so a heavy user reaches the ceiling in months without compaction ([cost](storage.md#measured-cost)) | Capacity safeguards built; accept compaction before release (Q-49) |
 | R-05 | Platform rules are new, changing and inconsistently documented | Duplication or capabilities could stop working | Re-run duplication tests before each release; isolate platform calls |
 | R-06 | Model-generated errors presented as facts | Learner harm, reputation | Review before save, uncertainty labels, sourced-only references |
 | R-07 | Unpublish or delete destroys stored data | Irrecoverable loss | Never unpublish without export and approval |
 | R-08 | Off-machine copy covers only what has been pushed | Loss of recent work | Push after each milestone; see playbook, Backup and recovery |
 | R-09 | Old copies keep old defects, and data may be stranded | Users miss fixes | Export/import across versions; visible version number |
+| R-11 | Durability of a confirmed write rests on observation, not a documented guarantee | Loss of work believed saved | Export; re-test before each release |
 | R-10 | Duplication is an unfamiliar step | Visitors give up | Clear in-app instructions; test on phones |
 
 R-01 (no AI by link) and R-02 (no storage by link) were observed and are handled by the duplication workflow. R-03 (no download) does not apply in a duplicate (V19).

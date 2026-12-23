@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extended Storage Sync Test Harness</title>
+<meta name="claude:search" content="A private test page for investigating how artifact storage orders, lists, keeps and deletes made-up records across two devices. A person starts each test by hand and records it as pass, fail or not tested. Plain single-column diagnostic layout.">
+<style>
+  :root { color-scheme: light dark; --bg:#f4f5f7; --card:#fff; --ink:#171a21; --muted:#545c6c; --line:#858d9d; --accent:#2456c7; --on:#fff; --bad:#b3261e; --good:#12805c; --warn:#8a5a00; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#101216; --card:#181b21; --ink:#e9ebf0; --muted:#a6adbb; --line:#6b7383; --accent:#8fb0ff; --on:#101216; --bad:#ff9f97; --good:#5fd0a6; --warn:#e8c069; } }
+  :root[data-theme="dark"] { --bg:#101216; --card:#181b21; --ink:#e9ebf0; --muted:#a6adbb; --line:#6b7383; --accent:#8fb0ff; --on:#101216; --bad:#ff9f97; --good:#5fd0a6; --warn:#e8c069; }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 12rem; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui, sans-serif; overflow-wrap:anywhere; }
+  main { max-width:44rem; margin:0 auto; padding:12px; }
+  header { position:sticky; top:0; z-index:1; background:var(--card); border-bottom:1px solid var(--line); padding:6px 12px; font-size:14px; }
+  h1 { font-size:1.3rem; margin:8px 0; }
+  h2 { font-size:1.05rem; margin:0 0 8px; }
+  h3 { font-size:.95rem; margin:12px 0 4px; }
+  section, details.test { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin:12px 0; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; align-items:center; }
+  button, select, input[type="text"] { min-height:44px; min-width:44px; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:6px; padding:6px 12px; max-width:100%; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:var(--on); }
+  button:disabled, select:disabled { opacity:.45; }
+  label.check { display:flex; gap:8px; align-items:center; min-height:44px; }
+  input[type="checkbox"], input[type="radio"] { width:22px; height:22px; flex:none; }
+  pre, textarea { width:100%; margin:8px 0 0; padding:8px; border:1px dashed var(--line); border-radius:6px; background:transparent; color:var(--ink); font:13px/1.4 ui-monospace, monospace; white-space:pre-wrap; overflow-wrap:anywhere; max-height:18rem; overflow-y:auto; }
+  pre:empty { display:none; }
+  textarea { min-height:6rem; border-style:solid; }
+  progress { width:8rem; max-width:100%; }
+  .muted { color:var(--muted); font-size:14px; margin:4px 0; }
+  .bad { color:var(--bad); } .good { color:var(--good); } .warn { color:var(--warn); }
+  #confirm { border:2px solid var(--accent); border-radius:8px; padding:8px; margin:6px 0; }
+  [hidden] { display:none !important; }
+  ol { padding-left:1.3rem; margin:4px 0; }
+  summary { cursor:pointer; min-height:44px; padding:8px 0; font-weight:600; }
+  a { color:var(--accent); display:inline-block; min-height:44px; padding:10px 0; }
+</style>
+</head>
+<body>
+<header>
+  <div>Storage: <strong id="cap">Waiting…</strong> · Workspace <strong id="tag">?</strong> · This page <strong id="client">?</strong></div>
+  <div id="last" role="status">Nothing has been written. Loading this page writes nothing.</div>
+  <div id="confirm" hidden>
+    <div id="confirm-text"></div>
+    <div class="row"><button class="primary" id="confirm-yes">Confirm and run</button><button id="confirm-no">Cancel</button></div>
+  </div>
+  <div class="row" style="margin:4px 0 0">
+    <button id="stop" disabled>Stop batch</button>
+    <progress id="bar" value="0" max="1" aria-label="Batch progress"></progress>
+    <span id="bar-text" class="muted">No batch running</span>
+  </div>
+</header>
+<main>
+  <h1>Extended storage sync test harness</h1>
+  <p class="muted">Made-up data only, in your private area under <code>synctest-ext</code>. Not connected to AI Flashcards. Written against runtime contract 0.2.111. Nothing runs until you press a button. A test is Not Tested until you mark it.</p>
+  <div class="row">
+    <label for="device">Device name</label>
+    <input type="text" id="device" placeholder="laptop or iphone" autocomplete="off">
+  </div>
+  <div class="row">
+    <label for="offset">Pretend this device's clock is off by</label>
+    <select id="offset">
+      <option value="0" selected>nothing</option><option value="-3600000">−1 hour</option><option value="-300000">−5 minutes</option>
+      <option value="300000">+5 minutes</option><option value="3600000">+1 hour</option><option value="86400000">+1 day</option>
+    </select>
+  </div>
+  <p class="muted">The offset changes only the times this page writes into records. It does not change the device clock. <a href="#tests">Go to the test list</a></p>
+
+  <section id="sec-order" aria-labelledby="h-order">
+    <h2 id="h-order">1. Save ordering</h2>
+    <div class="row">
+      <button data-need id="o-inspect">Inspect what a read returns</button>
+      <button data-need id="o-versions">Take 3 leases, 1.5 s apart</button>
+    </div>
+    <div class="row">
+      <label for="o-trial">Trial name (same on both)</label>
+      <input type="text" id="o-trial" value="t1" autocomplete="off">
+      <label for="o-kind">Kind</label>
+      <select id="o-kind"><option>assessment</option><option>session</option></select>
+    </div>
+    <div class="row">
+      <button class="primary" data-need id="o-claim">Save, then claim</button>
+      <button data-need id="o-arm">Do it at the next 15-second mark</button>
+      <button data-need id="o-compare">Compare this trial</button>
+    </div>
+    <p class="muted">Each device saves its own record, then asks for a 10-minute lease on one shared claim document. Use a new trial name for every trial.</p>
+    <pre id="o-out"></pre>
+  </section>
+
+  <section id="sec-vis" aria-labelledby="h-vis">
+    <h2 id="h-vis">2. Visibility of confirmed writes</h2>
+    <div class="row">
+      <button data-need id="v-observe">Observer: start observing</button>
+      <button id="v-unobserve">Stop observing</button>
+    </div>
+    <div class="row">
+      <button class="primary" data-need id="v-run">Writer: 10 sequential writes</button>
+      <button data-need id="v-race">Both: 5 simultaneous rounds</button>
+    </div>
+    <div class="row">
+      <button data-need id="v-summary">Summarise rounds</button>
+      <button data-need id="v-reread">Read latest writer run</button>
+    </div>
+    <pre id="v-out"></pre>
+  </section>
+
+  <section id="sec-dur" aria-labelledby="h-dur">
+    <h2 id="h-dur">3. What "confirmed" means</h2>
+    <div class="row">
+      <button class="primary" data-need id="d-write">Write a marker and wait</button>
+      <button data-need id="d-reload">Write a marker and reload at once</button>
+      <button data-need id="d-check">Check markers</button>
+    </div>
+    <p class="muted">A marker listed as "not confirmed here" was still pending when this page last saw it.</p>
+    <pre id="d-out"></pre>
+  </section>
+
+  <section id="sec-page" aria-labelledby="h-page">
+    <h2 id="h-page">4. Paging and capacity</h2>
+    <h3>Small documents (document count)</h3>
+    <div class="row">
+      <label for="p-target">Grow to</label>
+      <select id="p-target"><option>20</option><option>100</option><option>500</option><option>1000</option><option>1050</option></select>
+      <label for="p-gap">gap</label>
+      <select id="p-gap"><option value="250">250 ms</option><option value="500">500 ms</option><option value="100">100 ms</option></select>
+      <button data-need id="p-grow">Grow…</button>
+    </div>
+    <div class="row">
+      <label for="p-size">Page size</label>
+      <select id="p-size"><option>10</option><option selected>100</option><option>500</option><option>1000</option></select>
+      <button data-need id="p-read">Read all pages</button>
+      <button data-need id="p-one">One query, limit 1000</button>
+      <button data-need id="p-over">Try limit 1001</button>
+    </div>
+    <h3>Large documents (read volume, 50 KiB each)</h3>
+    <div class="row">
+      <label for="b-target">Grow to</label>
+      <select id="b-target"><option>50</option><option>100</option><option>150</option><option>200</option></select>
+      <button data-need id="b-grow">Grow…</button>
+      <button data-need id="b-read">Load all</button>
+    </div>
+    <p class="muted">A query limit is not a storage quota. These tests do not try to fill any quota.</p>
+    <pre id="p-out"></pre>
+  </section>
+
+  <section id="sec-compact" aria-labelledby="h-compact">
+    <h2 id="h-compact">5. Delayed writes and compaction</h2>
+    <h3>Documents written once (candidate design)</h3>
+    <div class="row">
+      <button data-need id="k-add">Add 5 source documents</button>
+      <button data-need id="k-check">Check nothing is lost</button>
+    </div>
+    <div class="row">
+      <label for="k-stop">Compaction</label>
+      <select id="k-stop"><option value="all">runs to the end</option><option value="checkpoint">stops after the checkpoint</option><option value="two">stops after 2 deletes</option></select>
+      <button class="primary" data-need id="k-compact">Compact…</button>
+      <button data-need id="k-arm">Compact at next 15-second mark…</button>
+    </div>
+    <h3>A document that is written again (hazard test)</h3>
+    <div class="row">
+      <button data-need id="h-create">Create it</button>
+      <button data-need id="h-set">Write again with set</button>
+      <button data-need id="h-update">Write again with update</button>
+    </div>
+    <div class="row">
+      <button data-need id="h-compact">Copy it, then delete it</button>
+      <button data-need id="h-check">Check it</button>
+    </div>
+    <pre id="k-out"></pre>
+  </section>
+
+  <section id="sec-delete" aria-labelledby="h-delete">
+    <h2 id="h-delete">6. Physical deletion</h2>
+    <div class="row">
+      <label for="x-deck">Deck name (same on both)</label>
+      <input type="text" id="x-deck" value="deck1" autocomplete="off">
+    </div>
+    <div class="row">
+      <button data-need id="x-add">Add a synthetic card</button>
+      <button data-need id="x-tomb">Delete deck (marker only)</button>
+      <button data-need id="x-purge">Purge stored cards…</button>
+      <button data-need id="x-check">Check deck</button>
+    </div>
+    <pre id="x-out"></pre>
+  </section>
+
+  <section id="sec-subs" aria-labelledby="h-subs">
+    <h2 id="h-subs">7. Collection subscriptions</h2>
+    <div class="row">
+      <button class="primary" data-need id="w-start">Watch the collection</button>
+      <button id="w-stop">Stop watching</button>
+    </div>
+    <div class="row">
+      <button data-need id="w-add">Add a document</button>
+      <button data-need id="w-update">Update the newest</button>
+      <button data-need id="w-delete">Delete the newest</button>
+    </div>
+    <pre id="w-out"></pre>
+  </section>
+
+  <section id="sec-rate" aria-labelledby="h-rate">
+    <h2 id="h-rate">8. Realistic save rate</h2>
+    <div class="row">
+      <label for="r-count">Assessments</label>
+      <select id="r-count"><option>10</option><option>30</option><option>50</option></select>
+      <label for="r-pace">one every</label>
+      <select id="r-pace"><option value="8000">8 s</option><option value="4000">4 s</option><option value="2000">2 s</option></select>
+      <label for="r-size">document starts at</label>
+      <select id="r-size"><option value="10">10 KiB</option><option value="100">100 KiB</option><option value="200">200 KiB</option></select>
+    </div>
+    <label class="check"><input type="checkbox" id="r-offline"> I will disconnect during this run</label>
+    <div class="row">
+      <button class="primary" data-need id="r-run">Run study simulation…</button>
+      <button data-need id="r-burst">Short burst: 10 with no pause…</button>
+    </div>
+    <p class="muted">Each cycle: write the growing progress document, query, write a mark. Stops at the first error. Waiting assessments are written together, as the app would.</p>
+    <pre id="r-out"></pre>
+  </section>
+
+  <section id="tests" aria-labelledby="h-tests">
+    <h2 id="h-tests">Tests and results</h2>
+    <p class="muted">Run one at a time, priority 1 first. Pass means the observed behaviour matched "Expected"; Fail means it did not. Record numbers and surprises in the comment. Take the screenshot named and keep it outside the page.</p>
+    <div id="cards"></div>
+  </section>
+
+  <section aria-labelledby="h-log">
+    <h2 id="h-log">Log</h2>
+    <div class="row"><button id="copy">Copy results and log</button></div>
+    <textarea id="report" hidden readonly aria-label="Results and log"></textarea>
+    <pre id="log"></pre>
+  </section>
+
+  <section aria-labelledby="h-clean">
+    <h2 id="h-clean">Clean up</h2>
+    <p class="muted">Deletes only documents under <code>synctest-ext</code>. A write still pending on another device can reappear afterwards, so reconnect every device first.</p>
+    <label class="check"><input type="checkbox" id="c-confirm"> I want to delete all extended test data</label>
+    <div class="row"><button data-need id="c-run">Delete test data…</button></div>
+    <pre id="c-out"></pre>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  const NAMESPACE = "synctest-ext";
+  const COLLECTIONS = ["probe", "claims", "events", "vis", "sig", "race", "marker", "page", "bulk",
+    "lab", "ledger", "mut", "cards", "tomb", "subs", "rate"];
+  const LEASE = 600000;
+
+  const $ = (id) => document.getElementById(id);
+  const random = () => Math.random().toString(36).slice(2, 8);
+  const CLIENT = random();
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const clock = (at = Date.now()) => new Date(at).toISOString().slice(11, 23);
+  const offset = () => Number($("offset").value);
+  const bytes = (value) => new TextEncoder().encode(JSON.stringify(value)).length;
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+
+  let db = null;
+  let uid = null;
+  let pending = 0;
+  let busy = false;
+  let stopped = false;
+  const lines = [];
+
+  /* ---------- messages ---------- */
+
+  // The user id is never shown or copied.
+  const redact = (text) => (uid ? String(text).split(uid).join("<uid>") : String(text));
+  const describe = (error) => redact(`${(error && error.code) || (error && error.name) || "unknown"}: ${(error && error.message) || error}`);
+  const who = () => `${$("device").value.trim() || "unnamed"}/${CLIENT}`;
+  const meta = (snap) => `fromCache=${snap.metadata ? snap.metadata.fromCache : "not reported"} hasPendingWrites=${snap.metadata ? snap.metadata.hasPendingWrites : "not reported"}`;
+
+  function log(text) {
+    lines.push(`${clock()} ${redact(text)}`);
+    if (lines.length > 1500) lines.shift();
+    $("log").textContent = lines.slice(-60).reverse().join("\n");
+  }
+  function show(id, text) {
+    $(id).textContent = redact(text);
+    log(`${id}: ${String(text).split("\n")[0]}`);
+  }
+  function add(id, text) {
+    $(id).textContent = `${redact(text)}\n${$(id).textContent}`.slice(0, 6000);
+    log(`${id}: ${text}`);
+  }
+  function last(text, kind) {
+    $("last").textContent = redact(text);
+    $("last").className = kind || "";
+  }
+
+  // pending -> confirmed, failed, or (for a write with no definite answer) uncertain.
+  // Nothing is retried. A pending write cannot be cancelled.
+  async function run(name, call, { write = false, quiet = false } = {}) {
+    const started = Date.now();
+    pending++;
+    if (!quiet) log(`${name}: pending`);
+    last(`${name}: pending…`, "warn");
+    const timer = setInterval(() => last(`${name}: pending ${Math.round((Date.now() - started) / 1000)} s…`, "warn"), 1000);
+    try {
+      const result = await call();
+      const ms = Date.now() - started;
+      if (!quiet) log(`${name}: confirmed in ${ms} ms`);
+      last(`${name}: confirmed in ${ms} ms${pending > 1 ? `, ${pending - 1} still pending` : ""}`, "good");
+      return { ok: true, result, ms };
+    } catch (error) {
+      const code = (error && error.code) || "unknown";
+      const uncertain = write && (code === "unavailable" || code === "unknown");
+      const state = uncertain ? "UNCERTAIN (may still be applied)" : "FAILED";
+      log(`${name}: ${state} after ${Date.now() - started} ms, ${describe(error)}`);
+      last(`${name}: ${state}, ${describe(error)}`, "bad");
+      return { ok: false, error, code, ms: Date.now() - started };
+    } finally {
+      pending--;
+      clearInterval(timer);
+    }
+  }
+
+  // Thrown to end a batch at the first unexpected result.
+  class Halt extends Error {}
+  const must = (result) => {
+    if (!result.ok) throw new Halt(describe(result.error));
+    return result.result;
+  };
+
+  /* ---------- storage: everything is under this viewer's synctest-ext area ---------- */
+
+  const col = (name) => {
+    if (!COLLECTIONS.includes(name)) throw new Error("not a test collection: " + name);
+    return db.collection(`data/users/${uid}/${NAMESPACE}/${name}`);
+  };
+  const ref = (name, id) => col(name).doc(id);
+  const record = (id, extra) => ({ synthetic: true, k: id, by: who(), at: Date.now() + offset(), offset: offset(), ...extra });
+  const put = (name, id, extra, options) => run(`set ${name}/${id}`, () => ref(name, id).set(record(id, extra)), { write: true, ...options });
+  const patch = (name, id, data) => run(`update ${name}/${id}`, () => ref(name, id).update(data), { write: true });
+  const drop = (name, id) => run(`delete ${name}/${id}`, () => ref(name, id).delete(), { write: true });
+  const fetchDoc = (name, id) => run(`get ${name}/${id}`, () => ref(name, id).get());
+
+  // Reads a whole collection a page at a time, ordered by the k field. There is no
+  // documented cursor, so the next page starts after the last k seen.
+  async function readAll(name, size = 500, quiet = true) {
+    const docs = [];
+    const pages = [];
+    let after = null;
+    for (;;) {
+      let query = col(name).orderBy("k").limit(size);
+      if (after !== null) query = col(name).where("k", ">", after).orderBy("k").limit(size);
+      const r = await run(`query ${name} page ${pages.length + 1}`, () => query.get(), { quiet });
+      if (!r.ok) return { ok: false, error: r.error, docs, pages };
+      const snap = r.result;
+      pages.push({ size: snap.size, ms: r.ms, fromCache: snap.metadata ? snap.metadata.fromCache : undefined });
+      for (const d of snap.docs) docs.push({ id: d.id, data: d.data() });
+      if (snap.size < size || pages.length >= 200) return { ok: true, docs, pages };
+      const next = snap.docs[snap.size - 1].data().k;
+      if (next === after) return { ok: false, error: new Error("page did not advance"), docs, pages };
+      after = next;
+    }
+  }
+  const all = async (name) => {
+    const r = await readAll(name);
+    if (!r.ok) throw new Halt(describe(r.error));
+    if (r.pages.some((p) => p.fromCache === true)) throw new Halt(`query of ${name} answered from cache`);
+    return r.docs;
+  };
+
+  /* ---------- batches: announced, confirmed, stoppable ---------- */
+
+  let waiting = null;
+
+  function progress(done, total, text) {
+    $("bar").max = total || 1;
+    $("bar").value = done;
+    $("bar-text").textContent = text || `${done} of ${total}`;
+  }
+
+  function ask(text) {
+    return new Promise((resolve) => {
+      if (waiting) waiting(false);
+      waiting = (yes) => {
+        waiting = null;
+        $("confirm").hidden = true;
+        resolve(yes);
+      };
+      $("confirm-text").textContent = text;
+      $("confirm").hidden = false;
+    });
+  }
+  $("confirm-yes").addEventListener("click", () => waiting && waiting(true));
+  $("confirm-no").addEventListener("click", () => waiting && waiting(false));
+  $("stop").addEventListener("click", () => {
+    stopped = true;
+    log("stop requested; a pending call still finishes");
+  });
+
+  async function batch(outId, announce, body) {
+    if (busy) return show(outId, "Another batch is running. Stop it or wait.");
+    if (announce && !(await ask(announce))) return show(outId, "Cancelled. Nothing was done.");
+    if (busy) return show(outId, "Another batch is running. Stop it or wait.");
+    busy = true;
+    stopped = false;
+    $("stop").disabled = false;
+    try {
+      await body();
+      if (stopped) add(outId, "Stopped by you.");
+    } catch (error) {
+      if (!(error instanceof Halt)) throw error;
+      add(outId, `BATCH STOPPED at the first error: ${error.message}`);
+    } finally {
+      busy = false;
+      $("stop").disabled = true;
+      progress($("bar").value, $("bar").max, "No batch running");
+    }
+  }
+
+  const nextMark = () => Date.now() + (15000 - (Date.now() % 15000));
+
+  // Disables the button while its action runs.
+  function on(id, action) {
+    const button = $(id);
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      try {
+        await action();
+      } catch (error) {
+        if (error instanceof Halt) last(`Failed: ${error.message}`, "bad");
+        else {
+          log(`page error: ${describe(error)}`);
+          last(`Page error: ${describe(error)}`, "bad");
+        }
+      } finally {
+        button.disabled = button.hasAttribute("data-need") && !db;
+      }
+    });
+  }
+  const nameOf = (id) => {
+    const value = $(id).value.trim().toLowerCase().replace(/[^a-z0-9-]/g, "");
+    if (!value) throw new Halt("enter a name using letters and digits");
+    return value.slice(0, 30);
+  };
+
+  /* ---------- 1. ordering ---------- */
+
+  on("o-inspect", async () => {
+    must(await put("probe", "inspect", {}));
+    const one = must(await fetchDoc("probe", "inspect"));
+    const many = must(await run("query probe", () => col("probe").limit(5).get()));
+    const keys = (value) => [...new Set([...Object.keys(value || {}), ...Object.keys(Object.getPrototypeOf(value) || {})])].sort().join(", ");
+    const has = (value, names) => names.map((n) => `${n}=${typeof value[n]}`).join(" ");
+    show("o-out", [
+      "Documented: id, exists, data, metadata{fromCache, hasPendingWrites}. No server time or version.",
+      `document snapshot keys: ${keys(one)}`,
+      `metadata keys: ${keys(one.metadata)}`,
+      `query snapshot keys: ${keys(many)}`,
+      `stored data keys: ${Object.keys(one.data() || {}).sort().join(", ")}`,
+      `document ref: ${has(ref("probe", "inspect"), ["get", "set", "update", "delete", "acquire", "onSnapshot"])}`,
+      `collection ref: ${has(col("probe"), ["where", "orderBy", "limit", "get", "onSnapshot"])}`,
+    ].join("\n"));
+  });
+
+  const grant = (a, sent, ttl) => `acquired=${a.acquired} version=${a.version ?? "none"} expiresAt=${a.expiresAt ?? "none"}`
+    + (a.expiresAt ? ` server-minus-device≈${Date.parse(a.expiresAt) - ttl - sent} ms` : "");
+
+  on("o-versions", () => batch("o-out", "Take 3 leases of 1 s on one test document (3 writes).", async () => {
+    const found = [];
+    for (let i = 1; i <= 3 && !stopped; i++) {
+      const sent = Date.now();
+      const a = must(await run(`acquire ${i}`, () => ref("probe", "versions").acquire({ holder: who(), ttlMs: 1000, data: { k: "versions", synthetic: true } }), { write: true }));
+      found.push(`#${i} ${grant(a, sent, 1000)}`);
+      progress(i, 3);
+      show("o-out", found.join("\n"));
+      await sleep(1500);
+    }
+  }));
+
+  async function claim(trial, kind) {
+    const slot = `${trial}-${kind}`;
+    const id = `${slot}-${CLIENT}`;
+    const stamped = Date.now() + offset();
+    add("o-out", `${slot}: saving, device stamp ${clock(stamped)} (offset ${offset()} ms)`);
+    must(await put("events", id, { slot, stamped }));
+    const confirmed = Date.now();
+    const sent = Date.now();
+    const a = must(await run(`claim ${slot}`, () => ref("claims", slot).acquire({
+      holder: who(), ttlMs: LEASE, data: { k: slot, synthetic: true, claims: { [CLIENT]: { by: who(), stamped } } },
+    }), { write: true }));
+    add("o-out", `${slot}: saved (confirmed ${clock(confirmed)}), claim ${grant(a, sent, LEASE)}`);
+    must(await patch("events", id, {
+      confirmed, sent, granted: a.acquired, version: a.version ?? null, expiresAt: a.expiresAt ?? null,
+    }));
+  }
+  on("o-claim", () => claim(nameOf("o-trial"), $("o-kind").value));
+  on("o-arm", async () => {
+    const trial = nameOf("o-trial");
+    const kind = $("o-kind").value;
+    const mark = nextMark();
+    show("o-out", `Armed: ${trial}-${kind} in ${Math.ceil((mark - Date.now()) / 1000)} s. Arm the other device now.`);
+    await sleep(mark - Date.now());
+    await claim(trial, kind);
+  });
+  on("o-compare", async () => {
+    const slot = `${nameOf("o-trial")}-${$("o-kind").value}`;
+    const found = (await all("events")).map((d) => d.data).filter((d) => d.slot === slot);
+    const claimDoc = must(await fetchDoc("claims", slot));
+    if (!found.length) return show("o-out", `No saved records for ${slot}.`);
+    const by = (field) => found.filter((d) => d[field] !== undefined).sort((a, b) => a[field] - b[field]).map((d) => d.by).join(" then ");
+    const granted = found.filter((d) => d.granted).map((d) => d.by);
+    show("o-out", [
+      `${slot}: ${found.length} saved record(s)`,
+      `order by device stamp (includes pretend offsets): ${by("stamped")}`,
+      `order by confirmation, device clocks: ${by("confirmed")}`,
+      `claim granted to: ${granted.join(", ") || "nobody"}`,
+      `claim document lists: ${Object.keys(claimDoc.data()?.claims || {}).join(", ") || "nothing"}`,
+    ].join("\n"));
+  });
+
+  /* ---------- 2. visibility ---------- */
+
+  let observing = null;
+  on("v-observe", async () => {
+    if (observing) return add("v-out", "Already observing.");
+    let chain = Promise.resolve();
+    let misses = 0;
+    const checked = new Set();
+    observing = ref("sig", "current").onSnapshot((snap) => {
+      const data = snap.exists ? plain(snap.data()) : null;
+      if (!data || snap.metadata?.fromCache) return add("v-out", `signal: ${data ? "cached, ignored" : "none yet"}`);
+      const key = `${data.run}:${data.confirmed}`;
+      if (checked.has(key)) return;
+      checked.add(key);
+      const heard = Date.now();
+      chain = chain.then(async () => {
+        const one = must(await fetchDoc("vis", `${data.run}-${data.confirmed}`));
+        const read = await readAll("vis");
+        if (!read.ok) throw new Halt(describe(read.error));
+        const seen = new Set(read.docs.map((d) => d.id));
+        const missing = [];
+        for (let n = 1; n <= data.confirmed; n++) if (!seen.has(`${data.run}-${n}`)) missing.push(n);
+        const cached = read.pages.some((p) => p.fromCache) || one.metadata?.fromCache;
+        if (missing.length || !one.exists) misses++;
+        add("v-out", `run ${data.run} #${data.confirmed}: get=${one.exists ? "found" : "MISSING"}, query missing=${missing.join(",") || "none"}, cached=${!!cached}, checked ${Date.now() - heard} ms after signal; rounds with a miss: ${misses}`);
+      }).catch((error) => add("v-out", `observer check failed: ${error.message}`));
+    }, (error) => {
+      observing = null;
+      add("v-out", `observer ENDED: ${describe(error)}`);
+    });
+    add("v-out", "Observing. Start the writer on the other device.");
+  });
+  $("v-unobserve").addEventListener("click", () => {
+    observing?.();
+    observing = null;
+    add("v-out", "Observing stopped.");
+  });
+
+  on("v-run", () => batch("v-out", "Write 10 records and 10 signals (20 writes), about 20 s.", async () => {
+    const id = random();
+    for (let n = 1; n <= 10 && !stopped; n++) {
+      must(await put("vis", `${id}-${n}`, { run: id }));
+      const one = must(await fetchDoc("vis", `${id}-${n}`));
+      const found = (await all("vis")).filter((d) => d.data.run === id).length;
+      must(await put("sig", "current", { run: id, confirmed: n }));
+      add("v-out", `run ${id} #${n}: own get=${one.exists ? "found" : "MISSING"}, own query ${found} of ${n}`);
+      progress(n, 10);
+      await sleep(1500);
+    }
+  }));
+
+  on("v-race", () => batch("v-out", "5 rounds: 1 write, 1 query, 1 update each (10 writes), starting at the next 15-second mark. Confirm on both devices before the same mark.", async () => {
+    const start = nextMark();
+    for (let i = 0; i < 5 && !stopped; i++) {
+      const at = start + i * 5000;
+      add("v-out", `round ${i + 1}: waiting for ${clock(at)}`);
+      await sleep(Math.max(0, at - Date.now()));
+      const round = String(Math.round(at / 1000));
+      const id = `${round}-${CLIENT}`;
+      must(await put("race", id, { round }));
+      const others = (await all("race")).filter((d) => d.data.round === round && d.id !== id).map((d) => d.data.by);
+      must(await patch("race", id, { saw: others }));
+      add("v-out", `round ${i + 1}: after my confirmation I ${others.length ? "saw " + others.join(", ") : "saw no other record"}`);
+      progress(i + 1, 5);
+    }
+  }));
+
+  on("v-summary", async () => {
+    const rounds = new Map();
+    for (const { data } of await all("race")) {
+      if (!rounds.has(data.round)) rounds.set(data.round, []);
+      rounds.get(data.round).push(data);
+    }
+    const count = { both: 0, one: 0, neither: 0, alone: 0, unfinished: 0 };
+    for (const members of rounds.values()) {
+      if (members.length < 2) count.alone++;
+      else if (members.some((m) => !m.saw)) count.unfinished++;
+      else {
+        const saw = members.filter((m) => m.saw.length).length;
+        count[saw === 0 ? "neither" : saw === members.length ? "both" : "one"]++;
+      }
+    }
+    show("v-out", `Rounds: ${rounds.size}. Both saw each other: ${count.both}. Only one saw: ${count.one}. NEITHER saw (violation): ${count.neither}. One participant only: ${count.alone}. Unfinished: ${count.unfinished}.`);
+  });
+  on("v-reread", async () => {
+    const signal = must(await fetchDoc("sig", "current"));
+    if (!signal.exists) return show("v-out", `No writer run stored. ${meta(signal)}`);
+    const { run: id, confirmed } = signal.data();
+    const read = await readAll("vis");
+    if (!read.ok) throw new Halt(describe(read.error));
+    const found = read.docs.filter((d) => d.data.run === id).length;
+    show("v-out", `Latest run ${id}: ${found} of ${confirmed} confirmed records found. query fromCache=${read.pages.map((p) => p.fromCache).join(",")}; signal ${meta(signal)}`);
+  });
+
+  /* ---------- 3. confirmation ---------- */
+
+  const MARKS = "synctest-ext-markers";
+  const remembered = () => {
+    try {
+      return JSON.parse(localStorage.getItem(MARKS) || "{}");
+    } catch {
+      return {};
+    }
+  };
+  const remember = (id, state) => {
+    try {
+      localStorage.setItem(MARKS, JSON.stringify({ ...remembered(), [id]: state }));
+    } catch {
+      add("d-out", "This view cannot remember markers itself; note the marker code by hand.");
+    }
+  };
+  async function marker(reload) {
+    const id = "M-" + random().toUpperCase();
+    remember(id, "not confirmed here");
+    add("d-out", `${id}: issued at ${clock()}, pending`);
+    const written = put("marker", id, {});
+    if (reload) {
+      await sleep(0);
+      location.reload();
+      return;
+    }
+    const r = await written;
+    if (r.ok) remember(id, "confirmed here");
+    add("d-out", `${id}: ${r.ok ? `CONFIRMED after ${r.ms} ms` : `not confirmed, ${describe(r.error)}`}`);
+  }
+  on("d-write", () => marker(false));
+  on("d-reload", () => marker(true));
+  on("d-check", async () => {
+    const read = await readAll("marker");
+    if (!read.ok) throw new Halt(describe(read.error));
+    const stored = new Map(read.docs.map((d) => [d.id, d.data]));
+    const mine = remembered();
+    const ids = [...new Set([...Object.keys(mine), ...stored.keys()])].sort();
+    show("d-out", [`${stored.size} stored. query fromCache=${read.pages.map((p) => p.fromCache).join(",")}`,
+      ...ids.map((id) => `${id}: ${stored.has(id) ? `stored (by ${stored.get(id).by}, ${clock(stored.get(id).at)})` : "NOT STORED"}${mine[id] ? `, ${mine[id]}` : ""}`)].join("\n"));
+  });
+
+  /* ---------- 4. paging and capacity ---------- */
+
+  const number = (prefix, n) => prefix + String(n).padStart(6, "0");
+
+  // Writes the missing documents 0..target-1, one at a time, after confirmation.
+  async function grow(name, prefix, target, gap, body, label) {
+    if (busy) return show("p-out", "Another batch is running.");
+    const have = new Set((await all(name)).map((d) => d.id));
+    const missing = [];
+    for (let n = 0; n < target; n++) if (!have.has(number(prefix, n))) missing.push(n);
+    if (!missing.length) return show("p-out", `${have.size} ${label} already stored; nothing to write.`);
+    await batch("p-out", `Write ${missing.length} ${label} (now ${have.size}, target ${target}). About ${Math.ceil(missing.length * (gap + 300) / 1000)} s. Stops at the first error.`, async () => {
+      const started = Date.now();
+      for (let i = 0; i < missing.length && !stopped; i++) {
+        const id = number(prefix, missing[i]);
+        must(await put(name, id, body(missing[i]), { quiet: true }));
+        progress(i + 1, missing.length);
+        if ((i + 1) % 50 === 0 || i + 1 === missing.length) add("p-out", `${i + 1} of ${missing.length} written in ${Date.now() - started} ms`);
+        await sleep(gap);
+      }
+    });
+  }
+  const payload = "a".repeat(50 * 1024 - 250);
+  on("p-grow", () => grow("page", "p", Number($("p-target").value), Number($("p-gap").value), (n) => ({ n }), "tiny documents"));
+  on("b-grow", () => grow("bulk", "b", Number($("b-target").value), 500, () => ({ payload }), "documents of 50 KiB"));
+
+  function inspectPages(read, prefix) {
+    const ids = read.docs.map((d) => d.id);
+    const unique = new Set(ids);
+    const highest = ids.reduce((max, id) => Math.max(max, Number(id.slice(prefix.length))), -1);
+    let missing = 0;
+    for (let n = 0; n <= highest; n++) if (!unique.has(number(prefix, n))) missing++;
+    const ordered = ids.every((id, i) => !i || ids[i - 1] < id);
+    return `${ids.length} documents in ${read.pages.length} page(s); duplicates ${ids.length - unique.size}; gaps ${missing}; ascending ${ordered}; `
+      + `fromCache ${[...new Set(read.pages.map((p) => p.fromCache))].join("/")}; total ${read.pages.reduce((s, p) => s + p.ms, 0)} ms, slowest page ${Math.max(0, ...read.pages.map((p) => p.ms))} ms`;
+  }
+  on("p-read", async () => {
+    const size = Number($("p-size").value);
+    const read = await readAll("page", size, false);
+    add("p-out", `page size ${size}: ${read.ok ? "" : `FAILED ${describe(read.error)} after `}${inspectPages(read, "p")}`);
+  });
+  on("p-one", async () => {
+    const r = await run("query limit 1000", () => col("page").limit(1000).get());
+    must(r);
+    add("p-out", `limit 1000: ${r.result.size} documents, ${meta(r.result)}, ${r.ms} ms`);
+  });
+  on("p-over", async () => {
+    let outcome;
+    try {
+      const r = await run("query limit 1001", async () => col("page").limit(1001).get());
+      outcome = r.ok ? `ACCEPTED, ${r.result.size} documents` : `refused: ${describe(r.error)}`;
+    } catch (error) {
+      outcome = `refused: ${describe(error)}`;
+    }
+    add("p-out", `limit 1001 ${outcome}`);
+  });
+  on("b-read", async () => {
+    const read = await readAll("bulk", 1000, false);
+    const total = read.docs.reduce((sum, d) => sum + bytes(d.data), 0);
+    add("p-out", `bulk: ${read.ok ? "" : `FAILED ${describe(read.error)} after `}${inspectPages(read, "b")}; ${total} bytes`);
+  });
+
+  /* ---------- 5. compaction ---------- */
+
+  const mine = {}; // facts this page instance has added, for the ledger
+
+  on("k-add", () => batch("k-out", "Add 5 source documents and record them in a ledger (10 writes).", async () => {
+    for (let i = 1; i <= 5 && !stopped; i++) {
+      const fact = `f-${CLIENT}-${random()}`;
+      must(await put("lab", `src-${fact}`, { facts: { [fact]: 1 } }));
+      mine[fact] = 1;
+      must(await put("ledger", `led-${CLIENT}`, { facts: { ...mine } }));
+      progress(i, 5);
+      add("k-out", `added source ${i} of 5`);
+    }
+  }));
+
+  const factsIn = (docs) => new Set(docs.flatMap((d) => Object.keys(d.data.facts || {})));
+
+  on("k-check", async () => {
+    const docs = await all("lab");
+    const expected = factsIn(await all("ledger"));
+    const stored = factsIn(docs);
+    const lost = [...expected].filter((fact) => !stored.has(fact));
+    const checkpoints = docs.filter((d) => d.id.startsWith("cp-")).length;
+    show("k-out", `${docs.length - checkpoints} source and ${checkpoints} checkpoint document(s). Ledger facts: ${expected.size}. LOST: ${lost.length}${lost.length ? " (" + lost.slice(0, 5).join(", ") + ")" : ""}.`);
+  });
+
+  // Copy, confirm, read back, check that every fact is there, only then delete.
+  async function compact(stopAt) {
+    const sources = await all("lab");
+    if (!sources.length) throw new Halt("nothing to compact");
+    const facts = Object.fromEntries([...factsIn(sources)].map((f) => [f, 1]));
+    const id = `cp-${CLIENT}-${random()}`;
+    must(await put("lab", id, { facts, sources: sources.map((s) => s.id) }));
+    const back = must(await fetchDoc("lab", id));
+    const held = back.data()?.facts || {};
+    if (!back.exists || back.metadata?.fromCache || Object.keys(facts).some((f) => !held[f])) throw new Halt("checkpoint not proven; nothing deleted");
+    add("k-out", `checkpoint ${id} confirmed and read back: ${Object.keys(facts).length} facts from ${sources.length} document(s)`);
+    if (stopAt === "checkpoint") return add("k-out", "Stopped after the checkpoint, as chosen.");
+    let deleted = 0;
+    for (const source of sources) {
+      if (stopped || (stopAt === "two" && deleted === 2)) break;
+      must(await drop("lab", source.id));
+      progress(++deleted, sources.length);
+    }
+    add("k-out", `deleted ${deleted} of ${sources.length} source documents`);
+  }
+  const compactText = "Write 1 checkpoint, then delete the source documents it covers (lab collection only).";
+  on("k-compact", () => batch("k-out", compactText, () => compact($("k-stop").value)));
+  on("k-arm", () => batch("k-out", compactText + " Starts at the next 15-second mark; confirm on both devices.", async () => {
+    await sleep(nextMark() - Date.now());
+    await compact($("k-stop").value);
+  }));
+
+  on("h-create", async () => {
+    must(await put("mut", "m", { facts: { first: 1 } }));
+    show("k-out", "Created the rewritable document with fact 'first'.");
+  });
+  async function rewrite(method) {
+    const fact = `late-${method}-${random()}`;
+    add("k-out", `${method} adding ${fact}: issued, pending`);
+    const r = method === "set"
+      ? await put("mut", "m", { facts: { first: 1, [fact]: 1 } })
+      : await patch("mut", "m", { facts: { [fact]: 1 } });
+    add("k-out", `${method} ${fact}: ${r.ok ? "CONFIRMED" : "not applied or uncertain, " + describe(r.error)}`);
+  }
+  on("h-set", () => rewrite("set"));
+  on("h-update", () => rewrite("update"));
+  on("h-compact", async () => {
+    const snap = must(await fetchDoc("mut", "m"));
+    if (!snap.exists || snap.metadata?.fromCache) return show("k-out", "No confirmed document to copy.");
+    must(await put("mut", `cp-${random()}`, { facts: plain(snap.data().facts || {}) }));
+    must(await drop("mut", "m"));
+    show("k-out", "Copied its facts into a checkpoint, then deleted it.");
+  });
+  on("h-check", async () => {
+    const snap = must(await fetchDoc("mut", "m"));
+    const copies = (await all("mut")).filter((d) => d.id !== "m");
+    show("k-out", `document: ${snap.exists ? "EXISTS with " + Object.keys(snap.data().facts || {}).join(", ") : "deleted"}. ${meta(snap)}\ncheckpoints hold: ${[...factsIn(copies)].join(", ") || "none"}`);
+  });
+
+  /* ---------- 6. deletion ---------- */
+
+  on("x-add", async () => {
+    const deck = nameOf("x-deck");
+    add("x-out", `${deck}: adding a synthetic card, pending`);
+    const r = await put("cards", `${deck}-${random()}`, { deck, front: "synthetic question", back: "synthetic answer" });
+    add("x-out", r.ok ? `${deck}: card confirmed` : `${deck}: card not confirmed, ${describe(r.error)}`);
+  });
+  on("x-tomb", async () => {
+    const deck = nameOf("x-deck");
+    must(await put("tomb", deck, { deck }));
+    show("x-out", `${deck}: deletion marker saved (no card content in it). Cards are still stored.`);
+  });
+  on("x-purge", () => {
+    const deck = nameOf("x-deck");
+    return batch("x-out", `Permanently delete the synthetic cards of ${deck}. Needs its deletion marker.`, async () => {
+      const marker = must(await fetchDoc("tomb", deck));
+      if (!marker.exists || marker.metadata?.fromCache) throw new Halt("no confirmed deletion marker; nothing purged");
+      const cards = (await all("cards")).filter((d) => d.data.deck === deck);
+      let done = 0;
+      for (const card of cards) {
+        if (stopped) break;
+        must(await drop("cards", card.id));
+        progress(++done, cards.length);
+      }
+      add("x-out", `${deck}: purged ${done} of ${cards.length} stored cards; marker kept.`);
+    });
+  });
+  on("x-check", async () => {
+    const deck = nameOf("x-deck");
+    const marker = must(await fetchDoc("tomb", deck));
+    const cards = (await all("cards")).filter((d) => d.data.deck === deck);
+    show("x-out", `${deck}: ${marker.exists ? "DELETED (marker present)" : "active"}; stored card documents: ${cards.length}; shown in an app: ${marker.exists ? 0 : cards.length}.`);
+  });
+
+  /* ---------- 7. subscriptions ---------- */
+
+  let watching = null;
+  let newest = null;
+  on("w-start", async () => {
+    if (watching) return add("w-out", "Already watching.");
+    const revs = new Map();
+    let duplicates = 0;
+    let backwards = 0;
+    watching = col("subs").onSnapshot((snap) => {
+      const changes = snap.docChanges().map((c) => {
+        const rev = c.doc.data()?.rev ?? 0;
+        const before = revs.get(c.doc.id);
+        const key = `${c.type}:${rev}`;
+        if (before?.key === key) duplicates++;
+        else if (before && c.type !== "removed" && rev < before.rev) backwards++;
+        revs.set(c.doc.id, { key, rev });
+        return `${c.type} ${c.doc.id} rev=${rev} by=${c.doc.data()?.by} age≈${Date.now() - (c.doc.data()?.at || 0)}ms`;
+      });
+      add("w-out", `${snap.size} docs, ${meta(snap)}, repeats=${duplicates}, older-after-newer=${backwards}: ${changes.join("; ") || "no document changes"}`);
+    }, (error) => {
+      watching = null;
+      add("w-out", `watch ENDED: ${describe(error)}`);
+    });
+    add("w-out", "Watching.");
+  });
+  $("w-stop").addEventListener("click", () => {
+    watching?.();
+    watching = null;
+    add("w-out", "Watching stopped.");
+  });
+  async function newestDoc() {
+    const docs = await all("subs");
+    newest = docs.sort((a, b) => b.data.made - a.data.made)[0] || null;
+    if (!newest) throw new Halt("there is no document yet");
+    return newest;
+  }
+  on("w-add", async () => {
+    const id = "s-" + random();
+    must(await put("subs", id, { rev: 1, made: Date.now() }));
+    add("w-out", `added ${id}`);
+  });
+  on("w-update", async () => {
+    const { id, data } = await newestDoc();
+    must(await patch("subs", id, { rev: data.rev + 1, at: Date.now(), by: who() }));
+    add("w-out", `updated ${id} to rev ${data.rev + 1}`);
+  });
+  on("w-delete", async () => {
+    const { id } = await newestDoc();
+    must(await drop("subs", id));
+    add("w-out", `deleted ${id}`);
+  });
+  document.addEventListener("visibilitychange", () => log(`page is now ${document.visibilityState}`));
+
+  /* ---------- 8. save rate ---------- */
+
+  const stats = (values) => {
+    if (!values.length) return "none";
+    const s = values.slice().sort((a, b) => a - b);
+    const at = (q) => s[Math.min(s.length - 1, Math.floor(q * s.length))];
+    return `min ${s[0]}, median ${at(0.5)}, p95 ${at(0.95)}, max ${s[s.length - 1]} ms`;
+  };
+
+  async function study(count, pace, sizeKib, offline) {
+    const id = `run-${CLIENT}-${random()}`;
+    const filler = "a".repeat(sizeKib * 1024);
+    const records = [];
+    const waitingFor = []; // arrival time of assessments not yet saved
+    const times = { write: [], query: [], mark: [], cycle: [], save: [] };
+    let saved = 0;
+    let arrived = 0;
+    let deepest = 0;
+    let retries = 0;
+    const started = Date.now();
+    const arrive = () => {
+      arrived++;
+      records.push({ n: arrived, detail: "a".repeat(520) });
+      waitingFor.push(Date.now());
+      deepest = Math.max(deepest, waitingFor.length);
+    };
+    const summary = () => [
+      `${saved} of ${count} saved in ${Date.now() - started} ms; deepest queue ${deepest}; query retries ${retries}`,
+      `progress write: ${stats(times.write)}`,
+      `query: ${stats(times.query)}`,
+      `mark write: ${stats(times.mark)}`,
+      `whole cycle: ${stats(times.cycle)}`,
+      `assessment made → saved: ${stats(times.save)}`,
+    ].join("\n");
+    let timer = null;
+    if (pace) {
+      arrive();
+      timer = setInterval(() => (arrived < count && !stopped ? arrive() : clearInterval(timer)), pace);
+    } else while (arrived < count) arrive();
+    try {
+      while (saved < count && !stopped) {
+        if (!waitingFor.length) {
+          await sleep(100);
+          continue;
+        }
+        const begun = Date.now();
+        const taken = waitingFor.splice(0);
+        const write = await put("rate", id, { filler, records }, { quiet: true });
+        must(write);
+        times.write.push(write.ms);
+        let query;
+        for (;;) {
+          query = await run("rate query", () => col("rate").where("k", ">=", id).orderBy("k").limit(5).get(), { quiet: true });
+          if (query.ok || !(offline && query.code === "unavailable") || retries >= 40 || stopped) break;
+          retries++;
+          await sleep(3000);
+        }
+        must(query);
+        times.query.push(query.ms);
+        const mark = await put("rate", `${id}-mark`, { upTo: records.length }, { quiet: true });
+        must(mark);
+        times.mark.push(mark.ms);
+        saved += taken.length;
+        times.cycle.push(Date.now() - begun);
+        for (const at of taken) times.save.push(Date.now() - at);
+        progress(saved, count);
+        add("r-out", `${saved}/${count}: write ${write.ms}, query ${query.ms}, mark ${mark.ms} ms; ${taken.length} together`);
+      }
+    } finally {
+      clearInterval(timer);
+      add("r-out", summary());
+    }
+  }
+  on("r-run", () => {
+    const [count, pace, size, offline] = [Number($("r-count").value), Number($("r-pace").value), Number($("r-size").value), $("r-offline").checked];
+    return batch("r-out", `Simulate ${count} assessments, one every ${pace / 1000} s: up to ${2 * count} writes and ${count} queries, about ${Math.ceil(count * pace / 1000)} s. Document starts at ${size} KiB.`,
+      () => study(count, pace, size, offline));
+  });
+  on("r-burst", () => batch("r-out", "Save 10 assessments that arrive together (normally 2 writes, 1 query), then stop.",
+    () => study(10, 0, Number($("r-size").value), false)));
+
+  /* ---------- cleanup ---------- */
+
+  on("c-run", async () => {
+    if (!$("c-confirm").checked) return show("c-out", "Tick the box first. Nothing was deleted.");
+    $("c-confirm").checked = false;
+    await batch("c-out", "Delete every document under synctest-ext, in all test collections.", async () => {
+      observing?.();
+      watching?.();
+      observing = watching = null;
+      let deleted = 0;
+      for (const [index, name] of COLLECTIONS.entries()) {
+        for (let round = 0; round < 30 && !stopped; round++) {
+          const snap = must(await run(`list ${name}`, () => col(name).limit(200).get(), { quiet: true }));
+          if (snap.metadata?.fromCache) throw new Halt(`list of ${name} answered from cache`);
+          if (!snap.size) break;
+          for (const d of snap.docs) {
+            if (stopped) break;
+            must(await run(`delete ${name}/${d.id}`, () => ref(name, d.id).delete(), { write: true, quiet: true }));
+            show("c-out", `${++deleted} deleted; at ${name}`);
+            await sleep(100);
+          }
+        }
+        progress(index + 1, COLLECTIONS.length);
+      }
+      show("c-out", `Deleted ${deleted} documents. Run again to check that none remain.`);
+    });
+  });
+
+  /* ---------- tests and report ---------- */
+
+  const BOTH = "Both devices signed in to the same account, page open, device names entered, Workspace codes equal.";
+  const TESTS = [
+    ["E01", 1, "sec-order", "What a read returns", BOTH, ["Laptop: Inspect what a read returns."], "Only the documented keys. No server time, version or sequence number. Any extra key is recorded, not relied on.", "the output"],
+    ["E02", 1, "sec-order", "Lease version and server time", "E01.", ["Laptop: Take 3 leases.", "iPhone: the same, straight after."], "Versions rise across both devices. Record them, and server-minus-device on each.", "both outputs"],
+    ["E03", 1, "sec-order", "Concurrent assessment with a wrong clock", "E01.", ["Both: trial a1, kind assessment.", "iPhone: offset −1 hour.", "Both: Do it at the next 15-second mark.", "Both: Compare this trial.", "Repeat as a2 with the offset on the laptop."], "Exactly one claim is granted. The device-stamp order favours the pretend-slow device whatever actually happened.", "Compare output of each trial"],
+    ["E04", 1, "sec-order", "Concurrent session creation, one device later", "E03.", ["Both: trial s1, kind session, iPhone offset −1 hour.", "Laptop: Save, then claim. Wait 5 s.", "iPhone: Save, then claim.", "Compare."], "The laptop holds the claim although the iPhone stamp is earlier.", "Compare output"],
+    ["E05", 2, "sec-order", "Claim made offline", "E03.", ["Both: trial o1.", "iPhone: airplane mode, Save then claim.", "Laptop: Save, then claim.", "iPhone: reconnect, wait, Compare."], "Record when the offline save and claim complete and who is granted. Order follows arrival, not when the work was done.", "both outputs"],
+    ["E06", 1, "sec-vis", "Another device sees each confirmed write", BOTH, ["iPhone: Observer: start observing.", "Laptop: Writer: 10 sequential writes.", "Swap roles and repeat."], "Every signal: get=found, query missing=none, cached=false. Record the check times.", "the observer output"],
+    ["E07", 1, "sec-vis", "Near-simultaneous writes", "E06.", ["Both: 5 simultaneous rounds, confirmed before the same 15-second mark.", "Either: Summarise rounds.", "Repeat up to 3 times."], "NEITHER saw = 0 and at least 5 rounds with both participants.", "summary"],
+    ["E08", 2, "sec-vis", "Fresh reopen", "E06.", ["Close the Artifact on the observer, reopen.", "Read latest writer run."], "All confirmed records found, fromCache=false.", "output"],
+    ["E09", 1, "sec-dur", "Confirmed, then closed", BOTH, ["iPhone: Write a marker and wait.", "As soon as CONFIRMED shows, force-close the app.", "Laptop: Check markers.", "iPhone: reopen, Check markers."], "The marker is stored on both.", "both outputs"],
+    ["E10", 2, "sec-dur", "Closed before confirmation", "E09.", ["iPhone: Write a marker and reload at once (3 times). If the page does not reload, force-close the app at once.", "Wait 30 s; Check markers on both."], "Record stored or NOT STORED for each. Either is possible; the app must not call them saved.", "marker list"],
+    ["E11", 1, "sec-dur", "Offline write, app force-closed", "E09.", ["iPhone: airplane mode, Write a marker and wait (stays pending).", "Force-close the app.", "Reconnect. Wait 1 minute before reopening. Laptop: Check markers.", "iPhone: reopen, wait, Check markers on both."], "Record whether the marker is lost, arrives at reconnection, or arrives only after reopening.", "marker lists before and after reopening"],
+    ["E12", 2, "sec-page", "Paging a small collection", "One device.", ["Grow to 20.", "Read all pages with page size 10."], "20 documents, 3 pages, duplicates 0, gaps 0, ascending true, fromCache false.", "output"],
+    ["E13", 2, "sec-page", "Paging 100 and 500", "E12.", ["Grow to 100, read with sizes 10 and 100.", "Grow to 500, read with sizes 100 and 500, on the other device too."], "No gaps or duplicates. Record times.", "output"],
+    ["E14", 2, "sec-page", "Past 1,000 documents", "E13 passed. About 10 minutes of writing.", ["Grow to 1000, then 1050.", "Read all pages with 100, 500 and 1000 on both devices.", "One query, limit 1000. Try limit 1001."], "1050 with no gaps or duplicates; limit 1001 refused. Stop at any error and record it.", "outputs"],
+    ["E15", 3, "sec-page", "Reading a large collection", "Run after E14 or on its own. Writes up to 10 MB.", ["Large documents: grow to 50, Load all on both.", "Then 100, 150, 200, loading each time."], "All documents, fromCache false. Record time and where it changes.", "load outputs"],
+    ["E16", 1, "sec-compact", "Compaction keeps every fact", "One device. Lab empty or checked.", ["Add 5 source documents.", "Compact (runs to the end).", "Check nothing is lost, here and on the other device."], "LOST: 0; one checkpoint.", "check output"],
+    ["E17", 2, "sec-compact", "Interrupted compaction", "E16.", ["Add 5. Compact with 'stops after the checkpoint'. Check.", "Add 5. Compact with 'stops after 2 deletes'. Check.", "Add 5. Start a full compaction and force-close during the deletes. Reopen, Check, compact again, Check."], "LOST: 0 at every check; a later compaction finishes the work.", "each check"],
+    ["E18", 2, "sec-compact", "Two devices compact at once", "E16.", ["Add 5 on each device.", "Both: Compact at next 15-second mark, confirmed before the same mark.", "Check on both."], "LOST: 0. Two checkpoints are acceptable.", "check output"],
+    ["E19", 1, "sec-compact", "A late new document after compaction", "E16.", ["iPhone: airplane mode, Add 5 (the first stays pending).", "Laptop: Add 5, Compact.", "iPhone: reconnect and let it finish.", "Check on both."], "LOST: 0; the late documents are present as sources.", "check output"],
+    ["E20", 1, "sec-compact", "Late set and late update on a deleted document", BOTH, ["Laptop: Create it.", "iPhone: airplane mode, Write again with set.", "Laptop: Copy it, then delete it.", "iPhone: reconnect. Both: Check it.", "Repeat from Create with update."], "Expected from the contract: the late set recreates the document; the late update is refused (invalid_argument) and it stays deleted. Record what happens.", "Check it output, both runs"],
+    ["E21", 2, "sec-delete", "Purge while another device is stale", BOTH, ["Deck deck1. Laptop: add 3 cards. iPhone: Check deck.", "iPhone: airplane mode, add a card.", "Laptop: Delete deck, then Purge.", "iPhone: reconnect. Laptop: Check deck.", "Laptop: Purge again, Check deck."], "After reconnection a card is stored again but the deck stays DELETED; the second purge removes it.", "each Check deck"],
+    ["E22", 2, "sec-subs", "Collection notifications", BOTH, ["iPhone: Watch the collection.", "Laptop: add, update, delete.", "Swap roles."], "added, modified and removed arrive without reading. Record delay, repeats and order.", "watch output"],
+    ["E23", 2, "sec-subs", "Background and reopen", "E22.", ["iPhone watching; lock it for 2 minutes.", "Laptop: add 2, update 1, delete 1.", "Unlock and wait 1 minute.", "Then close, reopen and Watch again."], "Record what arrives on waking and on reopening. The reopened watch shows the current set.", "watch output"],
+    ["E24", 2, "sec-rate", "Ordinary study speed", "One device.", ["10 assessments, one every 8 s, 10 KiB.", "30, every 4 s, 100 KiB.", "50, every 4 s, 200 KiB, on the iPhone."], "All saved, no error; queue stays short. Record the latency lines.", "summaries"],
+    ["E25", 2, "sec-rate", "Connectivity lost while studying", "E24.", ["Tick 'I will disconnect'. Run 30, every 4 s.", "After about 10, airplane mode for 30 s, then reconnect."], "Nothing fails; the queue grows and then drains; all 30 saved.", "summary"],
+    ["E26", 3, "sec-rate", "Short burst and 2 s pace", "E24 passed.", ["Short burst.", "30, every 2 s."], "No throttling. Stop at the first error and record its code. Do not look for the limit.", "summaries"],
+  ];
+
+  const results = {};
+  const KEY = "synctest-ext-results";
+  try {
+    Object.assign(results, JSON.parse(localStorage.getItem(KEY) || "{}"));
+    $("device").value = localStorage.getItem(KEY + "-device") || "";
+  } catch {}
+  const keep = () => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(results));
+      localStorage.setItem(KEY + "-device", $("device").value);
+    } catch {}
+  };
+  $("device").addEventListener("change", keep);
+
+  const node = (tag, text) => {
+    const element = document.createElement(tag);
+    if (text) element.textContent = text;
+    return element;
+  };
+  for (const [id, priority, section, title, needs, steps, expect, shot] of TESTS) {
+    const box = node("details");
+    box.className = "test";
+    box.id = "test-" + id;
+    const heading = (result) => `${id} (priority ${priority}) ${title}: ${result}`;
+    const summary = node("summary", heading(results[id]?.result || "Not Tested"));
+    const link = node("a", "Go to the controls");
+    link.href = "#" + section;
+    const list = node("ol");
+    for (const step of steps) list.append(node("li", step));
+    const row = node("div");
+    row.className = "row";
+    for (const value of ["Pass", "Fail", "Not Tested"]) {
+      const label = node("label");
+      label.className = "check";
+      const radio = node("input");
+      radio.type = "radio";
+      radio.name = "test-" + id;
+      radio.checked = (results[id]?.result || "Not Tested") === value;
+      radio.addEventListener("change", () => {
+        results[id] = { ...results[id], result: value };
+        summary.textContent = heading(value);
+        keep();
+      });
+      label.append(radio, value);
+      row.append(label);
+    }
+    const comment = node("textarea");
+    comment.value = results[id]?.comment || "";
+    comment.setAttribute("aria-label", "Comment for " + id);
+    comment.placeholder = "Comment: numbers, surprises, screenshot names";
+    comment.addEventListener("input", () => {
+      results[id] = { ...results[id], comment: comment.value };
+      keep();
+    });
+    box.append(summary, node("p", "Needs: " + needs), link, list, node("p", "Expected: " + expect), node("p", "Screenshot: " + shot + "."), row, comment);
+    $("cards").append(box);
+  }
+
+  function report() {
+    return redact([
+      "Extended storage sync harness report",
+      `Date: ${new Date().toISOString()}`,
+      `Device: ${who()}  Workspace: ${$("tag").textContent}  Storage: ${$("cap").textContent}`,
+      `Browser: ${navigator.userAgent}`,
+      "",
+      ...TESTS.map(([id, , , title]) => `${id} ${title}: ${results[id]?.result || "Not Tested"}${results[id]?.comment ? " - " + results[id].comment : ""}`),
+      "",
+      ...lines,
+    ].join("\n"));
+  }
+  $("copy").addEventListener("click", async () => {
+    const box = $("report");
+    box.value = report();
+    box.hidden = false;
+    try {
+      await navigator.clipboard.writeText(box.value);
+      last("Report copied.", "good");
+    } catch {
+      box.select();
+      last("Copy was blocked. The report below is selected; copy it by hand.", "bad");
+    }
+  });
+
+  /* ---------- start: reads nothing and writes nothing ---------- */
+
+  // A short code to compare devices without showing the user id.
+  const tagOf = (text) => {
+    let hash = 2166136261;
+    for (const ch of text) hash = Math.imul(hash ^ ch.charCodeAt(0), 16777619) >>> 0;
+    return hash.toString(36).toUpperCase();
+  };
+
+  $("client").textContent = CLIENT;
+  for (const button of document.querySelectorAll("[data-need]")) button.disabled = true;
+
+  (async () => {
+    const use = async (name) => {
+      try {
+        return window.claude?.use ? await window.claude.use(name) : null;
+      } catch (error) {
+        log(`use(${name}) failed: ${describe(error)}`);
+        return null;
+      }
+    };
+    const [store, user] = await Promise.all([use("db"), use("user")]);
+    const id = user ? await user.id() : null;
+    if (!store || !id) {
+      $("cap").textContent = "UNAVAILABLE";
+      const why = !store ? "storage (db) resolved null" : "no user id, so there is no private area";
+      last(`Unavailable: ${why}. Nothing can be tested in this view.`, "bad");
+      log(`unavailable: ${why}`);
+      return;
+    }
+    db = store;
+    uid = id;
+    $("cap").textContent = "available";
+    $("tag").textContent = tagOf(uid);
+    log("storage available");
+    for (const button of document.querySelectorAll("[data-need]")) button.disabled = false;
+  })();
+})();
+</script>
+</body>
+</html>

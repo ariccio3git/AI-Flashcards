@@ -10,6 +10,10 @@ Three kinds of content, kept separate:
 
 "Copy" below means a user's own duplicate of the public Artifact (see [architecture.md](architecture.md)).
 
+## Product principle
+
+Approved 2026-12-22. A smooth and reliable user experience is the priority. Backend complexity is justified when it delivers meaningful user benefit, reliability or data integrity; simplicity for the user is not the same as a simple implementation. Features are simplified or removed when that improves the experience, not merely to ease development. Owner-funded services still need explicit approval (PLT-05).
+
 ## Audience and platform
 
 | ID | Approved requirement | Proposed acceptance criteria |
@@ -22,6 +26,7 @@ Three kinds of content, kept separate:
 | PLT-06 | Individual workspaces with persistent storage; a user's copy of the Artifact is their workspace | In a copy, decks and progress survive reload and reopening from the library; another user cannot see them. |
 | PLT-07 | Signed-in users duplicate the Artifact and authorize native AI generation | The public page explains how to duplicate; in a copy, generation works after the user allows it. |
 | PLT-08 | Anonymous visitors can study sample decks | Signed out, the public link opens and sample decks can be studied; unavailable features are explained, not broken. |
+| PLT-09 ⚠ | Saved decks, cards, learning progress and history synchronize across the user's devices (approved 2026-12-22) | On two devices signed in to the same copy, a confirmed save on one is shown on the other; independent changes merge automatically; conflicting changes are preserved. |
 
 ## Generation
 
@@ -39,6 +44,7 @@ Three kinds of content, kept separate:
 | STU-02 | Multiple choice | 4 options, exactly 1 correct, order shuffled; result shown after answering. |
 | STU-03 | Reverse flashcards | Back shown first; same controls as STU-01. |
 | STU-04 | Confidence ratings | Each reviewed card can be rated; the rating is stored and drives PRG-04. |
+| STU-06 ⚠ | An unfinished study session resumes on the same or another device from its last successfully saved state (approved 2026-12-22) | A session with 20 of 50 cards done on a laptop continues at card 21 on a phone, with the same cards, order, answer options and answers; no card can be assessed twice. |
 | STU-05 | Every multiple-choice question, including AI-generated ones, has meaningful, validated distractors written for that question (approved 2026-12-21) | Exactly one unambiguously correct answer and three plausible wrong ones; same kind of answer and format; none duplicated or equivalent; none borrowed from unrelated cards; correct answer in no predictable position and not given away by length or wording. A card that fails is left out of multiple choice and the user is told; unrelated answers are never substituted. Editing the question or answer text invalidates the card's distractors. |
 
 ## Deck management
@@ -129,7 +135,7 @@ The owner approved D-01 to D-08 including both amendments ([architecture.md](arc
 | Card lifecycle | Editing question or answer text invalidates distractors. Cosmetic corrections keep mastery and scheduling. Substantive edits and regeneration reset both. Past assessments stay in aggregate analytics | Q-22 |
 | Deck lifecycle | A deleted deck's past sessions stay in Progress | Q-23 |
 | Limits | 200 cards per deck, 200 decks, 200 KiB per deck, 200 detailed sessions per deck, 400 days of daily aggregates. 7-, 30- and 90-day figures stay exact. Capacity estimates are provisional until validated on the platform | Q-24 |
-| Sessions | Resuming an unfinished session after a full reload is deferred | Q-25 |
+| Sessions | ~~Resuming an unfinished session after a full reload is deferred~~ **Superseded** by STU-06 (2026-12-22, Step 1.6.2) | Q-25 |
 | Export and import | Single deck and whole library; progress and distractors preserved; imports create new decks; duplicates warned about; repeated sessions never inflate analytics | Q-27 |
 | Storage recovery | D-06 includes recovery handling for inconsistent content and progress documents | |
 
@@ -161,6 +167,104 @@ The rules are stated in [learning-model.md](learning-model.md), where they are n
 | Q-30 | Editing distractors after a card is answered removes its pending rating for that session, without resetting progress |
 | Q-31 | [Study missed again](learning-model.md#sessions-skips-and-repeats) takes the unsuccessful recalls of the preceding completed session. Not built |
 
+## Approved decisions (2026-12-22, Step 1.6.2)
+
+Approved by the product owner. Built in the data layer ([storage.md](storage.md)), with no interface; **not validated on the platform**.
+
+### Synchronization and sessions
+
+| Area | Decision |
+|---|---|
+| Sync and resumption | PLT-09 and STU-06. Q-25's restriction is superseded |
+| Unfinished sessions | One per deck |
+| Pausing and ending | Exit, reload and closing only pause. A session ends only by an intentional action: completing it, ending it, or confirming a new one |
+| Completion | Needs an intentional action. **Reaching the final card must not complete a session** |
+| Attempt | One card in one session, on any device |
+| Once only | ~~The first saved assessment of a card in a session stands~~ **Superseded** 2026-12-23 (Q-47): one resolved assessment counts |
+| Ids | Unique ids for decks, cards, sessions and writers |
+| Card identifiers | A **content version**, changed by every content change, and a separate **learning revision**, changed only when meaning changes |
+| Merging | Automatic when safe. Operation replay with writer markers, subject to integrity validation |
+| Scheduling across devices | Conservative reconciliation ([rule](learning-model.md#across-devices)) |
+| Conflicts | Conflicting changes are preserved, never silently overwritten or discarded |
+| Test Artifact | A dedicated **private** Artifact with synthetic data. Public publication is not authorised |
+
+**Gate, met in part:** the basic platform behaviour was [observed](validation.md#cross-device-feasibility-step-162) before synchronization was built. Remaining assumptions: [storage.md](storage.md#unverified-platform-dependencies).
+
+### Storage integrity
+
+| Closes | Decision |
+|---|---|
+| Q-32 | Completion needs an intentional action (above). Details: Q-39 |
+| Q-33 | Attempt, pausing, resumption and ending as above; changed or deleted unanswered cards as in the [session rules](learning-model.md#sessions-skips-and-repeats) |
+| Q-34 | Automatic merging, replacing last-writer-wins |
+| Q-35 | Save and recovery behaviour approved, except that cleanup and missing-content actions must re-read first, and reset changes as in Q-38 |
+| Q-36 | The learning revision stops changed content inheriting old progress |
+| Q-37 | Length limits approved, plus 64 characters for ids; enforced in the data layer |
+| Q-38 | A confirmed reset keeps every valid card state and history row |
+| Retention | Daily rows are kept for the newest **400 distinct study dates** rather than 400 calendar days (amends Q-24). A deleted deck's history is removed only after the user confirms |
+| Defects | The nine found in the storage integrity review are to be corrected ([list and corrections](storage.md#integrity-defects-f1-to-f9)) |
+
+### Corrective implementation (2026-12-22, later the same day)
+
+| Area | Decision |
+|---|---|
+| Storage architecture | **D-06 revised:** writer-isolated documents (revised again 2026-12-23: write-once). Safeguards: content and progress stay separate; no device or instance can overwrite another; delayed and reordered writes are handled, including from successive instances; non-conflicting changes merge automatically; assessments are never double counted; unfinished sessions are kept across devices; stale operations cannot resurrect deleted decks, cards or ended sessions; idle copies are not cleaned up until consolidated and delayed writes cannot cause loss; cleanup is recoverable; storage, document counts and loading are evaluated; unverified guarantees are identified. User experience and data integrity take precedence over backend simplicity |
+| Assessment reconciliation | ~~Within a session the first successfully saved assessment of a card stands.~~ **Superseded** 2026-12-23 (Q-47). Across sessions the date rules apply; save arrival time is not the assessment date; ties are broken deterministically |
+| Sessions started apart | ~~The first successfully saved stays; the other's assessments become ended history~~ **Superseded** 2026-12-23 |
+| Deck deletion | Ask again if relevant changes occurred since the confirmation; stale writes never resurrect |
+| Concurrent content edits | Merge independent edits; keep both versions of real conflicts; ask only when safe merging is impossible |
+| Skips and completion | Skips are not assessments. Completion is explicit; early ending keeps assessments and is distinct |
+
+This settles Q-40.
+
+## Approved decisions (2026-12-22, Step 1.6.2 QA)
+
+| Closes | Decision |
+|---|---|
+| Q-42 | Compaction stays disabled until a safe and recoverable strategy is established |
+| Q-43 | Keeping every raw assessment without limit is acceptable **during development**. Final production storage should preserve the approved historical analytics without needing every raw assessment indefinitely |
+| Q-44 | A deleted deck's data must eventually be physically removed by a safe mechanism. ~~A 30-day recovery period is a candidate~~ **Superseded** 2026-12-23: explicit permanent deletion |
+| Q-45 | A question and its answer are one unit when resolving conflicting content edits |
+| Q-46 | An unclassified text change resets mastery. Explicitly cosmetic changes keep the approved exception |
+| Q-47 (investigation only) | Investigate authoritative ordering of assessment and session saves before proposing a fallback. Settled 2026-12-23, below |
+
+## Approved decisions (2026-12-23, Step 1.6.2 architecture review)
+
+Seven decisions, based on the [platform findings](sync-feasibility.md). Behaviour as built, and its limits: [storage.md](storage.md). They replace earlier rules where marked superseded above.
+
+| # | Closes | Decision |
+|---|---|---|
+| 1 | D-06 | **Write-once documents.** Every operation has its own document, and retries repeat the same identity and content. No document is overwritten with different facts. Fact ids stay stable through compaction, retries and reconciliation. Content versions and learning revisions stay |
+| 2 | Q-47 | **Assessment conflicts** in one session: incorrect before correct; between correct answers, rated before unrated; between ratings, the less favourable; then stable ids. One resolved assessment counts. Device clocks do not order saves. Replaces "first saved" |
+| 3 | Q-47 | **Session conflicts:** the unfinished session with more distinct answered cards continues; tie by session id. The other stays in history with its assessments. A completed session does not block an unfinished one, and an ended session is never reopened. Devices converge, with no contradictory permanent choice |
+| 4 | Q-42, Q-43 | **Compaction:** immutable checkpoints of at most 200 KiB. Sources are deleted only in favour of checkpoints the same run created and verified. Analytics, retention (200 detailed sessions, newest 400 distinct study dates), mastery and scheduling stay exact. Late facts are kept. A wrong device date is never destructive. **Not approved:** letting a late conflicting answer correct history but not the schedule. Built for testing; activation needs acceptance |
+| 5 | Q-44 in part | **Deletion:** hidden at once and recoverable. ~~Purged after a candidate 30 days when expiry is reliably established~~ **superseded** by Q-44 below; an untrusted device clock or inferred lease time never decides. Minimal durable markers; late content is swept; unseen changes need renewed confirmation. History stays unless the user asks for its removal. No promise about platform backups |
+| 6 | | **Unsaved work:** best-effort local recovery, separate per workspace, removed once confirmed. Study continues offline. Saving, pending and failed are shown, with Retry and Export. Unconfirmed work is never called saved |
+| 7 | Q-41 in part | **E05 and E20 closed** as unnecessary ([reason](sync-feasibility.md#e05-and-e20)). The harness is not repaired or redeployed |
+
+**Not achieved:** folding old answers into totals (part of decision 4) cannot be exact, so it was stopped. An exact compact encoding is used instead ([reason](storage.md#history-folding-stopped)); Q-48 below makes that the approved format.
+
+## Approved decisions (2026-12-23, Step 1.6.2 outstanding decisions)
+
+| Closes | Decision |
+|---|---|
+| Q-44 | **Explicit permanent deletion** replaces the 30-day policy until a reliable automatic expiry exists. Regular deletion is reversible without a time limit. The user can restore a deleted deck or delete it permanently, which needs a clear confirmation, and a renewed one if unseen changes are found. The deletion marker is stored and verified before content is removed. Stale devices cannot bring the deck back, and late content is swept. History stays unless the user explicitly asks for its removal. No clock decides. [Interface](design.md#deleted-decks-required-not-designed) |
+| Q-48 | **Lossless history:** the exact compact format stays. No cut-off after which history is final, and no exception for late answers. The 200 detailed sessions and 400 study dates limit what is shown, not what is stored. Storage is limited and grows with use ([figures](storage.md#measured-cost)) |
+| Q-49 | **Conditional activation:** automatic compaction stays off until [platform validation](validation.md#private-maintenance-test) is accepted, which is required before public release. The same applies to permanent deletion. A private test configuration is prepared; nothing is published |
+
+## Step 1.6.2 checkpoint acceptance (2026-12-23)
+
+The product owner accepted the implementation with its disclosed limitations. **This is not production validation.**
+
+| Accepted | Detail |
+|---|---|
+| The seven architecture decisions, as implemented | [Decisions](#approved-decisions-2026-12-23-step-162-architecture-review); history folding stopped in favour of the lossless format |
+| Q-44, Q-48 and Q-49, as implemented | [Decisions](#approved-decisions-2026-12-23-step-162-outstanding-decisions) |
+| Residual risk of permanent deletion | A change another device saves between the final check and the stored marker is lost with the deck ([limits](storage.md#deletion-and-permanent-deletion-q-44)) |
+| History removal only for permanently deleted decks | A deck that can still be restored keeps its history |
+
+Compaction and permanent deletion stay locked. Before release: [PV-10 to PV-16](validation.md#required-production-validation).
+
 ## Future requirements
 
 Approved, not built.
@@ -177,16 +281,16 @@ Approved, not built.
 
 ## Out of scope
 
-Document uploads, webpage URL ingestion, collaborative workspaces. Deferred (2026-12-21): deck duplication, Classic card-sequence shuffling, resuming an unfinished session after a full reload.
+Document uploads, webpage URL ingestion, collaborative workspaces. Deferred (2026-12-21): deck duplication, Classic card-sequence shuffling.
 
 ## Open questions
 
 | ID | Question | Status |
 |---|---|---|
 | Q-26 | REL-01: publish with paid-account duplication untested? | Deferred until publication; not needed for development |
-| Q-32 | For Study missed again, does a session the user exited or abandoned ever count as completed? | Open; needed for the study screen |
-| Q-33 | Approve the remaining [P] [session rules](learning-model.md#sessions-skips-and-repeats): what counts as an attempt, abandonment, resumption within a launch, and rebuilding an unanswered card that changed? | Open; needed for the study screen |
+| Q-39 | Presentation of completion on the study screen: the label and place of the action | Functional rules for skipping and explicit completion approved; presentation open |
+| Q-41 | Platform behaviour the storage design relies on | U1 to U6 [examined](sync-feasibility.md#results); remaining [assumptions](storage.md#unverified-platform-dependencies) move to production validation |
 
-Closed on 2026-12-21: Q-01 and Q-02 (duplication workflow approved), Q-03 (MIT license), Q-04 (GitHub `noreply` address), Q-05 (Free account tested; paid account moved to Q-08), Q-07 (no longer needed), Q-06 and Q-08 to Q-16 (Step 1.5.7), Q-17 to Q-25 and Q-27 (Step 1.5.9). Closed on 2026-12-22: Q-28 to Q-31 (Step 1.6.1).
+Closed on 2026-12-21: Q-01 and Q-02 (duplication workflow approved), Q-03 (MIT license), Q-04 (GitHub `noreply` address), Q-05 (Free account tested; paid account moved to Q-08), Q-07 (no longer needed), Q-06 and Q-08 to Q-16 (Step 1.5.7), Q-17 to Q-25 and Q-27 (Step 1.5.9). Closed on 2026-12-22: Q-28 to Q-31 (Step 1.6.1), Q-32 to Q-38 and Q-40 (Step 1.6.2), Q-42, Q-43, Q-45 and Q-46 (Step 1.6.2 QA). Closed on 2026-12-23: Q-44, Q-47, Q-48 and Q-49.
 
 Proposed detail that no question covered is marked **[P]** in [learning-model.md](learning-model.md) and [storage-analytics.md](storage-analytics.md), for example card field length limits.

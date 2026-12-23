@@ -121,6 +121,23 @@ Each screen has its own hash (`#generate`, `#decks`, `#deck-<id>`, `#study`, `#s
 
 Keyboard in a session: Space or Enter reveals; 1–4 rate (in multiple choice, 1–4 choose and A, H, G, E rate); ← → move; Esc exits.
 
+## Deleted decks (required, not designed)
+
+Approved 2026-12-23 (Q-44). Neither prototype has this screen, and its place and look are to be designed. Storage functions: [storage.md](storage.md#deletion-and-permanent-deletion-q-44).
+
+| Element | Requirement |
+|---|---|
+| Delete deck | One confirmation. Say that the deck can be restored from Deleted decks |
+| Deleted decks list | Reachable from My Decks when there are any. Name, deletion date, whether anything changed since. No countdown: nothing expires |
+| Restore | One action, no confirmation. Cards, mastery, history and an unfinished session return |
+| Delete permanently | Separate from Restore, never the default button. Shown only if `status().canDeleteForever` |
+| Its confirmation | Names the deck and says that its cards **cannot be brought back** and that past sessions stay in Progress. An unticked option removes those too. The button says "Delete permanently" |
+| Changed since deletion (`deletion_conflict`) | Show what was found and offer Keep deck or Delete. Deleting confirms again; only then is Delete permanently available |
+| Result | Deleted; deleted, cleanup continues (`complete: false`); not deleted, storage unreachable (`not_ready`, `not_saved`, `busy`); not certain, check again after refresh (`interrupted`) |
+| Permanently deleted deck | Not in the list. Its name stays in study history, with an action to remove that history, confirmed separately |
+| Wording | "Removed from your workspace". Do not promise removal from backups, and do not say a deck was deleted before the result arrives |
+| Storage nearly full | Point to Deleted decks: restoring frees nothing, deleting permanently does |
+
 ## Empty, loading and error states
 
 | State | Shown in the prototype |
@@ -190,4 +207,4 @@ All five were approved on 2026-12-22 (items 1, 2, 3 and 5 in Step 1.5.11, item 4
 | Parsing real files, duplicate ids inside a file, partial import failure | Import uses built-in example files |
 | Verifiable references (AIQ-04) | Platform support untested (T-09) |
 | Two devices editing at once, rate limiting, automatic retry | Need the real platform |
-| Resuming after a reload | Deferred |
+| Resuming after a reload | Deferred then; now required (STU-06, 2026-12-22) |

@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storage Sync Test Harness</title>
+<meta name="claude:search" content="A private test page for checking how artifact storage behaves across devices. A person writes and reads made-up values, tries leases, live updates and simultaneous writes, and records each result as pass, fail or not tested. Plain single-column diagnostic layout.">
+<style>
+  :root { color-scheme: light dark; --bg:#f4f5f7; --card:#fff; --ink:#171a21; --muted:#545c6c; --line:#858d9d; --accent:#2456c7; --on:#fff; --bad:#b3261e; --good:#12805c; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#101216; --card:#181b21; --ink:#e9ebf0; --muted:#a6adbb; --line:#6b7383; --accent:#8fb0ff; --on:#101216; --bad:#ff9f97; --good:#5fd0a6; } }
+  :root[data-theme="dark"] { --bg:#101216; --card:#181b21; --ink:#e9ebf0; --muted:#a6adbb; --line:#6b7383; --accent:#8fb0ff; --on:#101216; --bad:#ff9f97; --good:#5fd0a6; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui, sans-serif; }
+  main { max-width:44rem; margin:0 auto; padding:12px; }
+  header { position:sticky; top:0; z-index:1; background:var(--card); border-bottom:1px solid var(--line); padding:8px 12px; font-size:14px; }
+  h1 { font-size:1.3rem; margin:8px 0; }
+  h2 { font-size:1.05rem; margin:0 0 8px; }
+  h3 { font-size:.95rem; margin:12px 0 4px; }
+  section, details.stage { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin:12px 0; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; align-items:center; }
+  button, select, input[type="text"] { min-height:44px; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:6px; padding:6px 12px; max-width:100%; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:var(--on); }
+  button:disabled, select:disabled { opacity:.45; }
+  label.check { display:flex; gap:8px; align-items:center; min-height:44px; }
+  input[type="checkbox"], input[type="radio"] { width:22px; height:22px; }
+  pre, textarea { width:100%; margin:8px 0 0; padding:8px; border:1px dashed var(--line); border-radius:6px; background:transparent; color:var(--ink); font:13px/1.4 ui-monospace, monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+  pre:empty { display:none; }
+  textarea { min-height:6rem; border-style:solid; }
+  .muted { color:var(--muted); font-size:14px; margin:4px 0; }
+  .bad { color:var(--bad); } .good { color:var(--good); }
+  ol { padding-left:1.3rem; margin:4px 0; }
+  summary { cursor:pointer; min-height:32px; font-weight:600; }
+</style>
+</head>
+<body>
+<header>
+  <div>Storage: <strong id="cap">Waiting…</strong> · Workspace <strong id="tag">?</strong> · This page <strong id="client">?</strong></div>
+  <div id="last" role="status">Nothing has been written. Loading this page writes nothing.</div>
+</header>
+<main>
+  <h1>Storage sync test harness</h1>
+  <p class="muted">Made-up data only, kept in your private area under <code>synctest</code>. Not connected to AI Flashcards. Written against runtime contract 0.2.111.</p>
+  <div class="row">
+    <label for="device">Device name</label>
+    <input type="text" id="device" placeholder="laptop or iphone" autocomplete="off">
+  </div>
+  <p class="muted">"Workspace" must show the same code on both devices. If it differs, they are not the same account and copy.</p>
+
+  <section aria-labelledby="h-persist">
+    <h2 id="h-persist">A, B. Write, read and confirmation</h2>
+    <div class="row">
+      <button class="primary" data-need id="p-write">Write new value</button>
+      <button data-need id="p-read">Read</button>
+      <button id="p-reload">Reload page</button>
+    </div>
+    <p class="muted">A write is "confirmed" only when the platform answers. A read shows whether it came from a cache. If Reload does nothing, close and reopen the Artifact.</p>
+    <pre id="p-out"></pre>
+  </section>
+
+  <section aria-labelledby="h-session">
+    <h2 id="h-session">C. Unfinished session</h2>
+    <p id="s-state">No session loaded. Press Load or Start.</p>
+    <div class="row">
+      <button data-need id="s-load">Load saved session</button>
+      <button data-need id="s-start">Start new session</button>
+      <label class="check"><input type="checkbox" id="s-replace"> Replace an unfinished one</label>
+    </div>
+    <div class="row">
+      <button class="primary" data-need id="s-answer">Answer this card</button>
+      <button data-need id="s-skip">Skip</button>
+      <button data-need id="s-back">Back</button>
+      <button data-need id="s-complete">Complete session</button>
+    </div>
+    <p class="muted">Ten made-up cards. Reaching the last card does not complete the session; only Complete session does. Each action reads first, then writes. No lease is used here.</p>
+    <pre id="s-out"></pre>
+  </section>
+
+  <section aria-labelledby="h-lease">
+    <h2 id="h-lease">D. Leases</h2>
+    <div class="row">
+      <label for="l-ttl">Length</label>
+      <select id="l-ttl">
+        <option value="1000">1 s</option><option value="5000">5 s</option><option value="30000">30 s</option>
+        <option value="120000" selected>2 min</option><option value="600000">10 min</option>
+      </select>
+      <button class="primary" data-need id="l-acquire">Acquire or renew</button>
+      <button data-need id="l-short">Try early release (renew for 1 s)</button>
+    </div>
+    <div class="row">
+      <button data-need id="l-set">Overwrite lock document (set)</button>
+      <button data-need id="l-update">Merge into lock document (update)</button>
+      <button data-need id="l-read">Read lock document</button>
+    </div>
+    <p class="muted">No release call is documented; a lease ends when it expires. "Early release" is an experiment. After a set or update, try Acquire on the other device to see whether the lease survived.</p>
+    <p id="l-count" class="muted"></p>
+    <pre id="l-out"></pre>
+  </section>
+
+  <section aria-labelledby="h-watch">
+    <h2 id="h-watch">E. Live updates</h2>
+    <div class="row">
+      <button data-need data-watch="persist">Watch value</button>
+      <button data-need data-watch="session">Watch session</button>
+      <button data-need data-watch="shared">Watch shared</button>
+      <button data-need data-watch="items">Watch all items</button>
+      <button id="w-stop">Stop watching</button>
+    </div>
+    <p class="muted">"Age" compares this device's clock with the writer's, so it is only approximate.</p>
+    <pre id="w-out"></pre>
+  </section>
+
+  <section aria-labelledby="h-conc">
+    <h2 id="h-conc">F. Concurrent writes</h2>
+    <p class="muted">One document with two fields, A and B. Load a copy on both devices, then write a different field from each and read.</p>
+    <div class="row">
+      <button data-need id="c-reset">Reset shared document</button>
+      <button data-need id="c-load">Load copy</button>
+      <button data-need id="c-read">Read</button>
+    </div>
+    <div class="row">
+      <button data-need data-write="set a">set: A, from loaded copy</button>
+      <button data-need data-write="set b">set: B, from loaded copy</button>
+      <button data-need data-write="update a">update: A only</button>
+      <button data-need data-write="update b">update: B only</button>
+    </div>
+    <div class="row">
+      <label for="c-kind">At the next 15-second mark</label>
+      <select id="c-kind"><option>set a</option><option>set b</option><option>update a</option><option>update b</option></select>
+      <button data-need id="c-arm">Arm one write</button>
+    </div>
+    <pre id="c-out"></pre>
+  </section>
+
+  <section aria-labelledby="h-limits">
+    <h2 id="h-limits">G. Capacity, interrupted writes, rate limits</h2>
+    <p class="muted">Every run is short and bounded, stops on the first error, and starts only when pressed.</p>
+    <h3>One large document</h3>
+    <div class="row">
+      <select id="z-size" aria-label="Size"><option>10</option><option>100</option><option selected>200</option><option>250</option><option>255</option><option>257</option></select> KiB
+      <select id="z-script" aria-label="Characters"><option value="a">Latin</option><option value="語">3-byte</option></select>
+      <button data-need id="z-write">Write</button>
+      <button data-need id="z-check">Read and check</button>
+    </div>
+    <p class="muted">257 KiB is over the documented limit and should be rejected.</p>
+    <h3>Many documents</h3>
+    <div class="row">
+      <button data-need id="m-add">Add 10 documents of 50 KiB</button>
+      <button data-need id="m-load">Load whole collection</button>
+    </div>
+    <p class="muted">At most 100 documents (about 5 MB).</p>
+    <h3>Interrupted write</h3>
+    <div class="row">
+      <button data-need id="i-start">Save 10 versions of 200 KiB, 1 s apart</button>
+      <button data-need id="i-check">Check integrity</button>
+    </div>
+    <p class="muted">Close the app during the run, reopen, then check.</p>
+    <h3>Rate</h3>
+    <div class="row">
+      <label for="r-gap">Gap</label>
+      <select id="r-gap"><option value="1000">1 s</option><option value="500">500 ms</option><option value="250">250 ms</option></select>
+      <button data-need id="r-writes">Up to 30 writes</button>
+      <button data-need id="r-cycles">Up to 15 lease-read-write cycles</button>
+    </div>
+    <div class="row"><button id="stop">Stop the running test</button></div>
+    <pre id="g-out"></pre>
+  </section>
+
+  <section aria-labelledby="h-results">
+    <h2 id="h-results">Test stages and results</h2>
+    <p class="muted">Every stage starts as Not Tested. Take a screenshot where it helps. Results stay in this browser if it allows, and are included in the copied log.</p>
+    <div id="stages"></div>
+  </section>
+
+  <section aria-labelledby="h-log">
+    <h2 id="h-log">Log</h2>
+    <div class="row"><button id="copy">Copy results and log</button></div>
+    <textarea id="report" hidden readonly aria-label="Results and log"></textarea>
+    <pre id="log"></pre>
+  </section>
+
+  <section aria-labelledby="h-clean">
+    <h2 id="h-clean">Clean up</h2>
+    <p class="muted">Deletes only the documents under <code>synctest</code>.</p>
+    <label class="check"><input type="checkbox" id="x-confirm"> I want to delete all synthetic test data</label>
+    <div class="row"><button data-need id="x-run">Delete test data</button></div>
+    <pre id="x-out"></pre>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const random = () => Math.random().toString(36).slice(2, 8);
+  const CLIENT = random();
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const clock = () => new Date().toISOString().slice(11, 23);
+
+  let db = null;
+  let uid = null;
+  let stop = false;
+  const lines = [];
+
+  /* ---------- messages ---------- */
+
+  // The user id is never shown or copied.
+  const redact = (text) => (uid ? String(text).split(uid).join("<uid>") : String(text));
+  const describe = (error) => redact(`${(error && error.code) || (error && error.name) || "unknown"}: ${(error && error.message) || error}`);
+  const who = () => `${$("device").value.trim() || "unnamed"}/${CLIENT}`;
+
+  function log(text) {
+    lines.push(`${clock()} ${redact(text)}`);
+    if (lines.length > 500) lines.shift();
+    $("log").textContent = lines.slice(-60).reverse().join("\n");
+    return lines.length;
+  }
+  function show(id, text) {
+    $(id).textContent = redact(text);
+  }
+  function last(text, kind) {
+    $("last").textContent = redact(text);
+    $("last").className = kind || "";
+  }
+
+  // Requested -> pending -> confirmed or failed. Nothing is retried.
+  async function run(name, call) {
+    const started = Date.now();
+    log(`${name}: requested`);
+    last(`${name}: pending…`);
+    const timer = setInterval(() => last(`${name}: pending ${Math.round((Date.now() - started) / 1000)} s…`), 1000);
+    try {
+      const result = await call();
+      const ms = Date.now() - started;
+      log(`${name}: confirmed in ${ms} ms`);
+      last(`${name}: confirmed in ${ms} ms`, "good");
+      return { ok: true, result, ms };
+    } catch (error) {
+      log(`${name}: FAILED after ${Date.now() - started} ms, ${describe(error)}`);
+      last(`${name}: failed, ${describe(error)}`, "bad");
+      return { ok: false, error };
+    } finally {
+      clearInterval(timer);
+    }
+  }
+
+  // Disables the button while its action runs.
+  function on(id, action) {
+    const button = typeof id === "string" ? $(id) : id;
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      try {
+        await action();
+      } catch (error) {
+        log(`page error: ${describe(error)}`);
+        last(`Page error: ${describe(error)}`, "bad");
+      } finally {
+        button.disabled = button.hasAttribute("data-need") && !db;
+      }
+    });
+  }
+
+  /* ---------- storage: everything is under this viewer's synctest area ---------- */
+
+  const collection = (name) => db.collection(`data/users/${uid}/synctest/${name}`);
+  const item = (name) => collection("items").doc(name);
+  const stamp = (extra) => ({ synthetic: true, by: who(), at: Date.now(), ...extra });
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+
+  const meta = (snap) => `fromCache=${snap.metadata ? snap.metadata.fromCache : "not reported"} hasPendingWrites=${snap.metadata ? snap.metadata.hasPendingWrites : "not reported"}`;
+
+  function body(data) {
+    if (data === undefined) return "(none)";
+    const shown = plain(data);
+    if (typeof shown.payload === "string") shown.payload = `<${shown.payload.length} characters>`;
+    return JSON.stringify(shown, null, 1).slice(0, 1500);
+  }
+
+  async function read(name, outId, label) {
+    const r = await run(label || `read ${name}`, () => item(name).get());
+    if (!r.ok) {
+      show(outId, `Read failed: ${describe(r.error)}`);
+      return null;
+    }
+    const snap = r.result;
+    const text = `${clock()} exists=${snap.exists} ${meta(snap)} (${r.ms} ms)\n${body(snap.data())}`;
+    show(outId, text);
+    log(`${name}: exists=${snap.exists} ${meta(snap)}`);
+    return snap;
+  }
+
+  async function write(name, outId, data, label) {
+    const r = await run(label || `write ${name}`, () => item(name).set(data));
+    show(outId, `${clock()} ${r.ok ? `write confirmed (${r.ms} ms)` : `write failed: ${describe(r.error)}`}\n${body(data)}`);
+    return r.ok;
+  }
+
+  /* ---------- A, B ---------- */
+
+  on("p-write", () => write("persist", "p-out", stamp({ marker: "SYN-" + random().toUpperCase() })));
+  on("p-read", () => read("persist", "p-out"));
+  $("p-reload").addEventListener("click", () => location.reload());
+
+  /* ---------- C ---------- */
+
+  const TOTAL = 10;
+  let session = null; // the copy this page is showing
+
+  function showSession(note) {
+    if (!session) {
+      $("s-state").textContent = "No saved session.";
+      show("s-out", note || "");
+      return;
+    }
+    const answered = Object.keys(session.answers).length;
+    const where = session.position >= TOTAL ? "past the last card" : `card ${session.position + 1} of ${TOTAL}`;
+    $("s-state").textContent = `Session ${session.sessionId}: ${session.completed ? "COMPLETED" : "unfinished"}, ${where}, ${answered} answered.`;
+    show("s-out", `${note ? note + "\n" : ""}answered: ${Object.keys(session.answers).join(", ") || "none"}\nlast saved by ${session.by}`);
+  }
+
+  async function loadSession() {
+    const r = await run("read session", () => item("session").get());
+    if (!r.ok) return { failed: describe(r.error) };
+    const snap = r.result;
+    log(`session: exists=${snap.exists} ${meta(snap)}`);
+    return { data: snap.exists ? plain(snap.data()) : null, cached: !!(snap.metadata && snap.metadata.fromCache), info: meta(snap) };
+  }
+
+  on("s-load", async () => {
+    const found = await loadSession();
+    if (found.failed) return show("s-out", "Load failed: " + found.failed);
+    session = found.data;
+    showSession(`Loaded. ${found.info}`);
+  });
+
+  on("s-start", async () => {
+    const found = await loadSession();
+    if (found.failed || found.cached) return show("s-out", "Not started: the saved session could not be confirmed. " + (found.failed || found.info));
+    if (found.data && !found.data.completed && !$("s-replace").checked) {
+      session = found.data;
+      return showSession("An unfinished session exists. Tick Replace to start over.");
+    }
+    const next = stamp({ sessionId: "SYN-" + random(), position: 0, answers: {}, completed: false });
+    if (await write("session", "s-out", next, "start session")) {
+      session = next;
+      $("s-replace").checked = false;
+      showSession("Started and saved.");
+    }
+  });
+
+  // Reads the newest copy, applies one action to it and writes it back.
+  async function act(label, change) {
+    if (!session) return show("s-out", "Load or start a session first.");
+    const found = await loadSession();
+    if (found.failed || found.cached || !found.data) {
+      return show("s-out", "Not saved: no confirmed copy to build on. " + (found.failed || found.info));
+    }
+    const fresh = found.data;
+    if (fresh.sessionId !== session.sessionId || fresh.position !== session.position || fresh.completed !== session.completed) {
+      session = fresh;
+      return showSession("The saved session changed elsewhere. Nothing written; showing the newest.");
+    }
+    if (fresh.completed) return showSession("This session is completed and cannot change.");
+    const note = change(fresh);
+    if (note) return showSession(note);
+    Object.assign(fresh, { by: who(), at: Date.now() });
+    if (await write("session", "s-out", fresh, label)) {
+      session = fresh;
+      showSession("Saved.");
+    } else {
+      show("s-out", "NOT SAVED. The screen shows the last confirmed state.");
+    }
+  }
+
+  on("s-answer", () => act("answer card", (s) => {
+    if (s.position >= TOTAL) return "No card here. Press Complete session, or Back.";
+    const id = "q" + (s.position + 1);
+    if (!s.answers[id]) s.answers[id] = { rating: "good", by: who() }; // first saved stays
+    s.position += 1;
+  }));
+  on("s-skip", () => act("skip card", (s) => {
+    if (s.position >= TOTAL) return "Already past the last card.";
+    s.position += 1;
+  }));
+  on("s-back", () => act("go back", (s) => {
+    if (s.position === 0) return "Already at the first card.";
+    s.position -= 1;
+  }));
+  on("s-complete", () => act("complete session", (s) => { s.completed = true; }));
+
+  /* ---------- D ---------- */
+
+  let expires = null;
+  setInterval(() => {
+    if (!expires) return;
+    const left = Math.round((expires - Date.now()) / 1000);
+    $("l-count").textContent = left > 0
+      ? `Lease in force for about ${left} s more (by this device's clock).`
+      : "The last reported lease should have expired.";
+  }, 500);
+
+  async function acquire(ttlMs, label) {
+    const r = await run(label, () => item("lock").acquire({ holder: who(), ttlMs }));
+    if (!r.ok) return show("l-out", `${label} failed: ${describe(r.error)}`);
+    const a = r.result;
+    expires = a.expiresAt ? Date.parse(a.expiresAt) : null;
+    const text = `acquired=${a.acquired} version=${a.version ?? "none"} expiresAt=${a.expiresAt ?? "none"} holder=${a.holder ?? "not revealed"}`;
+    log(`${label}: ${text}`);
+    show("l-out", `${clock()} asked for ${ttlMs} ms as ${who()}\n${text}`);
+  }
+  on("l-acquire", () => acquire(Number($("l-ttl").value), "acquire lease"));
+  on("l-short", () => acquire(1000, "early release attempt"));
+  on("l-set", () => write("lock", "l-out", stamp({ note: "set" }), "set on lock document"));
+  on("l-update", async () => {
+    const r = await run("update on lock document", () => item("lock").update(stamp({ note: "update" })));
+    show("l-out", r.ok ? "update confirmed" : `update failed: ${describe(r.error)}`);
+  });
+  on("l-read", () => read("lock", "l-out"));
+
+  /* ---------- E ---------- */
+
+  const watching = new Map(); // name -> unsubscribe
+  const watched = [];
+
+  function event(text) {
+    watched.unshift(`${clock()} ${redact(text)}`);
+    watched.length = Math.min(watched.length, 40);
+    $("w-out").textContent = watched.join("\n");
+    log(text);
+  }
+
+  for (const button of document.querySelectorAll("[data-watch]")) {
+    on(button, () => {
+      const name = button.dataset.watch;
+      if (watching.has(name)) return event(`watch ${name}: already watching`);
+      const onError = (error) => {
+        watching.delete(name);
+        event(`watch ${name}: ENDED, ${describe(error)}`);
+      };
+      const line = (id, data) => `${id}: by=${data?.by ?? "?"} age≈${data?.at ? Date.now() - data.at : "?"} ms`;
+      const next = name === "items"
+        ? (snap) => event(`watch items: ${meta(snap)} ${snap.docChanges().map((c) => `${c.type} ${line(c.doc.id, c.doc.data())}`).join("; ") || "no changes"}`)
+        : (snap) => event(`watch ${line(name, snap.data())} exists=${snap.exists} ${meta(snap)}`);
+      const source = name === "items" ? collection("items") : item(name);
+      watching.set(name, source.onSnapshot(next, onError));
+      event(`watch ${name}: started`);
+    });
+  }
+  $("w-stop").addEventListener("click", () => {
+    for (const unsubscribe of watching.values()) unsubscribe();
+    watching.clear();
+    event("watching stopped");
+  });
+  document.addEventListener("visibilitychange", () => log(`page is now ${document.visibilityState}`));
+
+  /* ---------- F ---------- */
+
+  let loaded = null;
+
+  on("c-reset", () => write("shared", "c-out", stamp({ a: { n: 0, by: "reset" }, b: { n: 0, by: "reset" } }), "reset shared"));
+  on("c-load", async () => {
+    const snap = await read("shared", "c-out", "load copy");
+    loaded = snap && snap.exists ? plain(snap.data()) : null;
+    if (loaded) show("c-out", `Copy loaded: A=${loaded.a.n} by ${loaded.a.by}, B=${loaded.b.n} by ${loaded.b.by}. ${meta(snap)}`);
+  });
+  on("c-read", () => read("shared", "c-out"));
+
+  async function concurrent(kind) {
+    const [method, field] = kind.split(" ");
+    if (!loaded) return show("c-out", "Press Load copy first.");
+    const value = { n: loaded[field].n + 1, by: who() };
+    const patch = stamp({ [field]: value });
+    const label = `${method} ${field.toUpperCase()}`;
+    const data = method === "set" ? { ...loaded, ...patch } : patch;
+    const r = await run(label, () => (method === "set" ? item("shared").set(data) : item("shared").update(data)));
+    if (r.ok) loaded = { ...loaded, [field]: value };
+    show("c-out", `${clock()} ${label}: ${r.ok ? "confirmed" : "failed, " + describe(r.error)}. Now press Read on both devices.`);
+  }
+  for (const button of document.querySelectorAll("[data-write]")) on(button, () => concurrent(button.dataset.write));
+  on("c-arm", async () => {
+    const wait = 15000 - (Date.now() % 15000);
+    const kind = $("c-kind").value;
+    show("c-out", `Armed: ${kind} in ${Math.ceil(wait / 1000)} s. Arm the other device now.`);
+    await sleep(wait);
+    await concurrent(kind);
+  });
+
+  /* ---------- G ---------- */
+
+  const bytes = (value) => new TextEncoder().encode(JSON.stringify(value)).length;
+  const out = (text) => {
+    log(text);
+    show("g-out", text);
+  };
+
+  function sized(kib, fill, extra) {
+    const doc = stamp({ fill, length: 0, payload: "", ...extra });
+    const length = Math.floor((kib * 1024 - bytes(doc) - 8) / new TextEncoder().encode(fill).length);
+    return { ...doc, length, payload: fill.repeat(length) };
+  }
+  const intact = (data) => typeof data?.payload === "string" && data.payload === data.fill.repeat(data.length);
+
+  on("z-write", async () => {
+    const doc = sized(Number($("z-size").value), $("z-script").value);
+    const size = bytes(doc);
+    const r = await run(`write ${size} bytes`, () => item("size").set(doc));
+    out(r.ok ? `ACCEPTED ${size} bytes, ${doc.length} characters (${r.ms} ms)` : `REJECTED ${size} bytes: ${describe(r.error)}`);
+  });
+  on("z-check", async () => {
+    const r = await run("read large document", () => item("size").get());
+    if (!r.ok) return out("Read failed: " + describe(r.error));
+    const data = r.result.data();
+    out(r.result.exists ? `Read ${bytes(data)} bytes, ${intact(data) ? "intact" : "MISMATCH"}, ${meta(r.result)} (${r.ms} ms)` : "No large document.");
+  });
+
+  on("m-add", async () => {
+    stop = false;
+    const found = await run("count bulk documents", () => collection("bulk").limit(200).get());
+    if (!found.ok) return out("Count failed: " + describe(found.error));
+    let count = found.result.size;
+    if (count >= 100) return out("Already 100 documents, the harness maximum.");
+    for (let i = 0; i < 10 && count < 100 && !stop; i++, count++) {
+      const r = await run(`write bulk ${count}`, () => collection("bulk").doc("bulk-" + String(count).padStart(3, "0")).set(sized(50, "a")));
+      if (!r.ok) return out(`Stopped at ${count} documents: ${describe(r.error)}`);
+      out(`${count + 1} bulk documents saved`);
+      await sleep(500);
+    }
+  });
+  on("m-load", async () => {
+    const r = await run("load bulk collection", () => collection("bulk").limit(200).get());
+    if (!r.ok) return out("Load failed: " + describe(r.error));
+    const total = r.result.docs.reduce((sum, d) => sum + bytes(d.data()), 0);
+    out(`Loaded ${r.result.size} documents, ${total} bytes, ${meta(r.result)} (${r.ms} ms)`);
+  });
+
+  on("i-start", async () => {
+    stop = false;
+    for (let version = 1; version <= 10 && !stop; version++) {
+      const doc = sized(200, String.fromCharCode(96 + version), { version });
+      const r = await run(`save version ${version}`, () => item("interrupt").set(doc));
+      if (!r.ok) return out(`Stopped at version ${version}: ${describe(r.error)}`);
+      out(`Version ${version} confirmed at ${clock()}`);
+      await sleep(1000);
+    }
+  });
+  on("i-check", async () => {
+    const r = await run("read interrupted document", () => item("interrupt").get());
+    if (!r.ok) return out("Read failed: " + describe(r.error));
+    if (!r.result.exists) return out("No document.");
+    const data = r.result.data();
+    out(`Stored version ${data.version}, ${intact(data) ? "intact (whole version)" : "MISMATCH (torn or damaged)"}, ${meta(r.result)}`);
+  });
+
+  async function probe(limit, gap, label, step) {
+    stop = false;
+    let done = 0;
+    const started = Date.now();
+    for (let i = 1; i <= limit && !stop; i++) {
+      const r = await run(`${label} ${i}`, () => step(i));
+      if (!r.ok) return out(`${label}: stopped after ${done} of ${limit} at ${gap} ms gap: ${describe(r.error)}`);
+      done++;
+      out(`${label}: ${done} of ${limit} done`);
+      await sleep(gap);
+    }
+    out(`${label}: ${done} completed in ${Date.now() - started} ms at ${gap} ms gap, no error`);
+  }
+  on("r-writes", () => probe(30, Number($("r-gap").value), "rate write", (n) => item("rate").set(stamp({ n }))));
+  on("r-cycles", () => probe(15, Number($("r-gap").value), "save cycle", async (n) => {
+    const lease = await item("rate-lock").acquire({ holder: who(), ttlMs: 1000 });
+    if (!lease.acquired) throw Object.assign(new Error("lease held elsewhere"), { code: "lease_busy" });
+    await item("rate").get();
+    await item("rate").set(stamp({ n }));
+  }));
+  $("stop").addEventListener("click", () => {
+    stop = true;
+    log("stop requested");
+  });
+
+  /* ---------- cleanup ---------- */
+
+  on("x-run", async () => {
+    if (!$("x-confirm").checked) return show("x-out", "Tick the box first. Nothing was deleted.");
+    $("x-confirm").checked = false;
+    stop = true;
+    for (const unsubscribe of watching.values()) unsubscribe();
+    watching.clear();
+    let deleted = 0;
+    let failed = 0;
+    for (const name of ["items", "bulk"]) {
+      const found = await run(`list ${name}`, () => collection(name).limit(200).get());
+      if (!found.ok) {
+        failed++;
+        continue;
+      }
+      for (const snap of found.result.docs) {
+        const r = await run(`delete ${name}/${snap.id}`, () => collection(name).doc(snap.id).delete());
+        if (r.ok) deleted++;
+        else failed++;
+        await sleep(200);
+      }
+    }
+    session = null;
+    loaded = null;
+    showSession();
+    show("x-out", `Deleted ${deleted} documents, ${failed} failures. Press again to check that none remain.`);
+  });
+
+  /* ---------- stages and report ---------- */
+
+  const STAGES = [
+    ["1. Same data on both devices", "Laptop and iPhone signed in to the same account, page open on both.", ["Check the Workspace code matches.", "Laptop: Write new value.", "iPhone: Read.", "iPhone: Write new value. Laptop: Read."], "Each device reads the other's marker, with fromCache=false."],
+    ["2. Reload and confirmation", "Stage 1 passed.", ["Reload or reopen on both and press Read.", "iPhone in airplane mode: Write new value, watch the status.", "Reconnect, then Read on the laptop."], "Saved values return. Offline, a write is never shown as confirmed unless the laptop can read it."],
+    ["3. Resume a session", "Stage 1 passed.", ["Laptop: Start, answer 3 cards.", "iPhone: Load. Check card 4.", "Answer to the end without Complete; check it is unfinished.", "Laptop: Load, then Complete session."], "Each device continues from the last confirmed save. The last card does not complete the session."],
+    ["4. Leases", "Stage 1 passed.", ["Laptop: Acquire for 2 min. iPhone: Acquire.", "Laptop: set on lock document. iPhone: Acquire again.", "Repeat using update. Try early release.", "Acquire for 5 s and watch it expire."], "Second device gets acquired=false until expiry. Record whether set or update ends the lease, and whether acquire alone creates the document."],
+    ["5. Live updates", "Stage 1 passed.", ["iPhone: Watch value and Watch all items.", "Laptop: Write new value several times.", "Lock the iPhone for a minute, write on the laptop, unlock."], "Changes appear without reading. Record delay and what happens after sleep."],
+    ["6. Simultaneous writes", "Stage 1 passed.", ["Reset shared. Load copy on both.", "Laptop: set A. iPhone: set B. Read.", "Reset, load, then update A and update B. Read.", "Repeat with Arm one write on both."], "Set from an old copy loses the other field. Record whether update keeps both, also when armed together."],
+    ["7. Capacity", "Stage 1 passed.", ["Write and check 200, 255 and 257 KiB, Latin and 3-byte.", "Add 10 documents several times, then Load whole collection on the other device."], "255 KiB accepted and intact; 257 KiB rejected. Record load time and fromCache."],
+    ["8. Interrupted write", "Stage 1 passed.", ["iPhone: Save 10 versions.", "Close the app part-way.", "Reopen and Check integrity; compare with the laptop."], "A whole version, never a mixture. Record which version survived."],
+    ["9. Rate limits", "Run last.", ["Up to 30 writes at 1 s, then 500 ms, then 250 ms.", "Up to 15 cycles at 1 s.", "Stop at the first limit and wait before continuing."], "Record the count and error code at which limits appear."],
+  ];
+
+  const results = {};
+  const KEY = "synctest-results";
+  try {
+    Object.assign(results, JSON.parse(localStorage.getItem(KEY) || "{}"));
+    $("device").value = localStorage.getItem(KEY + "-device") || "";
+  } catch {}
+  const keep = () => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(results));
+      localStorage.setItem(KEY + "-device", $("device").value);
+    } catch {}
+  };
+  $("device").addEventListener("change", keep);
+
+  const node = (tag, text) => {
+    const element = document.createElement(tag);
+    if (text) element.textContent = text;
+    return element;
+  };
+  STAGES.forEach(([title, needs, steps, expect], i) => {
+    const box = node("details");
+    box.className = "stage";
+    const summary = node("summary", `${title}: ${results[i]?.result || "Not Tested"}`);
+    const list = node("ol");
+    for (const step of steps) list.append(node("li", step));
+    const row = node("div");
+    row.className = "row";
+    for (const value of ["Pass", "Fail", "Not Tested"]) {
+      const label = node("label");
+      label.className = "check";
+      const radio = node("input");
+      radio.type = "radio";
+      radio.name = "stage" + i;
+      radio.checked = (results[i]?.result || "Not Tested") === value;
+      radio.addEventListener("change", () => {
+        results[i] = { ...results[i], result: value };
+        summary.textContent = `${title}: ${value}`;
+        keep();
+      });
+      label.append(radio, value);
+      row.append(label);
+    }
+    const comment = node("textarea");
+    comment.value = results[i]?.comment || "";
+    comment.setAttribute("aria-label", "Comment for " + title);
+    comment.placeholder = "Comment";
+    comment.addEventListener("input", () => {
+      results[i] = { ...results[i], comment: comment.value };
+      keep();
+    });
+    box.append(summary, node("p", "Needs: " + needs), list, node("p", "Expected: " + expect), row, comment);
+    $("stages").append(box);
+  });
+
+  function report() {
+    return redact([
+      "Storage sync harness report",
+      `Date: ${new Date().toISOString()}`,
+      `Device: ${who()}  Workspace: ${$("tag").textContent}  Storage: ${$("cap").textContent}`,
+      `Browser: ${navigator.userAgent}`,
+      "",
+      ...STAGES.map(([title], i) => `${title}: ${results[i]?.result || "Not Tested"}${results[i]?.comment ? " - " + results[i].comment : ""}`),
+      "",
+      ...lines,
+    ].join("\n"));
+  }
+  $("copy").addEventListener("click", async () => {
+    const box = $("report");
+    box.value = report();
+    box.hidden = false;
+    try {
+      await navigator.clipboard.writeText(box.value);
+      last("Report copied.", "good");
+    } catch (error) {
+      box.select();
+      last("Copy was blocked. The report below is selected; copy it by hand.", "bad");
+    }
+  });
+
+  /* ---------- start: reads nothing and writes nothing ---------- */
+
+  // A short code to compare devices without showing the user id.
+  const tagOf = (text) => {
+    let hash = 2166136261;
+    for (const ch of text) hash = Math.imul(hash ^ ch.charCodeAt(0), 16777619) >>> 0;
+    return hash.toString(36).toUpperCase();
+  };
+
+  $("client").textContent = CLIENT;
+  for (const button of document.querySelectorAll("[data-need]")) button.disabled = true;
+
+  (async () => {
+    const use = async (name) => {
+      try {
+        return window.claude?.use ? await window.claude.use(name) : null;
+      } catch (error) {
+        log(`use(${name}) failed: ${describe(error)}`);
+        return null;
+      }
+    };
+    const [store, user] = await Promise.all([use("db"), use("user")]);
+    const id = user ? await user.id() : null;
+    if (!store || !id) {
+      $("cap").textContent = "UNAVAILABLE";
+      const why = !store ? "storage (db) resolved null" : "no user id, so there is no private area";
+      last(`Unavailable: ${why}. Nothing can be tested in this view.`, "bad");
+      log(`unavailable: ${why}`);
+      return;
+    }
+    db = store;
+    uid = id;
+    $("cap").textContent = "available";
+    $("tag").textContent = tagOf(uid);
+    log("storage available");
+    for (const button of document.querySelectorAll("[data-need]")) button.disabled = false;
+  })();
+})();
+</script>
+</body>
+</html>

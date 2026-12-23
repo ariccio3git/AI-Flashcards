@@ -30,14 +30,14 @@ Still [P] in [learning-model.md](learning-model.md) and not the engine's job: wh
 
 ## Analytics compatibility (P1)
 
-The approved figures do not need past per-card states. Sessions, cards reviewed, recall and history come from session rows (`id`, `date`, `mode`, `answered`, `correct`), which `createSession` and `sessionCounts` supply; the caller adds the deck. Mastery counts and cards due come from current card states. As already recorded in [storage-analytics.md](storage-analytics.md#open-trade-offs), single assessments are not kept, so no later per-card history or re-analysis is possible.
+The approved figures do not need past per-card states. Sessions, cards reviewed, recall and history come from session rows (`id`, `date`, `mode`, `answered`, `correct`), which `createSession` and `sessionCounts` supply; the caller adds the deck. Mastery counts and cards due come from current card states. The engine itself keeps no single assessments; the [storage layer](storage.md#retention-and-limits) does.
 
 ## Not in the engine
 
 - Multiple-choice eligibility beyond "an answer and three non-empty distractors": the equivalence checks of STU-05 belong to the distractor work.
-- Card field validation and length limits, trimming input, deck operations.
+- Card field validation and length limits, trimming input, deck operations (stored decks: [storage.md](storage.md)).
 - "Study missed again" (Q-31) and future-dated progress recovery (PRG-08).
-- Session history, retention, date-range analytics, sample-deck exclusion, storage, export and import.
+- Session history, retention, sample-deck exclusion and storage (now in [storage.md](storage.md)); date-range analytics, export and import.
 
 ## Integration expectations
 
@@ -47,10 +47,10 @@ For later milestones:
 - **Option order (required of the study screen):** the approved rule that order holds through an attempt, its feedback and resumption is not met until the screen keeps and reuses each card's options.
 - **Card changes (required):** every production path that changes a card must call `noteCardChange(session, before, after)` while a session exists, including a paused one, and keep the returned session. That covers manual edits, adding, generating or removing distractors, accepted regeneration, restoring an earlier version, and deleting a card or its deck. `after` is `undefined` for a deletion. Without the call, `rateAnswer` still refuses a card that differs from what was answered, but cannot know that it was changed and then changed back.
 - **Safeguards for later steps:**
-  - Route all card changes through one function in the application that applies the change and calls `noteCardChange`, so that no screen can change a card without it.
+  - Route all card changes through the [workspace](storage.md#card-changes) (Step 1.6.2). It enforces this rule with stored content versions instead of calling `noteCardChange`: a rating is refused once the card's version differs from the answered one, on any device, including after change then restore. The workspace uses the engine for each assessment.
   - When the editor and study screen exist, test each change path end to end, including change then restore during a paused session. DEF-03 has been validated in the engine only.
 - **Sessions:** keep the object returned by each call. Skipping or revealing means calling nothing. Ending or replacing a session needs no call.
-- **Saving:** after `recorded` or `rated`, persist the returned state for that card, and `sessionCounts` for the session row. A later rating changes the card state but not the counts. The stored `open` ids are the keys of `session.answers`; the rest of the answer stays in memory, since resuming after a reload is deferred (Q-25). A session is plain JSON, including the `closed` mark, so it can be saved whole if that is added.
+- **Saving:** handled by the [workspace](storage.md#sessions-stu-06), which stores what is needed to resume a session (STU-06). Applications using the workspace do not persist engine sessions themselves.
 - **Sample decks:** the engine does not know about them. The caller must not persist their states or sessions (D-02).
 - **Edits:** ask the cosmetic-or-substantive question when `editNeedsKind` is true. Trim text before calling `applyEdit`. Set `distractorsReviewed` only when the user checked the options against the new text; offer `clearedDistractors` for restoring. `confidence`, `excerpt` and `flag` are carried through unchanged, so the caller updates them.
 - **Paused sessions:** `ratingProblem` says why a rating is not offered. Removing deleted or newly ineligible unanswered cards from the session is the study screen's job.
