@@ -158,11 +158,16 @@ Approved 2026-12-23 (Q-44, Q-50). Neither prototype has this screen. Storage fun
 |---|---|
 | Delete deck | One confirmation. Say that the deck can be restored from Deleted decks |
 | Deleted decks list | Reachable from My Decks when there are any. Name, card count, deletion date and, where supported, the number of changes not yet seen. No countdown: nothing expires |
-| Restore | One action, no confirmation. Cards, mastery, history and an unfinished session return |
+| Restore | One action, no confirmation. Cards, mastery, history and an unfinished session return. Needs a connection: show "Restoring…" until the result arrives; offline, say that restoring needs a connection (approved 2026-12-24) |
 | Delete permanently | Separate from Restore, never the default button. Shown only if `status().canDeleteForever` |
 | Its confirmation | Names the deck and says that its cards **cannot be brought back** and that past sessions stay in Progress. An unticked option removes those too. The button says "Delete permanently" |
 | Changed since deletion (`deletion_conflict`) | Show what was found and offer Keep deck or Delete. Deleting confirms again; only then is Delete permanently available |
 | Result | Deleted; deleted, cleanup continues (`complete: false`); not deleted, storage unreachable (`not_ready`, `not_saved`, `busy`); not certain, check again after refresh (`interrupted`) |
+| Restoring (`restoring`) | Stays in the list as "Restoring…". Finishes by itself; Restore tries again now |
+| Being deleted (`purge_pending`) | Confirmed, not finished. No Restore. Offer to finish it, or to recover the cards |
+| Undecided (`unresolved`) | Stays in the list: "This deck was restored and permanently deleted at the same time. Nothing was removed." Offer **Recover the cards as a new deck** and Delete permanently, with a new confirmation. No Restore |
+| Contradictory (`deletion_damaged`) | As above, without Delete permanently. Say that some cards may be missing |
+| Recover the cards as a new deck | No confirmation. Say before that mastery starts again and past sessions stay with the old deck. Say so if cards could not be read |
 | Permanently deleted deck | Not in the list. Its name stays in study history, with an action to remove that history, confirmed separately |
 | Wording | "Removed from your workspace". Do not promise removal from backups, and do not say a deck was deleted before the result arrives |
 | Storage nearly full | Point to Deleted decks: restoring frees nothing, deleting permanently does. While permanent deletion is locked, do not suggest it as a way to free space |

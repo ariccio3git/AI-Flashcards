@@ -437,6 +437,49 @@ Automated, run by Claude on 2026-12-24 with Node on Windows, with a pre-commit r
 | The same with a changed device clock | As above |
 | Many unanswered attempts for the same document | Whether the platform merges, limits or delays them |
 
+## Restore against permanent deletion
+
+Automated, run by Claude on 2026-12-24 with Node on Windows. **Simulated storage and devices: nothing ran on a platform.** [Accepted](requirements.md#acceptance-of-the-permanent-deletion-safeguards-2026-12-24) by the product owner as an implementation; validation on the real platform is outstanding. Rules: [storage.md](storage.md#restore-against-permanent-deletion).
+
+**The defect was reproduced first**, on the unchanged code: R1 to R3 failed, 3 of 3. A marker that arrived after the restoration removed every content document, in R2 the history too, and in R3 a later deletion that could still be restored.
+
+| ID | Scenario | Result |
+|---|---|---|
+| R1 | A late marker after a restoration, with new edits, answers and unsaved work | Pass |
+| R2 | The same, with removal of history requested | Pass |
+| R3 | Restored, deleted again, then the old marker arrives | Pass |
+| R4 | Every order of the deciding steps on two devices, without and with a fault (555 orders); 300 random histories on three devices with paged reads, compaction and late arrivals | Pass |
+| R5 | Stopping at each request of either side, then another device takes over | Pass |
+| R6 | A device that was away restores before and after the removal | Pass |
+| R7 | Each of the four new steps arrives late, or its reply is lost | Pass |
+| R8 | An unseen change before and after the removal begins | Pass |
+| R9 | An undecided deck: nothing removed; confirmed again; recovered as a new deck | Pass |
+| R10 | Markers stored, or merged by compaction, during a paged read | Pass |
+| R11 | Storage that hides a confirmed write | Pass: noticed and reported. It cannot be prevented |
+
+Also covered: unreadable and old-format markers, repeated presses, partial removal, compaction of settled and open cases.
+
+| Run | Before | Now |
+|---|---|---|
+| `npm test` | 340: 326 Pass, 0 Fail, 14 not applicable | 386: **372 Pass, 0 Fail**, 14 not applicable |
+| Other suites | 124 Pass, 0 Fail, 1 optional skipped | 124 Pass, 0 Fail, 1 optional skipped: Stage C harness 66, design prototype 34, ChatGPT feasibility 17, synchronization harnesses 7 |
+
+- **Existing tests changed** where the approved behaviour did, in four files: restoring is asynchronous, a restoration pressed offline is refused instead of queued, two facts are written before anything is removed, and pressing again after a lost reply finishes the deletion.
+- **Random runs:** 36,000 further histories, without a violation in the final version. Three earlier ones were traced: the check had counted text as unseen that the deletion had seen in a newer version. The check was corrected, not the code.
+- **Safeguard check:** safeguards were removed one at a time in a scratch copy. The first round missed 15 of 42; tests were added or redundant code was removed. The tests now catch all 43.
+- **Found by that check and corrected:** when two devices had each deleted the deck, restoring one deletion could report success although the other had a marker.
+- **Contract tests:** a 23rd case, confirmed writes are visible to later reads, and a 26th faulty adapter that breaks it.
+- The Stage C page and its evidence are unchanged (SHA-256 checked again). Its [harness test](../feasibility/stage-c-harness/logic.test.js) now lists the 23rd contract case as added after the accepted run, which says nothing about it. PV-10 covers the code of `e32a858`, not this change.
+
+**Minimum validation on the real platform. Not Tested; needs its own authorization**, in the [private maintenance test](#private-maintenance-test) with made-up data only:
+
+| Check | Why simulation is not enough |
+|---|---|
+| About 20 automated rounds in which laptop and iPhone restore and delete the same deck at nearly the same moment: never both, no card missing from a restored deck | Shows whether confirmed writes are visible to later reads under real conditions. **The whole design rests on this** |
+| A marker sent in airplane mode that arrives after the deck was restored and studied elsewhere | Whether and when the platform delivers it |
+| Force-close after the marker, and again during removal, then reopen on the other device | Real interruption (PV-12) |
+| An undecided deck: recover the cards, then delete it for good | The recovery path, end to end |
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **All items are open, except that PV-10 passed in part.** They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).
@@ -472,7 +515,7 @@ Setup: a new private Artifact with made-up data only, on a laptop and a physical
 | 2. Compaction by hand | `compaction`, `eager` | Decks, history, schedules and the open session are the same before and after, on both devices |
 | 3. Interruption | and `slowDeletes` | After a force-close partway, nothing is lost; the next run finishes (PV-12) |
 | 4. Two devices | as 2 | Both compact while the other studies; nothing is lost or counted twice. Record start and end times: E18 stays partial unless two runs really overlapped |
-| 5. Permanent deletion | `purge` | Restore works. Permanent deletion removes the content, keeps history, survives a force-close, and an offline device's late card is hidden and then swept. An unseen change asks again |
+| 5. Permanent deletion | `purge` | Restore works. Permanent deletion removes the content, keeps history, survives a force-close, and an offline device's late card is hidden and then swept. An unseen change asks again. The four checks of [restore against permanent deletion](#restore-against-permanent-deletion) pass |
 | 6. Automatic | `compaction`, `purge`, `automatic` | Stage 2 to 5 results hold over several days of ordinary study, with an accurate save status |
 
 A pass shows what happened in these trials, not a platform guarantee, and unlocks nothing by itself. After the final results in Step 1.6.7 the owner decides on compaction and permanent deletion separately ([activation](storage.md#activation-q-49)).

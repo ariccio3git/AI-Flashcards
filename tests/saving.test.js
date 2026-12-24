@@ -404,7 +404,7 @@ test("new decks stop first, then study; ending, deleting and upkeep still fit", 
   assert.equal(reserved.ws.editCard("d1", "c2", { back: "Rome" }, "cosmetic").code, "storage_reserved");
   await confirmed(reserved.ws.endSession("s1"));
   await confirmed(reserved.ws.deleteDeck("d1"));
-  await confirmed(reserved.ws.keepDeck("d1"));
+  await confirmed(await reserved.ws.keepDeck("d1"));
   assert.ok((await reserved.ws.compact({ groups: 9 })).removed > 0);
   assert.equal(reserved.ws.status().usage.level, "ok", "compaction made room");
   assert.equal(reserved.ws.editCard("d1", "c2", { back: "Rome" }, "cosmetic").ok, true);

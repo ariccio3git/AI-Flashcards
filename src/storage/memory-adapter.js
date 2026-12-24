@@ -13,7 +13,9 @@
 //   disposable              true only if everything stored is test data. Compaction and
 //                           permanent deletion refuse to run elsewhere (maintenance.js)
 //   scope                   optional; tells users of one browser apart
-// get and list answer from storage, not from a cache, or fail.
+// get and list answer from storage, not from a cache, or fail. A confirmed write is in
+// every read that starts later, on every device; restoring and permanently deleting a
+// deck rely on that (maintenance.js).
 // A failed call rejects with an Error whose `code` is "unavailable",
 // "resource_exhausted", "quota_exceeded", "invalid_argument", "transform_error",
 // "revoked", "not_granted", "capability_disabled" or "capability_removed".

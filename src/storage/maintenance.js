@@ -1,5 +1,5 @@
 // Everything that deletes stored documents: compaction, and permanent deletion of
-// decks. Rules: docs/storage.md "Maintenance".
+// decks, together with restoring them. Rules: docs/storage.md "Maintenance".
 //
 // Why compaction can lose nothing, whatever other devices do and wherever it stops:
 // documents never change, and a source is deleted only after this run read it, wrote
@@ -13,14 +13,21 @@
   const node = typeof module !== "undefined" && module.exports;
   const D = node ? require("../core/documents.js") : root.Flashcards.documents;
   const A = node ? require("../core/archive.js") : root.Flashcards.archive;
+  const R = node ? require("../core/resolve.js") : root.Flashcards.resolve;
 
   // [A] Q-49. Neither may touch real data until it is validated on the platform and
   // accepted by the owner. Until then both also need a store marked as disposable.
   const ACCEPTED = Object.freeze({ compaction: false, purge: false });
   const ENOUGH = 20; // small documents of one deck before they are worth merging
   const BATCH = 50; // most documents replaced in one go
+  // Decks whose restoration or permanent deletion is not settled. Compaction loses no
+  // fact, but the documents that decide such a case stay as they are.
+  const UNSETTLED = ["restoring", "purge_pending", "unresolved", "deletion_damaged"];
 
-  function createMaintenance({ adapter, enabled, stored, damaged, decks, random, delay, refresh, newId, keep, adopt, idle, level, mayErase }) {
+  // view(deckId): { status, deletion, content, unreadable } as this device knows it.
+  function createMaintenance({
+    adapter, enabled, stored, damaged, decks, random, delay, today, newId, refresh, view, keep, adopt, idle, level, mayErase, mayRestore,
+  }) {
     let working = null;
     let planned = false;
     const allowed = (name) => enabled[name] === true && (ACCEPTED[name] || adapter.disposable === true);
@@ -65,7 +72,7 @@
         groups.get(key).paths.push(path);
       }
       const enough = level() === "ok" ? ENOUGH : 2;
-      return [...groups.values()].filter((group) => group.paths.length >= enough)
+      return [...groups.values()].filter((group) => group.paths.length >= enough && !UNSETTLED.includes(view(group.deckId).status))
         .sort((a, b) => b.paths.length - a.paths.length);
     }
 
@@ -136,59 +143,142 @@
 
     /* ---------- permanent deletion ---------- */
 
-    const marked = (marks) => Object.values(marks || {}).some(Boolean);
+    // Restoring and removing a deck exclude each other without locks, order or time:
+    // each side stores its request, and only a read that starts after that decides.
+    // Whichever request is stored first, the other side's read shows it. Why that is
+    // enough, and what it relies on: docs/storage.md "Restore against permanent deletion".
 
-    // The deletion marks as they are stored now, by deck. Content is removed only on
-    // the strength of these, never of what this device merely remembers.
+    // The deletion marks as they are stored now, by deck, and whether some of them are
+    // unreadable. Never what this device merely remembers.
     async function storedMarks() {
       const marks = new Map();
       for (const [id, raw] of await adapter.list("app/control")) {
         const [deckId] = id.split("~");
-        const { doc } = deckId ? D.sanitize("control", A.open(raw), deckId) : {};
-        if (doc) marks.set(deckId, D.absorb(marks.get(deckId) || D.emptyDoc(deckId), doc));
+        if (!deckId) continue;
+        const { doc, problems } = D.sanitize("control", A.open(raw), deckId);
+        const known = marks.get(deckId) || { control: D.emptyDoc(deckId), damaged: false };
+        if (doc) D.absorb(known.control, doc);
+        marks.set(deckId, { control: known.control, damaged: known.damaged || problems.length > 0 });
       }
       return marks;
     }
+
+    // Stores facts directly. They are not queued: a queued one could be sent long
+    // after the check it depends on.
+    async function write(deckId, facts) {
+      const id = newId();
+      const doc = { schemaVersion: D.SCHEMA_VERSION, deckId, k: D.sortKey(0, id), ...facts };
+      await adapter.set(`app/control/${deckId}~${id}`, doc);
+      return () => adopt("control", `${deckId}~${id}`, doc);
+    }
+    const put = async (deckId, facts) => (await write(deckId, facts))();
+    const each = (ids) => Object.fromEntries(ids.map((id) => [id, 1]));
+    const refusal = (code, problems = []) => ({ ok: false, code, problems });
+    const interrupted = (error) => refusal("interrupted", [String((error && error.code) || error)]);
+    // Where the deck stands after another look at storage.
+    async function standing(deckId) {
+      if (!(await refresh())) throw new Error("Storage did not answer.");
+      return refusal(view(deckId).status);
+    }
+
+    // Settles a restoration whose request for these deletions is known to be stored.
+    // Not ok if the deck stays deleted, for example by another device meanwhile.
+    async function settle(deckId, ids) {
+      const found = (await storedMarks()).get(deckId);
+      if (!found || !ids.every((id) => found.control.kept?.[id])) throw new Error("The request to restore was not stored as written.");
+      if (found.damaged || R.marksOn(found.control).length) return standing(deckId);
+      await put(deckId, { restored: each(ids) });
+      return R.active(found.control).every((id) => ids.includes(id)) ? { ok: true } : standing(deckId);
+    }
+
+    // The user's choice to bring a deleted deck back. Never locked: it removes nothing.
+    async function restore(deckId) {
+      try {
+        if (!(await refresh())) return refusal("not_ready");
+        const refused = mayRestore(deckId);
+        if (refused) return refused;
+        const { ids } = view(deckId).deletion;
+        await put(deckId, { kept: each(ids) });
+        return await settle(deckId, ids);
+      } catch (error) {
+        return interrupted(error);
+      }
+    }
+
+    // Finishes restorations that were cut short, on this device or another. The request
+    // may be known only from a notification, so a first read has to find it stored.
+    async function finishRestores() {
+      const wanted = [...decks.keys()].filter((deckId) => view(deckId).status === "restoring");
+      if (!wanted.length) return;
+      try {
+        const marks = await storedMarks();
+        for (const deckId of wanted) {
+          const { status, deletion } = view(deckId);
+          if (status === "restoring" && deletion.ids.every((id) => marks.get(deckId)?.control.kept?.[id])) await settle(deckId, deletion.ids);
+        }
+      } catch { /* the next refresh tries again */ }
+    }
+
+    // Lets the removal begin on the strength of a mark that is known to be stored, or
+    // says why not. Returns { marks }, which show that it has begun.
+    async function begin(deckId, id, mark) {
+      const now = await standing(deckId);
+      const found = (await storedMarks()).get(deckId);
+      if (D.canonical(found?.control.purged?.[id]) !== D.canonical(mark)) throw new Error("The mark was not stored as written.");
+      if (now.code !== "purge_pending") return now;
+      const { content, unreadable } = view(deckId);
+      if (found.damaged || !R.removable(content, found.control, mark, unreadable)) return standing(deckId);
+
+      // Complete without any other document, so the deck stays gone and keeps its name.
+      const deletions = Object.fromEntries(mark.for.map((key) => {
+        const { date, name } = found.control.deletions[key];
+        return [key, { date, name, seen: {} }];
+      }));
+      const show = await write(deckId, { deletions, purged: { [id]: mark }, begun: { [id]: 1 } });
+      const marks = await storedMarks();
+      const after = marks.get(deckId);
+      if (!after?.control.begun?.[id]) throw new Error("The deletion was not stored as written.");
+      if (!isGone(after)) return standing(deckId);
+      show();
+      return { marks: new Map([[deckId, after]]) };
+    }
+    const isGone = ({ control, damaged: unsure }) => !unsure && R.deletion({}, control)?.state === "purged";
 
     // Removes what is stored of permanently deleted decks: the content, and the
     // history if the user asked for that.
     async function clear(marks) {
       let removed = 0;
       for (const [path, { kind, deckId }] of [...stored]) {
-        const mark = marks.get(deckId);
-        if (kind === "control" || !mark || !marked(mark.purged)) continue;
-        if (kind === "progress" && !marked(mark.historyRemoved)) continue;
+        const found = marks.get(deckId);
+        if (kind === "control" || !found || !isGone(found)) continue;
+        if (kind === "progress" && !R.historyGone(found.control)) continue;
         await remove(path);
         removed += 1;
       }
       return removed;
     }
 
-    // The user's confirmed choice to delete a deck for good. The mark is not queued: a
-    // queued one could be sent long after this check for changes nobody has seen.
-    // It also carries the deletion itself, so it is complete without other documents.
-    // Once the mark is stored the deck is gone, even if removing the content is cut
+    // The user's confirmed choice to delete a deck for good. `status` and `seen`: what
+    // the user was shown. In an unresolved conflict the choice counts as a new deletion
+    // with a mark of its own, stored apart, so that nothing written before can act on it.
+    // Once the removal has begun the deck is gone, even if removing the content is cut
     // short (`complete` is false); sweep() finishes that.
-    async function erase(deckId, { removeHistory = false } = {}) {
+    async function erase(deckId, { removeHistory = false, status, seen }) {
       while (working) await working;
-      return alone("purge", () => mayErase(deckId), async () => {
-        const id = newId();
-        const deletions = {};
-        for (const [key, record] of Object.entries(decks.get(deckId).control.deletions)) {
-          if (record) deletions[key] = { date: record.date, name: record.name, seen: {} };
+      return alone("purge", () => mayErase(deckId, status, seen), async () => {
+        const { deletion } = view(deckId);
+        let ids = deletion.open;
+        if (deletion.state === "unresolved") {
+          ids = [newId()];
+          await put(deckId, { deletions: { [ids[0]]: { date: today(), name: deletion.name, seen: each(seen) } } });
         }
-        const doc = {
-          schemaVersion: D.SCHEMA_VERSION, deckId, k: D.sortKey(0, id), deletions, purged: { [newId()]: 1 },
-          ...(removeHistory ? { historyRemoved: { [newId()]: 1 } } : {}),
-        };
-        await adapter.set(`app/control/${deckId}~${id}`, doc);
-        const marks = await storedMarks();
-        const mark = marks.get(deckId);
-        if (!mark || !marked(mark.purged) || !Object.keys(deletions).every((key) => mark.deletions?.[key])
-          || (removeHistory && !marked(mark.historyRemoved))) throw new Error("The deletion was not stored as written.");
-        adopt("control", `${deckId}~${id}`, doc);
+        const id = newId();
+        const mark = { for: ids, ...(removeHistory ? { history: true } : {}) };
+        await put(deckId, { purged: { [id]: mark } });
+        const { marks, ...refused } = await begin(deckId, id, mark);
+        if (!marks) return refused;
         try {
-          return { ok: true, complete: true, removed: await clear(new Map([[deckId, mark]])) };
+          return { ok: true, complete: true, removed: await clear(marks) };
         } catch {
           return { ok: true, complete: false };
         }
@@ -196,10 +286,20 @@
     }
 
     // Removes content that reached a permanently deleted deck afterwards, or that an
-    // interrupted deletion left. It never decides that a deck is to be deleted.
+    // interrupted deletion left, and finishes deletions the user confirmed, with the
+    // same checks. It never decides that a deck is to be deleted, nor a conflict.
     const sweep = () => alone("purge", waits, async () => {
-      const wanted = [...stored.values()].some(({ kind, deckId }) => kind !== "control" && marked(decks.get(deckId)?.control.purged));
-      return { ok: true, removed: wanted ? await clear(await storedMarks()) : 0 };
+      const at = (status) => [...decks.keys()].filter((deckId) => view(deckId).status === status);
+      const [pending, purged] = [at("purge_pending"), new Set(at("purged"))];
+      const left = [...stored.values()].some(({ kind, deckId }) => kind !== "control" && purged.has(deckId));
+      if (!pending.length && !left) return { ok: true, removed: 0 };
+      for (const deckId of pending) {
+        const found = (await storedMarks()).get(deckId);
+        const { content, unreadable } = view(deckId);
+        const mark = Object.entries(found?.control.purged || {}).find(([, one]) => one && R.removable(content, found.control, one, unreadable));
+        if (mark) await begin(deckId, ...mark);
+      }
+      return { ok: true, removed: await clear(await storedMarks()) };
     });
 
     // Runs what is enabled a little later, at a different moment on each device.
@@ -215,7 +315,7 @@
       }, 30000 + random() * 60000);
     }
 
-    return { compact, erase, sweep, later, allowed };
+    return { compact, restore, finishRestores, erase, sweep, later, allowed };
   }
 
   const api = { createMaintenance, ACCEPTED };

@@ -747,7 +747,7 @@ test("a deck with cards or edits the deletion never saw asks again instead of lo
       const ws = await fresh(env);
       assert.equal(statusOf(ws), "deletion_conflict");
       assert.equal(ws.startSession("d1", { id: "s1", mode: "classic" }).code, "deletion_conflict");
-      await confirmed(choice === "keep" ? ws.keepDeck("d1") : ws.deleteDeck("d1"));
+      await confirmed(choice === "keep" ? await ws.keepDeck("d1") : ws.deleteDeck("d1"));
       const after = await fresh(env);
       assert.equal(statusOf(after), choice === "keep" ? "ready" : "deleted");
       if (choice === "keep") assert.ok(after.get("d1").cards.length >= 3, "the whole deck returns");

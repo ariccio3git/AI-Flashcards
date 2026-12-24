@@ -83,6 +83,18 @@ const BROKEN = [
         try { await a.set(path, doc); } finally { env.writing = false; }
       } };
     } },
+  { fault: "shows another device's confirmed write only from the second reading on", caught: ["visible", "round-trip"],
+    change(a) {
+      const known = new Set(); // written here, or found before
+      return {
+        set: async (path, doc) => { await a.set(path, doc); known.add(path); },
+        list: async (path) => (await a.list(path)).filter(([id]) => {
+          const old = known.has(`${path}/${id}`);
+          known.add(`${path}/${id}`);
+          return old;
+        }),
+      };
+    } },
   { fault: "keeps reporting changes after it was stopped", caught: ["changes"],
     change: (a) => ({ subscribe: (...args) => { a.subscribe(...args); return () => {}; } }) },
   { fault: "says nothing when a subscription ends", caught: ["ended"],

@@ -29,7 +29,7 @@ The [platform interface](architecture.md#platform-interface) loads after these: 
 Paths are relative to `data/users/<uid>/`.
 
 ```
-app/control/<deckId>~<id>    deletion, recovery and removal markers; no card text
+app/control/<deckId>~<id>    facts about deletion, restoring and removal; no card text
 app/control/~<id>            the workspace's own id
 app/content/<deckId>~<id>    deck name, cards
 app/progress/<deckId>~<id>   sessions, assessments, ratings, card states
@@ -60,6 +60,7 @@ All rules are approved unless marked Built. No rule uses a device clock to decid
 | A completed or ended session and an unfinished one | The unfinished one stays available |
 | Deck deleted, unseen cards or edits exist | `deletion_conflict`: confirm again or keep the deck |
 | Deck deleted, stale study or edits to seen values | Stays deleted; assessments count in history |
+| Deck restored on one device, deleted for good on another | At most one wins; otherwise [`unresolved`](#restore-against-permanent-deletion) |
 
 Which session continues is worked out from the facts each time and **never stored**, so two devices reconciling at once cannot record contradictory choices. Until they have the same facts they can differ. A set-aside session keeps its place in history, and starting a new session ends every unfinished one.
 
@@ -118,7 +119,7 @@ Stored per session: id, mode, scope, start date, ordered card ids, option order 
 | Copy found at the next launch | Checked against storage first. If the document is there, only the copy is removed |
 | Compaction | Harmless: a checkpoint that arrives late only repeats facts |
 | Wording | **For the interface:** say "not confirmed", not "not saved", also after `failed` and in an export. Discarding [held work](#integration-contract-for-the-interface) removes the copy on this device; it cannot call back a write already under way |
-| Permanent deletion | **Open, for the [maintenance test](validation.md#private-maintenance-test):** the app does not queue the marker, but the platform might. If the connection drops between the check and the marker, the call ends as `interrupted` and the marker may still arrive later, after changes nobody has seen. Locked, so without effect today |
+| Restoring and permanent deletion | Not queued by the app, but the platform might still deliver a request late. [Safe by design](#restore-against-permanent-deletion): a late one decides nothing by itself. For the [maintenance test](validation.md#private-maintenance-test) on the platform |
 
 ### Device clock in the outbox
 
@@ -169,7 +170,11 @@ A failed first load is `load_failed`; an unanswered read is never treated as emp
 | `content_missing`, `content_damaged` | History without content | Delete (`discardDamaged` if damaged) |
 | `unfinished` | Creation not completed | Delete |
 | `deleted` | Hidden, recoverable without a time limit | `keepDeck`, `deleteForever` |
-| `deletion_conflict` | Something the deletion never saw | `keepDeck`, or delete again |
+| `deletion_conflict` | Something the deletion never saw, or content that cannot be read | `keepDeck`, or delete again |
+| `restoring` | A restoration that is not settled yet | `keepDeck` to finish it now; otherwise it finishes by itself |
+| `purge_pending` | Permanent deletion confirmed, removal not begun | `deleteForever` to finish it now, `recoverDeck` |
+| `unresolved` | [Undecided](#when-it-cannot-be-decided); nothing is removed | `deleteForever` after a new confirmation, `recoverDeck` |
+| `deletion_damaged` | Contradictory markers; storage broke its contract | `recoverDeck` |
 | `purged` | Permanently deleted | `removeHistory` |
 | `newer_version` | A document from a newer app | Workspace read-only |
 
@@ -201,6 +206,8 @@ One run, on a fresh view and only with nothing waiting to be saved:
 
 **A source is deleted only in favour of checkpoints this run wrote and verified.** Never because another document seems to hold the same facts: two devices could then each delete what the other relies on. Stopping at any step leaves duplicates, which merge away. A write that arrives late has its own path, so it is never touched.
 
+Every fact about deleting and restoring is kept, and what a deletion had seen until removal has begun. The documents of a deck in `restoring`, `purge_pending`, `unresolved` or `deletion_damaged` are left exactly as they are.
+
 Loss-safety rests on one assumption: a confirmed write is stored. An incomplete list of sources is harmless.
 
 ### History folding: stopped
@@ -215,24 +222,62 @@ Instead, progress checkpoints use a compact encoding that loses nothing, **appro
 
 | Stage | Behaviour |
 |---|---|
-| Deleted | `deleteDeck`. Hidden at once on every device that sees the marker. `keepDeck` restores the whole deck, whenever the user chooses |
+| Deleted | `deleteDeck`. Hidden at once on every device that sees the marker |
+| Restored | `keepDeck`, whenever the user chooses. The whole deck returns. Needs a connection |
 | Permanently deleted | `deleteForever(deckId, { confirmed: true, removeHistory })`, only on the user's explicit choice. No clock is involved |
 | Kept for good | Deck id, name, deletion date and markers, and study history. History goes only with `removeHistory`, then or later. It is not offered while the deck can be restored, because the deck would come back without its history |
 
-`deleteForever` works in this order:
+Restoring is never locked: it removes nothing. Permanent deletion [is](#activation-q-49).
 
-1. Read everything from storage. If that fails, stop.
-2. Check again: a restored deck, a deletion not saved yet, or cards or edits the deletion never saw stop it. For unseen changes the status is `deletion_conflict`, and the user must confirm the deletion again.
-3. Store the marker, which carries the deck's name and date itself.
-4. Read the stored markers back. If this one is not there as written, stop.
-5. Remove the content. If that is cut short the deck is still permanently deleted (`complete: false`), and `sweep()` finishes it.
+#### Restore against permanent deletion
 
-The marker is never queued for later, because it could then act on changes nobody has seen. After it is stored nothing brings the deck back: a late "keep" has no effect, and late content stays hidden until `sweep()` removes it. Late study still counts in history. `sweep()` acts only on markers it has just read from storage.
+**Built and [accepted](requirements.md#acceptance-of-the-permanent-deletion-safeguards-2026-12-24) as an implementation; tested in [simulation](validation.md#restore-against-permanent-deletion) only.** [Approved](requirements.md#approved-decisions-2026-12-24-restore-against-permanent-deletion) 2026-12-24. Before, any marker won, however late it arrived: a deck restored and studied since could lose its cards on every device.
+
+Each deletion has its own id, and every fact names the deletions it is about:
+
+| Fact | Meaning | Written |
+|---|---|---|
+| `deletions` | The deck is deleted, and what that deletion had seen | `deleteDeck` |
+| `kept` | Request to restore | First step of `keepDeck` |
+| `restored` | The restoration is settled | Second step |
+| `purged` | The **marker**: request to delete for good. Lists its deletions in `for`, and the choice to remove history | First step of `deleteForever` |
+| `begun` | Removal may begin, by marker id | Second step |
+
+| | Restore | Permanent deletion |
+|---|---|---|
+| 1 | Read everything; stop if that fails | The same; stop also at anything the user was not shown |
+| 2 | Store the request | Store the marker |
+| 3 | **After it is confirmed, start a new read** | The same |
+| 4 | No marker that counts: store `restored`. The deck is back | No request to restore and nothing unseen: store `begun` |
+| 5 | | Read `begun` back, then remove the content |
+
+**Why both can never win.** Suppose both did. Each side's read started after its own request was stored and did not show the other's. So each request was stored before the other one, which is impossible. No clock, order of arrival, lease or transaction is involved, and it makes no difference how late `restored` or `begun` themselves arrive. It relies on one property of storage: [a confirmed write is in every read that starts later](#adapter-contract).
+
+- **A late marker is harmless.** Once a deletion is restored, every marker that names it is void for good. It never touches a later deletion of the same deck.
+- **A marker removes nothing by itself**, not even unsaved work on a device. Only `begun` does.
+- **None of these facts is queued** for later, so no decision is sent after the check it depends on.
+- **Interrupted work is finished by any device** through the same reads: a restoration at the next refresh while `watch()` is active, a confirmed permanent deletion by `sweep()`.
+- **After `begun` nothing brings the deck back.** Late content stays hidden until `sweep()` removes it; late study still counts in history. If removing is cut short the deck is still permanently deleted (`complete: false`), and `sweep()` finishes it.
+
+#### When it cannot be decided
+
+If both requests are stored but neither side could finish, if something unseen appears next to a marker, or if a marker is unreadable, the deck is `unresolved`: **hidden, nothing removed, not restorable.** No device settles this by itself. The user can:
+
+| Choice | Effect |
+|---|---|
+| `deleteForever` again, after a new confirmation | Counts as a new deletion with a marker of its own, stored separately. Refused while markers are unreadable |
+| `recoverDeck(deckId, { name })` | Copies the cards, with their notes and open conflicts, into a new deck named "… (recovered)". The old deck is not changed. **Mastery starts again; past sessions stay with the old deck.** Asking again returns the same copy |
+
+`recoverDeck` also works for `purge_pending` (confirmed, not begun) and `deletion_damaged`. The latter means that `restored` and `begun` contradict each other, which happens only if storage breaks its contract. Nothing more is removed then, and the copy is reported as possibly incomplete (`complete: false`).
 
 **Limits**
 
-- A change another device saves in the moment between steps 1 and 3 is treated as late and is lost with the deck. The platform has no transaction that could close this gap. The owner accepted this risk (2026-12-23).
-- If the reply to step 3 is lost (`interrupted`), the deck may or may not be permanently deleted; the next synchronization shows which.
+- A change another device saves between the last check and `begun` is lost with the deck. The platform has no transaction that could close this gap. The owner accepted this risk (2026-12-23); the check is now repeated after the marker, so the gap is shorter. If `begun` itself arrives late, it extends to that moment, but only for devices that have not yet seen the marker.
+- Opposite choices made on two devices at the same moment usually end `unresolved`, not in favour of one.
+- `interrupted` means not certain: the request may be stored, or still arrive. The next synchronization shows where the deck stands.
+- Two devices that recover the same deck at the same moment make two copies.
+- While markers of a permanently deleted deck are unreadable, its remaining content stays stored, hidden.
+- A request that never gets an answer holds up further maintenance on that device until the app is reopened.
 - Content uploaded late stays stored, hidden, until some device sweeps.
 - Copies in platform backups are undocumented, so the app may only promise removal from the workspace.
 
@@ -286,6 +331,8 @@ Calculated from these:
 | `disposable` | `true` only if everything stored is test data ([activation](#activation-q-49)) |
 | `scope` | Optional. Tells users of one browser apart |
 
+**A confirmed write is visible to every read that starts later**, on every device: once `set` has resolved, each `get` and `list` started afterwards contains the document. A read already under way may miss it. [Restoring and permanent deletion](#restore-against-permanent-deletion) rely on this. Each platform has to show it in its own validation before maintenance is opened there; where it does not hold, permanent deletion stays locked.
+
 `get` and `list` answer from storage or fail. The order of a list is not part of the contract: the memory adapter sorts by id, the Claude adapter by `k`.
 
 - **Writing.** `set` replaces the whole document and merges nothing. That a document is never written again with other content (D-06) is ensured by the workspace, not by the adapter. Repeating a write, or deleting twice, is harmless.
@@ -315,9 +362,9 @@ Approved 2026-12-23 ([D-11](architecture.md#platform-independence-d-11)). All ru
 
 ### Contract tests
 
-[adapter-contract.js](../tests/support/adapter-contract.js) holds 22 cases for every adapter. An adapter supplies only an **environment**: how to open it, make it fail, and so on ([existing ones](../tests/support/adapter-envs.js)). What an adapter cannot have, such as a cache, is left out with a reason and reported as skipped; leaving it out without a reason fails.
+[adapter-contract.js](../tests/support/adapter-contract.js) holds 23 cases for every adapter. An adapter supplies only an **environment**: how to open it, make it fail, and so on ([existing ones](../tests/support/adapter-envs.js)). What an adapter cannot have, such as a cache, is left out with a reason and reported as skipped; leaving it out without a reason fails.
 
-[adapter-contract-broken.test.js](../tests/adapter-contract-broken.test.js) gives the suite 25 adapters with one fault each. Every case must notice at least one of them.
+[adapter-contract-broken.test.js](../tests/adapter-contract-broken.test.js) gives the suite 26 adapters with one fault each. Every case must notice at least one of them.
 
 ### Adding an adapter
 
@@ -337,8 +384,8 @@ Approved 2026-12-23 ([D-11](architecture.md#platform-independence-d-11)). All ru
 | Save status | `status()`: `state`, `unsaved`, `saving`, `retrying`, `waitingMs`, `failures`, `recoverable`, `held`, `usage`, `canDeleteForever` |
 | Retry and export | `retry()`, `exportUnsaved()`, `importUnsaved(file)` |
 | Work of unknown origin | `keepHeld()`, `discardHeld()` after the user chooses |
-| Conflicts | Card `conflict` → `resolveCard`; `deletion_conflict` → `keepDeck` or `deleteDeck` |
-| [Deleted decks](design.md#deleted-decks) | `list()` (`status`, `name`, `deleted`, `unseen`), `keepDeck`, `deleteForever`, `removeHistory` |
+| Conflicts | Card `conflict` → `resolveCard`; `deletion_conflict` → `keepDeck` or `deleteDeck`; `unresolved` → `deleteForever` or `recoverDeck` |
+| [Deleted decks](design.md#deleted-decks) | `list()` (`status`, `name`, `deleted`, `unseen`), `keepDeck`, `deleteForever`, `recoverDeck`, `removeHistory`. The first three are asynchronous and need a connection. A refusal's `code` is the deck's present status, or `not_ready` (nothing changed) or `interrupted` (not certain) |
 | Study | `startSession`, `activeSession`, `session`, `moveTo`, `recordAssessment`, `rateAnswer`, `completeSession`, `endSession` |
 | Session changed elsewhere | A rejected call with "The session is completed/ended/set_aside": show `activeSession` |
 | Storage nearly full | Codes `storage_restricted`, `storage_reserved` |
@@ -364,7 +411,7 @@ The first design's assumptions U1 to U6 were examined ([results](sync-feasibilit
 | Assumption | Evidence | If false |
 |---|---|---|
 | A resolved `set` is stored | Observed in trials (E09, PV-10); not documented | Confirmed work, or compacted facts, could be lost |
-| A non-cached query shows confirmed writes | Observed (E06, E07, PV10-06); not documented | Another device's changes appear later; compaction still loses nothing |
+| A non-cached query shows confirmed writes | Observed (E06, E07, PV10-06); not documented | Another device's changes appear later; compaction still loses nothing. **A deck could be both restored and permanently deleted**: noticed and reported (`deletion_damaged`), but cards may be gone by then |
 | Errors other than `invalid_argument` and `unavailable` arrive with the documented codes | Documented; simulated only ([PV10-G2 to G5](validation.md#pv-10-results)) | Saving might repeat when it should stop, or the reverse |
 | Large libraries can be read without a cached or refused answer | 1,050 tiny documents and about 4.9 MiB observed, separately | The workspace cannot load |
 | The collection limit is not far below 25,000 | Not known | Saving fails earlier than estimated |
@@ -403,6 +450,7 @@ The 2026-12-23 architecture review found six more in the first writer-isolated v
 | Merging, conflicts, sessions, scheduling, F1 to F9, limits, damaged data | [storage.test.js](../tests/storage.test.js) |
 | Encoding, compaction, late and concurrent work, retention views | [compaction.test.js](../tests/compaction.test.js) |
 | Restoring, permanent deletion, unseen changes, stale devices, history removal | [deletion.test.js](../tests/deletion.test.js) |
+| Restore against permanent deletion: late, lost, repeated and interrupted steps, unresolved decks, recovery | [deletion-conflict.test.js](../tests/deletion-conflict.test.js), [deletion-race.test.js](../tests/deletion-race.test.js) (every order, random histories) |
 | Retry, backoff, unsaved work, isolation, capacity, the six review defects | [saving.test.js](../tests/saving.test.js) |
 | When unsaved work is repeated: clocks, sleep, return to the app, rate limits, late answers | [outbox-clock.test.js](../tests/outbox-clock.test.js) |
 | Paging, caching, errors, subscriptions, activation locks, private test area | [artifact-adapter.test.js](../tests/artifact-adapter.test.js) |

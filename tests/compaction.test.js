@@ -73,7 +73,7 @@ async function randomHistory(seed) {
     else if (act < 0.25) { d.link.online(); await tick(); await ws.sync(); }
     else if (act < 0.3) ws.editCard("d1", id, { back: pick(["Paris", "Rome"]), distractors: WRONG, distractorsReviewed: true }, pick(["cosmetic", "substantive"]));
     else if (act < 0.32) ws.deleteDeck("d1");
-    else if (act < 0.34) ws.keepDeck("d1");
+    else if (act < 0.34) await ws.keepDeck("d1");
     else if (!active || act < 0.4) ws.startSession("d1", { id: "s" + step, mode: pick(["classic", "choice"]), endCurrent: true });
     else if (act < 0.45) ws[pick(["completeSession", "endSession"])](active.id);
     else if (act < 0.55) ws.moveTo(active.id, Math.floor(random() * active.cards.length));

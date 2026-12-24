@@ -91,10 +91,10 @@
   }
 
   // Drops what can no longer matter: replaced values (their ids stay in `gone`, so
-  // that repeated editing does not use up the deck's size limit), and what a
-  // permanently purged deck's deletion had seen.
+  // that repeated editing does not use up the deck's size limit), and what a deletion
+  // had seen, once permanent removal has begun. Until then it may decide a conflict.
   function prune(content) {
-    if (Object.values(content.purged || {}).some(Boolean)) for (const record of Object.values(content.deletions || {})) if (record) record.seen = copy({});
+    if (Object.values(content.begun || {}).some(Boolean)) for (const record of Object.values(content.deletions || {})) if (record) record.seen = copy({});
     const registers = [content.name];
     for (const card of Object.values(content.cards || {})) registers.push(...Object.values(card));
     for (const register of registers) {
@@ -102,6 +102,17 @@
       for (const id of Object.keys(register.gone)) delete register.set[id];
     }
     return content;
+  }
+
+  // A copy of a deck's content without its damaged entries.
+  function readable(content) {
+    const out = copy(content);
+    for (const card of Object.values(out.cards || {})) {
+      for (const field of [card.add, ...Object.values(card).map((register) => register && register.set)]) {
+        for (const id of Object.keys(field || {})) if (field[id] === null) delete field[id];
+      }
+    }
+    return out;
   }
 
   // "current", "newer" (written by a newer app: read-only) or "invalid".
@@ -198,7 +209,10 @@
       });
     } else if (kind === "control") {
       entries(doc, "deletions", (d) => isObject(d) && dates.isDate(d.date) && isObject(d.seen) && text(d.name), "deletion");
-      for (const key of ["kept", "purged", "historyRemoved", "workspaces"]) entries(doc, key, (v) => v === 1, key);
+      // A mark names the deletions it belongs to. One that does not is void (Q-44).
+      entries(doc, "purged", (m) => isObject(m) && list(m.for) && m.for.length > 0 && m.for.every(isId)
+        && (m.history === undefined || m.history === true), "purged");
+      for (const key of ["kept", "restored", "begun", "historyRemoved", "workspaces"]) entries(doc, key, (v) => v === 1, key);
     } else {
       children("cards", (records, id) => {
         for (const recordId of Object.keys(records)) {
@@ -256,7 +270,7 @@
   }
 
   const api = {
-    SCHEMA_VERSION, LIMITS, CAPACITY, LENGTHS, NOTES, isObject, isId, byteSize, copy, canonical, sortKey, generationOf, absorb, prune, emptyDoc, live, versionOf, sanitize,
+    SCHEMA_VERSION, LIMITS, CAPACITY, LENGTHS, NOTES, isObject, isId, byteSize, copy, canonical, sortKey, generationOf, absorb, prune, readable, emptyDoc, live, versionOf, sanitize,
     lengthProblems, cardProblems,
   };
   if (node) module.exports = api;

@@ -173,7 +173,10 @@
         if (stopped || state === "revoked") return;
         failures = lastSync ? 0 : failures + 1;
         if (failures) delay(() => { if (!stopped) refresh(); }, Math.min(60000, 2000 * 2 ** (failures - 1)));
-        else upkeep.later();
+        else {
+          upkeep.finishRestores();
+          upkeep.later();
+        }
       };
       const listen = (kind) => {
         if (stopped || !adapter.subscribe) return;
@@ -214,8 +217,10 @@
       };
       listeners.add(guard);
       guard();
-      if (state === "ready") upkeep.later();
-      else refresh();
+      if (state === "ready") {
+        upkeep.finishRestores();
+        upkeep.later();
+      } else refresh();
       return () => {
         stopped = true;
         listeners.delete(guard);
@@ -249,7 +254,7 @@
     });
 
     const upkeep = createMaintenance({
-      adapter, enabled: maintenance, stored, damaged, decks, random, delay, newId,
+      adapter, enabled: maintenance, stored, damaged, decks, random, delay, today, newId,
       refresh: async () => { await sync(); return lastSync && state === "ready"; },
       keep(path, kind, doc) {
         merged.add(path);
@@ -262,11 +267,23 @@
         dropPurged();
         emit();
       },
+      view(deckId) {
+        const deck = entry(deckId);
+        const view = viewOf(deck);
+        return { status: statusOf(deckId, view), deletion: view.deletion, content: deck.content, unreadable: unreadable(deckId) };
+      },
+      mayRestore: (deckId) => open(deckId, RESTORABLE).refusal || null,
       // Asked again after the fresh read, which may have brought a change the user has
       // not seen, a restored deck, or another device's permanent deletion.
-      mayErase(deckId) {
-        const { refusal } = open(deckId, ["deleted"]);
+      mayErase(deckId, shown, seen) {
+        const { found, refusal } = open(deckId, ERASABLE);
         if (refusal) return refusal;
+        if (found === "unresolved") {
+          // Unreadable marks cannot be decided on: only recoverDeck() is left.
+          const problems = problemsOf(deckId, "control");
+          if (shown !== found || problems.length) return no(found, problems);
+          if (seenOf(deckId).some((id) => !seen.includes(id))) return no("deletion_conflict");
+        }
         return outbox.items().some((item) => item.kind === "control" && item.deckId === deckId) ? no("not_saved") : null;
       },
       idle: () => state === "ready" && !outbox.items().length,
@@ -308,7 +325,7 @@
       return adopted;
     }
 
-    const isPurged = (deckId) => Object.values(decks.get(deckId)?.control.purged || {}).some(Boolean);
+    const isPurged = (deckId) => decks.has(deckId) && deletionOf(deckId)?.state === "purged";
 
     // Card text of a permanently deleted deck is dropped, here and from the copy of
     // unsaved work on this device. Unsaved study still counts in history.
@@ -456,13 +473,19 @@
 
     const hasProgress = (progress) => Object.keys(progress.cards || {}).length + Object.keys(progress.sessions || {}).length > 0;
 
-    const viewOf = (deck) => R.deck(deck.content, deck.control);
+    // Damaged content documents, by the name they are stored under.
+    const unreadable = (deckId) => [...damaged].filter(([, d]) => d.deckId === deckId && d.kind === "content").map(([path]) => path.split("/")[2]);
+    // What a deletion made now has seen.
+    const seenOf = (deckId) => [...R.contentIds(decks.get(deckId).content), ...unreadable(deckId)];
+
+    const trouble = (deckId) => ({ damaged: problemsOf(deckId, "control").length > 0, unreadable: unreadable(deckId) });
+    const viewOf = (deck) => R.deck(deck.content, deck.control, trouble(deck.content.deckId));
+    const deletionOf = (deckId) => R.deletion(decks.get(deckId).content, decks.get(deckId).control, trouble(deckId));
 
     function statusOf(deckId, view) {
       const deck = decks.get(deckId);
       if (state === "read_only") return "newer_version";
-      if (view.deletion?.purged) return "purged";
-      if (view.deletion) return view.deletion.unseen ? "deletion_conflict" : "deleted";
+      if (view.deletion) return view.deletion.state;
       if (!deck.has.content || !view.name) {
         if (problemsOf(deckId, "content").length) return "content_damaged";
         return hasProgress(deck.progress) ? "content_missing" : "unfinished";
@@ -509,7 +532,7 @@
     function history(deckId) {
       const deck = decks.get(deckId);
       if (!deck) return null;
-      return D.copy(R.history(isPurged(deckId) && Object.values(deck.control.historyRemoved || {}).some(Boolean) ? D.emptyDoc(deckId) : deck.progress));
+      return D.copy(R.history(isPurged(deckId) && R.historyGone(deck.control) ? D.emptyDoc(deckId) : deck.progress));
     }
 
     /* ---------- changes ---------- */
@@ -530,6 +553,11 @@
     }
 
     const EDITABLE = ["ready", "progress_missing", "progress_damaged"];
+    const RECOVERABLE = ["purge_pending", "unresolved", "deletion_damaged"];
+    const RESTORABLE = ["deleted", "deletion_conflict", "restoring"];
+    const ERASABLE = ["deleted", "purge_pending", "unresolved"];
+    // Hidden decks that do not count towards the number of decks.
+    const UNCOUNTED = ["deleted", "purge_pending", "unresolved", "deletion_damaged", "purged", "unfinished"];
 
     const register = (value, replaced = []) => ({
       set: { [newId()]: value },
@@ -554,6 +582,8 @@
       return D.byteSize(merged) > D.LIMITS.contentBytes ? no("limit_size") : null;
     }
 
+    const tooMany = () => list().filter((d) => !UNCOUNTED.includes(d.status)).length >= D.LIMITS.decks;
+
     function createDeck({ deckId, name, cards: given, importedFrom }) {
       const refusal = closed();
       if (refusal) return refusal;
@@ -569,8 +599,7 @@
       if (problems.length) return no("invalid", problems);
       if (decks.has(deckId) || reserved.has(deckId)) return no("deck_id_used");
       if (noRoom(true)) return noRoom(true);
-      const kept = list().filter((d) => !["deleted", "purged", "unfinished"].includes(d.status));
-      if (kept.length >= D.LIMITS.decks) return no("limit_decks");
+      if (tooMany()) return no("limit_decks");
       if (given.length > D.LIMITS.cardsPerDeck) return no("limit_cards");
 
       const at = now();
@@ -608,29 +637,75 @@
       if (["progress_damaged", "content_damaged"].includes(found) && !discardDamaged) return no(found);
       const record = {
         date: today(), name: viewOf(deck).name || "",
-        seen: Object.fromEntries(R.contentIds(deck.content).map((id) => [id, 1])),
+        seen: Object.fromEntries(seenOf(deckId).map((id) => [id, 1])),
       };
       return done(author("control", deckId, { deletions: { [newId()]: record } }));
     }
 
-    // Brings back a deck that was deleted but not yet permanently removed, or settles
-    // a deletion that is waiting for a renewed confirmation.
-    function keepDeck(deckId) {
-      const { view, refusal } = open(deckId, ["deleted", "deletion_conflict"]);
+    // Brings back a deck that was deleted but not permanently, or settles a deletion that
+    // is waiting for a renewed confirmation. Needs storage to answer: the deck is back
+    // once this resolves with ok. Otherwise the code is where the deck now stands, or
+    // "not_ready" (nothing was changed) or "interrupted" (try again; a device that is
+    // online finishes it by itself).
+    async function keepDeck(deckId) {
+      const { refusal } = open(deckId, RESTORABLE);
       if (refusal) return refusal;
-      return done(author("control", deckId, { kept: Object.fromEntries(view.deletion.ids.map((id) => [id, 1])) }));
+      const result = await upkeep.restore(deckId);
+      return result.ok ? ok({ saved: Promise.resolve("confirmed") }) : result;
+    }
+
+    // Copies the cards of a deck whose deletion cannot be settled into a new deck.
+    // Nothing of the old deck changes. Its mastery and past sessions stay with it.
+    // Needs storage to answer. Asking again returns the same copy, unless that was
+    // permanently deleted. complete: false if cards may be missing.
+    async function recoverDeck(deckId, { name } = {}) {
+      const given = name === undefined ? [] : D.lengthProblems("name", name);
+      if (name !== undefined && (typeof name !== "string" || !name.trim())) given.push("The deck has no name.");
+      if (given.length) return no("invalid", given);
+      const first = open(deckId, RECOVERABLE).refusal;
+      if (first) return first;
+      // The marks are read again after the content: if removing it has not begun then,
+      // the content was read whole.
+      await sync();
+      if (!lastSync) return no("not_ready");
+      try {
+        if (await read("control")) emit();
+      } catch {
+        return no("not_ready");
+      }
+      const { deck, view, found, refusal } = open(deckId, RECOVERABLE);
+      if (refusal) return refusal;
+      const problems = problemsOf(deckId, "content");
+      const result = { complete: found !== "deletion_damaged" && !problems.length, problems };
+      const earlier = [...decks].find(([, other]) => other.content.recoveredFrom === deckId);
+      if (earlier) return ok({ ...result, deckId: earlier[0], already: true, saved: Promise.resolve("confirmed") });
+      if (!view.cards.length) return no("nothing_to_recover", problems);
+      if (noRoom(true)) return noRoom(true);
+      if (tooMany()) return no("limit_decks");
+
+      const copyId = newId();
+      const old = view.name || "Deck";
+      const suffixed = `${old} (recovered)`;
+      const content = {
+        ...D.readable(deck.content), ...D.emptyDoc(copyId), createdWith: appVersion, recoveredFrom: deckId,
+        name: register(name ?? (D.lengthProblems("name", suffixed).length ? old : suffixed)),
+        created: { [newId()]: today() },
+      };
+      const progress = author("progress", copyId, {});
+      return done([...progress, ...author("content", copyId, content, progress)], { ...result, deckId: copyId });
     }
 
     // Deletes a deleted deck for good: its cards can never be brought back. Call only
     // after the user confirms exactly that. Needs storage to answer. Resolves to
     // { ok, complete }, or to a refusal; "deletion_conflict" means that the user has to
-    // see what changed and confirm the deletion again (deleteDeck).
+    // see what changed and confirm again. Also settles an "unresolved" deck, for which
+    // every call has to be a new confirmation.
     // removeHistory: the user also chose to remove its past sessions from Progress.
     async function deleteForever(deckId, { confirmed = false, removeHistory: withHistory = false } = {}) {
-      const { refusal } = open(deckId, ["deleted"]);
+      const { view, found, refusal } = open(deckId, ERASABLE);
       if (refusal) return refusal;
       if (!confirmed) return no("not_confirmed");
-      return upkeep.erase(deckId, { removeHistory: withHistory });
+      return upkeep.erase(deckId, { removeHistory: withHistory, status: found, seen: [...seenOf(deckId), ...view.deletion.ids] });
     }
 
     // Takes a permanently deleted deck's past sessions out of Progress for good. Call
@@ -1021,7 +1096,7 @@
       },
       newId: randomId,
       list, get, history,
-      createDeck, renameDeck, deleteDeck, keepDeck, deleteForever, removeHistory, resetProgress,
+      createDeck, renameDeck, deleteDeck, keepDeck, recoverDeck, deleteForever, removeHistory, resetProgress,
       addCard, editCard, regenerateCard, annotateCard, deleteCard, resolveCard,
       startSession, session, activeSession, moveTo, recordAssessment, rateAnswer,
       completeSession: (id) => finish(id, "completed"),

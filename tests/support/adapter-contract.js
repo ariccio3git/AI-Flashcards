@@ -118,6 +118,19 @@ const CASES = [
     await Promise.all([0, 1, 2, 3].flatMap((n) => [put(a, `a${n}`), put(b, `b${n}`)]));
     assert.equal((await a.list(CONTENT)).length, 8);
   } },
+  { id: "visible", title: "a confirmed write is in every read that starts afterwards, on every device", async run(env) {
+    const devices = [await env.open(), await env.open()];
+    for (let n = 0; n < 6; n++) {
+      const others = put(devices[1 - (n % 2)], `other${n}`); // still under way
+      await put(devices[n % 2], `n${n}`);
+      for (const reader of devices) {
+        const found = ids(await reader.list(CONTENT));
+        for (let i = 0; i <= n; i++) assert.ok(found.includes(`d1~n${i}`), `n${i} is missing`);
+        assert.ok(await reader.get(at(`n${n}`)), "and by itself");
+      }
+      await others;
+    }
+  } },
   { id: "errors", title: "every failure is reported with its contract code, and heals", async run(env) {
     const adapter = await env.open();
     await put(adapter, "a");

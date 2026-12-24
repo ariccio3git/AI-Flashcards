@@ -29,7 +29,7 @@ test("a deleted deck is hidden at once and can be brought back whole", async () 
   const env = await deletedDeck();
   await sync(env.b);
   assert.equal(statusOf(env.b.ws), "deleted");
-  await confirmed(env.b.ws.keepDeck("d1"));
+  await confirmed(await env.b.ws.keepDeck("d1"));
   const ws = await fresh(env);
   assert.equal(statusOf(ws), "ready");
   assert.equal(ws.get("d1").cards.length, 3);
@@ -46,7 +46,7 @@ test("nothing is ever deleted for good by itself, whatever the device date says"
   assert.equal(contentOf(env.server).length, count);
   const ws = await fresh(env, { date: "2040-01-01" });
   assert.equal(statusOf(ws), "deleted");
-  await confirmed(ws.keepDeck("d1"));
+  await confirmed(await ws.keepDeck("d1"));
   assert.equal(ws.get("d1").cards.length, 3);
 });
 
@@ -73,7 +73,7 @@ test("deleting for good removes the cards, keeps history and name, and is final"
     assert.deepEqual([statusOf(ws), ws.list()[0].name], ["purged", "Geography"]);
     assert.deepEqual(ws.get("d1").cards, []);
     assert.equal(totals(ws).answered, 1);
-    assert.equal(ws.keepDeck("d1").code, "purged");
+    assert.equal((await ws.keepDeck("d1")).code, "purged");
     assert.equal((await ws.deleteForever("d1", YES)).code, "purged");
     assert.equal(ws.createDeck(deck()).code, "deck_id_used");
   }
@@ -86,11 +86,13 @@ test("the mark is stored and read back before anything is removed, and stands al
   const d = await keeper(env);
   const from = env.server.writes.length;
   await d.ws.deleteForever("d1", YES);
-  const [first, ...rest] = env.server.writes.slice(from);
-  assert.ok(first.op === "set" && first.path.startsWith("app/control/d1~"));
+  const [first, second, ...rest] = env.server.writes.slice(from);
+  for (const w of [first, second]) assert.ok(w.op === "set" && w.path.startsWith("app/control/d1~"));
+  const [mark, begun] = [first, second].map((w) => env.server.peek(w.path));
+  assert.ok(mark.purged && !mark.begun && !mark.deletions && begun.begun);
   assert.ok(rest.length && rest.every((w) => w.op === "delete" && w.path.startsWith("app/content/d1~")));
   // Even if every other mark is lost, the deck stays deleted and keeps its name.
-  for (const path of marksOf(env.server)) if (path !== first.path) await env.server.delete(path);
+  for (const path of marksOf(env.server)) if (path !== second.path) await env.server.delete(path);
   const ws = await fresh(env);
   assert.deepEqual([statusOf(ws), ws.list()[0].name], ["purged", "Geography"]);
 });
@@ -102,6 +104,14 @@ test("if the mark is refused, lost or cannot be read back, no content is removed
     (d) => { // stored damaged
       const { list } = d.link;
       d.link.list = async (c) => (await list(c)).map(([id, doc]) => [id, doc.purged ? { ...doc, purged: { x: "damaged" } } : doc]);
+    },
+    (d) => { // the second fact, that removal has begun, is refused
+      const { set } = d.link;
+      d.link.set = async (path, doc) => { if (doc.begun) throw Object.assign(new Error("x"), { code: "unavailable" }); return set(path, doc); };
+    },
+    (d) => { // or confirmed, but not there
+      const { set } = d.link;
+      d.link.set = async (path, doc) => (doc.begun ? undefined : set(path, doc));
     },
     (d) => { // cannot be read afterwards
       const { set } = d.link;
@@ -152,7 +162,7 @@ test("a deck restored elsewhere meanwhile is not deleted for good", async () => 
   const env = await deletedDeck();
   const d = await keeper(env);
   await sync(env.b);
-  await confirmed(env.b.ws.keepDeck("d1"));
+  await confirmed(await env.b.ws.keepDeck("d1"));
   assert.equal((await d.ws.deleteForever("d1", YES)).code, "ready");
   assert.equal(statusOf(await fresh(env)), "ready");
 });
@@ -214,11 +224,13 @@ test("sweeping trusts only marks that are stored", async () => {
   let reads = 0;
   d.link.list = async (c) => {
     const found = await list(c);
-    return c === "app/control" && reads++ === 0 ? [...found, ["d1~x-1", { schemaVersion: 1, deckId: "d1", k: "000000~x-1", purged: { p: 1 } }]] : found;
+    return c === "app/control" && reads++ === 0 ? [...found, ["d1~x-1", { schemaVersion: 1, deckId: "d1", k: "000000~x-1", purged: { p: { for: Object.keys(found[0][1].deletions) } } }]] : found;
   };
-  await d.ws.sweep();
+  assert.deepEqual(await d.ws.sweep(), { ok: true, removed: 0 });
+  assert.equal(statusOf(d.ws), "purge_pending");
   assert.ok(reads > 1);
   assert.ok(contentOf(env.server).length > 0);
+  assert.equal(statusOf(await fresh(env)), "deleted");
 });
 
 test("an interrupted permanent deletion is finished later and never brings the deck back", async () => {
@@ -242,9 +254,12 @@ test("a mark whose reply was lost still counts, once", async () => {
   const d = await keeper(env);
   env.server.fail({ op: "set", applied: true });
   assert.equal((await d.ws.deleteForever("d1", YES)).code, "interrupted");
-  assert.equal((await d.ws.deleteForever("d1", YES)).code, "purged");
-  await d.ws.sweep();
+  assert.equal(statusOf(await fresh(env)), "purge_pending", "hidden, and nothing removed yet");
+  assert.ok(contentOf(env.server).length > 0);
+  // Deleting again, or the next upkeep, finishes it.
+  assert.equal((await d.ws.deleteForever("d1", YES)).ok, true);
   assert.deepEqual(contentOf(env.server), []);
+  assert.equal((await d.ws.deleteForever("d1", YES)).code, "purged");
 });
 
 test("a stale device cannot restore a permanently deleted deck by compacting or by keeping it", async () => {
@@ -252,9 +267,10 @@ test("a stale device cannot restore a permanently deleted deck by compacting or 
   const stale = await env.device({ maintenance: { compaction: true }, capacity: { warn: 0 } });
   stale.link.offline();
   await erase(env);
-  const kept = stale.ws.keepDeck("d1"); // pressed while offline
+  assert.equal((await stale.ws.keepDeck("d1")).code, "not_ready"); // pressed while offline
+  assert.equal(stale.ws.status().unsaved, 0, "the request is not queued");
   stale.link.online();
-  await confirmed(kept);
+  assert.equal((await stale.ws.keepDeck("d1")).code, "purged");
   assert.equal(statusOf(await fresh(env)), "purged");
   await stale.ws.compact({ groups: 9 });
   assert.equal(statusOf(await fresh(env)), "purged");

@@ -252,7 +252,7 @@ Seven decisions, based on the [platform findings](sync-feasibility.md). Behaviou
 
 | Closes | Decision |
 |---|---|
-| Q-44 | **Explicit permanent deletion** replaces the 30-day policy until a reliable automatic expiry exists. Regular deletion is reversible without a time limit. The user can restore a deleted deck or delete it permanently, which needs a clear confirmation, and a renewed one if unseen changes are found. The deletion marker is stored and verified before content is removed. Stale devices cannot bring the deck back, and late content is swept. History stays unless the user explicitly asks for its removal. No clock decides. [Interface](design.md#deleted-decks) |
+| Q-44 | **Explicit permanent deletion** replaces the 30-day policy until a reliable automatic expiry exists. Regular deletion is reversible without a time limit. The user can restore a deleted deck or delete it permanently, which needs a clear confirmation, and a renewed one if unseen changes are found. The deletion marker is stored and verified before content is removed. Stale devices cannot bring the deck back, and late content is swept ([refined 2026-12-24](#approved-decisions-2026-12-24-restore-against-permanent-deletion)). History stays unless the user explicitly asks for its removal. No clock decides. [Interface](design.md#deleted-decks) |
 | Q-48 | **Lossless history:** the exact compact format stays. No cut-off after which history is final, and no exception for late answers. The 200 detailed sessions and 400 study dates limit what is shown, not what is stored. Storage is limited and grows with use ([figures](storage.md#measured-cost)) |
 | Q-49 | **Conditional activation:** automatic compaction stays off until [platform validation](validation.md#private-maintenance-test) is accepted, which is required before public release. The same applies to permanent deletion. A private test configuration is prepared; nothing is published |
 
@@ -264,7 +264,7 @@ The product owner accepted the implementation with its disclosed limitations. **
 |---|---|
 | The seven architecture decisions, as implemented | [Decisions](#approved-decisions-2026-12-23-step-162-architecture-review); history folding stopped in favour of the lossless format |
 | Q-44, Q-48 and Q-49, as implemented | [Decisions](#approved-decisions-2026-12-23-step-162-outstanding-decisions) |
-| Residual risk of permanent deletion | A change another device saves between the final check and the stored marker is lost with the deck ([limits](storage.md#deletion-and-permanent-deletion-q-44)) |
+| Residual risk of permanent deletion | A change another device saves between the final check and the stored marker is lost with the deck ([limits, as they are now](storage.md#when-it-cannot-be-decided)) |
 | History removal only for permanently deleted decks | A deck that can still be restored keeps its history |
 
 Compaction and permanent deletion stay locked. Before release: [PV-10 to PV-16](validation.md#required-production-validation).
@@ -329,6 +329,28 @@ The product owner accepted the corrected outbox retry timing as an **implementat
 - Four places in the outbox are no guarantee of at most four requests at the platform: unanswered requests can [add up](storage.md#four-places-not-four-requests).
 - PV-10 validated the outbox as it was before this correction. The Stage C evidence is unchanged.
 - No production validation gate is closed: PV-11 to PV-16 stay open, and compaction and permanent deletion stay locked.
+
+## Approved decisions (2026-12-24, restore against permanent deletion)
+
+The review found that a deletion marker arriving late could remove a deck restored since. The product owner approved a boundary on both sides, with conservative handling where it cannot decide. [Rules](storage.md#restore-against-permanent-deletion), [evidence](validation.md#restore-against-permanent-deletion). **Built and [accepted](#acceptance-of-the-permanent-deletion-safeguards-2026-12-24), on simulated evidence only.**
+
+| Area | Decision |
+|---|---|
+| Stored format | A marker names the deletions it belongs to. Two new facts: the restoration is settled, and removal has begun. No migration: only test data exists |
+| Restore | Needs a connection and shows "Restoring…" briefly |
+| Undecided decks | Stay hidden with their cards until the user confirms the deletion again. The cards can be recovered as a new deck, which changes nothing on the old one |
+| Adapter contract | A confirmed write is visible to every read that starts later. No new function. Each platform must validate it |
+
+Also required: compaction keeps every record needed to settle an open case; a delayed marker never affects a later deletion; neither restoring nor removing proceeds when the check is ambiguous; no assumed atomic operations or leases. The rest of Q-44 is unchanged. Both locks stay on.
+
+### Acceptance of the permanent deletion safeguards (2026-12-24)
+
+The product owner accepted the safeguards **as implemented and validated in simulation only**.
+
+- All automated suites: 496 passed, 0 failed, 14 not applicable, 1 optional skipped.
+- **Validation on the real platform is still outstanding:** the [four minimum checks](validation.md#restore-against-permanent-deletion), above all that a confirmed write is visible to every later read. The design rests on that; it is observed, not documented.
+- The [limits](storage.md#when-it-cannot-be-decided) stay in force, including the possible loss of a change saved just before removal begins.
+- No production validation gate is closed: PV-11 to PV-16 stay open, and compaction and permanent deletion stay locked. The Stage C evidence is unchanged and does not cover this change.
 
 ## Approved decisions (2026-12-23, design and behaviour)
 

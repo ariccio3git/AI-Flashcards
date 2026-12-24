@@ -90,26 +90,78 @@
     return ids;
   }
 
-  // Deletion marks are kept apart from the content, so that they outlive it.
-  function deletion(content, control) {
-    const all = entries(control.deletions).sort((a, b) => byKey(a[0], b[0]));
-    const purged = entries(control.purged).length > 0;
-    if (!all.length && !purged) return null;
-    const name = all.length ? all.at(-1)[1].name : "";
-    const date = all.map(([, record]) => record.date).sort().at(-1);
-    // A purge is final: its content is gone, so nothing can bring the deck back.
-    if (purged) return { date, name, ids: all.map(([id]) => id), unseen: 0, purged: true };
-    const active = all.filter(([id]) => !(control.kept || {})[id]);
-    if (!active.length) return null;
-    const seen = new Set(active.flatMap(([, record]) => Object.keys(record.seen)));
-    return { date, name, ids: active.map(([id]) => id), unseen: contentIds(content).filter((id) => !seen.has(id)).length, purged: false };
+  /* ---------- deletion ---------- */
+
+  // [A] Q-44. Deletion marks are kept apart from the content, so that they outlive it.
+  // The facts, each about certain deletions of one deck:
+  //   kept       the user asked to restore       restored  the restoration is settled
+  //   purged     the user asked to delete it     begun     removing the cards may begin,
+  //              for good (a mark)                         by mark id
+  // Who may write "restored" and "begun", and why never both for one deletion:
+  // docs/storage.md "Restore against permanent deletion".
+
+  // How much of the content these deletions have not seen. unreadable: ids of damaged
+  // documents, which nobody can know to be seen unless a deletion lists them.
+  function unseen(content, control, ids, unreadable = []) {
+    const seen = new Set(ids.flatMap((id) => Object.keys(control.deletions?.[id]?.seen || {})));
+    return [...contentIds(content), ...unreadable].filter((id) => !seen.has(id)).length;
   }
 
-  function deck(content, control = {}) {
+  // The deletions that are not restored, oldest id first.
+  const active = (control) => entries(control.deletions).map(([id]) => id).filter((id) => !control.restored?.[id]).sort(byKey);
+
+  // The marks that count. One is void for good once any deletion it names is restored,
+  // so it never reaches a later deletion.
+  const marksOn = (control) => {
+    const ids = active(control);
+    return entries(control.purged).filter(([, mark]) => mark.for.some((id) => ids.includes(id)) && !mark.for.some((id) => control.restored?.[id]));
+  };
+
+  // Whether nothing speaks against removing the cards on the strength of this mark. Any
+  // open request to restore does, unless the user saw that conflict: then the deletion
+  // made to settle it lists the other one as seen. It never lists itself.
+  const removable = (content, control, mark, unreadable) => mark.for
+    .every((id) => control.deletions?.[id] && !control.restored?.[id])
+    && active(control).every((id) => !control.kept?.[id] || mark.for.some((own) => id in control.deletions[own].seen))
+    && unseen(content, control, mark.for, unreadable) === 0;
+
+  // Where a deletion stands, or null if the deck is not deleted. `ids`: the deletions
+  // not restored; `open`: those nobody asked to restore. damaged: part of the deletion
+  // marks is unreadable. Whatever is not certain is "unresolved": hidden, nothing
+  // removed, until the user decides.
+  function deletion(content, control, { damaged = false, unreadable = [] } = {}) {
+    const all = entries(control.deletions).sort((a, b) => byKey(a[0], b[0]));
+    const begun = entries(control.begun).map(([id]) => control.purged?.[id]);
+    if (!all.length && !begun.length) return null;
+    const ids = active(control);
+    const open = ids.filter((id) => !control.kept?.[id]);
+    const as = (state, count = 0) => ({
+      state, ids, open, unseen: count,
+      name: all.length ? all.at(-1)[1].name : "",
+      date: all.map(([, record]) => record.date).sort().at(-1),
+    });
+    // Final, unless a restoration contradicts it. That cannot happen while storage
+    // keeps its contract, so then nothing more is removed and the user is told.
+    if (begun.length) return as(begun.every((mark) => mark && !mark.for.some((id) => control.restored?.[id])) ? "purged" : "deletion_damaged");
+    if (!ids.length) return null;
+    const marks = marksOn(control);
+    if (!damaged && marks.some(([, mark]) => removable(content, control, mark, unreadable))) return as("purge_pending");
+    if (damaged || marks.length) return as("unresolved", unseen(content, control, ids, unreadable));
+    if (!open.length) return as("restoring");
+    const count = unseen(content, control, open, unreadable);
+    return as(count ? "deletion_conflict" : "deleted", count);
+  }
+
+  // Whether a permanently deleted deck's past sessions go too.
+  const historyGone = (control) => entries(control.historyRemoved).length > 0
+    || entries(control.begun).some(([id]) => control.purged?.[id]?.history);
+
+  // trouble: { damaged, unreadable }, see deletion().
+  function deck(content, control = {}, trouble) {
     const names = live(content.name);
     const cards = entries(content.cards).map(([id, facts]) => card(id, facts)).filter((c) => c && !c.deleted);
     cards.sort((a, b) => compare([...a.order, a.id], [...b.order, b.id]));
-    const gone = deletion(content, control);
+    const gone = deletion(content, control, trouble);
     const name = names.length ? names[names.length - 1][1] : (gone ? gone.name : "");
     return {
       name,
@@ -283,7 +335,7 @@
     };
   }
 
-  const api = { card, contentIds, deck, learning, answer, rating, sessionStatuses, unfinished, activeSession, position, history, started };
+  const api = { card, contentIds, active, marksOn, removable, deletion, historyGone, deck, learning, answer, rating, sessionStatuses, unfinished, activeSession, position, history, started };
   if (node) module.exports = api;
   else (root.Flashcards = root.Flashcards || {}).resolve = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
