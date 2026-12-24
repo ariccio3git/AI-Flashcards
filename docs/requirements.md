@@ -29,7 +29,7 @@ Approved 2026-12-22. A smooth and reliable user experience is the priority. Back
 | PLT-09 ⚠ | Saved decks, cards, learning progress and history synchronize across the user's devices (approved 2026-12-22) | On two devices signed in to the same copy, a confirmed save on one is shown on the other; independent changes merge automatically; conflicting changes are preserved. |
 | PLT-10 | One shared codebase with separate Claude and ChatGPT deployments (approved 2026-12-23, [D-11](architecture.md#platform-independence-d-11)) | Learning rules, storage logic and shared screens hold no platform calls; each adapter passes the same contract tests; no change for one platform alters behaviour on the other. |
 | PLT-11 ⚠ | A user can transfer the whole workspace between platforms: decks, learning progress and history (approved 2026-12-23). No live synchronization between AI platforms in the first release | A workspace exported on one platform and loaded on the other shows the same decks, due dates, mastery and history; repeating the transfer counts nothing twice; a damaged file changes nothing. |
-| PLT-12 ⚠ | A ChatGPT deployment, on desktop and iPhone, in which users' AI use is not paid for by the owner (approved 2026-12-23, [Step 1.7](roadmap.md#17-chatgpt-deployment)) | Set after [FT-1](chatgpt-feasibility.md#ft-1-cards-from-chatgpt-to-the-application). |
+| PLT-12 ⚠ | A ChatGPT deployment, on desktop and iPhone, in which users' AI use is not paid for by the owner (approved 2026-12-23, [Step 1.7](roadmap.md#17-chatgpt-deployment)) | To be set with the route (Q-57). Generation and review were [shown to be feasible](chatgpt-feasibility.md#result) in a private test. |
 
 ## Generation
 
@@ -295,6 +295,10 @@ The product owner approved Option B of the platform review: one platform-indepen
 | Kept | Anonymous sample study, desktop and iPhone, isolation of each user's data, and the possibility of future monetization |
 | Storage safeguards | All approved learning, storage, synchronization, conflict, recovery and maintenance rules stay in force. Guarantees are [validated separately on each platform](storage.md#other-platforms), and activating maintenance on one platform does not authorize it on another |
 
+## FT-1 acceptance (2026-12-23)
+
+The product owner accepted the ChatGPT feasibility test FT-1 as **Pass** ([result and limits](chatgpt-feasibility.md#result)). It supports the generation part of PLT-12 for one Plus account and a private plugin. **It approves no ChatGPT route, host or release**, and closes none of Q-57 to Q-64.
+
 ## Approved decisions (2026-12-23, design and behaviour)
 
 Approved product requirements. What the code does not support yet is listed [separately](#technical-dependencies) and does not reopen them. Screens: [design.md](design.md#screens-and-behaviour-added-after-the-prototype).
@@ -353,13 +357,13 @@ Webpage URL ingestion, collaborative workspaces, a separate desktop application,
 |---|---|---|
 | Q-26 | REL-01: publish with paid-account duplication untested? | Deferred until publication; not needed for development |
 | Q-41 | Platform behaviour the storage design relies on | U1 to U6 [examined](sync-feasibility.md#results); remaining [assumptions](storage.md#unverified-platform-dependencies) move to production validation |
-| Q-57 | **ChatGPT route:** a plugin inside ChatGPT, a separate web app, or both. Includes how anonymous visitors study samples there | After FT-1 |
+| Q-57 | **ChatGPT route:** a plugin inside ChatGPT, a separate web app, or both. Includes how anonymous visitors study samples there | Open. FT-1 showed that a private plugin can generate and review cards; it did not test public distribution, study or storage |
 | Q-58 | **Hosting:** where the ChatGPT deployment and its data live, at what cost, and who pays | Open. No recurring expense is authorized |
 | Q-59 | **Sign-in and isolation:** how users are identified, and how each user's data is kept apart | Open; FT-3 |
 | Q-60 | **Privacy:** who is responsible for public users' stored data, and which policies are needed | Open. The owner takes on no such responsibility without explicit approval |
 | Q-61 | **Retention:** how long data is kept, backups, deleting an account, and what happens if hosting ends | Open. No retention period is approved; decks are never removed by time (D-10) |
 | Q-62 | **Monetization:** what could be charged for, and which platform rules limit it | Open; nothing planned. [G-04](chatgpt-feasibility.md#what-is-known) restricts sales inside plugins |
-| Q-63 | **Eligibility:** which plans, countries, ages and devices can use each route, and whether OpenAI accepts a free, open-source, hosted app | Open; FT-1, FT-5 |
+| Q-63 | **Eligibility:** which plans, countries, ages and devices can use each route, and whether OpenAI accepts a free, open-source, hosted app | Open; FT-5. FT-1 covers one Plus account, on a computer and an iPhone |
 | Q-64 | **Whole-workspace transfer:** what happens when the target already has data, and in which step it is built | Open. Proposed: Step 1.6.5, into an empty workspace first |
 
 Closed on 2026-12-21: Q-01 and Q-02 (duplication workflow approved), Q-03 (MIT license), Q-04 (GitHub `noreply` address), Q-05 (Free account tested; paid account moved to Q-08), Q-07 (no longer needed), Q-06 and Q-08 to Q-16 (Step 1.5.7), Q-17 to Q-25 and Q-27 (Step 1.5.9). Closed on 2026-12-22: Q-28 to Q-31 (Step 1.6.1), Q-32 to Q-38 and Q-40 (Step 1.6.2), Q-42, Q-43, Q-45 and Q-46 (Step 1.6.2 QA). Closed on 2026-12-23: Q-44, Q-47, Q-48 and Q-49 (Step 1.6.2), Q-39 and Q-50 to Q-56 ([design and behaviour](#approved-decisions-2026-12-23-design-and-behaviour)).

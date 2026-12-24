@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review flashcards</title>
+<style>
+  :root { color-scheme: light; --surface: #fff; --sunken: #eceef2; --ink: #171a21; --muted: #545c6c; --line: #dcdfe6; --line-strong: #858d9d; --accent: #2456c7; --accent-ink: #fff; --danger: #b3261e; }
+  :root[data-theme="dark"] { color-scheme: dark; --surface: #181b21; --sunken: #22262e; --ink: #e9ebf0; --muted: #a6adbb; --line: #2c313c; --line-strong: #6b7383; --accent: #8fb0ff; --accent-ink: #0c1426; --danger: #ff9f97; }
+  *, ::before, ::after { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: var(--surface); color: var(--ink); font: 16px/1.5 -apple-system, "Segoe UI", system-ui, sans-serif; overflow-wrap: anywhere; }
+  h1 { font-size: 1.2rem; margin: 0 0 4px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); }
+  .error { color: var(--danger); white-space: pre-line; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li { border-top: 1px solid var(--line); padding: 12px 0; }
+  .front { font-weight: 600; }
+  .removed .body { text-decoration: line-through; color: var(--muted); }
+  ul { margin: 4px 0 8px; padding-left: 20px; color: var(--muted); }
+  label { display: block; margin-bottom: 8px; font-size: .875rem; color: var(--muted); }
+  /* 16px keeps the iPhone from zooming in on a field. */
+  textarea { display: block; width: 100%; min-height: 44px; padding: 9px; font: inherit; font-size: 16px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 6px; resize: vertical; }
+  button { min-height: 44px; min-width: 44px; padding: 8px 16px; margin: 0 8px 0 0; font: inherit; color: var(--ink); background: var(--sunken); border: 1px solid var(--line-strong); border-radius: 6px; cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  button:disabled { opacity: .6; cursor: default; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  footer { border-top: 1px solid var(--line); padding-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Review flashcards</h1>
+  <p id="status" class="muted" role="status">Waiting for the cards…</p>
+  <p id="notes" class="error" hidden></p>
+  <ol id="cards"></ol>
+  <footer id="footer" hidden>
+    <p id="error" class="error" role="alert" hidden></p>
+    <button id="accept" class="primary" type="button"></button>
+  </footer>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const make = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children); // strings become text, never HTML
+  return node;
+};
+const show = (node, text) => { node.textContent = text; node.hidden = !text; };
+
+/* ---------- MCP Apps bridge: JSON-RPC over postMessage ---------- */
+let lastId = 0;
+const waiting = new Map();
+const post = (message) => window.parent.postMessage({ jsonrpc: "2.0", ...message }, "*");
+const notify = (method, params = {}) => post({ method, params });
+function request(method, params) {
+  return new Promise((resolve, reject) => {
+    const id = ++lastId;
+    const timer = setTimeout(() => { waiting.delete(id); reject(new Error("No answer after 60 seconds.")); }, 60000);
+    waiting.set(id, { resolve, reject, timer });
+    post({ id, method, params });
+  });
+}
+window.addEventListener("message", (event) => {
+  const message = event.data;
+  if (event.source !== window.parent || !message || message.jsonrpc !== "2.0") return;
+  if (message.method === undefined) {
+    const entry = waiting.get(message.id);
+    if (!entry) return;
+    waiting.delete(message.id);
+    clearTimeout(entry.timer);
+    if (message.error) entry.reject(new Error(message.error.message || "The request failed."));
+    else entry.resolve(message.result);
+  } else if (message.id !== undefined) {
+    if (message.method === "ping" || message.method === "ui/resource-teardown") post({ id: message.id, result: {} });
+    else post({ id: message.id, error: { code: -32601, message: "Method not found" } });
+  } else if (message.method === "ui/notifications/tool-result") receive(message.params);
+  else if (message.method === "ui/notifications/tool-cancelled") show($("status"), "Cancelled in the chat.");
+  else if (message.method === "ui/notifications/host-context-changed") applyContext(message.params);
+});
+function applyContext(context) {
+  if (context && context.theme) document.documentElement.dataset.theme = context.theme;
+}
+
+/* ---------- review ---------- */
+let topic = "";
+let items = [];
+const kept = () => items.filter((item) => !item.removed);
+const plural = (n) => `${n} ${n === 1 ? "card" : "cards"}`;
+const textOf = (result) => ((result && result.content) || []).map((part) => part.text || "").join("\n");
+
+function receive(result) {
+  const data = result && result.structuredContent;
+  if (!data || result.isError || !Array.isArray(data.cards)) {
+    show($("status"), "The cards were not accepted.");
+    show($("notes"), textOf(result) || "No reason was given.");
+    return;
+  }
+  topic = data.topic;
+  items = data.cards.map((card) => ({ card, removed: false, editing: false }));
+  show($("title"), `Review: ${topic}`);
+  show($("status"), `${data.cards.length} of ${data.requestedCount} cards passed the checks. Edit or remove any, then accept.`);
+  show($("notes"), data.rejected.map((r) => `Card ${r.position} was left out: ${r.reasons.join(" ")}`).join("\n"));
+  items.forEach((item) => { item.node = make("li"); draw(item); });
+  $("cards").replaceChildren(...items.map((item) => item.node));
+  $("footer").hidden = false;
+  count();
+}
+
+function count() {
+  const n = kept().length;
+  $("accept").textContent = `Accept ${plural(n)}`;
+  $("accept").disabled = n === 0;
+}
+
+function draw(item, focus) {
+  const { card } = item;
+  const number = items.indexOf(item) + 1;
+  const button = (name, action) => make("button", { type: "button", textContent: name, ariaLabel: `${name} card ${number}`, onclick: action });
+  const field = (name, value, set) => make("label", {}, name, make("textarea", { value, rows: 1, oninput: (event) => set(event.target.value) }));
+  item.node.className = item.removed ? "removed" : "";
+  if (item.editing) {
+    item.node.replaceChildren(
+      field(`Question ${number}`, card.front, (v) => { card.front = v; }),
+      field("Answer", card.back, (v) => { card.back = v; }),
+      ...card.distractors.map((option, i) => field(`Wrong answer ${i + 1}`, option, (v) => { card.distractors[i] = v; })),
+      button("Done", () => { item.editing = false; draw(item, "Edit"); }));
+  } else {
+    const body = make("div", { className: "body" },
+      make("div", { className: "front" }, `${number}. ${card.front}`),
+      make("div", {}, card.back),
+      make("ul", { ariaLabel: "Wrong answers" }, ...card.distractors.map((option) => make("li", { style: "border:0;padding:0" }, option))));
+    item.node.replaceChildren(body, ...(item.removed
+      ? [button("Restore", () => { item.removed = false; draw(item, "Remove"); count(); })]
+      : [button("Edit", () => { item.editing = true; draw(item, ""); }), button("Remove", () => { item.removed = true; draw(item, "Restore"); count(); })]));
+  }
+  if (focus === "") item.node.querySelector("textarea").focus();
+  else if (focus) [...item.node.querySelectorAll("button")].find((b) => b.textContent === focus).focus();
+}
+
+$("accept").onclick = async () => {
+  const cards = kept().map(({ card }) => card);
+  show($("error"), "");
+  document.querySelectorAll("button, textarea").forEach((node) => { node.disabled = true; });
+  $("accept").textContent = "Sending…";
+  try {
+    const result = await request("tools/call", { name: "submit_review", arguments: { topic, cards } });
+    if (!result || result.isError || !result.structuredContent) throw new Error(textOf(result) || "The server did not confirm.");
+    const { count: n, code, received } = result.structuredContent;
+    show($("status"), `Accepted. The server received ${plural(n)}. Confirmation ${code}.`);
+    show($("notes"), "");
+    $("cards").replaceChildren(...received.map((card, i) => make("li", {}, make("div", { className: "front" }, `${i + 1}. ${card.front}`), make("div", {}, card.back))));
+    $("footer").hidden = true;
+  } catch (error) {
+    // Number refused cards as the user sees them.
+    const shown = kept().map((item) => items.indexOf(item) + 1);
+    show($("error"), `Not sent. ${error.message}`.replace(/Card (\d+):/g, (all, n) => `Card ${shown[n - 1] || n}:`));
+    document.querySelectorAll("button, textarea").forEach((node) => { node.disabled = false; });
+    count();
+  }
+};
+
+(async () => {
+  try {
+    const host = await request("ui/initialize", { protocolVersion: "2026-01-26", appInfo: { name: "ft1-review", version: "0.1.0" }, appCapabilities: { availableDisplayModes: ["inline"] } });
+    applyContext(host && host.hostContext);
+    notify("ui/notifications/initialized");
+    new ResizeObserver(() => notify("ui/notifications/size-changed", { height: Math.ceil(document.documentElement.getBoundingClientRect().height) })).observe(document.documentElement);
+  } catch (error) {
+    show($("status"), "This page could not connect to the chat.");
+    show($("notes"), error.message);
+  }
+})();
+</script>
+</body>
+</html>

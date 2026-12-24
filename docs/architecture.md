@@ -48,7 +48,7 @@ Approved by the product owner on 2026-12-23 (Option B; [decision](requirements.m
 | Learning engine, merging, sessions, recovery | Yes, as built | | |
 | Screens and design | Wherever technically feasible | | Limits depend on the route |
 | Sign-in | Shows who is signed in, if known | The Claude account, in the user's copy | Open (Q-59) |
-| AI generation | Settings, checks, one review list | The app asks Claude and gets cards back | Expected: ChatGPT writes cards and delivers them ([FT-1](chatgpt-feasibility.md)) |
+| AI generation | Settings, checks, one review list | The app asks Claude and gets cards back | ChatGPT writes cards and delivers them: [feasible](chatgpt-feasibility.md#result) in a private plugin; the production route is open (Q-57) |
 | Storage and synchronization | Workspace logic and [adapter contract](storage.md#adapter-contract) | Artifact storage | Open (Q-58) |
 | Files | Formats and checks | Artifact download | Open |
 | Maintenance lock | Same rules | Own validation and approval | Own validation and approval |
@@ -61,7 +61,7 @@ Approved by the product owner on 2026-12-23 (Option B; [decision](requirements.m
 - Any server code or packages the ChatGPT deployment needs stay inside it.
 - Generated cards may arrive as an answer or as a delivery; both end in the same checks and review, and nothing is saved before the user accepts (AIQ-02).
 
-**Evidence:** Claude behaviour is partly [observed](#platform-behaviour-this-relies-on). Everything about ChatGPT is [documented or assumed](chatgpt-feasibility.md#what-is-known), not observed.
+**Evidence:** Claude behaviour is partly [observed](#platform-behaviour-this-relies-on). For ChatGPT, [FT-1](chatgpt-feasibility.md#result) observed generation, delivery and review in a private plugin on one Plus account. Everything else about it is [documented or assumed](chatgpt-feasibility.md#what-is-known).
 
 **Accepted consequences:** two deployments to test and release; no automatic synchronization between them; platform rules can change on either side.
 

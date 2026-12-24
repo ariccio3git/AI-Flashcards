@@ -1,0 +1,19 @@
+{
+  "name": "ft1-chatgpt-feasibility",
+  "private": true,
+  "description": "Throwaway FT-1 test harness. Synthetic data only. Not part of the application.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=25"
+  },
+  "scripts": {
+    "start": "node --permission --allow-net --allow-fs-read=. --allow-fs-read=../src/core server.js",
+    "test": "node --test harness.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "1.7.5"
+  }
+}

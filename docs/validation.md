@@ -294,7 +294,7 @@ Also still open: T-05 (second paid account, REL-01; Q-26 deferred until publicat
 
 ## ChatGPT feasibility
 
-**FT-1: Not Tested.** Specified on 2026-12-23, not built and not run. Checks, acceptance criteria and what is documented so far: [chatgpt-feasibility.md](chatgpt-feasibility.md). No ChatGPT capability has been observed by this project.
+**FT-1: Pass**, accepted by the product owner on 2026-12-23. [Result and limits](chatgpt-feasibility.md#result), [automated checks](chatgpt-feasibility.md#automated-validation), [manual tests](chatgpt-feasibility.md#manual-acceptance). FT1-M1 to M3 are user-reported; the confirmation codes of M1 and M2 match the server log. The optional FT1-M4 (Free account) is Not Tested. FT-1 validates no public distribution, storage, sign-in, isolation or hosting, and changes none of the checks PV-01 to PV-16.
 
 The accepted Claude feasibility results are unchanged, including the partial result of [E18](sync-feasibility.md#results).
 
@@ -322,7 +322,7 @@ The accepted Claude feasibility results are unchanged, including the partial res
 | R-11 | Durability of a confirmed write rests on observation, not a documented guarantee | Loss of work believed saved | Export; re-test before each release |
 | R-10 | Duplication is an unfamiliar step | Visitors give up | Clear in-app instructions; test on phones |
 | R-12 | The help page (S3, read again 2026-12-23) lists Artifact storage for Pro, Max, Ultra, Team and Enterprise, on web and Claude Desktop. Our tests saw it work on a Free account and on phones | Free or iPhone users might lose saving | Test again before release; the recorded results stand |
-| R-13 | ChatGPT plugins, Sites and sign-in are new, and their documentation disagrees on eligible plans | The ChatGPT route may be unavailable or change | FT-1 first; no commitment to a host; Claude work does not depend on it |
+| R-13 | ChatGPT plugins, Sites and sign-in are new, and their documentation disagrees on eligible plans | The ChatGPT route may be unavailable or change | FT-1 passed for one Plus account and a private plugin; public approval and other plans are open (Q-57, Q-63). No commitment to a host; Claude work does not depend on it |
 | R-14 | A ChatGPT deployment that saves data probably needs hosting | Recurring cost and responsibility for users' data | Not authorized; owner decisions Q-58 to Q-61 |
 | R-15 | No reliable time reference may exist for PRG-08 | The approved behaviour cannot be built as stated | Feasibility check first (TD-03); report to the owner |
 

@@ -6,7 +6,7 @@ A flashcard app for any subject: generate cards from a topic or your own study m
 
 ## How it will work
 
-One application, with two planned deployments: a Claude Artifact first, then a ChatGPT version. The ChatGPT version depends on feasibility tests that have not been run. In the Claude version:
+One application, with two planned deployments: a Claude Artifact first, then a ChatGPT version. A private test showed that ChatGPT can create cards for the app on the user's own plan; how the ChatGPT version will be offered is not decided. In the Claude version:
 
 | You want to | You need |
 |---|---|

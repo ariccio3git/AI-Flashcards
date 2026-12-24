@@ -8,18 +8,18 @@ Requirement IDs: [requirements.md](requirements.md). Validation IDs (PV, T, E): 
 
 | Stage | Work | Steps |
 |---|---|---|
-| A | Early ChatGPT feasibility test | [FT-1](#ft-1-early-chatgpt-feasibility), before any production interface or AI generation |
+| A (done) | Early ChatGPT feasibility test | [FT-1](#ft-1-early-chatgpt-feasibility), before any production interface or AI generation |
 | B | Platform foundation and adapter contract tests | First part of [1.6.3](#platform-foundation-first) |
 | C | Claude deployment | Rest of 1.6.3, then 1.6.4 to 1.6.8 |
 | D | ChatGPT deployment | [1.7](#17-chatgpt-deployment) |
 
-FT-1 informs stages B and D. If it fails, the Claude work continues.
+FT-1 passed on 2026-12-23. Stage B is next and needs its own assignment.
 
 | Step | Status |
 |---|---|
 | 1.6.1 Scheduling and mastery engine | **Complete at the engine level** (2026-12-22): [tested](validation.md#production-engine-step-161) in Node, not yet used by an application |
 | 1.6.2 Storage, synchronization and session persistence | **Accepted as an implementation checkpoint** (2026-12-23, [scope](requirements.md#step-162-checkpoint-acceptance-2026-12-23)), **not production-validated**: [178 of 178 tests](validation.md#production-storage-layer-step-162) passed against simulated storage. Compaction and permanent deletion are locked |
-| [FT-1 ChatGPT feasibility test](#ft-1-early-chatgpt-feasibility) | Specified; **not built, not run** |
+| [FT-1 ChatGPT feasibility test](#ft-1-early-chatgpt-feasibility) | **Complete, accepted as Pass** (2026-12-23), [within its limits](chatgpt-feasibility.md#result) |
 | [1.6.3 Core Application & Artifact Integration](#163-core-application--artifact-integration) | Not started; design decisions approved, [technical dependencies](requirements.md#technical-dependencies) open |
 | [1.6.4 AI Flashcard Generation](#164-ai-flashcard-generation) | Not started |
 | [1.6.5 Document Upload & Import/Export](#165-document-upload--importexport) | Not started |
@@ -32,8 +32,8 @@ FT-1 informs stages B and D. If it fails, the Claude work continues.
 
 - **Scope:** a small private test: ChatGPT writes flashcards on the user's own plan, hands them to our software for checking, and the user reviews them, on a computer and an iPhone. Synthetic data only, throwaway code.
 - **Specification:** [chatgpt-feasibility.md](chatgpt-feasibility.md#ft-1-cards-from-chatgpt-to-the-application).
-- **Depends on:** the owner's approval to build and run it, including the private plugin and the temporary address.
-- **Then:** an owner decision on the ChatGPT route (Q-57). The later tests FT-2 to FT-5 are proposed, before 1.7 is designed in detail.
+- **Result:** Pass, accepted 2026-12-23 ([result and limits](chatgpt-feasibility.md#result)).
+- **Still open:** the owner's decision on the ChatGPT route (Q-57), not needed before 1.7. The later tests FT-2 to FT-5 are proposed, before 1.7 is designed in detail.
 
 ## 1.6.3 Core Application & Artifact Integration
 
@@ -46,6 +46,33 @@ Built before the screens (PLT-10, [D-11](architecture.md#platform-independence-d
 - One set of adapter contract tests, run against the memory adapter and the Claude adapter, and later against the ChatGPT one
 
 No other refactoring, and no ChatGPT adapter in this step.
+
+#### Proposed assignment for stage B [P]
+
+Not approved, not started. Everything runs locally, against simulated storage.
+
+| Part | Proposal |
+|---|---|
+| 1. Contract tests | One set, `tests/support/adapter-contract.js`, run against the memory adapter and the Claude adapter on its stand-in. Covers what [the contract](storage.md#adapter-contract) promises: reading, saving, deleting, complete lists beyond one page, failure instead of cached or partial answers, error codes, changes from other devices, separate users, and `disposable` |
+| 2. Contract text | Two gaps found in the code, to be written down, not changed: the Claude adapter also reports `not_granted`, `capability_disabled`, `capability_removed` and `transform_error`, which the workspace already handles; and every stored document needs the unique sort key `k`, or the Claude adapter's lists leave it out |
+| 3. Shared browser helpers | `onResume` and `scopeOf` move unchanged from the Claude adapter to one shared file (TD-09). The scope values must stay identical, because copies of unsaved work are filed under them |
+| 4. Platform object | One small description per platform: its name, its storage adapter or none, browser storage for unsaved work, and which of AI and files are available. Built for Claude, and in memory for tests and signed-out use. AI and files are only marked unavailable; their functions come with 1.6.4 and 1.6.5, when something uses them |
+| 5. Boundary check | A test that fails if platform calls appear outside the platform adapters |
+
+- **Depends on:** nothing external. No account, publication, new package or owner test.
+- **Left out:** screens; a ChatGPT adapter, server or hosting; the transfer file (TD-07); a maintenance lock per platform (TD-08, needed only before activation); the data-layer additions TD-01 to TD-06; anything that unlocks maintenance.
+- **Changes to existing code:** the Claude adapter (part 3), and the list of files in the existing test that loads them as browser scripts. The learning engine, merging, workspace, outbox, recovery and stored format stay as they are.
+
+**Acceptance criteria**
+
+1. The contract tests pass for both adapters. Each deliberately broken adapter (incomplete list, cached answer passed off as stored, swallowed failure, another user's data visible) makes them fail.
+2. All 178 existing tests still pass, with no expected result changed.
+3. No change under `src/core/`, nor in `workspace.js`, `outbox.js`, `recovery.js` or `maintenance.js`. Both maintenance locks stay `false`.
+4. Scope values for the same user are the same as before.
+5. A future adapter can be checked by adding one short test file.
+6. The documents say that this is tested against simulations only. PV-10 and the other platform checks stay open.
+
+**Afterwards:** the check of a time reference (TD-03), then the first private Artifact for PV-10 and [early maintenance validation](#early-maintenance-validation), each with its own approval.
 
 **In scope**
 
@@ -65,7 +92,7 @@ No other refactoring, and no ChatGPT adapter in this step.
 
 **Excluded:** AI generation, direct document upload, general deck import and export, the Progress dashboard. Export of unsaved work for recovery stays in scope.
 
-**Depends on:** FT-1 having been run or set aside by the owner, before the interface is built; the [technical dependencies](requirements.md#technical-dependencies); approval to publish each private Artifact.
+**Depends on:** the platform foundation, before the interface is built; the [technical dependencies](requirements.md#technical-dependencies); approval to publish each private Artifact.
 
 **Validation**
 
@@ -131,7 +158,7 @@ Final validation of the complete application **on Claude**. Its results do not c
 
 - **Scope:** the ChatGPT adapters and deployment (PLT-12), reusing the shared core, storage logic and interface; transfer between Claude and ChatGPT (PLT-11); validation; release.
 - **Excluded:** live synchronization between platforms; a separate desktop application.
-- **Depends on:** FT-1 and the owner's choice of route; owner decisions on hosting, sign-in, privacy, retention and eligibility (Q-57 to Q-61, Q-63), before anything is hosted or any public user's data is stored; the platform interface from 1.6.3; 1.6.8, unless the owner decides to overlap them.
+- **Depends on:** the owner's choice of route; owner decisions on hosting, sign-in, privacy, retention and eligibility (Q-57 to Q-61, Q-63), before anything is hosted or any public user's data is stored; the platform interface from 1.6.3; 1.6.8, unless the owner decides to overlap them.
 - **Validation:** the adapter contract tests; then storage, synchronization, conflicts, recovery, capacity, user isolation, accessibility and iPhone **again on this platform** ([rule](storage.md#other-platforms)); transfer in both directions with synthetic data. Maintenance needs its own trial and its own approval.
 - **Release:** its own approval, with any platform review, policy and cost shown first.
 
