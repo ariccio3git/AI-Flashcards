@@ -21,8 +21,8 @@ Feasibility code, not part of the application. Nothing in `src/` uses it.
 
 | File | Content |
 | --- | --- |
-| **`index.html`** | The built page. **The only file for a later private Artifact** |
-| `build.js` | Puts the unchanged production files and the files below into `index.html`. Refuses if `src/` has uncommitted changes |
+| **`index.html`** | The page as validated on 2026-12-24. **Evidence: do not rebuild or change it**, nor the files it was made from (`page.html`, `page.js`, `pv10.js`, `td03.js`, `time-reference.js`, `simulated-cases.js`) |
+| `build.js` | Verifies `index.html`: puts the production files of its recorded commit (`e32a858`, from git) and the files below together again and compares every byte and the SHA-256. It no longer writes the page |
 | `time-reference.js` | Calculation, rejection rules, reference state, criteria. No page, no storage |
 | `td03.js` | Takes the lease readings and keeps the evidence |
 | `pv10.js` | Runs the production adapter and workspace in PV-10's test area |
@@ -33,12 +33,12 @@ Feasibility code, not part of the application. Nothing in `src/` uses it.
 Shared by both tests: page, readiness check, lock check, log, report format, build id, device choice. Not shared: storage area, evidence, criteria, results, log contents, report. TD-03 calls the lease itself and does not use the adapter.
 
 ```
-node feasibility/stage-c-harness/build.js            build (--check: only compare)
+node feasibility/stage-c-harness/build.js            is index.html still the validated page?
 node --test "feasibility/stage-c-harness/*.test.js"  needs Microsoft Edge
 npm test                                             the existing regression suite
 ```
 
-Every build has an id made from its content. The page shows it, and results are kept for each build apart. Rebuild and retest after any change.
+The build id is made from the page's content. **The page keeps the production code of `e32a858`; later changes in `src/` are not in it and not covered by its results.** Testing newer code on the platform needs a new page in a folder of its own, with its own records. Verification needs the git history (not a shallow clone or a ZIP download). `page.test.js` tests this page; `logic.test.js` runs the harness logic with the present `src/`.
 
 ## Data and safeguards
 

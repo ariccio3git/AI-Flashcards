@@ -406,6 +406,37 @@ These results establish underlying platform behaviour, not the correctness of pr
 | Eliminated as redundant | E08, E12, E13, E15 |
 | Closed as unnecessary | E05, E20. E20 is a harness defect, **not a pass** |
 
+## Outbox retry timing (TD-10)
+
+Automated, run by Claude on 2026-12-24 with Node on Windows, with a pre-commit review the same day. **Simulated clocks, timers and platform answers: nothing ran on a platform or a phone, and no device clock was changed.** [Accepted](requirements.md#td-10-acceptance-2026-12-24) by the product owner as an implementation; validation on the real platform is outstanding. Rules: [storage.md](storage.md#device-clock-in-the-outbox).
+
+| Run | Before TD-10 | Now |
+|---|---|---|
+| `npm test`, existing tests | 313: 299 Pass, 0 Fail, 14 not applicable | The same, no existing test changed |
+| [outbox-clock.test.js](../tests/outbox-clock.test.js), new, part of `npm test` | First 22: 6 Pass, **16 Fail** | 27 Pass |
+| `npm test` in all | 313: 299 Pass | 340: 326 Pass, 0 Fail, 14 not applicable |
+| Stage C harness | 65 of 65 Pass | 66 of 66 Pass |
+| Design prototype | Not run | 35: 34 Pass, 1 optional skipped (screenshots) |
+| ChatGPT feasibility | Not run | 17 of 17 Pass |
+| Synchronization harnesses | Not run | 7 of 7 Pass |
+| **All suites** | | **450 Pass, 0 Fail, 14 not applicable, 1 optional skipped** |
+
+- **Reproduced first**, on the unchanged code: one and four unanswered writes, a write after a rate limit, "Retry", and `waitingMs` (-1,196,000 ms instead of 4,000), each with a clock set back 20 minutes.
+- **Also found and corrected:** each return to the app repeated rate-limited writes at once, without their delay, and a delay from an earlier attempt could cut a later one short.
+- **Found by the review and corrected:** after a rate limit, a clock set forward or a return could still repeat the next attempt early if that attempt had no answer or failed otherwise; and a late success of a write sent before the limit counted as its end. Both have tests that failed first.
+- **Random runs:** 60 fixed sequences of clock changes, sleep, returns and late answers are part of `npm test`. 10,000 were run once without a broken rule.
+- **Safeguard check:** 25 safeguards were removed or weakened one at a time in a scratch copy; the tests caught all 25.
+
+**Stage C page.** Its test compared the page with the present `src/` and therefore failed after any change there. It now rebuilds the page from the commit it was made from (`e32a858`, from git) and compares every byte, the build id and the [recorded SHA-256](#stage-c-time-reference-and-real-adapter-step-163). The page is unchanged and `build.js` can no longer overwrite it. In a scratch copy, changes to the page, the harness files, the recorded commit and the recorded hash were all noticed. PV-10 covers the outbox of `e32a858`, not this correction. A harness test that failed when started from a path with a lower-case drive letter was corrected too.
+
+**Not Tested, each needs its own authorization:**
+
+| Pending on real devices | Why simulation is not enough |
+|---|---|
+| An unanswered save, then sleep on an iPhone and a laptop, then return: stored once, status correct | How the running clock, timers and return events behave during sleep |
+| The same with a changed device clock | As above |
+| Many unanswered attempts for the same document | Whether the platform merges, limits or delays them |
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **All items are open, except that PV-10 passed in part.** They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).

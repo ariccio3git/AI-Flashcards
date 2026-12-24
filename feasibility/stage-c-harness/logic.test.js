@@ -10,7 +10,7 @@ const T = require("./time-reference.js");
 const { CASES, runAll } = require("./simulated-cases.js");
 const { createTd03 } = require("./td03.js");
 const { createPv10, REQUIRED, GAPS } = require("./pv10.js");
-const { build, PRODUCTION, HARNESS, OUT, read } = require("./build.js");
+const { build, RECORDED, PRODUCTION, HARNESS, OUT, read, sha } = require("./build.js");
 const { createPlatform } = require("../../tests/support/platform.js");
 const contract = require("../../tests/support/adapter-contract.js");
 const { ACCEPTED } = require("../../src/storage/maintenance.js");
@@ -418,14 +418,21 @@ test("both maintenance locks are off, and the harness cannot switch maintenance 
   assert.match(code["page.js"], /disposable: false \},\s+today: [^\n]+maintenance: \{/);
 });
 
-test("index.html is up to date and holds the production files byte for byte", () => {
-  const { html, info } = build();
-  assert.equal(read(OUT), html, "run node feasibility/stage-c-harness/build.js");
-  for (const name of PRODUCTION) {
-    const text = read(path.join(__dirname, "..", "..", name));
-    assert.ok(html.includes(`<script data-file="${name}">\n${text}</script>`), name);
-  }
-  assert.match(info.source, /^[0-9a-f]{7,}$/);
+// The page is evidence for an accepted run. It must stay as it was, not follow src/.
+test("index.html is the validated page, byte for byte", () => {
+  assert.equal(sha(fs.readFileSync(OUT)), RECORDED.sha256, "the validated page was changed");
+  const records = read(path.join(__dirname, "..", "..", "docs", "validation.md"));
+  assert.ok(records.includes(`| SHA-256, local \`index.html\` | \`${RECORDED.sha256}\` |`), "as recorded");
+  assert.ok(records.includes(`| Build | \`${RECORDED.id}\`, from production source \`${RECORDED.source}\` |`), "as recorded");
+});
+
+test("index.html holds the production files of its recorded commit and this harness, byte for byte", () => {
+  const { html, info, production } = build();
+  assert.ok(fs.readFileSync(OUT).equals(Buffer.from(html)), "the harness files or the recorded commit differ from the page");
+  assert.equal(production.length, PRODUCTION.length);
+  for (const [name, text] of production) assert.ok(html.includes(`<script data-file="${name}">\n${text}</script>`), name);
+  assert.deepEqual(info, { id: RECORDED.id, source: RECORDED.source, adapter: RECORDED.adapter });
+  assert.ok(RECORDED.commit.startsWith(RECORDED.source));
   assert.ok(html.startsWith("<!DOCTYPE html>"));
   assert.ok(!/<(script|link|img)[^>]+(src|href)=/i.test(html), "nothing is loaded from elsewhere");
   assert.ok(!/\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon/.test(html), "no network requests");

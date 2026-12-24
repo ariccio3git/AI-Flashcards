@@ -96,15 +96,15 @@ Stored per session: id, mode, scope, start date, ordered card ids, option order 
 ## Saving and failure
 
 - A change is visible at once and saved in the background. It returns `saved`, a promise of `"confirmed"` or `"failed"`; until then it is **pending** and must never be shown as saved.
-- At most 4 writes are on their way at once. Work of one deck that has not been sent yet is combined. A deck's content is sent only after its progress, and its name last, so no device sees part of a deck.
+- The outbox waits for at most 4 writes at once ([what this limits](#four-places-not-four-requests)). Work of one deck that has not been sent yet is combined. A deck's content is sent only after its progress, and its name last, so no device sees part of a deck.
 - An assessment is one small write and reads nothing.
 - Pending writes hold up neither the screen nor reading what other devices saved.
 
 | Error | Response |
 |---|---|
-| `unavailable`, unknown | Repeated automatically after 1 s, doubling to 60 s, with random variation |
-| `resource_exhausted` | The same, and one write at a time until one succeeds |
-| No answer | Sent again at the next synchronization after 30 s |
+| `unavailable`, unknown | Repeated automatically after 1 s, doubling to 60 s, with random variation; once early on return to the app |
+| `resource_exhausted` | The same delays, never shortened automatically, and one write at a time until one sent after the limit succeeds |
+| No answer | Sent again after 30 s, whatever happens to the device clock ([rules](#device-clock-in-the-outbox)) |
 | `quota_exceeded`, `invalid_argument`, `transform_error` | Failed until `retry()` |
 | `revoked`, `not_granted`, `capability_disabled`, `capability_removed` | All writing stops; changes stay in memory for export |
 
@@ -122,16 +122,29 @@ Stored per session: id, mode, scope, start date, ordered card ids, option order 
 
 ### Device clock in the outbox
 
-Whether an unanswered write may be sent again after 30 s is measured with the device's wall clock ([outbox.js](../src/storage/outbox.js), `STUCK`). Reproduced in memory on the unchanged code (TD-10):
+**TD-10: corrected and [accepted as an implementation](requirements.md#td-10-acceptance-2026-12-24) on 2026-12-24. Tested in [simulation](validation.md#outbox-retry-timing-td-10) only; sleep, return and repeats on real devices are unverified.** Before, the 30 s after which an unanswered write may be repeated were measured with the wall clock. A clock set back held up the repeat for as long as the change, "Retry" did not help, and four such writes, or one after a rate limit, held up **all** saving.
 
-| Device clock, while a write waits for its answer | Effect |
+Waiting is now measured in **running time** (`elapsed`, by default `performance.now()`), which no clock change affects. It can stand still during sleep ([observed](validation.md#td-03-results): 656.757 s on the iPhone), so the wall clock is kept as a second witness: it can show that more time has passed, never that less has.
+
+| Situation | An unanswered write is repeated |
 |---|---|
-| Set back, also by automatic correction of a fast clock | The write is not repeated until the clock has caught up: 20 minutes back means about 20 minutes of waiting. "Retry" does not help. Four such writes, or one after a rate limit, hold up **all** saving |
-| Set forward | Repeated early, which is harmless |
+| 30 s of running time have passed | At the next synchronization, at "Retry", or by itself while `watch()` is active |
+| Only the wall clock shows 30 s: sleep, or a clock set forward | At the next return to the app, synchronization or "Retry". At most one such early repeat for each write in 30 s of running time, and none between a rate limit and the next success |
+| Neither shows it: sleep and a clock set back by as much | By itself, after at most 30 s of further use |
 
-Nothing is lost or counted twice while the app stays open, and a restart sends the work again if its copy survived. The growing delay between repeats uses a timer and is not affected. `waitingMs` uses the same clock and can be negative or far too large, so the save status could be worded wrongly.
+- **By itself:** `watch()` checks after 30 s, then after 60, 120, 240 and at most every 300 s while nothing is answered. It reads first, so nothing is repeated while reads fail (offline). If a read itself gets no answer, it repeats without it.
+- **Failed and rate-limited writes did get an answer** and keep their growing delay. A return or synchronization may repeat an `unavailable` write early, under the same limits as above; nothing automatic shortens the delay after `resource_exhausted`. A delay left over from an earlier attempt no longer cuts a later one short.
+- **After a rate limit** nothing is repeated early, whatever the clocks show, until a write sent after the limit succeeds. A late success of an older one does not count. Work that was already waiting for its turn is still sent, one at a time.
+- **"Retry" by the user** repeats failed and rate-limited writes at once, as before, each time it is pressed. After a rate limit still one at a time.
+- What failed for good is never repeated by itself. Path, content and combining are unchanged.
+- `waitingMs` is running time since the oldest change was made in this launch. It cannot be negative or inflated by the clock, but time asleep may be missing.
+- Stored times (`at`, card creation) still come from the wall clock. The lease time reference is not used.
 
-**Recommended, not built:** measure with a monotonic clock, and also allow a repeat when the app returns or the wall clock has jumped. A monotonic clock alone is not enough, because it can stand still during sleep ([observed](validation.md#td-03-results): 656.757 s on the iPhone). The lease time reference is not needed for this.
+#### Four places, not four requests
+
+**Guaranteed:** at most four different documents are being sent at once, one after a rate limit. **Not guaranteed:** at most four requests at the platform. The adapter cannot withdraw a request, so when an unanswered write is repeated, the earlier request may still be under way.
+
+If nothing is ever answered while reads still work, four documents make 8 requests in the first minute, 20 in 10 minutes and 60 in an hour ([tested](../tests/outbox-clock.test.js)); returns to the app can add to that, within the limits above. This is safe for the data, because every request for a path has the same content. How the platform treats many such requests is [not tested](validation.md#outbox-retry-timing-td-10).
 
 ### Unsaved work
 
@@ -391,6 +404,7 @@ The 2026-12-23 architecture review found six more in the first writer-isolated v
 | Encoding, compaction, late and concurrent work, retention views | [compaction.test.js](../tests/compaction.test.js) |
 | Restoring, permanent deletion, unseen changes, stale devices, history removal | [deletion.test.js](../tests/deletion.test.js) |
 | Retry, backoff, unsaved work, isolation, capacity, the six review defects | [saving.test.js](../tests/saving.test.js) |
+| When unsaved work is repeated: clocks, sleep, return to the app, rate limits, late answers | [outbox-clock.test.js](../tests/outbox-clock.test.js) |
 | Paging, caching, errors, subscriptions, activation locks, private test area | [artifact-adapter.test.js](../tests/artifact-adapter.test.js) |
 | Adapter contract, sort key | [memory](../tests/adapter-contract-memory.test.js), [Claude](../tests/adapter-contract-claude.test.js), [broken adapters](../tests/adapter-contract-broken.test.js) |
 | Unchanged user identifiers, earlier unsaved work, locks through the platform interface | [platform.test.js](../tests/platform.test.js) |

@@ -19,7 +19,8 @@ const EDGE = [
   "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
 ].find((p) => p && fs.existsSync(p));
 const FILE = path.join(__dirname, "index.html");
-const LOCAL = pathToFileURL(FILE).href;
+// Windows may give the drive in lower case; the browser always reports it in upper case.
+const LOCAL = pathToFileURL(FILE).href.replace(/^file:\/\/\/[a-z]:/, (start) => `file:///${start.at(-2).toUpperCase()}:`);
 const HOSTED = "https://harness.test/"; // answered by this test, never by a network
 const STAND_IN = fs.readFileSync(path.join(__dirname, "../../tests/support/platform.js"), "utf8");
 const UID = "u_SECRETID";

@@ -72,15 +72,15 @@ TD-03 and PV-10 ran on 2026-12-24 in one private Artifact and were [accepted](re
 | TD-03 | Feasible, by observation; undocumented | Production design; TD-04 before Q-56 can be built |
 | PV-10 | Basic checks passed on the real platform | PV10-G1 to G6 |
 
-**Sequence set by the product owner on 2026-12-24.** Each step needs its own assignment; none has started.
+**Sequence set by the product owner on 2026-12-24.** Each step needs its own assignment.
 
-1. **Next: TD-10 by itself.** Correct the outbox's [clock dependency](storage.md#device-clock-in-the-outbox).
-2. Then prepare [early maintenance validation](#early-maintenance-validation): the small test page for stages 1 to 5, with PV-11 and PV-12. It keeps its evidence [outside the browser](validation.md#lost-evidence) and includes a [deletion marker that arrives late](storage.md#unconfirmed-writes).
+1. **TD-10 by itself: implementation [accepted](requirements.md#td-10-acceptance-2026-12-24) on 2026-12-24.** The outbox's [clock dependency](storage.md#device-clock-in-the-outbox) is corrected, tested in simulation only. [Targeted validation on real devices](validation.md#outbox-retry-timing-td-10) is outstanding.
+2. Not started: prepare [early maintenance validation](#early-maintenance-validation): the small test page for stages 1 to 5, with PV-11 and PV-12. It keeps its evidence [outside the browser](validation.md#lost-evidence) and includes a [deletion marker that arrives late](storage.md#unconfirmed-writes).
 3. Test that page in simulation. Publishing and running it need a separate approval.
 
 TD-04 can be examined locally at any time. It is needed before Q-56, not before the maintenance test.
 
-**Still open:** TD-10, TD-11 and the late deletion marker. The 312 synthetic documents of Stage C stay stored until their removal is approved. Both maintenance locks stay on.
+**Still open:** validation of TD-10 on real devices, TD-11 and the late deletion marker. The 312 synthetic documents of Stage C stay stored until their removal is approved. Both maintenance locks stay on.
 
 **Gates that remain:** PV-11 to PV-16 and the [activation gate](storage.md#activation-q-49); PV10-G1 with PV-06, before release; an owner decision on how the other five untested scenarios are accepted or covered, before release.
 

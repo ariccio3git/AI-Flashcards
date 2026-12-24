@@ -16,7 +16,7 @@
   const D = node ? require("../core/documents.js") : root.Flashcards.documents;
   const R = node ? require("../core/resolve.js") : root.Flashcards.resolve;
   const A = node ? require("../core/archive.js") : root.Flashcards.archive;
-  const { createOutbox } = node ? require("./outbox.js") : root.Flashcards.outbox;
+  const { createOutbox, STUCK, LONGEST_CHECK } = node ? require("./outbox.js") : root.Flashcards.outbox;
   const { createMaintenance } = node ? require("./maintenance.js") : root.Flashcards.maintenance;
 
   const ok = (extra) => ({ ok: true, ...extra });
@@ -27,11 +27,12 @@
   const KINDS = ["control", "content", "progress"];
 
   // recovery: see recovery.js, or null. delay: a timer, for tests.
+  // now: the wall clock. elapsed: running time in ms, which no clock change affects.
   // maintenance: { compaction, purge, automatic }. Everything that deletes documents.
   // Off by default, and refused on real data until accepted (docs/storage.md
   // "Maintenance"). purge: deleteForever() and sweep(). automatic: upkeep by itself.
   function createWorkspace({
-    adapter, today, now = () => Date.now(), random = Math.random, appVersion,
+    adapter, today, now = () => Date.now(), elapsed = () => performance.now(), random = Math.random, appVersion,
     reservedDeckIds = [], recovery = null, maintenance = {}, capacity = {},
     delay = (work, ms) => { setTimeout(work, ms); },
   }) {
@@ -143,7 +144,7 @@
           adoptUnsaved();
           dropPurged();
           if (changed || state !== "ready") emit();
-          if (state === "ready") outbox.retry({ failed: false });
+          if (state === "ready") outbox.retry({ automatic: true });
         } catch (error) {
           if (["revoked", "not_granted", "capability_disabled", "capability_removed"].includes(error && error.code)) state = "revoked";
           else if (state === "new") state = "load_failed";
@@ -187,10 +188,37 @@
       };
       KINDS.forEach(listen);
       const resumed = adapter.onResume ? adapter.onResume(refresh) : null;
+      // Repeats unanswered writes while the app simply stays open. It reads first, so
+      // nothing is repeated offline, unless a read is itself without an answer.
+      let checks = 0; // in a row that found an unanswered write
+      let planned = null;
+      const guard = () => {
+        const left = stopped ? null : outbox.untilRepeat();
+        if (left === null) {
+          if (checks) planned = null; // a long wait does not apply to later work
+          checks = 0;
+        } else if (!planned) {
+          const plan = planned = {};
+          delay(() => {
+            if (planned !== plan) return;
+            planned = null;
+            if (stopped) return;
+            if (outbox.untilRepeat() === 0) {
+              checks += 1;
+              if (running) outbox.retry({ automatic: true });
+              else sync();
+            } else checks = 0;
+            guard();
+          }, Math.max(left, checks ? Math.min(LONGEST_CHECK, STUCK * 2 ** checks) : 0));
+        }
+      };
+      listeners.add(guard);
+      guard();
       if (state === "ready") upkeep.later();
       else refresh();
       return () => {
         stopped = true;
+        listeners.delete(guard);
         stops.forEach((stop) => stop());
         if (resumed) resumed();
       };
@@ -199,7 +227,7 @@
     /* ---------- saving ---------- */
 
     const outbox = createOutbox({
-      adapter, now, random, delay,
+      adapter, now, elapsed, random, delay,
       identity(kind, deckId) {
         const id = newId();
         return { path: pathOf(kind, `${deckId}~${id}`), k: D.sortKey(0, id) };
@@ -313,7 +341,7 @@
     // state, and how the user's work stands: `saving` was sent or waits its turn,
     // `retrying` failed and will be repeated by itself, `failed` needs retry().
     // `recoverable` counts items that also have a copy on this device: a chance, not a
-    // promise.
+    // promise. `waitingMs`: running time since the oldest change. Sleep may be missing.
     function status() {
       const items = outbox.items();
       const failed = items.filter((item) => item.state === "failed");
@@ -322,7 +350,7 @@
         unsaved: items.length,
         saving: items.filter((item) => item.state === "sending" || item.state === "waiting").length,
         retrying: items.filter((item) => item.state === "retrying").length,
-        waitingMs: items.length ? now() - Math.min(...items.map((item) => item.since)) : 0,
+        waitingMs: items.length ? elapsed() - Math.min(...items.map((item) => item.since)) : 0,
         failures: failed.map((item) => ({ deckId: item.deckId, code: item.code })),
         recoverable: items.filter((item) => item.safe).length,
         held: held.length,

@@ -320,6 +320,16 @@ The product owner accepted the completed TD-03 and PV-10 tests after a ChatGPT Q
 - Accepted tests need no repetition, although some final reports no longer show them.
 - PV-11 to PV-16, E17 and E18 are unchanged. Compaction and permanent deletion stay locked.
 
+## TD-10 acceptance (2026-12-24)
+
+The product owner accepted the corrected outbox retry timing as an **implementation checkpoint, on simulated evidence only**: [rules](storage.md#device-clock-in-the-outbox), [evidence](validation.md#outbox-retry-timing-td-10).
+
+- All automated suites: 450 passed, 0 failed, 14 not applicable, 1 optional skipped.
+- **Validation on the real platform is still outstanding.** Sleep, return to the app and repeats on real devices are unverified.
+- Four places in the outbox are no guarantee of at most four requests at the platform: unanswered requests can [add up](storage.md#four-places-not-four-requests).
+- PV-10 validated the outbox as it was before this correction. The Stage C evidence is unchanged.
+- No production validation gate is closed: PV-11 to PV-16 stay open, and compaction and permanent deletion stay locked.
+
 ## Approved decisions (2026-12-23, design and behaviour)
 
 Approved product requirements. What the code does not support yet is listed [separately](#technical-dependencies) and does not reopen them. Screens: [design.md](design.md#screens-and-behaviour-added-after-the-prototype).
@@ -340,7 +350,7 @@ Approved product requirements. What the code does not support yet is listed [sep
 
 ### Technical dependencies
 
-Found by reading the code, and TD-10 and TD-11 in Stage C; none is built. They are work for the step named, not open product questions.
+Found by reading the code, and TD-10 and TD-11 in Stage C. Only TD-10 is built. They are work for the step named, not open product questions.
 
 | ID | For | Dependency | Step |
 |---|---|---|---|
@@ -354,7 +364,7 @@ Found by reading the code, and TD-10 and TD-11 in Stage C; none is built. They a
 | TD-08 | PLT-10 | The lock that keeps maintenance off (`ACCEPTED`) is one setting for all platforms. It must become separate per platform before it is opened on any | Before activation |
 | TD-09 | PLT-10 | Detecting return to the app and telling users apart were general browser code inside the Claude adapter: **moved out in Stage B** (accepted 2026-12-23). Open: `private-test.js` opens only that adapter | 1.6.3 |
 
-| TD-10 | PLT-06 | The outbox measures an unanswered write with the device's wall clock. A clock set back can hold up all saving for as long as the change ([analysis](storage.md#device-clock-in-the-outbox)) | 1.6.3, before the tests with force-closes |
+| TD-10 | PLT-06 | A device clock set back could hold up all saving for as long as the change. **Corrected; implementation [accepted](#td-10-acceptance-2026-12-24)** 2026-12-24 ([rules](storage.md#device-clock-in-the-outbox)). Tested in simulation only; the check on real devices is open | 1.6.3, before the tests with force-closes |
 | TD-11 | PLT-06, STU-06 | The local copy of unsaved work can disappear unnoticed. Its survival on the iPhone is unproven ([analysis](validation.md#lost-evidence)) | 1.6.3, with PV-13 |
 
 ## Future requirements
