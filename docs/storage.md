@@ -2,7 +2,7 @@
 
 Production storage layer (PLT-06, PLT-09, STU-06, DCK-01 to DCK-03, the stored data behind PRG-02 to PRG-07). Step 1.6.2, corrected 2026-12-23 to the [seven approved decisions](requirements.md#approved-decisions-2026-12-23-step-162-architecture-review) and to [Q-44, Q-48 and Q-49](requirements.md#approved-decisions-2026-12-23-step-162-outstanding-decisions), **implementation accepted** by the product owner ([scope](requirements.md#step-162-checkpoint-acceptance-2026-12-23)), **not production-validated**.
 
-**Tested only in memory.** The adapter for Artifact storage exists but has run only against a stand-in. Nothing here is validated on the platform ([dependencies](#unverified-platform-dependencies), [results](validation.md#production-storage-layer-step-162)).
+**Tested in memory, and the Artifact adapter in one private platform run.** The adapter's basic behaviour passed there on 2026-12-24 ([PV-10](validation.md#pv-10-results), with six scenarios not tested). Synchronization, recovery, capacity and maintenance are not validated on the platform ([dependencies](#unverified-platform-dependencies), [results](validation.md#production-storage-layer-step-162)).
 
 ## Files
 
@@ -108,13 +108,38 @@ Stored per session: id, mode, scope, start date, ordered card ids, option order 
 | `quota_exceeded`, `invalid_argument`, `transform_error` | Failed until `retry()` |
 | `revoked`, `not_granted`, `capability_disabled`, `capability_removed` | All writing stops; changes stay in memory for export |
 
+### Unconfirmed writes
+
+**A failed answer means "not confirmed", never "not stored".** Observed on both devices ([PV10-08](validation.md#offline-saves-that-failed-and-still-arrived)): a save made offline was refused as `unavailable` and was stored after reconnecting. How long the platform keeps such a write is not documented.
+
+| Case | Today |
+|---|---|
+| Ordinary saves | Safe by design. The same path and content are sent again until confirmed, so a write that had arrived is not counted twice |
+| Copy found at the next launch | Checked against storage first. If the document is there, only the copy is removed |
+| Compaction | Harmless: a checkpoint that arrives late only repeats facts |
+| Wording | **For the interface:** say "not confirmed", not "not saved", also after `failed` and in an export. Discarding [held work](#integration-contract-for-the-interface) removes the copy on this device; it cannot call back a write already under way |
+| Permanent deletion | **Open, for the [maintenance test](validation.md#private-maintenance-test):** the app does not queue the marker, but the platform might. If the connection drops between the check and the marker, the call ends as `interrupted` and the marker may still arrive later, after changes nobody has seen. Locked, so without effect today |
+
+### Device clock in the outbox
+
+Whether an unanswered write may be sent again after 30 s is measured with the device's wall clock ([outbox.js](../src/storage/outbox.js), `STUCK`). Reproduced in memory on the unchanged code (TD-10):
+
+| Device clock, while a write waits for its answer | Effect |
+|---|---|
+| Set back, also by automatic correction of a fast clock | The write is not repeated until the clock has caught up: 20 minutes back means about 20 minutes of waiting. "Retry" does not help. Four such writes, or one after a rate limit, hold up **all** saving |
+| Set forward | Repeated early, which is harmless |
+
+Nothing is lost or counted twice while the app stays open, and a restart sends the work again if its copy survived. The growing delay between repeats uses a timer and is not affected. `waitingMs` uses the same clock and can be negative or far too large, so the save status could be worded wrongly.
+
+**Recommended, not built:** measure with a monotonic clock, and also allow a repeat when the app returns or the wall clock has jumped. A monotonic clock alone is not enough, because it can stand still during sleep ([observed](validation.md#td-03-results): 656.757 s on the iPhone). The lease time reference is not needed for this.
+
 ### Unsaved work
 
 **Best effort, never a promise.** If the browser offers storage, each unsaved document is copied there until it is confirmed, then removed. At the next launch it is sent again under its original path, so it cannot count twice.
 
 - The copy is separated by signed-in user and by workspace: a random id kept in the workspace itself. Work that cannot be shown to belong to this workspace is **held** (`status().held`) and never sent until the user chooses `keepHeld` or `discardHeld`. This includes a first launch that never reached storage.
 - The copy contains the text of cards not yet saved. Text of a permanently deleted deck is dropped from it.
-- `status().recoverable` counts items with such a copy. It is not protection to report to the user as "saved".
+- `status().recoverable` counts items with such a copy. It is not protection to report to the user as "saved". The copy is read back when it is written, but not checked again, and nothing notices if it disappears later (TD-11). On the iPhone, [evidence a test page kept in browser storage went missing](validation.md#lost-evidence), cause unknown; whether this code would be affected is untested.
 - `exportUnsaved()` gives a file; `importUnsaved(file)` puts it back into the same workspace, any number of times.
 - Without browser storage everything works, but unsaved work is lost if the app closes.
 
@@ -325,8 +350,9 @@ The first design's assumptions U1 to U6 were examined ([results](sync-feasibilit
 
 | Assumption | Evidence | If false |
 |---|---|---|
-| A resolved `set` is stored | Observed in trials (E09); not documented | Confirmed work, or compacted facts, could be lost |
-| A non-cached query shows confirmed writes | Observed (E06, E07); not documented | Another device's changes appear later; compaction still loses nothing |
+| A resolved `set` is stored | Observed in trials (E09, PV-10); not documented | Confirmed work, or compacted facts, could be lost |
+| A non-cached query shows confirmed writes | Observed (E06, E07, PV10-06); not documented | Another device's changes appear later; compaction still loses nothing |
+| Errors other than `invalid_argument` and `unavailable` arrive with the documented codes | Documented; simulated only ([PV10-G2 to G5](validation.md#pv-10-results)) | Saving might repeat when it should stop, or the reverse |
 | Large libraries can be read without a cached or refused answer | 1,050 tiny documents and about 4.9 MiB observed, separately | The workspace cannot load |
 | The collection limit is not far below 25,000 | Not known | Saving fails earlier than estimated |
 

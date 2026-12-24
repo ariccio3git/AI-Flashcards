@@ -309,6 +309,17 @@ The product owner accepted Stage B, the platform-independent foundation and adap
 - The protected business logic is unchanged. Both destructive maintenance locks stay disabled.
 - **All of this is simulated.** The acceptance covers no real platform: every platform check stays open, PV-10 first.
 
+## Stage C acceptance (2026-12-24)
+
+The product owner accepted the completed TD-03 and PV-10 tests after a ChatGPT QA review of the screenshots and the four final reports: [results and evidence](validation.md#stage-c-time-reference-and-real-adapter-step-163).
+
+- **Publication exception:** the published page differs from the local build in its title only. Accepted.
+- **TD-03:** feasible, by observation. The platform does not document this use of a lease, so it is not a guarantee. Q-56 is not implemented and TD-04 is open.
+- **PV-10:** the basic checks passed on the real platform. PV10-G1 to G6 stay Not Tested.
+- **PV10-09:** removing the test's own synthetic documents was explicitly approved. It approves no other deletion.
+- Accepted tests need no repetition, although some final reports no longer show them.
+- PV-11 to PV-16, E17 and E18 are unchanged. Compaction and permanent deletion stay locked.
+
 ## Approved decisions (2026-12-23, design and behaviour)
 
 Approved product requirements. What the code does not support yet is listed [separately](#technical-dependencies) and does not reopen them. Screens: [design.md](design.md#screens-and-behaviour-added-after-the-prototype).
@@ -329,13 +340,13 @@ Approved product requirements. What the code does not support yet is listed [sep
 
 ### Technical dependencies
 
-Found by reading the code; none is built. They are work for the step named, not open product questions.
+Found by reading the code, and TD-10 and TD-11 in Stage C; none is built. They are work for the step named, not open product questions.
 
 | ID | For | Dependency | Step |
 |---|---|---|---|
 | TD-01 | Q-51 | Stored card edits record neither time nor device, so there is nothing to show yet. It needs an added field, for display only: clocks never decide a conflict | 1.6.3 |
 | TD-02 | Q-52 | Local copies that cannot be read are skipped: neither counted nor exportable. `exportUnsaved()` also mixes this session's unsaved work with work of unknown origin, and `discardHeld()` removes all held work | 1.6.3 |
-| TD-03 | Q-56 | **No reliable time reference is known.** The platform documents no server clock, and assessments store a date without a time, so five minutes cannot be measured. A traveller's date can rightly be one day ahead. Needs a feasibility check first | 1.6.3 |
+| TD-03 | Q-56 | **Time reference: [feasible by observation](validation.md#td-03-results)** (2026-12-24), undocumented by the platform, not built. Still to design: what happens without a reference (offline, refused, slow); how often to ask, since each test reading wrote a document; its place in the adapter contract, and an equivalent on other platforms. **It does not date stored assessments:** they hold a date without a time, so five minutes still cannot be measured for them, and a traveller's date can rightly be one day ahead. Storing more is a data and owner decision, together with TD-04 | 1.6.3 |
 | TD-04 | Q-56 | A card's schedule is saved with each assessment and later ones build on it. Leaving one out means recalculating from the original records, including after compaction and with the [backward-clock rule](learning-model.md#dates-and-time-zones-a) (P4) | 1.6.3 |
 | TD-05 | Q-50 | `list()` gives the number of unseen changes, but not the card count; that needs reading each deck | 1.6.3 |
 | TD-06 | Rule 3 | The check is not built. Which capitals and punctuation carry meaning ("mW" and "MW", "C" and "C++") needs a tested rule; when in doubt, the options count as different | 1.6.3 |
@@ -343,13 +354,16 @@ Found by reading the code; none is built. They are work for the step named, not 
 | TD-08 | PLT-10 | The lock that keeps maintenance off (`ACCEPTED`) is one setting for all platforms. It must become separate per platform before it is opened on any | Before activation |
 | TD-09 | PLT-10 | Detecting return to the app and telling users apart were general browser code inside the Claude adapter: **moved out in Stage B** (accepted 2026-12-23). Open: `private-test.js` opens only that adapter | 1.6.3 |
 
+| TD-10 | PLT-06 | The outbox measures an unanswered write with the device's wall clock. A clock set back can hold up all saving for as long as the change ([analysis](storage.md#device-clock-in-the-outbox)) | 1.6.3, before the tests with force-closes |
+| TD-11 | PLT-06, STU-06 | The local copy of unsaved work can disappear unnoticed. Its survival on the iPhone is unproven ([analysis](validation.md#lost-evidence)) | 1.6.3, with PV-13 |
+
 ## Future requirements
 
 Approved, not built. Step 1.6.3 ([roadmap](roadmap.md#163-core-application--artifact-integration)).
 
 | ID | Requirement | Related |
 |---|---|---|
-| PRG-08 | Detect progress dated in the future because of a wrong device date, warn the user, and offer a safe way to recover. Behaviour: Q-56 [above](#approved-decisions-2026-12-23-design-and-behaviour). Open feasibility: TD-03, TD-04. The scheduling rules are unchanged, but affected assessments do not enter them until resolved | P4, PRG-04 |
+| PRG-08 | Detect progress dated in the future because of a wrong device date, warn the user, and offer a safe way to recover. Behaviour: Q-56 [above](#approved-decisions-2026-12-23-design-and-behaviour). Open: TD-04, and the design around the time reference (TD-03). The scheduling rules are unchanged, but affected assessments do not enter them until resolved | P4, PRG-04 |
 
 ## Release limitations
 

@@ -56,7 +56,7 @@ Apply the first rule that matches. **[A]** (Q-17, Q-18)
 - Up to five minutes ahead is tolerated, where a reliable time reference exists. Larger differences are detected when progress is loaded or synchronized.
 - An affected assessment is kept exactly as recorded, but left out of learning calculations until the user has resolved it safely. Other cards are unaffected.
 - Nothing is silently deleted or rewritten.
-- Not yet known to be feasible: a [time reference and the recalculation](requirements.md#technical-dependencies) (TD-03, TD-04). They are checked before implementation. A date one day ahead can be right after travel.
+- Before implementation: a time reference is [feasible by observation](validation.md#td-03-results), though undocumented (TD-03); the [recalculation](requirements.md#technical-dependencies) is not yet examined (TD-04). A date one day ahead can be right after travel.
 
 ## Mastery
 

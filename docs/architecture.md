@@ -145,7 +145,7 @@ Details: [storage-analytics.md](storage-analytics.md), [learning-model.md](learn
 
 The UI/UX design milestone was completed and approved on 2026-12-22. Production development starts fresh (D-03): neither prototype's code is reused as is.
 
-Steps, scope and status: [roadmap.md](roadmap.md). The [extended sync feasibility](sync-feasibility.md) work is closed; production synchronization is not validated on the platform.
+Steps, scope and status: [roadmap.md](roadmap.md). The [extended sync feasibility](sync-feasibility.md) work is closed; production synchronization is not validated on the platform. The storage adapter's basic behaviour [is](validation.md#pv-10-results), for one account.
 
 Design approval does not verify platform behaviour; see [required production validation](validation.md#required-production-validation).
 
@@ -161,6 +161,8 @@ How to extract text from DOCX and PDF files (GEN-04) is undecided. It may need a
 | Native AI and private storage work in the copy | Observed (user-reported) |
 | File download works in the copy | Observed (user-reported) |
 | Storage and native AI work on phones | Observed (user-reported, V22, V23); device not recorded |
+| The storage adapter saves, pages, reports changes and fails as unavailable offline | Observed (user-reported, [PV-10](validation.md#pv-10-results)); six scenarios not tested |
+| A lease's expiry gives the platform's time | Observed (user-reported, [TD-03](validation.md#td-03-results)); **not documented**, not used by the application |
 | The same for a second paid account | Not tested |
 | Capabilities stay declared in future duplicates of new versions | Not tested beyond the prototype |
 

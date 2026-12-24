@@ -15,7 +15,7 @@ Step 1.6.2. What the platform was found to do, and what follows for the storage 
 | Create if absent, conditional writes | "There is no create-if-absent write"; `update` "REQUIRES the document to exist" | Nothing to order saves by |
 | `acquire` | Cooperative lease of 1 to 600 s; returns `version` and `expiresAt` | Orders claims, not saves |
 | Read results | `id`, `exists`, `data()`, `fromCache`, `hasPendingWrites` | No time, version or sequence |
-| Server clock | None documented | No basis for a deadline |
+| Server clock | None documented | No basis for a deadline. Later [observed](validation.md#td-03-results): a lease's expiry gives the time; still undocumented |
 | Queries | `where` (up to 10), one `orderBy`, `limit` 1 to 1,000; no cursor | Paging needs a unique sort field |
 | Query cost | Filters "scan the collection"; `resource_exhausted` for too many documents; `fromCache: true` also marks "a collection too large to read whole" | Limits not numbered |
 | Capacity | 256 KiB per document; 25,000 documents and 100 MB per artifact; a per-collection cap without a number | |

@@ -133,7 +133,7 @@ Found by reading build B's code after F01–F15. Both were **reproduced on uncha
 | T-12 | Long pasted material, larger card counts, and a Free account's usage limit | GEN-02, GEN-03 |
 | T-13 | Real storage: document size limit with non-Latin text, write rate during study, loading and failure behaviour, the capacity estimates, inconsistent documents | [storage-analytics.md](storage-analytics.md) |
 | T-09 | Web search: source links, and whether declaring it affects public sharing or duplication | AIQ-04 |
-| T-06 | Browser storage in the Artifact, across reload and force-close | Now needed: [recovery of unsaved work](storage.md#unsaved-work) uses it |
+| T-06 | Browser storage in the Artifact, across reload and force-close. Still Not Tested as such: in Stage C evidence survived a reload on both devices, and later [went missing on the iPhone](#lost-evidence), cause unknown | Now needed: [recovery of unsaved work](storage.md#unsaved-work) uses it |
 
 How to run them: [test-instructions.md](test-instructions.md).
 
@@ -236,7 +236,145 @@ Automated, run by Claude on 2026-12-23 with Node on Windows: 313 tests, **299 Pa
 - **User identifiers:** six were recorded from the code before the change, and are identical after it. A saved copy of unsaved work under its old name was found, sent once and removed.
 - **Safeguard check:** 24 faults were put into scratch copies of the real adapters and helpers. Tests caught 23; the other does not change behaviour. One was caught only after the stand-in was corrected to sort by document id when no order is asked for, as documented.
 - **Locks:** compaction and permanent deletion are `false` in `maintenance.js`, which is unchanged, and refused through the platform interface.
-- **Still open:** all PV checks, PV-10 first. How the real platform orders documents, reports errors and answers from its cache is assumed from its documentation, except where [observed](#extended-synchronization-feasibility-step-162).
+- **Still open:** all PV checks, PV-10 first. How the real platform orders documents, reports errors and answers from its cache is assumed from its documentation, except where [observed](#extended-synchronization-feasibility-step-162). Since then partly checked on the platform: [Stage C](#stage-c-time-reference-and-real-adapter-step-163).
+
+## Stage C: time reference and real adapter (Step 1.6.3)
+
+Two separate checks on one private test page, run by the product owner on 2026-12-24 on a Windows laptop and a physical iPhone, with one account and made-up data: **TD-03** (can a storage lease tell the time?) and **PV-10** (does the real Artifact adapter keep its [contract](storage.md#adapter-contract)?). Method and criteria: [harness README](../feasibility/stage-c-harness/README.md). [Accepted](requirements.md#stage-c-acceptance-2026-12-24) with the limits below.
+
+| Published page | |
+|---|---|
+| Artifact | "Stage C — Storage & Time Reference Validation", <https://claude.ai/artifact/VdW5U9yLjRTXQ5Bx3c8yJS>, private, owner only |
+| Version and contract | `1798122156-98f7`, runtime contract 0.2.111, capabilities `db` and `user` |
+| Build | `0764b4efaf40`, from production source `e32a858` |
+| SHA-256, local `index.html` | `a72b9cc7fc407fd69a94dc69e2e9fd673f585022d1074430976ad3b1788f76aa` |
+| SHA-256, published HTML | `7c414e19a9769b4082d636ef207fb98c453dab8002e044d77c5b3d66f75e523b` |
+
+**Publication exception:** the published HTML is not byte-identical to the local build. Only the title differs. The difference was verified before the tests, and the product owner accepted it.
+
+**Automated, local:** harness 65 of 65 Pass; `npm test` 299 Pass, 0 Fail, 14 not applicable. Rerun by Claude on 2026-12-24 with the same totals. These are simulated evidence.
+
+### Where the evidence comes from
+
+| Source | What it supports | Seen by Claude |
+|---|---|---|
+| Owner's manual run, screenshots and four final reports, reviewed by ChatGPT QA | The results and figures in the next two tables | **No.** Recorded as supplied |
+| Test documents still stored in the Artifact, with the platform's own time of writing (read-only, 2026-12-24) | [Partial confirmation](#confirmed-from-the-stored-documents) | Yes |
+
+### TD-03 results
+
+| Test | Laptop | iPhone | Reported |
+|---|---|---|---|
+| TR-S Simulated cases | Pass | Pass | 23 of 23 on each. Simulated evidence only |
+| TR-01 Baseline | Pass | Pass | Laptop: -65 to +109 ms from the device clock, spread 174 ms. iPhone: -8 to +38 ms, spread 46 ms, two page loads |
+| TR-02 Wrong clock | Pass | Witness | Laptop clock 1167.514 s ahead. 5 readings before and 5 after a reload, largest error 71 ms, no reversal or repetition. iPhone witness about 28 ms |
+| TR-03 Interruptions | Pass | Pass (sleep only) | Clock changes in both directions noticed; sleep recovered on both. On the iPhone the wall clock and the monotonic clock parted by 656.757 s. New readings replaced the suspended ones |
+| TR-04 Offline | Pass | Pass | No reference offline; recovered online. The laptop refused an answer that came after 12.525 s; the iPhone received none |
+
+The first laptop readings were taken before automatic time was confirmed. The baseline was repeated with it on. The page keeps the earlier readings, so the laptop figures cover both.
+
+**Conclusion: feasible, by observation.** Lease expiry minus the length asked for gave the platform's time within a fraction of a second on both devices, also with a device clock 19 minutes wrong. **The platform documents `expiresAt`, not this use of it.** It is no service guarantee and can change without notice, so production code needs a path without a reference, and the check is repeated before each release (R-15). Nothing is built: Q-56 is not implemented and TD-04 is open ([what remains](requirements.md#technical-dependencies)).
+
+### PV-10 results
+
+| Test | Laptop | iPhone |
+|---|---|---|
+| PV10-01 Opening | Pass | Pass |
+| PV10-02 Saving and reading one document | Pass | Pass |
+| PV10-03 Paging, 200 and 205 documents | Pass | Laptop only, as planned |
+| PV10-04 Size and error codes | Pass | Laptop only, as planned |
+| PV10-05 Production write path | Pass | Laptop only, as planned |
+| PV10-06 The other device's document | Pass | Pass |
+| PV10-07 Subscription | Pass | Pass |
+| PV10-08 Offline | Pass | Pass |
+| PV10-09 Removing one document | Pass | Pass |
+| PV10-10 Return to the app | Pass | Pass |
+
+All ten executable cases passed, seven of them on both devices.
+
+PV10-09 removed only test documents that it had just created, with the owner's explicit approval. No production data was deleted, and both maintenance locks stayed on.
+
+**Three kinds of coverage, not to be mixed:**
+
+| Kind | Covers |
+|---|---|
+| Simulated | All 22 [contract cases](storage.md#contract-tests), including every error code |
+| Real platform (this run) | The ten tests above, for one account. Of the nine error codes only `invalid_argument` and `unavailable` were seen |
+| Production validation | Still open: PV-11 to PV-16. E17 and E18 are unchanged. This run says nothing about them |
+
+**Not Tested on the real platform:**
+
+| ID | Scenario | Why |
+|---|---|---|
+| PV10-G1 | Separation of users | Needs a second account and sharing; belongs with PV-06 |
+| PV10-G2 | Full store (`quota_exceeded`) | Needs 25,000 documents or 100 MB |
+| PV10-G3 | Too many requests (`resource_exhausted`) | Limit undocumented; provoking it could disturb the account |
+| PV10-G4 | Withdrawn or changed capabilities (`revoked`, `not_granted`, `capability_disabled`, `capability_removed`, `transform_error`) | Only the platform can cause them |
+| PV10-G5 | Unknown error codes | Cannot be caused on purpose |
+| PV10-G6 | A list that breaks off between two pages | Needs the connection to drop at that moment |
+
+### Exported status and accepted result
+
+The final reports do not show every accepted result. Both are recorded here. No accepted test needs repeating.
+
+| Test | In the final report | Accepted | Basis |
+|---|---|---|---|
+| Laptop TR-01 | Comment holds the iPhone's figures by mistake | Pass, with the laptop figures above | Recorded readings |
+| Laptop PV10-07 | Pass withdrawn | Pass | The report's log shows the completed test. Listening again for PV10-09 replaced its evidence ([cause](#lost-evidence)) |
+| iPhone TR-S | Not Tested; no simulated results kept | Pass | Earlier screenshots, reviewed by ChatGPT |
+| iPhone TR-01 | Not Tested; automatic time not confirmed, 0 of 2 page loads complete | Pass | Earlier screenshots, reviewed by ChatGPT |
+| iPhone TR-02 | Not Tested; witness not confirmed | Witness only, no result of its own | A laptop test |
+| iPhone TR-03, TR-04 | Pass | Pass | The report itself |
+| iPhone PV10-01, 02, 06 to 10 | Not Tested | Pass | Earlier screenshots, reviewed by ChatGPT |
+| iPhone PV10-03 to 05 | Not Tested | Not run there, on purpose | Passed on the laptop |
+| PV10-G1 to G6 | Not Tested | **Not Tested** | [Reasons](#pv-10-results) |
+
+**The two iPhone reports**, as supplied by the product owner: run 1, page `ypivh2`, build `0764b4efaf40`. The browser gave iOS 18.7, Claude 1.261221.51 and WebKit 605.1.15. Exported on 2026-12-24 at 21:13:01 (TD-03) and 21:13:16 UTC (PV-10). The log begins at 19:37:26.998 UTC with the eight readiness checks, all met. The PV-10 log holds nothing else but offline and online events. The earlier raw evidence is missing and has not been reconstructed.
+
+### Confirmed from the stored documents
+
+Read by Claude from the Artifact's database. Pages cannot see these times of writing, so they do not depend on the lease method.
+
+| Subject | Found |
+|---|---|
+| TR-02 | Ten wrong-clock readings, five in each of two page loads. The device time was 1167.2 to 1167.4 s ahead of the platform's in each one checked (first and last of both loads). The iPhone's witness reading falls between the two loads |
+| TR-01, iPhone | Two complete sets of leases from two page loads, 31 s apart |
+| TR-03 | Laptop back on the right time after the change. Gaps between readings that fit the sleeps: 44 minutes on the laptop, 14 on the iPhone |
+| TR-04 | Neither offline reading left a document. The laptop's late answer was therefore probably a failure, not a lease granted late. Refusing a late *granted* lease rests on simulation |
+| PV10-02 (iPhone), 06, 07 | The expected documents of each device |
+| PV10-08 | On both devices the document saved offline exists, written once |
+
+Not examined: PV10-01, 03, 04, 05, 09 and 10. The Artifact holds 312 small documents (0.3 MB). They stay; removing them needs its own approval.
+
+### Offline saves that failed and still arrived
+
+In PV10-08 a save made offline was answered with `unavailable` on both devices, yet the document was there after reconnecting. PV10-08 accepts this, because the contract allows it: **a failed answer means "not confirmed", never "not stored".** What follows for the application: [storage.md](storage.md#unconfirmed-writes).
+
+### Lost evidence
+
+Two separate problems of the test page. Neither is a loss of stored data: the test documents of both devices are still in the Artifact.
+
+**Laptop PV10-07: cause established.** Each start of listening replaces the test's recorded checks. Without them the page takes a pass back by design. PV10-09 needs the same listener.
+
+**iPhone: moment established, cause unknown.** Results, evidence and log are kept only in the browser's `localStorage`.
+
+| | |
+|---|---|
+| Known | It worked at first: TR-01 passes only with the evidence of two page loads together. Documents show three iPhone page loads: from 14:53:06, from 14:53:37 (last write 15:39) and from 19:37 UTC |
+| Established by the reports | The third page load (`ypivh2`) started without the earlier results, evidence and log. So they were gone, or out of reach, between the second load's last use and 19:37 UTC, not during the later tests |
+| Excluded | By the code: a new build (there was one); another PV-10 run (TD-03 is not filed by run); the log limit of 800 lines (it shortens only the log). By the reports: "Start over", which would have left its own first line in the log; an older open copy, which would have left older entries, not none |
+| Still possible | The app or iOS cleared the storage, or gave the page a new one; the earlier loads ran elsewhere, such as in Safari (the last one ran in the Claude app); the storage could not be read at that moment, which the page treats as empty |
+| Misleading | The readiness check for keeping evidence was met on that same page load |
+
+**Weaknesses of the page, whatever the cause:** its check "This browser keeps evidence across a reload" shows only that writing raised no error. Missing evidence looks the same as a test never run. Each open copy writes its whole state over the other's. The platform documents browser storage as something that "may be missing" and is not for "state that must last" (page guide, read 2026-12-24).
+
+**For the application:** [unsaved work](storage.md#unsaved-work) uses the same browser storage, so the same loss could affect it. It does not affect confirmed data, sessions or history, which are on the platform. No loss of application data was observed or tested (TD-11, R-16).
+
+**For later tests** (PV-11 to PV-16, above all PV-13, and the [private maintenance test](#private-maintenance-test)):
+
+- Evidence goes to platform storage, in an area of its own, or is copied out **before** every reload, force-close or longer break. Never only in the browser.
+- Missing evidence is shown as missing, not as Not Tested. A new attempt never replaces an earlier one.
+- PV-13 records which of three things brought work back: the platform's own Restore (E11), the app's local copy, or a write that had arrived anyway. It is run after a short and a long break, in the same app, and checks from the other device.
 
 ## Cross-device feasibility (Step 1.6.2)
 
@@ -270,7 +408,7 @@ These results establish underlying platform behaviour, not the correctness of pr
 
 ## Required production validation
 
-None of this is established by the design milestone: the design prototype simulates AI, storage and files. **All items are open.** They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).
+None of this is established by the design milestone: the design prototype simulates AI, storage and files. **All items are open, except that PV-10 passed in part.** They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).
 
 | ID | To validate | Related |
 |---|---|---|
@@ -283,10 +421,10 @@ None of this is established by the design milestone: the design prototype simula
 | PV-07 | Accessibility audit, and testing on physical mobile devices | UX-01, UX-02 |
 | PV-08 | Concurrency (two tabs or devices) and rate limits: see PV-14 | T-13 |
 | PV-09 | Production synchronization and resumption on the platform: made up of PV-10 to PV-16 | PLT-09, STU-06, Q-41 |
-| PV-10 | The real Artifact adapter: reading, paging, saving, subscriptions, error codes | PLT-06 |
+| PV-10 | The real Artifact adapter: reading, paging, saving, subscriptions, error codes. **Basic checks passed** on 2026-12-24 ([results](#pv-10-results)); PV10-G1 to G6 are Not Tested | PLT-06 |
 | PV-11 | Loading a large library (about 10 MB) on a physical iPhone | T-13 |
 | PV-12 | Force-closing the app during compaction and during permanent deletion | Q-44, Q-49 |
-| PV-13 | Offline study, force-close, reopen: with and without choosing Restore | STU-06 |
+| PV-13 | Offline study, force-close, reopen: with and without choosing Restore, after a short and a long break ([evidence rules](#lost-evidence)) | STU-06, TD-11 |
 | PV-14 | Two devices studying one deck with several saves in flight | PLT-09, Q-47 |
 | PV-15 | A confirmed save is visible on the other device, and the save status shown is accurate | PLT-09 |
 | PV-16 | Safe activation of compaction and permanent deletion: the [private maintenance test](#private-maintenance-test) | Q-44, Q-49 |
@@ -342,7 +480,8 @@ The accepted Claude feasibility results are unchanged, including the partial res
 | R-12 | The help page (S3, read again 2026-12-23) lists Artifact storage for Pro, Max, Ultra, Team and Enterprise, on web and Claude Desktop. Our tests saw it work on a Free account and on phones | Free or iPhone users might lose saving | Test again before release; the recorded results stand |
 | R-13 | ChatGPT plugins, Sites and sign-in are new, and their documentation disagrees on eligible plans | The ChatGPT route may be unavailable or change | FT-1 passed for one Plus account and a private plugin; public approval and other plans are open (Q-57, Q-63). No commitment to a host; Claude work does not depend on it |
 | R-14 | A ChatGPT deployment that saves data probably needs hosting | Recurring cost and responsibility for users' data | Not authorized; owner decisions Q-58 to Q-61 |
-| R-15 | No reliable time reference may exist for PRG-08 | The approved behaviour cannot be built as stated | Feasibility check first (TD-03); report to the owner |
+| R-15 | The time reference for PRG-08 works by observation only: the platform does not document it ([TD-03](#td-03-results)) | A platform change could make it wrong or unavailable | Production code works without a reference and never replaces it with the device clock; repeat the check before each release |
+| R-16 | Browser storage may not keep its content. Test evidence [went missing on the iPhone](#lost-evidence) in Stage C, cause unknown | Work not yet confirmed when the app closes could be lost, although a copy had been made | Never call the copy safe; test in PV-13 (TD-11) |
 
 R-01 (no AI by link) and R-02 (no storage by link) were observed and are handled by the duplication workflow. R-03 (no download) does not apply in a duplicate (V19).
 

@@ -20,7 +20,7 @@ FT-1 passed on 2026-12-23. Stage B was [accepted](requirements.md#stage-b-accept
 | 1.6.1 Scheduling and mastery engine | **Complete at the engine level** (2026-12-22): [tested](validation.md#production-engine-step-161) in Node, not yet used by an application |
 | 1.6.2 Storage, synchronization and session persistence | **Accepted as an implementation checkpoint** (2026-12-23, [scope](requirements.md#step-162-checkpoint-acceptance-2026-12-23)), **not production-validated**: [178 of 178 tests](validation.md#production-storage-layer-step-162) passed against simulated storage. Compaction and permanent deletion are locked |
 | [FT-1 ChatGPT feasibility test](#ft-1-early-chatgpt-feasibility) | **Complete, accepted as Pass** (2026-12-23), [within its limits](chatgpt-feasibility.md#result) |
-| [1.6.3 Core Application & Artifact Integration](#163-core-application--artifact-integration) | Platform foundation (Stage B) [complete and accepted](#stage-b-result) (2026-12-23), tested in simulation only; the rest not started. Design decisions approved, [technical dependencies](requirements.md#technical-dependencies) open |
+| [1.6.3 Core Application & Artifact Integration](#163-core-application--artifact-integration) | Platform foundation (Stage B) [complete and accepted](#stage-b-result) (2026-12-23), tested in simulation only. TD-03 and PV-10 [checked on the platform](#stage-c-checks) (2026-12-24), with limits. The application itself is not started. Design decisions approved, [technical dependencies](requirements.md#technical-dependencies) open |
 | [1.6.4 AI Flashcard Generation](#164-ai-flashcard-generation) | Not started |
 | [1.6.5 Document Upload & Import/Export](#165-document-upload--importexport) | Not started |
 | [1.6.6 Progress & Learning Analytics](#166-progress--learning-analytics) | Not started |
@@ -63,7 +63,26 @@ No other refactoring, and no ChatGPT adapter in this step.
 
 **Not included, still open:** a maintenance lock per platform (TD-08), the transfer file (TD-07), the data-layer additions TD-01 to TD-06, and `private-test.js`, which opens only the Claude adapter (rest of TD-09).
 
-**Next, each with its own approval:** the check of a time reference (TD-03), then the first private Artifact for PV-10 and [early maintenance validation](#early-maintenance-validation).
+#### Stage C checks
+
+TD-03 and PV-10 ran on 2026-12-24 in one private Artifact and were [accepted](requirements.md#stage-c-acceptance-2026-12-24) ([results](validation.md#stage-c-time-reference-and-real-adapter-step-163)).
+
+| Check | Result | Still open |
+|---|---|---|
+| TD-03 | Feasible, by observation; undocumented | Production design; TD-04 before Q-56 can be built |
+| PV-10 | Basic checks passed on the real platform | PV10-G1 to G6 |
+
+**Sequence set by the product owner on 2026-12-24.** Each step needs its own assignment; none has started.
+
+1. **Next: TD-10 by itself.** Correct the outbox's [clock dependency](storage.md#device-clock-in-the-outbox).
+2. Then prepare [early maintenance validation](#early-maintenance-validation): the small test page for stages 1 to 5, with PV-11 and PV-12. It keeps its evidence [outside the browser](validation.md#lost-evidence) and includes a [deletion marker that arrives late](storage.md#unconfirmed-writes).
+3. Test that page in simulation. Publishing and running it need a separate approval.
+
+TD-04 can be examined locally at any time. It is needed before Q-56, not before the maintenance test.
+
+**Still open:** TD-10, TD-11 and the late deletion marker. The 312 synthetic documents of Stage C stay stored until their removal is approved. Both maintenance locks stay on.
+
+**Gates that remain:** PV-11 to PV-16 and the [activation gate](storage.md#activation-q-49); PV10-G1 with PV-06, before release; an owner decision on how the other five untested scenarios are accepted or covered, before release.
 
 **In scope**
 
@@ -76,7 +95,7 @@ No other refactoring, and no ChatGPT adapter in this step.
 - Storage integration (PLT-06), accurate save status, and recovery of unsaved work with Retry and Export
 - Unsaved work of unknown origin (Q-52), card conflict resolution (Q-51) and deleted decks with restore (Q-50)
 - Finish Session and End Session (Q-39); Study missed again and Flag incorrect card with correction by hand (Q-54)
-- Progress dated in the future (PRG-08, Q-56), after its feasibility check (TD-03, TD-04)
+- Progress dated in the future (PRG-08, Q-56), after TD-04 is settled (TD-03 is [feasible by observation](#stage-c-checks))
 - Detection of duplicate answer options (Rule 3)
 - Generate and Progress as placeholders, in private development builds only; signed-in users land on My Decks (Q-53)
 - Private Artifact integration and validation, including [early maintenance validation](#early-maintenance-validation)
@@ -89,7 +108,7 @@ No other refactoring, and no ChatGPT adapter in this step.
 
 | Check | Notes |
 |---|---|
-| PV-10, PV-13, PV-14, PV-15 | In the private application, on a laptop and a physical iPhone |
+| PV-10, PV-13, PV-14, PV-15 | In the private application, on a laptop and a physical iPhone. PV-10's basic checks [passed](#stage-c-checks) on the test page |
 | PV-03, PV-11 | Capacity, persistence and a large library. Early, because a failure would change the storage design |
 | PV-12, PV-16 | Trial of the maintenance functions: [below](#early-maintenance-validation) |
 | PV-04, in part | Scheduling as used by the application; DEF-03 end to end |
@@ -105,7 +124,7 @@ No other refactoring, and no ChatGPT adapter in this step.
 
 Storage and maintenance carry the highest risk, so they are tested as early as practical, not left to 1.6.7. **Synthetic data only.**
 
-1. As soon as the real adapter has passed its basic checks (PV-10), run stages 1 to 5 of the [private maintenance test](validation.md#private-maintenance-test). They need a small test page, not the finished interface. PV-11 and PV-12 belong here too.
+1. The real adapter has passed its basic checks (PV-10, 2026-12-24). Next, run stages 1 to 5 of the [private maintenance test](validation.md#private-maintenance-test). They need a small test page, not the finished interface. PV-11 and PV-12 belong here too.
 2. Stage 6 needs several days of ordinary study, so it starts once the study screen works.
 3. If a stage fails, stop and resolve it before building more on the affected behaviour.
 

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage C Test Harness</title>
+<meta name="claude:search" content="A private test page with two separate sets of checks: whether a storage lease can tell the time without the device clock, and whether a storage adapter behaves as its contract says. A person runs each test by hand with made-up data and records pass, fail or not tested. Plain single-column diagnostic layout.">
+<style>
+  :root { color-scheme: light dark; --bg:#f4f5f7; --card:#fff; --ink:#171a21; --muted:#545c6c; --line:#858d9d; --accent:#2456c7; --on:#fff; --bad:#b3261e; --good:#12805c; --warn:#8a5a00; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#101216; --card:#181b21; --ink:#e9ebf0; --muted:#a6adbb; --line:#6b7383; --accent:#8fb0ff; --on:#101216; --bad:#ff9f97; --good:#5fd0a6; --warn:#e8c069; } }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; --bg:#101216; --card:#181b21; --ink:#e9ebf0; --muted:#a6adbb; --line:#6b7383; --accent:#8fb0ff; --on:#101216; --bad:#ff9f97; --good:#5fd0a6; --warn:#e8c069; }
+  * { box-sizing: border-box; min-width: 0; }
+  html { scroll-padding-top: 9.5rem; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui, sans-serif; overflow-wrap:anywhere; }
+  header { position:sticky; top:0; z-index:1; background:var(--card); border-bottom:1px solid var(--line); }
+  header > div, main { max-width:46rem; margin:0 auto; padding:8px 12px; }
+  h1 { font-size:1.05rem; margin:0; }
+  h2 { font-size:1.2rem; margin:12px 0 4px; }
+  h3 { font-size:1rem; margin:0 0 6px; }
+  nav { display:flex; gap:6px; margin-top:6px; }
+  nav a { flex:1; text-align:center; min-height:44px; padding:10px 4px; border:1px solid var(--line); border-radius:6px; color:var(--ink); text-decoration:none; }
+  nav a[aria-current] { background:var(--accent); border-color:var(--accent); color:var(--on); font-weight:600; }
+  .panel, details { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin:12px 0; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; align-items:center; }
+  button, select { min-height:44px; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:6px; padding:6px 12px; max-width:100%; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:var(--on); }
+  button:disabled, select:disabled, label:has(input:disabled) { opacity:.45; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  label.check { display:flex; gap:8px; align-items:center; min-height:44px; }
+  input { width:22px; height:22px; flex:none; }
+  textarea { width:100%; min-height:5rem; padding:8px; border:1px solid var(--line); border-radius:6px; background:transparent; color:var(--ink); font:16px/1.4 inherit; }
+  pre, textarea.report { width:100%; margin:8px 0 0; padding:8px; border:1px dashed var(--line); border-radius:6px; background:transparent; font:13px/1.4 ui-monospace, monospace; white-space:pre-wrap; max-height:18rem; overflow-y:auto; }
+  fieldset { border:1px solid var(--line); border-radius:6px; margin:8px 0; padding:0 12px 4px; display:flex; flex-wrap:wrap; gap:0 18px; }
+  ol, ul { padding-left:1.3rem; margin:4px 0 8px; }
+  ul.checks { list-style:none; padding:0; }
+  ul.checks li { padding:3px 0 3px 5.2rem; position:relative; }
+  ul.checks b { position:absolute; left:0; }
+  summary { cursor:pointer; min-height:44px; padding:8px 0; font-weight:600; }
+  dl { display:grid; grid-template-columns:auto minmax(0,1fr); gap:2px 12px; margin:0; }
+  dt { color:var(--muted); } dd { margin:0; font-variant-numeric:tabular-nums; }
+  dialog { max-width:min(30rem, 92vw); background:var(--card); color:var(--ink); border:2px solid var(--accent); border-radius:10px; }
+  .muted { color:var(--muted); font-size:14px; margin:4px 0; }
+  .bad { color:var(--bad); } .good { color:var(--good); } .warn { color:var(--warn); }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header><div>
+  <h1>Stage C test harness</h1>
+  <div class="muted">Build <strong id="build">?</strong> · <strong id="where">?</strong> · <strong id="locks">?</strong></div>
+  <div id="last" role="status">Loading this page writes nothing.</div>
+  <nav aria-label="Sections">
+    <a href="#setup">Setup</a>
+    <a href="#td03">TD-03</a>
+    <a href="#pv10">PV-10</a>
+  </nav>
+</div></header>
+<main>
+  <section id="setup" aria-labelledby="setup-title">
+    <h2 id="setup-title">Setup, for both</h2>
+    <p class="muted">Made-up data only. TD-03 (time reference) and PV-10 (storage adapter) are two separate tests on one page: own data, own criteria, own results, own report. A pass in one says nothing about the other. Do not type names or other personal details.</p>
+    <div class="panel">
+      <h3>This device</h3>
+      <div class="row">
+        <label for="device">Device</label>
+        <select id="device"><option value="">Choose…</option><option value="laptop">Laptop</option><option value="iphone">iPhone</option></select>
+        <label for="run">Run, same on both devices</label>
+        <select id="run"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+      </div>
+      <p class="muted">Changing the run reloads the page. A new run starts PV-10 afresh, with its own data and results. TD-03 is not affected.</p>
+    </div>
+    <div class="panel">
+      <h3>Readiness</h3>
+      <p class="muted">Needed after every load. Reads once and writes nothing. If a shared check fails, both tests stay Not Tested.</p>
+      <div class="row"><button class="primary" id="ready">Check readiness</button><button id="stop" disabled>Stop the running test</button></div>
+      <ul class="checks" id="gate"></ul>
+    </div>
+    <div class="panel">
+      <h3>Destructive maintenance</h3>
+      <ul class="checks" id="maintenance"></ul>
+      <p class="muted">Tried just now against a stand-in that has no storage, with every switch on, using the production code in this page.</p>
+    </div>
+    <div class="panel">
+      <h3>Order</h3>
+      <ol>
+        <li>Both devices: Setup, then Check readiness.</li>
+        <li>Both devices: TR-S, TR-01.</li>
+        <li>PV-10, all cases, with correct clocks.</li>
+        <li>TR-04 on both. TR-03 on the iPhone.</li>
+        <li>Last, only on the laptop: TR-02, then TR-03. These need a real clock change.</li>
+        <li>On each device copy both reports.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="td03" aria-labelledby="td03-title" hidden>
+    <h2 id="td03-title">TD-03: reliable time reference</h2>
+    <p class="muted">Question: is a lease's expiry, minus the length asked for, the platform's own time? The platform does not document that; it is the assumption under test. The 5-second limits belong to this test and are not product requirements.</p>
+    <div class="panel">
+      <h3>Reference now</h3>
+      <dl>
+        <dt>State</dt><dd id="ref-state"></dd>
+        <dt>Reference</dt><dd id="ref-time"></dd>
+        <dt>Device clock</dt><dd id="ref-device"></dd>
+        <dt>Device is</dt><dd id="ref-difference"></dd>
+        <dt>Browser says</dt><dd id="ref-status"></dd>
+        <dt>Last attempt</dt><dd id="ref-last"></dd>
+      </dl>
+    </div>
+    <div id="td03-cases"></div>
+    <div class="panel" id="td03-report-panel"></div>
+  </section>
+
+  <section id="pv10" aria-labelledby="pv10-title" hidden>
+    <h2 id="pv10-title">PV-10: the real Artifact adapter</h2>
+    <p class="muted">The production adapter, unchanged, in its own test area. Reading, paging, saving, subscriptions and error codes, by the adapter contract. It does not cover PV-11 to PV-16, E17 or E18, and marks none of them.</p>
+    <p class="muted">Adapter: <span id="adapter-version"></span></p>
+    <div id="pv10-cases"></div>
+    <div class="panel">
+      <h3>Cannot be tested in a private Artifact</h3>
+      <ul id="gaps"></ul>
+    </div>
+    <div class="panel" id="pv10-report-panel"></div>
+  </section>
+</main>
+<dialog id="ask" aria-labelledby="ask-text">
+  <p id="ask-text"></p>
+  <div class="row"><button class="primary" id="ask-yes">Yes, run it</button><button id="ask-no">Cancel</button></div>
+</dialog>
+<!-- SCRIPTS -->
+</body>
+</html>
