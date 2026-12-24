@@ -5,6 +5,7 @@
   "use strict";
 
   const node = typeof module !== "undefined" && module.exports;
+  const { scopeOf, onResume } = node ? require("../platform/browser.js") : root.Flashcards.browser;
   const PAGE = 200; // documents per query; the platform allows 1,000
   const CODES = ["invalid_argument", "resource_exhausted", "quota_exceeded", "unavailable", "revoked",
     "not_granted", "capability_disabled", "capability_removed", "transform_error"];
@@ -24,17 +25,6 @@
       throw classify(error);
     }
   };
-
-  // Tells users of one browser apart without storing their id.
-  function scopeOf(text) {
-    let one = 2166136261;
-    let two = 5381;
-    for (const ch of text) {
-      one = Math.imul(one ^ ch.codePointAt(0), 16777619) >>> 0;
-      two = (Math.imul(two, 33) + ch.codePointAt(0)) >>> 0;
-    }
-    return one.toString(36) + two.toString(36);
-  }
 
   // Resolves to null if this view has no personal storage: use the memory adapter
   // and warn that nothing is saved. Can take a minute; the caller limits the wait.
@@ -99,19 +89,7 @@
         }
       },
 
-      // Calls back when the app returns to the foreground or the network comes back.
-      onResume(callback) {
-        if (!page) return () => {};
-        const shown = () => { if (page.document.visibilityState === "visible") callback(); };
-        page.document.addEventListener("visibilitychange", shown);
-        page.addEventListener("online", callback);
-        page.addEventListener("pageshow", callback);
-        return () => {
-          page.document.removeEventListener("visibilitychange", shown);
-          page.removeEventListener("online", callback);
-          page.removeEventListener("pageshow", callback);
-        };
-      },
+      onResume: (callback) => onResume(page, callback),
     };
   }
 

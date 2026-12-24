@@ -15,7 +15,9 @@
 //   scope                   optional; tells users of one browser apart
 // get and list answer from storage, not from a cache, or fail.
 // A failed call rejects with an Error whose `code` is "unavailable",
-// "resource_exhausted", "quota_exceeded", "revoked" or "invalid_argument".
+// "resource_exhausted", "quota_exceeded", "invalid_argument", "transform_error",
+// "revoked", "not_granted", "capability_disabled" or "capability_removed".
+// Every document has a unique sort key `k`; an adapter may read in its order.
 // A failed write may still be applied, now or later.
 //
 // This simulates the platform for tests. It verifies nothing about it.

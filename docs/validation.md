@@ -220,6 +220,24 @@ Automated, run by Claude on 2026-12-23 with Node on Windows: `tests/*.test.js`, 
 
 The previous version of this layer passed 104 of 104 (59 storage, 45 engine) on 2026-12-22, yet the architecture review found [six defects](storage.md#integrity-defects-f1-to-f9) in it. The corrected version was accepted by the product owner as an implementation checkpoint on 2026-12-23 ([scope](requirements.md#step-162-checkpoint-acceptance-2026-12-23)). **It is not production-validated:** PV-10 to PV-16 are outstanding, and compaction and permanent deletion stay locked.
 
+## Platform foundation (Step 1.6.3, Stage B)
+
+Automated, run by Claude on 2026-12-23 with Node on Windows: 313 tests, **299 Pass, 0 Fail, 14 not applicable**. [Accepted](requirements.md#stage-b-acceptance-2026-12-23) by the product owner the same day, for the simulated scope only. **Nothing ran on a platform**: the Claude adapter ran against a stand-in written from the documentation. No manual test was needed.
+
+| Suite | Tests | Covers |
+|---|---|---|
+| Existing files | 178, all Pass | Unchanged expectations. Only the list of files in the browser-loading test grew by one |
+| adapter-contract-claude | 47 | 22 contract cases for user data and again for the private test area; sort key |
+| adapter-contract-memory | 46, 14 of them not applicable | The same cases, for the store and for one simulated device. The memory adapter has no users, cache, unconfirmed writes, unknown errors, ended subscriptions or page |
+| adapter-contract-broken | 28 | 25 faulty adapters, each noticed by the cases it should fail; every case notices at least one |
+| platform | 10 | Capability states, Claude and memory platforms, user identifiers, earlier unsaved work, locks |
+| platform-boundaries | 4 | No platform call in shared code; planted ones are found |
+
+- **User identifiers:** six were recorded from the code before the change, and are identical after it. A saved copy of unsaved work under its old name was found, sent once and removed.
+- **Safeguard check:** 24 faults were put into scratch copies of the real adapters and helpers. Tests caught 23; the other does not change behaviour. One was caught only after the stand-in was corrected to sort by document id when no order is asked for, as documented.
+- **Locks:** compaction and permanent deletion are `false` in `maintenance.js`, which is unchanged, and refused through the platform interface.
+- **Still open:** all PV checks, PV-10 first. How the real platform orders documents, reports errors and answers from its cache is assumed from its documentation, except where [observed](#extended-synchronization-feasibility-step-162).
+
 ## Cross-device feasibility (Step 1.6.2)
 
 **User-reported manual testing** by the product owner on 2026-12-22 (Mountain Time). Claude did not witness it. Private Artifact "Storage Sync Test Harness", <https://claude.ai/artifact/QPE9CpdSd29nppqTvMf1fV>, version `1797984116-ea6b`, runtime contract 0.2.111, capabilities `db` and `user`. A Windows laptop with Claude Desktop and a physical iPhone with the Claude app, same account. All 14 manual checks passed within the tested scope, and all nine stages were marked Pass.

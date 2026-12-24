@@ -61,6 +61,51 @@ Approved by the product owner on 2026-12-23 (Option B; [decision](requirements.m
 - Any server code or packages the ChatGPT deployment needs stay inside it.
 - Generated cards may arrive as an answer or as a delivery; both end in the same checks and review, and nothing is saved before the user accepts (AIQ-02).
 
+### Platform interface
+
+Built in Stage B, tested in simulation only ([results](validation.md#platform-foundation-step-163-stage-b)). Each deployment gives the shared code one object ([platform.js](../src/platform/platform.js)):
+
+| Member | Content |
+|---|---|
+| `storage` | A [storage adapter](storage.md#adapter-contract), or `null`: use the memory adapter and warn that nothing is saved |
+| `recovery` | Copies of unsaved work in this browser, or `null` |
+| `capabilities` | One state for each of `identity`, `persistence`, `sync`, `ai`, `readFiles` and `saveFiles` |
+| `can(name)` | `true` only for `available`. An unknown name is an error, not "no" |
+| `name` | For diagnostics and wording, never for decisions |
+
+| State | Meaning |
+|---|---|
+| `available` | Works now |
+| `unavailable` | Built, but not for this user or view, for example signed out |
+| `not_built` | The application does not have it yet. Says nothing about the platform |
+| `unsupported` | The platform cannot do it |
+
+| Area | Where it is handled | Claude | Memory |
+|---|---|---|---|
+| Storage | `storage` | `available` with a personal area, otherwise `unavailable` | Works, but `persistence` is `unsupported` |
+| Sign-in and identity | `identity`; users are kept apart by `storage.scope` | As storage | `unsupported` |
+| Synchronization | `sync`; `subscribe` and `onResume` of the adapter | As storage | `unsupported` |
+| AI generation | `ai`; function added in Step 1.6.4 | `not_built` | `unsupported` |
+| Files | `readFiles`, `saveFiles`; functions added when something uses them | `not_built` | `not_built` |
+
+- `openClaudePlatform({ claude, page, browserStorage })` and `openMemoryPlatform()` make them. The memory platform is for tests, local development and use where nothing can be saved.
+- Claude does not say why there is no personal area: signed out and access refused look the same. A failed opening is an error and must not be shown as signed out.
+- There is no ChatGPT platform yet. Adding one: [storage](storage.md#adding-an-adapter), then its own file in `src/platform/` that states every capability.
+
+### Platform boundaries
+
+[platform-boundaries.test.js](../tests/platform-boundaries.test.js) checks every script and page under `src/`. Comments are ignored. Prototypes, feasibility harnesses, tests and documents are not checked.
+
+| Not allowed in shared code | Allowed in |
+|---|---|
+| Calling a platform (`claude.`, `openai.`) | [artifact-adapter.js](../src/storage/artifact-adapter.js) |
+| Naming a platform | Also [platform/claude.js](../src/platform/claude.js) and [private-test.js](../src/storage/private-test.js) |
+| Opening a platform's adapter directly | The same three files |
+| Browser storage, network requests | Nowhere; browser storage is passed in by the deployment's start page |
+| Using the page, in `core/`, `storage/` and `platform/` | [platform/browser.js](../src/platform/browser.js). Future screens may use the page |
+
+A new exception goes into the list in [boundaries.js](../tests/support/boundaries.js) and this table, and is an architecture decision. The check reads text: it catches mistakes, not deliberate disguise.
+
 **Evidence:** Claude behaviour is partly [observed](#platform-behaviour-this-relies-on). For ChatGPT, [FT-1](chatgpt-feasibility.md#result) observed generation, delivery and review in a private plugin on one Plus account. Everything else about it is [documented or assumed](chatgpt-feasibility.md#what-is-known).
 
 **Accepted consequences:** two deployments to test and release; no automatic synchronization between them; platform rules can change on either side.

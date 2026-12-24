@@ -7,6 +7,9 @@ const freeze = (value) => {
   if (value && typeof value === "object") Object.values(value).forEach(freeze);
   return Object.freeze(value);
 };
+// As documented: by document id, or by a field, with documents that lack it last.
+const byId = ([a], [b]) => (a < b ? -1 : 1);
+const byKey = ([, a], [, b]) => (a === undefined || b === undefined ? (a === undefined) - (b === undefined) : a < b ? -1 : 1);
 const fail = (code) => Object.assign(new Error(code), { code });
 
 function createPlatform() {
@@ -51,18 +54,19 @@ function createPlatform() {
       };
     };
     const inside = (collection) => [...docs.keys()].filter((path) => path.slice(0, path.lastIndexOf("/")) === collection);
-    const query = (collection, { after = null, limit = 1000 } = {}) => ({
+    const query = (collection, { after = null, limit = 1000, ordered = false } = {}) => ({
       where: (field, op, value) => {
         if (field !== "k" || op !== ">") throw new Error("not used by the adapter");
-        return query(collection, { after: value, limit });
+        return query(collection, { after: value, limit, ordered });
       },
-      orderBy: () => query(collection, { after, limit }),
-      limit: (n) => query(collection, { after, limit: n }),
+      orderBy: () => query(collection, { after, limit, ordered: true }),
+      limit: (n) => query(collection, { after, limit: n, ordered }),
       get: () => call("query", collection, () => {
         if (limit < 1 || limit > 1000) throw fail("invalid_argument");
         const found = inside(collection).map((path) => [path, JSON.parse(docs.get(path)).k])
           .filter(([, k]) => after === null || k > after)
-          .sort((a, b) => (a[1] < b[1] ? -1 : 1)).slice(0, limit).map(([path]) => snapshot(path));
+          .sort(ordered ? byKey : byId)
+          .slice(0, limit).map(([path]) => snapshot(path));
         return { docs: found, size: found.length, metadata: { fromCache: mine.cached, hasPendingWrites: false } };
       }),
       onSnapshot(next, error) {

@@ -299,6 +299,16 @@ The product owner approved Option B of the platform review: one platform-indepen
 
 The product owner accepted the ChatGPT feasibility test FT-1 as **Pass** ([result and limits](chatgpt-feasibility.md#result)). It supports the generation part of PLT-12 for one Plus account and a private plugin. **It approves no ChatGPT route, host or release**, and closes none of Q-57 to Q-64.
 
+## Stage B acceptance (2026-12-23)
+
+The product owner accepted Stage B, the platform-independent foundation and adapter contract tests, as complete: [result](roadmap.md#stage-b-result), [evidence](validation.md#platform-foundation-step-163-stage-b).
+
+- The original regression tests passed 178 of 178. Of the new tests, 121 passed and 14 are not applicable. Total: 299 passed, 0 failed, 14 not applicable.
+- All 25 deliberately faulty adapters were detected.
+- Existing user storage identifiers are preserved, and earlier unsaved work is still found and recovered.
+- The protected business logic is unchanged. Both destructive maintenance locks stay disabled.
+- **All of this is simulated.** The acceptance covers no real platform: every platform check stays open, PV-10 first.
+
 ## Approved decisions (2026-12-23, design and behaviour)
 
 Approved product requirements. What the code does not support yet is listed [separately](#technical-dependencies) and does not reopen them. Screens: [design.md](design.md#screens-and-behaviour-added-after-the-prototype).
@@ -331,7 +341,7 @@ Found by reading the code; none is built. They are work for the step named, not 
 | TD-06 | Rule 3 | The check is not built. Which capitals and punctuation carry meaning ("mW" and "MW", "C" and "C++") needs a tested rule; when in doubt, the options count as different | 1.6.3 |
 | TD-07 | PLT-11 | `importUnsaved()` rightly refuses another workspace's data. Transfer needs its own function and file format | 1.6.5 [P] |
 | TD-08 | PLT-10 | The lock that keeps maintenance off (`ACCEPTED`) is one setting for all platforms. It must become separate per platform before it is opened on any | Before activation |
-| TD-09 | PLT-10 | Detecting return to the app and telling users apart are general browser code inside the Claude adapter; `private-test.js` opens only that adapter | 1.6.3 |
+| TD-09 | PLT-10 | Detecting return to the app and telling users apart were general browser code inside the Claude adapter: **moved out in Stage B** (accepted 2026-12-23). Open: `private-test.js` opens only that adapter | 1.6.3 |
 
 ## Future requirements
 

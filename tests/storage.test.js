@@ -953,7 +953,7 @@ test("callers receive copies, and ids that match object property names are store
 
 test("D-03 the storage files load as plain browser scripts", () => {
   const page = vm.createContext({});
-  for (const file of ["core/dates", "core/scheduler", "core/cards", "core/session", "core/documents", "core/resolve", "core/archive",
+  for (const file of ["core/dates", "core/scheduler", "core/cards", "core/session", "core/documents", "core/resolve", "core/archive", "platform/browser",
     "storage/memory-adapter", "storage/recovery", "storage/outbox", "storage/maintenance", "storage/artifact-adapter", "storage/workspace", "storage/private-test"]) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "src", file + ".js"), "utf8"), page);
   }

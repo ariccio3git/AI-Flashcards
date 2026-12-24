@@ -13,6 +13,7 @@ Plain scripts, as in [engine.md](engine.md). Load after the four engine files, i
 | [core/documents.js](../src/core/documents.js) | Schema version 1, merging, validation, approved limits. Pure |
 | [core/resolve.js](../src/core/resolve.js) | What merged facts mean: cards, deletion, learning state, sessions, history. Pure |
 | [core/archive.js](../src/core/archive.js) | Splitting documents to size; the exact compact encoding of history. Pure |
+| [platform/browser.js](../src/platform/browser.js) | Browser code any adapter can use: telling users apart, return to the app |
 | [storage/memory-adapter.js](../src/storage/memory-adapter.js) | The adapter contract in memory, with several devices and injected failures |
 | [storage/recovery.js](../src/storage/recovery.js) | Best-effort copy of unsaved work in browser storage |
 | [storage/outbox.js](../src/storage/outbox.js) | Work waiting to be saved: retry, backoff, combining |
@@ -20,6 +21,8 @@ Plain scripts, as in [engine.md](engine.md). Load after the four engine files, i
 | [storage/artifact-adapter.js](../src/storage/artifact-adapter.js) | The adapter contract on the platform's `db` |
 | [storage/workspace.js](../src/storage/workspace.js) | `createWorkspace(...)`: synchronizing and every change to stored data |
 | [storage/private-test.js](../src/storage/private-test.js) | `openPrivateTest(...)`: the [test configuration](#activation-q-49). Not part of the released app |
+
+The [platform interface](architecture.md#platform-interface) loads after these: `platform/platform.js`, then `platform/claude.js` and `platform/memory.js`.
 
 ## Layout
 
@@ -103,7 +106,7 @@ Stored per session: id, mode, scope, start date, ordered card ids, option order 
 | `resource_exhausted` | The same, and one write at a time until one succeeds |
 | No answer | Sent again at the next synchronization after 30 s |
 | `quota_exceeded`, `invalid_argument`, `transform_error` | Failed until `retry()` |
-| `revoked` and similar | All writing stops; changes stay in memory for export |
+| `revoked`, `not_granted`, `capability_disabled`, `capability_removed` | All writing stops; changes stay in memory for export |
 
 ### Unsaved work
 
@@ -245,23 +248,50 @@ Calculated from these:
 | `disposable` | `true` only if everything stored is test data ([activation](#activation-q-49)) |
 | `scope` | Optional. Tells users of one browser apart |
 
-`get` and `list` answer from storage or fail. Error codes are in the [table above](#saving-and-failure).
+`get` and `list` answer from storage or fail. The order of a list is not part of the contract: the memory adapter sorts by id, the Claude adapter by `k`.
 
-The Artifact adapter reads pages of 200 in order of `k`, each asking for what follows the last key, because the platform has no cursor. It accepts only `fromCache: false` and leaves out the page's own unconfirmed writes. `createArtifactAdapter` resolves to `null` where there is no personal storage: use the memory adapter and warn that nothing is saved.
+- **Writing.** `set` replaces the whole document and merges nothing. That a document is never written again with other content (D-06) is ensured by the workspace, not by the adapter. Repeating a write, or deleting twice, is harmless.
+- **Errors.** A failed call rejects with one of the nine codes in the [table above](#saving-and-failure). The Claude adapter passes on all nine, turns any other code into `unavailable` and a wrong path into `invalid_argument`.
+- **Capacity.** A full store refuses with `quota_exceeded`, a document that is too large with `invalid_argument`. Adapters report no usage figures; the [estimate](#capacity-safeguards) is the workspace's.
+- **Users.** An adapter reaches only the signed-in user's documents. `scope` must never change for a user: copies of unsaved work are filed under it.
+
+### Sort key
+
+Every stored document needs a string `k` that is unique in its collection ([format](#layout)). The workspace and maintenance always write it. An adapter may read in its order, and the Claude adapter does.
+
+Without `k` a document is not read reliably there. The platform documents that it sorts last, so a short list still contains it. Once a collection needs more than one page it is left out, or the whole list fails with `unavailable` if it falls at the end of a full page. Tested in simulation, not on the platform.
+
+### The Claude adapter
+
+It reads pages of 200 in order of `k`, each asking for what follows the last key, because the platform has no cursor. It accepts only `fromCache: false` and leaves out the page's own unconfirmed writes. `createArtifactAdapter` resolves to `null` where there is no personal storage: use the memory adapter and warn that nothing is saved.
 
 ### Other platforms
 
 Approved 2026-12-23 ([D-11](architecture.md#platform-independence-d-11)). All rules in this document hold on every platform; the evidence does not carry over.
 
-- Every adapter passes the same contract tests (to be written in [Step 1.6.3](roadmap.md#platform-foundation-first)).
+- Every adapter passes the same [contract tests](#contract-tests).
 - Saving, reading, synchronization, conflicts, recovery, capacity and maintenance are validated on each platform itself. Results from Claude, including E01 to E18, say nothing about another one.
 - **Maintenance is approved per platform.** Today `ACCEPTED` is a single setting for all of them, so it must be made separate before it is opened on any (TD-08).
 - Capacity limits are passed to the workspace and can differ. The defaults are those of Artifact storage.
 - Platforms do not synchronize with each other. Moving a workspace is a deliberate [transfer](requirements.md#audience-and-platform) (PLT-11), not built (TD-07).
 
+### Contract tests
+
+[adapter-contract.js](../tests/support/adapter-contract.js) holds 22 cases for every adapter. An adapter supplies only an **environment**: how to open it, make it fail, and so on ([existing ones](../tests/support/adapter-envs.js)). What an adapter cannot have, such as a cache, is left out with a reason and reported as skipped; leaving it out without a reason fails.
+
+[adapter-contract-broken.test.js](../tests/adapter-contract-broken.test.js) gives the suite 25 adapters with one fault each. Every case must notice at least one of them.
+
+### Adding an adapter
+
+1. Write the adapter with the members above. Use `scopeOf` and `onResume` from [browser.js](../src/platform/browser.js) where they fit.
+2. Write its environment, and a test file with one line: `testContract("name", () => env())`. Do not copy or change cases for one platform.
+3. Set `disposable` to `false` for user data. Maintenance stays locked.
+4. Add the adapter to the [platform boundaries](architecture.md#platform-boundaries) and describe the platform's capabilities.
+5. Validate on the real platform. Passing the contract tests in simulation shows only that the code does what we believe the platform needs.
+
 ## Integration contract for the interface
 
-`createWorkspace({ adapter, today, appVersion, reservedDeckIds, recovery, maintenance })`, with `recovery` from `createRecovery({ storage: localStorage, scope: adapter.scope })` where the browser allows it.
+`createWorkspace({ adapter, today, appVersion, reservedDeckIds, recovery, maintenance })`, with `adapter` and `recovery` from the [platform interface](architecture.md#platform-interface) (`storage`, `recovery`). Recovery needs the browser's `localStorage`, where it is allowed.
 
 | Need | Use |
 |---|---|
@@ -336,3 +366,5 @@ The 2026-12-23 architecture review found six more in the first writer-isolated v
 | Restoring, permanent deletion, unseen changes, stale devices, history removal | [deletion.test.js](../tests/deletion.test.js) |
 | Retry, backoff, unsaved work, isolation, capacity, the six review defects | [saving.test.js](../tests/saving.test.js) |
 | Paging, caching, errors, subscriptions, activation locks, private test area | [artifact-adapter.test.js](../tests/artifact-adapter.test.js) |
+| Adapter contract, sort key | [memory](../tests/adapter-contract-memory.test.js), [Claude](../tests/adapter-contract-claude.test.js), [broken adapters](../tests/adapter-contract-broken.test.js) |
+| Unchanged user identifiers, earlier unsaved work, locks through the platform interface | [platform.test.js](../tests/platform.test.js) |
