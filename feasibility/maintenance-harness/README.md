@@ -1,6 +1,6 @@
 # Maintenance test harness
 
-One private test page for the [early maintenance validation](../../docs/roadmap.md#early-maintenance-validation), on a laptop and a physical iPhone, with made-up data only. **Status: accepted by the product owner on 2026-12-24, on simulated evidence only. Not published, never run on the real platform.** A pass unlocks nothing.
+One private test page for the [early maintenance validation](../../docs/roadmap.md#early-maintenance-validation), on a laptop and a physical iPhone, with made-up data only. **Status: run 1 on the platform (2026-12-24, build `0ab538f36f51`) stopped with a Fail in A4; see [Run 1](#run-1). The corrected build `9e9357a2ce81` was accepted on simulated evidence only and is not published.** A pass unlocks nothing.
 
 It runs the production files unchanged, taken from a commit, and opens them through `src/storage/private-test.js`. Faults such as a held request or a hidden answer are made below the production adapter, in `guard.js`.
 
@@ -33,6 +33,16 @@ The page also lists what it cannot test, always as Not Tested. The deletion chec
 
 Every record says `platform` or `simulated`. Only a hosted page on a platform that is not marked as simulated counts as real; the kinds are never mixed, and simulated results read "Pass (simulated)".
 
+## Run 1
+
+Build `0ab538f36f51`, SHA-256 `b5c8eebcd30d31eb1f90a8c7da12fda618fec23bc214fe84905a173844ac452d`, kept in commit `a3ed4de`. A1 to A3: Pass. **A4: Fail, and it stays a Fail.** All others: Not Tested. Its Artifact and records are not changed.
+
+- The iPhone did not meet `nothing-lost` in rounds 1 and 2, although every answer and card was there.
+- Most likely cause, a fault of the harness: the devices did not wait for each other after the last look of a round. The laptop had begun the next session when the slower iPhone looked. The old page fails in the same way in simulation.
+- Not proven: that build did not record what the iPhone had seen, so a late read on the platform is not excluded.
+
+Since then both devices wait for each other: no compaction starts before both have looked, and none goes on alone (Not Tested instead). Every look in A4 is recorded (fingerprint, cards, session, documents, times). `visible` fails if a read lacks a document that the platform had confirmed before it began; it compares document ids, never clocks.
+
 ## Safety
 
 - The page refuses to start if a production lock is open, or if the Artifact already holds app data or Stage C data.
@@ -45,10 +55,10 @@ Every record says `platform` or `simulated`. Only a hosted page on a platform th
 ```
 node feasibility/maintenance-harness/build.js            build index.html from the last commit of src/
 node feasibility/maintenance-harness/build.js --check    compare it with its sources
-node --test "feasibility/maintenance-harness/*.test.js"  simulated tests, about a minute; needs Microsoft Edge
+node --test "feasibility/maintenance-harness/*.test.js"  simulated tests, one to two minutes; needs Microsoft Edge
 ```
 
-Rebuild only before publishing: results belong to one build. After the real run this folder's page is evidence and stays as it is.
+Results belong to one build. Commit a page before publishing it, so that it stays available as evidence.
 
 ## Running it (after approval)
 
@@ -63,6 +73,7 @@ If a test fails, stop and report it. If one is Not Tested, the laptop can plan a
 
 ## Known limits
 
+- A2 can fail `saved-shown` falsely if a background save that no step waits for (the workspace's own id) gets no answer for a while. Unlikely, and not a sign of a late read: `visible` is not affected. If only `saved-shown` fails, check for this first.
 - The guided tests rely on the person's word that the app was force-closed. The page can prove only that it was loaded again.
 - "Offline" is what the browser reports.
 - H2 needs the platform to deliver a save that was sent offline. If it does not, H2 is Not Tested, not passed.

@@ -14,11 +14,12 @@
   const newBudget = (limits = LIMITS) => ({ ...limits });
 
   // hooks.before(request): awaited before the request is sent.
-  // hooks.after(request): awaited after it succeeded and before the answer is passed on.
+  // hooks.after(request, answer): awaited after it succeeded and before the answer is passed on.
   // A request is { op: "get" | "list" | "set" | "delete", kind, id, data, attempt }.
   function createGuard({ claude, area, budget = newBudget(), hooks = {}, onRefuse = () => {} }) {
     if (!AREA.test(area)) throw new TypeError(`Not a test area of this harness: ${area}`);
-    const stats = { sets: new Map(), deleted: [], underWay: 0, most: 0, refused: [] };
+    // sets: attempts by document. confirmed: only what the platform has answered.
+    const stats = { sets: new Map(), confirmed: new Set(), deleted: [], underWay: 0, most: 0, refused: [] };
 
     // The outbox gives up on this code at once instead of repeating it.
     function refuse(why) {
@@ -36,7 +37,7 @@
     async function request(what, send) {
       if (hooks.before) await hooks.before(what);
       const answer = await send();
-      if (hooks.after) await hooks.after(what);
+      if (hooks.after) await hooks.after(what, answer);
       return answer;
     }
 
@@ -67,7 +68,10 @@
               stats.underWay += 1;
               stats.most = Math.max(stats.most, stats.underWay);
               try {
-                return await request({ op: "set", ...at, data, attempt }, () => inner.set(data));
+                return await request({ op: "set", ...at, data, attempt }, async () => {
+                  await inner.set(data);
+                  stats.confirmed.add(key);
+                });
               } finally {
                 stats.underWay -= 1;
               }

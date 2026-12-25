@@ -19,7 +19,7 @@
       needs: both("pending-shown", "saved-shown", "visible", "counted-once", "same"), if: both("in-flight") },
     { id: "A3", auto: true, title: "Compaction by hand", covers: "PV-16 stage 2", needs: { laptop: ["removed", "same"], iphone: ["same"] } },
     { id: "A4", auto: true, title: "Compaction on both devices at once, and during study", covers: "PV-16 stage 4, E18",
-      needs: both("nothing-lost", "same"), if: both("overlap-1", "overlap-2", "overlap-3") },
+      needs: both("visible", "nothing-lost", "same"), if: both("overlap-1", "overlap-2", "overlap-3") },
     { id: "A5", auto: true, title: "Delete, restore, delete for good, late card", covers: "PV-16 stage 5, Q-44",
       needs: { laptop: ["restored", "asks-again", "removed", "history", "late-hidden", "late-swept"], iphone: ["restore", "final"] } },
     { id: "A6", auto: true, title: "Restore against permanent deletion: 20 rounds, then an undecided deck", covers: "Deletion safeguards 1 and 4, Q-44",

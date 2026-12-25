@@ -12,6 +12,10 @@ const { createEvidence, gaps } = require("./evidence.js");
 const { TESTS, OUTSIDE, judge, label } = require("./judge.js");
 const { AUTO } = require("./scenarios.js");
 const { createWorld, UID, wait } = require("./simulate.js");
+const { execFileSync } = require("node:child_process");
+const fs = require("node:fs");
+const Module = require("node:module");
+const path = require("node:path");
 
 const BASE = `data/users/${UID}`;
 const why = (one) => `${one.id} ${one.result}: ${one.why}`;
@@ -186,6 +190,104 @@ describe("work kept in the browser", { concurrency: 2 }, () => {
       assert.match(records.find((one) => one.key === "recovered").detail, delivers ? /c1 had arrived anyway.*c5 lost/ : /c1 lost.*c5 lost/);
     });
   }
+});
+
+// Run 1 on the platform, build 0ab538f36f51: A4 failed on the slower iPhone only, in rounds
+// 1 and 2, with every answer there. The laptop had begun the next round meanwhile.
+describe("devices of unequal speed", { concurrency: 4 }, () => {
+  const load = (source) => {
+    const made = new Module(path.join(__dirname, "scenarios.js"));
+    Object.assign(made, { filename: made.id, paths: module.paths });
+    made._compile(source, made.id);
+    return made.exports.createHarness;
+  };
+  const run = async (create, faults = () => ({})) => {
+    const slow = (device) => (device === "iphone" ? 30 : 3);
+    const world = createWorld({ speed: 10, latency: slow, answerDelay: slow, ...(create ? { create } : {}) });
+    Object.assign(world, faults(world));
+    const { of, records } = await world.automatic({ ids: ["A4"] });
+    const failed = records.filter((one) => one.type === "check" && one.state === "no").map((one) => `${one.device} ${one.key} ${one.detail.slice(0, 7)}`);
+    return { A4: of.A4, records, failed };
+  };
+  const source = fs.readFileSync(path.join(__dirname, "scenarios.js"), "utf8").replaceAll("\r\n", "\n");
+  const LATE = ["iphone nothing-lost round 1", "iphone nothing-lost round 2"];
+
+  test("the harness of run 1 fails as it did there", async () => {
+    const original = execFileSync("git", ["show", "a3ed4de98acad1d1161ca79c99417ca0cef761f4:feasibility/maintenance-harness/scenarios.js"], { cwd: __dirname, encoding: "utf8", maxBuffer: 1 << 24 });
+    // Its A4 made no "visible" check, so only the failures count here.
+    const { failed, records } = await run(load(original));
+    assert.deepEqual(failed, LATE);
+    assert.deepEqual(records.filter((one) => one.key === "nothing-lost" && one.device === "iphone").map((one) => one.detail), ["round 1: 6 of 6 answers", "round 2: 12 of 12 answers", "round 3: 20 of 20 answers"]);
+  });
+  test("without the wait after the last look it still fails, and the records say why", async () => {
+    const WAIT = "          await T.meet(`checked-${round}`);\n";
+    assert.equal(source.split(WAIT).length, 2);
+    const { failed, records } = await run(load(source.replace(WAIT, "")));
+    assert.deepEqual(failed, LATE);
+    const looks = Object.fromEntries(records.filter((one) => one.type === "look" && one.device === "iphone").map((one) => [one.moment, one]));
+    assert.deepEqual([looks["before-1"].session.id, looks["after-1"].session.id], ["s1", "s2"], "the next session had begun");
+    const { data } = records.find((one) => one.name === "A4-1-ready-2" && one.device === "laptop");
+    assert.ok(looks["after-1"].reads.some((read) => read.ids.some((id) => data.wrote.includes(`${read.kind}/${id}`))), "and its document is among those read");
+  });
+  test("with the wait it passes, and every look is recorded", async () => {
+    const { A4, failed, records } = await run();
+    is(A4, "Pass");
+    assert.deepEqual(failed, []);
+    const looks = records.filter((one) => one.type === "look");
+    assert.equal(looks.length, 12);
+    for (const one of looks) assert.ok(one.print && one.cards === 8 && one.session.id && one.reads.length === 3 && one.reads.every((read) => read.from <= read.to), one.moment);
+    assert.match(records.find((one) => one.key === "nothing-lost").detail, /^round 1: 6 of 6 answers; before \w+, 8 cards, session s1 .* answered; after \w+, 8 cards, session s1/);
+  });
+  test("a confirmed document that a later read lacks is named, and is told apart", async () => {
+    // The laptop's answer to c3 is late in one single list: the iPhone's first after both were ready.
+    let hidden = null;
+    let missed = 0;
+    const { A4, failed, records } = await run(null, (world) => ({
+      loses: ({ path: at, data, device }) => { if (device === "laptop" && at.includes("/mh-1-a4-1/app/progress/") && data.sessions?.s1?.answers?.c3) hidden ||= at.split("/").pop(); return false; },
+      misses: ({ path: at, device }, id) => device === "iphone" && id === hidden && at.endsWith("/mh-1-a4-1/app/progress")
+        && world.platform.docs.has(`${BASE}/mh-evidence/1/sig-A4-1-ready-1-iphone`) && missed++ < 1,
+    }));
+    is(A4, "Fail", "visible");
+    assert.equal(failed[0], "iphone visible round 1");
+    assert.ok(records.find((one) => one.key === "visible" && one.state === "no").detail.includes(hidden));
+  });
+
+  // What is no late read must not look like one.
+  const harmless = async (setUp) => {
+    const world = createWorld();
+    setUp(world);
+    const { of, records } = await world.automatic({ ids: ["A4"] });
+    assert.deepEqual(records.filter((one) => one.type === "check" && one.sort === "need" && one.state === "no").map((one) => `${one.device} ${one.key} ${one.detail}`), []);
+    return { A4: of.A4, records, world };
+  };
+  test("device clocks that are hours apart change nothing", async () => {
+    const { A4 } = await harmless((world) => { world.devices.iphone.clock = -20 * 60000; world.devices.laptop.clock = 3 * 3600000; });
+    is(A4, "Pass");
+  });
+  for (const [step, name] of [["ready", "query"], ["looked", "set"]]) {
+    test(`a device that stands still after “${step}” is Not Tested, and the other removes nothing`, async () => {
+      let held = false;
+      const removed = { laptop: 0, iphone: 0 };
+      const { A4 } = await harmless((made) => { made.fault = async (call) => {
+        if (call.name === "delete") removed[call.device] += 1;
+        const where = step === "ready" ? "/mh-1-a4-1/app/" : "/mh-1-a4-1/app/progress/";
+        if (held || call.device !== "iphone" || call.name !== name || !call.path.includes(where) || !made.platform.docs.has(`${BASE}/mh-evidence/1/sig-A4-1-${step}-1-iphone`)) return;
+        held = true;
+        await wait(5000); // the other one waits 3
+      }; });
+      assert.ok(held);
+      is(A4, "Not Tested", "laptop: ");
+      assert.equal(removed.laptop, 0);
+      if (step === "ready") assert.equal(removed.iphone, 0); // after “looked” it may: both have looked
+    });
+  }
+  test("a save the platform has not answered yet is not called confirmed", async () => {
+    let stalled = 0;
+    const { A4, records } = await harmless((world) => { world.fault = async ({ name, path: at }) => { if (name === "set" && at.includes("/mh-1-a4-1/app/control/~")) { stalled += 1; await wait(2500); } }; });
+    assert.ok(stalled > 0);
+    is(A4, "Pass");
+    assert.ok(records.filter((one) => /^A4-1-ready-/.test(one.name)).every((one) => one.data.wrote.length >= 3));
+  });
 });
 
 describe("running order", { concurrency: 3 }, () => {

@@ -220,6 +220,27 @@
       return ["H1", "H3", "H6"].includes(T.id) && (device === "laptop" || !!(await T.mine("prepared")));
     }
 
+    // Reads storage afresh and records what was seen, which documents that came from and
+    // when: enough to tell a late read from a deck that had moved on meanwhile.
+    async function look(T, moment) {
+      const reads = [];
+      const time = () => new Date(wall()).toISOString();
+      const ws = await T.open({ hooks: {
+        before: async ({ op, kind: of }) => { if (op === "list") reads.push({ kind: of, from: time(), to: null, ids: [], pending: [] }); },
+        after: async ({ op }, found) => {
+          if (op !== "list") return;
+          const read = reads.at(-1); // the workspace reads one after the other
+          read.to = time();
+          for (const one of found.docs) (one.metadata.hasPendingWrites ? read.pending : read.ids).push(one.id);
+        },
+      } });
+      const session = ws.activeSession("d1");
+      const seen = { print: print(ws), cards: ws.get("d1").cards.length, answered: answered(ws), session: session ? { id: session.id, answered: session.answered } : null };
+      T.note("look", { moment, ...seen, reads });
+      return { ...seen, paths: reads.flatMap((read) => read.ids.map((id) => `${read.kind}/${id}`)) };
+    }
+    const shown = ({ print: text, cards: count, session }) => `${text}, ${count} cards, session ${session ? `${session.id} with ${JSON.stringify(session.answered)} answered` : "none"}`;
+
     const scenarios = {
       async A1(T) {
         T.check("locks", ACCEPTED.compaction === false && ACCEPTED.purge === false, JSON.stringify(ACCEPTED));
@@ -278,7 +299,7 @@
         T.check("saved-shown", after.unsaved === 0 && after.failures.length === 0, `${after.unsaved} waiting`);
         T.condition("in-flight", ws.guard.stats.most >= 2 && ws.guard.stats.most <= 4, `${ws.guard.stats.most} at once`);
         // What the other device calls confirmed has to be in a read that starts now.
-        const theirs = await T.meet("saved", { paths: [...ws.guard.stats.sets.keys()] });
+        const theirs = await T.meet("saved", { paths: [...ws.guard.stats.confirmed] });
         const listed = Object.entries(await T.stored()).flatMap(([one, found]) => found.map(([id]) => `${one}/${id}`));
         T.check("visible", theirs.paths.every((path) => listed.includes(path)), `${theirs.paths.length} documents of the other device`);
         const last = await T.open();
@@ -332,18 +353,27 @@
           await writer.sync();
           const own = device === "laptop" ? cards(8).slice(0, 3) : cards(8).slice(3, 6);
           for (const { id } of own) await saved(answer(writer, session, id));
-          await T.meet(`ready-${round}`);
+          const wrote = [...writer.guard.stats.confirmed];
+          const theirs = await T.meet(`ready-${round}`, { wrote });
           expected += 6;
-          const before = print(await T.open());
+          const before = await look(T, `before-${round}`);
+          // All of these were confirmed before this read began, and nothing is removed yet:
+          // no compaction starts before both have looked. If one does not come, the test ends.
+          const missing = [...wrote, ...theirs.wrote].filter((path) => !before.paths.includes(path));
+          T.check("visible", !missing.length, `round ${round}: ${missing.length ? `not in a later read: ${missing.join(", ")}` : `${wrote.length + theirs.wrote.length} confirmed documents`}`);
+          await T.meet(`looked-${round}`);
           // Nobody removes anything before the other one is in the middle of its own work.
+          // If that one does not come, this throws, so the compaction ends without a removal.
           let overlap = null;
           const meet = async () => {
             overlap = false;
-            try { overlap = !!(await T.meet(`middle-${round}`)); } catch (error) { if (!error.skip || stopped) throw error; }
+            overlap = !!(await T.meet(`middle-${round}`));
           };
           if (device === "laptop" || round < 3) {
             const worker = await T.open({ compaction: true, eager: true, hooks: { before: async ({ op }) => { if (op === "delete" && overlap === null) await meet(); } } });
             const result = await steady(worker.compact({ groups: 9 }));
+            if (overlap === false) skip(`The other device was not compacting in round ${round}. Nothing was removed here`);
+            T.note("compacted", { round, wrote: [...worker.guard.stats.confirmed], removed: worker.guard.stats.deleted });
             T.condition(`overlap-${round}`, overlap === true && result.ok && result.removed > 0, result.code || `${result.removed} removed, after both had verified their copies`);
           } else {
             // Studies while the laptop stands between its checkpoint and its removals.
@@ -354,8 +384,10 @@
           }
           if (round === 3) expected += 2;
           await T.meet(`done-${round}`);
-          const now = await T.open();
-          T.check("nothing-lost", answered(now) === expected && now.get("d1").cards.length === 8 && (round === 3 || print(now) === before), `round ${round}: ${answered(now)} of ${expected} answers`);
+          const now = await look(T, `after-${round}`);
+          T.check("nothing-lost", now.answered === expected && now.cards === 8 && (round === 3 || now.print === before.print), `round ${round}: ${now.answered} of ${expected} answers; before ${shown(before)}; after ${shown(now)}`);
+          // Neither goes on, which changes the deck, before both have looked.
+          await T.meet(`checked-${round}`);
         }
         await compare(T, await T.open(), "end");
       },
@@ -452,7 +484,7 @@
           tight = i % 2 ? { deckId, ms } : null;
           if (!tight) await pause(ms);
           const result = laptop ? await ws.deleteForever(deckId, FOREVER) : await ws.keepDeck(deckId);
-          const theirs = await T.meet(`end-${deckId}`, { ok: result.ok, code: result.code || "", paths: [...ws.guard.stats.sets.keys()].filter((path) => path.startsWith(`control/${deckId}~`)), confirmed: result.code !== "interrupted" });
+          const theirs = await T.meet(`end-${deckId}`, { ok: result.ok, code: result.code || "", paths: [...ws.guard.stats.confirmed].filter((path) => path.startsWith(`control/${deckId}~`)), confirmed: result.code !== "interrupted" });
           const now = await T.stored();
           const all = facts(now, deckId);
           const listed = now.control.map(([id]) => `control/${id}`);

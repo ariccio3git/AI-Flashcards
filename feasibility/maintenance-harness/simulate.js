@@ -10,11 +10,13 @@ const UID = "u_SECRETID";
 const never = () => new Promise(() => {});
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
+// latency(device), answerDelay(device): ms before a request takes effect, and after it.
+// create: another createHarness, to test an earlier one.
 // fault(call): called before every request; may wait, change what is stored, or throw.
 // loses(call): true for a save that is confirmed but never stored. misses(call, id): true
 // for a stored document that a list leaves out. delivers: whether a save sent offline
 // still arrives after the app was closed.
-function createWorld({ speed = 60, latency = () => Math.random() * 3, rounds = 8, library = { decks: 4, cards: 5, least: 1 }, delivers = false, fault = () => {}, loses = () => false, misses = () => false, build = "b1", kind = "simulated" } = {}) {
+function createWorld({ speed = 60, latency = () => Math.random() * 3, answerDelay = () => 0, create = createHarness, rounds = 8, library = { decks: 4, cards: 5, least: 1 }, delivers = false, fault = () => {}, loses = () => false, misses = () => false, build = "b1", kind = "simulated" } = {}) {
   const platform = createPlatform();
   const world = { platform, fault, loses, misses, delivers, loads: 0 };
   const devices = Object.fromEntries(["laptop", "iphone"].map((name) => {
@@ -42,7 +44,7 @@ function createWorld({ speed = 60, latency = () => Math.random() * 3, rounds = 8
     const closing = new Promise((resolve) => { page.asksToClose = resolve; });
     const { claude: inner } = platform.page(UID, { before: async (call) => {
       if (page.closed) await never();
-      await wait(latency());
+      await wait(latency(name));
       await world.fault({ ...call, device: name });
       if (!device.online) {
         if (call.name !== "set") throw platform.fail("unavailable");
@@ -53,7 +55,7 @@ function createWorld({ speed = 60, latency = () => Math.random() * 3, rounds = 8
       if (page.closed) await never();
     } });
     // A closed page runs no code: no answer reaches it, and it changes nothing here.
-    const alive = async (call) => { const answer = await call; return page.closed ? never() : answer; };
+    const alive = async (call) => { const answer = await call; if (answerDelay(name)) await wait(answerDelay(name)); return page.closed ? never() : answer; };
     const claude = { use: async (what) => {
       const api = await inner.use(what);
       if (what !== "db") return api;
@@ -88,7 +90,7 @@ function createWorld({ speed = 60, latency = () => Math.random() * 3, rounds = 8
       return choices[wanted];
     };
     world.loads += 1;
-    page.harness = createHarness({
+    page.harness = create({
       claude, browserStorage: storage, run, device: name, load: String(100000 + world.loads), build, kind, say: person, ask,
       online: () => device.online, speed, rounds, library, wall: () => Date.now() + device.clock, ...more,
     });
