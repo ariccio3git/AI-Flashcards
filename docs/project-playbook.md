@@ -5,7 +5,7 @@
 | Who | Owns |
 |---|---|
 | Owner | Business and architectural decisions, approvals |
-| ChatGPT | Planning, requirements, QA oversight |
+| ChatGPT | Planning, requirements, QA oversight; reads GitHub for independent, read-only QA. Any GitHub change needs approval |
 | Claude | Implementation, testing and documentation of approved assignments |
 
 ## Approval required
@@ -21,6 +21,23 @@ Scope changes, architectural changes, destructive operations, remote pushes, ext
 - Present each manual test separately (owner preference, 2026-12-22), with: prerequisites, exact navigation steps, expected outcomes, Pass / Fail / Not Tested controls, a comment field and screenshot evidence.
 - Never commit credentials, private user data or sensitive configuration.
 - Reference requirement IDs in commits and tests.
+
+## AI-assisted workflow
+
+Approved by the product owner on 2026-12-24. Measurements and configuration: [workflow-optimization.md](workflow-optimization.md).
+
+- **Model:** Sonnet for routine implementation, Opus for complex or high-risk assignments. Never switch models within a session; adjust the reasoning strength instead.
+- **Prompts:** concise and complete on their own, with session name, model, strength, whether to `/clear`, scope, acceptance criteria and approval limits.
+- **Reports:** concise. Link changed files and evidence; do not reproduce committed code or whole documents.
+- **Testing by risk:**
+  - Targeted tests for an isolated change, broader regression for shared logic, and the full `npm test` at relevant milestones.
+  - Do not repeat a valid test unless its conditions changed. This never replaces validation that the [roadmap](roadmap.md) or [validation.md](validation.md) requires.
+  - Manual tests, where necessary, follow the working rules above.
+- **Context:** keep it for the same assignment.
+  - Use `/clear` or a fresh session when switching tasks.
+  - Review context at 50% and plan a safe handoff at 70%.
+  - Start a new numbered session at a milestone boundary or to change models.
+- **ChatGPT handoff:** the outgoing ChatGPT session provides only the ChatGPT handoff. The incoming one provides the next Claude prompt.
 
 ## Storage maintenance
 

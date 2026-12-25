@@ -27,6 +27,10 @@ Approved by the product owner on 2026-12-24: TD-11 is diagnosed before the save 
 4. **Study screens, then save status and recovery screens**, after 2.
 5. **H4 and H5** with the next session on the devices.
 
+## How to work
+
+The [AI-assisted workflow](project-playbook.md#ai-assisted-workflow) applies from here: start the next assignment in a new numbered session, with the model named in its prompt. Permission prompts and their gaps: [workflow-optimization.md](workflow-optimization.md#known-limitations). The audit changed no application code and closed no validation: TD-11 stays open and maintenance stays locked.
+
 ## Decisions for the owner
 
 | Decision | Needed before |
