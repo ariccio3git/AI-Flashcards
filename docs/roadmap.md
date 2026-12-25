@@ -20,7 +20,7 @@ FT-1 passed on 2026-12-23. Stage B was [accepted](requirements.md#stage-b-accept
 | 1.6.1 Scheduling and mastery engine | **Complete at the engine level** (2026-12-22): [tested](validation.md#production-engine-step-161) in Node, not yet used by an application |
 | 1.6.2 Storage, synchronization and session persistence | **Accepted as an implementation checkpoint** (2026-12-23, [scope](requirements.md#step-162-checkpoint-acceptance-2026-12-23)), **not production-validated**: [178 of 178 tests](validation.md#production-storage-layer-step-162) passed against simulated storage. Compaction and permanent deletion are locked |
 | [FT-1 ChatGPT feasibility test](#ft-1-early-chatgpt-feasibility) | **Complete, accepted as Pass** (2026-12-23), [within its limits](chatgpt-feasibility.md#result) |
-| [1.6.3 Core Application & Artifact Integration](#163-core-application--artifact-integration) | Platform foundation (Stage B) [complete and accepted](#stage-b-result) (2026-12-23), tested in simulation only. TD-03 and PV-10 [checked on the platform](#stage-c-checks) (2026-12-24), with limits. The application itself is not started. Design decisions approved, [technical dependencies](requirements.md#technical-dependencies) open |
+| [1.6.3 Core Application & Artifact Integration](#163-core-application--artifact-integration) | Platform foundation (Stage B) [complete and accepted](#stage-b-result) (2026-12-23), tested in simulation only. TD-03 and PV-10 [checked on the platform](#stage-c-checks) (2026-12-24), with limits. Early maintenance validation [ran](#early-maintenance-validation) the same day: stages 1 to 5 passed, offline recovery on the iPhone failed (TD-11). The application itself is not started. Design decisions approved, [technical dependencies](requirements.md#technical-dependencies) open |
 | [1.6.4 AI Flashcard Generation](#164-ai-flashcard-generation) | Not started |
 | [1.6.5 Document Upload & Import/Export](#165-document-upload--importexport) | Not started |
 | [1.6.6 Progress & Learning Analytics](#166-progress--learning-analytics) | Not started |
@@ -74,17 +74,25 @@ TD-03 and PV-10 ran on 2026-12-24 in one private Artifact and were [accepted](re
 
 **Sequence set by the product owner on 2026-12-24.** Each step needs its own assignment.
 
-1. **TD-10 by itself: implementation [accepted](requirements.md#td-10-acceptance-2026-12-24) on 2026-12-24.** The outbox's [clock dependency](storage.md#device-clock-in-the-outbox) is corrected, tested in simulation only. [Targeted validation on real devices](validation.md#outbox-retry-timing-td-10) is outstanding.
-2. Not started: prepare [early maintenance validation](#early-maintenance-validation): the small test page for stages 1 to 5, with PV-11 and PV-12. It keeps its evidence [outside the browser](validation.md#lost-evidence) and includes the checks for [restore against permanent deletion](validation.md#restore-against-permanent-deletion).
-3. Test that page in simulation. Publishing and running it need a separate approval.
+1. **TD-10 by itself: implementation [accepted](requirements.md#td-10-acceptance-2026-12-24) on 2026-12-24.** The outbox's [clock dependency](storage.md#device-clock-in-the-outbox) is corrected. Repeats passed on the platform; [sleep and a real clock change](validation.md#outbox-retry-timing-td-10) are Not Tested.
+2. **Done:** prepare [early maintenance validation](#early-maintenance-validation): the small test page for stages 1 to 5, with PV-11 and PV-12. It keeps its evidence [outside the browser](validation.md#lost-evidence) and includes the checks for [restore against permanent deletion](validation.md#restore-against-permanent-deletion).
+3. **Done, with one Fail:** test that page in simulation, then [run it](validation.md#early-maintenance-validation-step-163) with separate approval.
 
 TD-04 can be examined locally at any time. It is needed before Q-56, not before the maintenance test.
 
-**Late deletion marker:** [corrected](storage.md#restore-against-permanent-deletion) on 2026-12-24, before step 2, and tested in simulation only. [Accepted](requirements.md#acceptance-of-the-permanent-deletion-safeguards-2026-12-24) as an implementation the same day.
+**Late deletion marker:** [corrected](storage.md#restore-against-permanent-deletion) on 2026-12-24, before step 2, and passed in the platform run. [Accepted](requirements.md#acceptance-of-the-permanent-deletion-safeguards-2026-12-24) as an implementation the same day.
 
-**Still open:** validation of TD-10 and of the late marker on real devices, and TD-11. The 312 synthetic documents of Stage C stay stored until their removal is approved. Both maintenance locks stay on.
+**Still open:** TD-11, first of all; H4 to H6 (sleep, a real clock change, offline study overnight with Restore). The synthetic documents of Stage C and of both maintenance runs stay stored until their removal is approved. Both maintenance locks stay on.
 
-**Gates that remain:** PV-11 to PV-16 and the [activation gate](storage.md#activation-q-49); PV10-G1 with PV-06, before release; an owner decision on how the other five untested scenarios are accepted or covered, before release.
+**Gates that remain**
+
+| Gate | Blocks |
+|---|---|
+| TD-11: cause established, and an owner decision on what the app promises about offline work | The save status and recovery screens, and any statement that offline work is safe (approved 2026-12-24). The application shell, sample decks and My Decks may start before |
+| PV-13 to PV-15 in the application; TD-10 on sleeping devices | Completion of 1.6.3 |
+| Stage 6 of the [private maintenance test](validation.md#private-maintenance-test), TD-08, final validation in 1.6.7 and the owner's approval ([activation gate](storage.md#activation-q-49)) | Opening either maintenance lock |
+
+Before release also: PV10-G1 with PV-06, and an owner decision on how the other five untested PV-10 scenarios are accepted or covered.
 
 **In scope**
 
@@ -126,7 +134,7 @@ TD-04 can be examined locally at any time. It is needed before Q-56, not before 
 
 Storage and maintenance carry the highest risk, so they are tested as early as practical, not left to 1.6.7. **Synthetic data only.**
 
-1. The real adapter has passed its basic checks (PV-10, 2026-12-24). Next, run stages 1 to 5 of the [private maintenance test](validation.md#private-maintenance-test). They need a small test page, not the finished interface. PV-11 and PV-12 belong here too. The [test page](../feasibility/maintenance-harness/README.md) was accepted on 2026-12-24. Its first real run stopped with a [Fail in A4](../feasibility/maintenance-harness/README.md#run-1); the corrected page needs a new run and its own approval.
+1. **Stages 1 to 5 of the [private maintenance test](validation.md#private-maintenance-test), PV-11 and PV-12 passed on 2026-12-24** on a [test page](../feasibility/maintenance-harness/README.md) ([results](validation.md#early-maintenance-validation-step-163)). A first run had [failed in A4](../feasibility/maintenance-harness/README.md#run-1). In the same run, offline recovery on the iPhone failed ([TD-11](validation.md#offline-recovery-failure-on-the-iphone-td-11)).
 2. Stage 6 needs several days of ordinary study, so it starts once the study screen works.
 3. If a stage fails, stop and resolve it before building more on the affected behaviour.
 

@@ -368,7 +368,7 @@ Two separate problems of the test page. Neither is a loss of stored data: the te
 
 **Weaknesses of the page, whatever the cause:** its check "This browser keeps evidence across a reload" shows only that writing raised no error. Missing evidence looks the same as a test never run. Each open copy writes its whole state over the other's. The platform documents browser storage as something that "may be missing" and is not for "state that must last" (page guide, read 2026-12-24).
 
-**For the application:** [unsaved work](storage.md#unsaved-work) uses the same browser storage, so the same loss could affect it. It does not affect confirmed data, sessions or history, which are on the platform. No loss of application data was observed or tested (TD-11, R-16).
+**For the application:** [unsaved work](storage.md#unsaved-work) uses the same browser storage, so the same loss could affect it. It does not affect confirmed data, sessions or history, which are on the platform. No loss of application data was observed or tested in Stage C; [later it was](#offline-recovery-failure-on-the-iphone-td-11) (TD-11, R-16).
 
 **For later tests** (PV-11 to PV-16, above all PV-13, and the [private maintenance test](#private-maintenance-test)):
 
@@ -429,7 +429,9 @@ Automated, run by Claude on 2026-12-24 with Node on Windows, with a pre-commit r
 
 **Stage C page.** Its test compared the page with the present `src/` and therefore failed after any change there. It now rebuilds the page from the commit it was made from (`e32a858`, from git) and compares every byte, the build id and the [recorded SHA-256](#stage-c-time-reference-and-real-adapter-step-163). The page is unchanged and `build.js` can no longer overwrite it. In a scratch copy, changes to the page, the harness files, the recorded commit and the recorded hash were all noticed. PV-10 covers the outbox of `e32a858`, not this correction. A harness test that failed when started from a path with a lower-case drive letter was corrected too.
 
-**Not Tested, each needs its own authorization:**
+**On the platform, 2026-12-24:** saves without an answer were repeated and stored once on both devices, with a clock change made inside the app ([A8](#early-maintenance-validation-step-163)).
+
+**Still Not Tested, each needs its own authorization:**
 
 | Pending on real devices | Why simulation is not enough |
 |---|---|
@@ -439,7 +441,7 @@ Automated, run by Claude on 2026-12-24 with Node on Windows, with a pre-commit r
 
 ## Restore against permanent deletion
 
-Automated, run by Claude on 2026-12-24 with Node on Windows. **Simulated storage and devices: nothing ran on a platform.** [Accepted](requirements.md#acceptance-of-the-permanent-deletion-safeguards-2026-12-24) by the product owner as an implementation; validation on the real platform is outstanding. Rules: [storage.md](storage.md#restore-against-permanent-deletion).
+Automated, run by Claude on 2026-12-24 with Node on Windows. **Simulated storage and devices: nothing ran on a platform.** [Accepted](requirements.md#acceptance-of-the-permanent-deletion-safeguards-2026-12-24) by the product owner as an implementation. The checks on the real platform are at the end of this section. Rules: [storage.md](storage.md#restore-against-permanent-deletion).
 
 **The defect was reproduced first**, on the unchanged code: R1 to R3 failed, 3 of 3. A marker that arrived after the restoration removed every content document, in R2 the history too, and in R3 a later deletion that could still be restored.
 
@@ -471,7 +473,7 @@ Also covered: unreadable and old-format markers, repeated presses, partial remov
 - **Contract tests:** a 23rd case, confirmed writes are visible to later reads, and a 26th faulty adapter that breaks it.
 - The Stage C page and its evidence are unchanged (SHA-256 checked again). Its [harness test](../feasibility/stage-c-harness/logic.test.js) now lists the 23rd contract case as added after the accepted run, which says nothing about it. PV-10 covers the code of `e32a858`, not this change.
 
-**Minimum validation on the real platform. Not Tested; needs its own authorization**, in the [private maintenance test](#private-maintenance-test) with made-up data only:
+**Minimum validation on the real platform: all four passed once on 2026-12-24** ([A6, H1 and H2](#early-maintenance-validation-step-163)). Permanent deletion stays locked:
 
 | Check | Why simulation is not enough |
 |---|---|
@@ -480,9 +482,53 @@ Also covered: unreadable and old-format markers, repeated presses, partial remov
 | Force-close after the marker, and again during removal, then reopen on the other device | Real interruption (PV-12) |
 | An undecided deck: recover the cards, then delete it for good | The recovery path, end to end |
 
+## Early maintenance validation (Step 1.6.3)
+
+**Real platform**, run by the product owner on 2026-12-24 (02:18 to 02:47 UTC on the 25th) with the [maintenance test harness](../feasibility/maintenance-harness/README.md), on a Windows laptop (Edge) and a physical iPhone (Claude app), one account, made-up data only. Build `9e9357a2ce81`, production source `2d3d867`.
+
+**10 Pass, 1 Fail, 3 Not Tested.** Both maintenance locks stay closed. A pass describes these trials on this build; it guarantees nothing about the platform.
+
+| Test | Result | What was observed |
+|---|---|---|
+| A1 Locks, guard, isolation | Pass | |
+| A2 Two devices study one deck | Pass | 4 saves under way at once on each; all 12 cards counted once; each device's confirmed saves seen by the other |
+| A3 Compaction by hand | Pass | 26 documents became 1; same content on both devices |
+| A4 Compaction on both devices | Pass | Overlapping removals in rounds 1 and 2, study during compaction in round 3; 20 of 20 answers |
+| A5 Delete, restore, delete for good, late card | Pass | |
+| A6 Restore against permanent deletion | Pass | 20 rounds, never both; in 17 both requests were stored before either was decided. The undecided deck was recovered |
+| A7 Large library | Pass | 10.1 MB, 52 decks, 105 documents: loaded whole on the iPhone in 1.2 s |
+| A8 Saves without an answer | Pass | At most 3 attempts, at least 30 s apart, stored once. The clock change was made inside the app |
+| H1 Three force-closes | Pass | During compaction, after the marker, during removal: nothing lost, all finished after reopening |
+| H2 Late deletion marker | Pass | Sent offline, arrived after the restoration, removed nothing |
+| **H3 Offline study, force-close, reopen, Restore declined** | **Fail** | 0 of 5 answers came back ([below](#offline-recovery-failure-on-the-iphone-td-11)) |
+| H4 Sleep, H5 real clock change | Not Tested | Not run |
+| H6 Offline study, next day, with Restore | Not Tested | Only the laptop's helper had started |
+
+**An earlier run stays recorded as a Fail:** build `0ab538f36f51` failed A4 the same day ([details](../feasibility/maintenance-harness/README.md#run-1)). The retest passed with `visible` met in all rounds and equal fingerprints before and after rounds 1 and 2. This supports a harness fault as the cause of the first failure. It does not prove it, because that build did not record what the iPhone had read.
+
+**Evidence:** 427 records of this build, all marked `platform`, with no number missing; the results above were worked out again from them with the harness's own rules. The originals are in the private Artifact. The local copy is not in the repository (SHA-256 `6e7e0b16b0d71bae6ec10e35991ca77c3adbce8d1882c5341e8a50cc0ce2b897`). "Force-closed", "offline" and "Restore declined" are the person's or the browser's word.
+
+### Offline recovery failure on the iPhone (TD-11)
+
+**Observed; cause unresolved. Not a confirmed defect of the production code.**
+
+| | |
+|---|---|
+| What happened | The iPhone page recorded 5 answers in Airplane mode and was force-closed. Reopened less than 5 minutes later, it was offered Restore, which was declined as the test requires |
+| Lost | All 5 answers. None had reached the platform, and no copy was in the browser's storage when the page looked, before the app code started |
+| Also gone | The page's own note in the same storage, written without any production code |
+| Pattern | Each page load leaves a mark in browser storage. On the iPhone it was missing at **all 4 reopenings**, 3 of them after the force-closes of H1, which needed no Airplane mode |
+| Not noticed by the app | After reopening, the status said that nothing was waiting. The user would not learn of the loss |
+| Not affected | Confirmed data |
+
+- **Most consistent with** browser storage that does not outlive a force-close in the Claude app on the iPhone. That fits the [evidence lost in Stage C](#lost-evidence).
+- **Not excluded:** the copies were never made. The page kept that number only in the note that disappeared.
+- **Not known:** whether Restore would have brought the answers back here (it did in [E11](sync-feasibility.md#results)); whether storage survives a reload without a force-close, a longer break or another browser; how the laptop behaves.
+- **A next test** has to record outside the browser how many copies were made and read back, and compare reload, force-close, Restore accepted and Restore declined.
+
 ## Required production validation
 
-None of this is established by the design milestone: the design prototype simulates AI, storage and files. **All items are open, except that PV-10 passed in part.** They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).
+None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed.** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).
 
 | ID | To validate | Related |
 |---|---|---|
@@ -496,16 +542,16 @@ None of this is established by the design milestone: the design prototype simula
 | PV-08 | Concurrency (two tabs or devices) and rate limits: see PV-14 | T-13 |
 | PV-09 | Production synchronization and resumption on the platform: made up of PV-10 to PV-16 | PLT-09, STU-06, Q-41 |
 | PV-10 | The real Artifact adapter: reading, paging, saving, subscriptions, error codes. **Basic checks passed** on 2026-12-24 ([results](#pv-10-results)); PV10-G1 to G6 are Not Tested | PLT-06 |
-| PV-11 | Loading a large library (about 10 MB) on a physical iPhone | T-13 |
-| PV-12 | Force-closing the app during compaction and during permanent deletion | Q-44, Q-49 |
-| PV-13 | Offline study, force-close, reopen: with and without choosing Restore, after a short and a long break ([evidence rules](#lost-evidence)) | STU-06, TD-11 |
-| PV-14 | Two devices studying one deck with several saves in flight | PLT-09, Q-47 |
-| PV-15 | A confirmed save is visible on the other device, and the save status shown is accurate | PLT-09 |
-| PV-16 | Safe activation of compaction and permanent deletion: the [private maintenance test](#private-maintenance-test) | Q-44, Q-49 |
+| PV-11 | Loading a large library (about 10 MB) on a physical iPhone. **Passed on the test page** (A7); open in the app | T-13 |
+| PV-12 | Force-closing the app during compaction and during permanent deletion. **Passed on the test page** (H1) | Q-44, Q-49 |
+| PV-13 | Offline study, force-close, reopen: with and without choosing Restore, after a short and a long break ([evidence rules](#lost-evidence)). **Short break without Restore: Fail** ([TD-11](#offline-recovery-failure-on-the-iphone-td-11)); the rest is Not Tested | STU-06, TD-11 |
+| PV-14 | Two devices studying one deck with several saves in flight. **Passed on the test page** (A2); open in the app | PLT-09, Q-47 |
+| PV-15 | A confirmed save is visible on the other device, and the save status shown is accurate. **Passed on the test page** (A2, A4, A8), but after H3 the status showed no sign of the lost answers; open in the app | PLT-09 |
+| PV-16 | Safe activation of compaction and permanent deletion: the [private maintenance test](#private-maintenance-test). Stages 1 to 5 passed; stage 6 and activation are open | Q-44, Q-49 |
 
 ### Private maintenance test
 
-**Run 1 on 2026-12-24 stopped with a Fail in A4 (stage 4), most likely a fault of the harness, not proven ([details](../feasibility/maintenance-harness/README.md#run-1)).** The corrected harness is tested in simulation only. All stages below and PV-11 to PV-16 stay open. Required before compaction or permanent deletion is unlocked, and before public release (Q-49). Run it [early in Step 1.6.3](roadmap.md#early-maintenance-validation), so that a failure is found while the design can still change. It needs its own assignment and approval, because it publishes a private Artifact.
+**Stages 1 to 5 passed on 2026-12-24 ([results](#early-maintenance-validation-step-163)), after a first run that [failed in A4](../feasibility/maintenance-harness/README.md#run-1). Stage 6 is open.** Required before compaction or permanent deletion is unlocked, and before public release (Q-49). It was run [early in Step 1.6.3](roadmap.md#early-maintenance-validation), so that a failure is found while the design can still change. Every further run needs its own approval.
 
 Setup: a new private Artifact with made-up data only, on a laptop and a physical iPhone. The [maintenance test harness](../feasibility/maintenance-harness/README.md) opens the workspace with `openPrivateTest` ([configuration](storage.md#activation-q-49)). It covers stages 1 to 5, PV-11, PV-12, the storage part of PV-13 to PV-15, and the open TD-10 and TD-11 checks. Instead of `slowDeletes` it stops at an exact point for the force-close. Go on to the next stage only if the last one passed; at any lost fact, stop and keep the data.
 
@@ -549,13 +595,13 @@ The accepted Claude feasibility results are unchanged, including the partial res
 | R-07 | Unpublish or delete destroys stored data | Irrecoverable loss | Never unpublish without export and approval |
 | R-08 | Off-machine copy covers only what has been pushed | Loss of recent work | Push after each milestone; see playbook, Backup and recovery |
 | R-09 | Old copies keep old defects, and data may be stranded | Users miss fixes | Export/import across versions; visible version number |
-| R-11 | Durability of a confirmed write rests on observation, not a documented guarantee | Loss of work believed saved | Export; re-test before each release |
+| R-11 | That a confirmed write is durable and visible to every later read rests on observation, not a documented guarantee. No counter-example in the [platform trials](#early-maintenance-validation-step-163) | Loss of work believed saved; a deck could be both restored and permanently deleted | Export; re-test before each release |
 | R-10 | Duplication is an unfamiliar step | Visitors give up | Clear in-app instructions; test on phones |
 | R-12 | The help page (S3, read again 2026-12-23) lists Artifact storage for Pro, Max, Ultra, Team and Enterprise, on web and Claude Desktop. Our tests saw it work on a Free account and on phones | Free or iPhone users might lose saving | Test again before release; the recorded results stand |
 | R-13 | ChatGPT plugins, Sites and sign-in are new, and their documentation disagrees on eligible plans | The ChatGPT route may be unavailable or change | FT-1 passed for one Plus account and a private plugin; public approval and other plans are open (Q-57, Q-63). No commitment to a host; Claude work does not depend on it |
 | R-14 | A ChatGPT deployment that saves data probably needs hosting | Recurring cost and responsibility for users' data | Not authorized; owner decisions Q-58 to Q-61 |
 | R-15 | The time reference for PRG-08 works by observation only: the platform does not document it ([TD-03](#td-03-results)) | A platform change could make it wrong or unavailable | Production code works without a reference and never replaces it with the device clock; repeat the check before each release |
-| R-16 | Browser storage may not keep its content. Test evidence [went missing on the iPhone](#lost-evidence) in Stage C, cause unknown | Work not yet confirmed when the app closes could be lost, although a copy had been made | Never call the copy safe; test in PV-13 (TD-11) |
+| R-16 | **Occurred in a test:** offline answers were [lost on the iPhone](#offline-recovery-failure-on-the-iphone-td-11) after a force-close with Restore declined. Browser storage was empty at every reopening, cause unresolved | Work not yet confirmed when the app closes can be lost without the user being told | Never call the copy safe. Settle TD-11 before the save status and recovery screens are built |
 
 R-01 (no AI by link) and R-02 (no storage by link) were observed and are handled by the duplication workflow. R-03 (no download) does not apply in a duplicate (V19).
 

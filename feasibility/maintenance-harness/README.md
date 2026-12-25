@@ -1,6 +1,6 @@
 # Maintenance test harness
 
-One private test page for the [early maintenance validation](../../docs/roadmap.md#early-maintenance-validation), on a laptop and a physical iPhone, with made-up data only. **Status: run 1 on the platform (2026-12-24, build `0ab538f36f51`) stopped with a Fail in A4; see [Run 1](#run-1). The corrected build `9e9357a2ce81` was accepted on simulated evidence only and is not published.** A pass unlocks nothing.
+One private test page for the [early maintenance validation](../../docs/roadmap.md#early-maintenance-validation), on a laptop and a physical iPhone, with made-up data only. **Status: run twice on the platform on 2026-12-24. The [first run](#run-1) stopped with a Fail in A4. In the [retest](#retest) with a corrected build A1 to A8, H1 and H2 passed, H3 failed, and H4 to H6 are Not Tested.** A pass unlocks nothing.
 
 It runs the production files unchanged, taken from a commit, and opens them through `src/storage/private-test.js`. Faults such as a held request or a hidden answer are made below the production adapter, in `guard.js`.
 
@@ -42,6 +42,14 @@ Build `0ab538f36f51`, SHA-256 `b5c8eebcd30d31eb1f90a8c7da12fda618fec23bc214fe849
 - Not proven: that build did not record what the iPhone had seen, so a late read on the platform is not excluded.
 
 Since then both devices wait for each other: no compaction starts before both have looked, and none goes on alone (Not Tested instead). Every look in A4 is recorded (fingerprint, cards, session, documents, times). `visible` fails if a read lacks a document that the platform had confirmed before it began; it compares document ids, never clocks.
+
+## Retest
+
+Build `9e9357a2ce81`, SHA-256 `c04732170d699cfc0a408db20da2165dd9642d573d7c68f6be8427fd29afc2e9`, kept in commit `0590667`. [Results and evidence](../../docs/validation.md#early-maintenance-validation-step-163). `index.html` is the page of this run: do not rebuild it without keeping that page.
+
+- Its records also say run 1, the page's own number. They are told apart from the first run by the build.
+- The page starts no further test with a person in a run that has a Fail. H4 to H6 therefore need run 2: choose it on both devices, repeat only A1, then go on.
+- H3 kept the number of copies the app had made only in the browser, where it was lost. A test of TD-11 needs that number in platform storage first.
 
 ## Safety
 

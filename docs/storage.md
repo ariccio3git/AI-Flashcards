@@ -2,7 +2,7 @@
 
 Production storage layer (PLT-06, PLT-09, STU-06, DCK-01 to DCK-03, the stored data behind PRG-02 to PRG-07). Step 1.6.2, corrected 2026-12-23 to the [seven approved decisions](requirements.md#approved-decisions-2026-12-23-step-162-architecture-review) and to [Q-44, Q-48 and Q-49](requirements.md#approved-decisions-2026-12-23-step-162-outstanding-decisions), **implementation accepted** by the product owner ([scope](requirements.md#step-162-checkpoint-acceptance-2026-12-23)), **not production-validated**.
 
-**Tested in memory, and the Artifact adapter in one private platform run.** The adapter's basic behaviour passed there on 2026-12-24 ([PV-10](validation.md#pv-10-results), with six scenarios not tested). Synchronization, recovery, capacity and maintenance are not validated on the platform ([dependencies](#unverified-platform-dependencies), [results](validation.md#production-storage-layer-step-162)).
+**Tested in memory and in private platform runs.** The adapter's basic behaviour passed there on 2026-12-24 ([PV-10](validation.md#pv-10-results), with six scenarios not tested). Synchronization and maintenance passed [on a test page](validation.md#early-maintenance-validation-step-163) the same day; recovery of offline work on the iPhone failed there. None of it is validated in the application, and full capacity is untested ([dependencies](#unverified-platform-dependencies), [results](validation.md#production-storage-layer-step-162)).
 
 ## Files
 
@@ -123,7 +123,7 @@ Stored per session: id, mode, scope, start date, ordered card ids, option order 
 
 ### Device clock in the outbox
 
-**TD-10: corrected and [accepted as an implementation](requirements.md#td-10-acceptance-2026-12-24) on 2026-12-24. Tested in [simulation](validation.md#outbox-retry-timing-td-10) only; sleep, return and repeats on real devices are unverified.** Before, the 30 s after which an unanswered write may be repeated were measured with the wall clock. A clock set back held up the repeat for as long as the change, "Retry" did not help, and four such writes, or one after a rate limit, held up **all** saving.
+**TD-10: corrected and [accepted as an implementation](requirements.md#td-10-acceptance-2026-12-24) on 2026-12-24. Repeats passed [on the platform](validation.md#early-maintenance-validation-step-163); sleep and a real clock change are tested in [simulation](validation.md#outbox-retry-timing-td-10) only.** Before, the 30 s after which an unanswered write may be repeated were measured with the wall clock. A clock set back held up the repeat for as long as the change, "Retry" did not help, and four such writes, or one after a rate limit, held up **all** saving.
 
 Waiting is now measured in **running time** (`elapsed`, by default `performance.now()`), which no clock change affects. It can stand still during sleep ([observed](validation.md#td-03-results): 656.757 s on the iPhone), so the wall clock is kept as a second witness: it can show that more time has passed, never that less has.
 
@@ -153,7 +153,7 @@ If nothing is ever answered while reads still work, four documents make 8 reques
 
 - The copy is separated by signed-in user and by workspace: a random id kept in the workspace itself. Work that cannot be shown to belong to this workspace is **held** (`status().held`) and never sent until the user chooses `keepHeld` or `discardHeld`. This includes a first launch that never reached storage.
 - The copy contains the text of cards not yet saved. Text of a permanently deleted deck is dropped from it.
-- `status().recoverable` counts items with such a copy. It is not protection to report to the user as "saved". The copy is read back when it is written, but not checked again, and nothing notices if it disappears later (TD-11). On the iPhone, [evidence a test page kept in browser storage went missing](validation.md#lost-evidence), cause unknown; whether this code would be affected is untested.
+- `status().recoverable` counts items with such a copy. It is not protection to report to the user as "saved". The copy is read back when it is written, but not checked again, and nothing notices if it disappears later (TD-11). **On the iPhone it did not work in the one platform test:** after a force-close no copy was found and the work was lost ([TD-11](validation.md#offline-recovery-failure-on-the-iphone-td-11), cause unresolved).
 - `exportUnsaved()` gives a file; `importUnsaved(file)` puts it back into the same workspace, any number of times.
 - Without browser storage everything works, but unsaved work is lost if the app closes.
 
@@ -231,7 +231,7 @@ Restoring is never locked: it removes nothing. Permanent deletion [is](#activati
 
 #### Restore against permanent deletion
 
-**Built and [accepted](requirements.md#acceptance-of-the-permanent-deletion-safeguards-2026-12-24) as an implementation; tested in [simulation](validation.md#restore-against-permanent-deletion) only.** [Approved](requirements.md#approved-decisions-2026-12-24-restore-against-permanent-deletion) 2026-12-24. Before, any marker won, however late it arrived: a deck restored and studied since could lose its cards on every device.
+**Built and [accepted](requirements.md#acceptance-of-the-permanent-deletion-safeguards-2026-12-24) as an implementation; tested in [simulation](validation.md#restore-against-permanent-deletion) and in [one platform run](validation.md#early-maintenance-validation-step-163).** [Approved](requirements.md#approved-decisions-2026-12-24-restore-against-permanent-deletion) 2026-12-24. Before, any marker won, however late it arrived: a deck restored and studied since could lose its cards on every device.
 
 Each deletion has its own id, and every fact names the deletions it is about:
 
@@ -411,9 +411,9 @@ The first design's assumptions U1 to U6 were examined ([results](sync-feasibilit
 | Assumption | Evidence | If false |
 |---|---|---|
 | A resolved `set` is stored | Observed in trials (E09, PV-10); not documented | Confirmed work, or compacted facts, could be lost |
-| A non-cached query shows confirmed writes | Observed (E06, E07, PV10-06); not documented | Another device's changes appear later; compaction still loses nothing. **A deck could be both restored and permanently deleted**: noticed and reported (`deletion_damaged`), but cards may be gone by then |
+| A non-cached query shows confirmed writes | Observed (E06, E07, PV10-06, and A2, A4, A6 on two devices); not documented | Another device's changes appear later; compaction still loses nothing. **A deck could be both restored and permanently deleted**: noticed and reported (`deletion_damaged`), but cards may be gone by then |
 | Errors other than `invalid_argument` and `unavailable` arrive with the documented codes | Documented; simulated only ([PV10-G2 to G5](validation.md#pv-10-results)) | Saving might repeat when it should stop, or the reverse |
-| Large libraries can be read without a cached or refused answer | 1,050 tiny documents and about 4.9 MiB observed, separately | The workspace cannot load |
+| Large libraries can be read without a cached or refused answer | 1,050 tiny documents and 10.1 MB in 105 documents observed, separately | The workspace cannot load |
 | The collection limit is not far below 25,000 | Not known | Saving fails earlier than estimated |
 
 ## Other limitations

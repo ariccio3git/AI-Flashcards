@@ -386,8 +386,8 @@ Found by reading the code, and TD-10 and TD-11 in Stage C. Only TD-10 is built. 
 | TD-08 | PLT-10 | The lock that keeps maintenance off (`ACCEPTED`) is one setting for all platforms. It must become separate per platform before it is opened on any | Before activation |
 | TD-09 | PLT-10 | Detecting return to the app and telling users apart were general browser code inside the Claude adapter: **moved out in Stage B** (accepted 2026-12-23). Open: `private-test.js` opens only that adapter | 1.6.3 |
 
-| TD-10 | PLT-06 | A device clock set back could hold up all saving for as long as the change. **Corrected; implementation [accepted](#td-10-acceptance-2026-12-24)** 2026-12-24 ([rules](storage.md#device-clock-in-the-outbox)). Tested in simulation only; the check on real devices is open | 1.6.3, before the tests with force-closes |
-| TD-11 | PLT-06, STU-06 | The local copy of unsaved work can disappear unnoticed. Its survival on the iPhone is unproven ([analysis](validation.md#lost-evidence)) | 1.6.3, with PV-13 |
+| TD-10 | PLT-06 | A device clock set back could hold up all saving for as long as the change. **Corrected; implementation [accepted](#td-10-acceptance-2026-12-24)** 2026-12-24 ([rules](storage.md#device-clock-in-the-outbox)). Repeats passed [on the platform](validation.md#early-maintenance-validation-step-163) (A8); sleep and a real clock change are Not Tested | 1.6.3 |
+| TD-11 | PLT-06, STU-06 | The local copy of unsaved work can disappear unnoticed. **Observed on the iPhone 2026-12-24:** 5 offline answers lost after a force-close with Restore declined ([analysis](validation.md#offline-recovery-failure-on-the-iphone-td-11)). Cause unresolved; not a confirmed code defect | 1.6.3, before the save status and recovery screens |
 
 ## Future requirements
 
