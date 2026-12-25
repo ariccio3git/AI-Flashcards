@@ -505,9 +505,9 @@ None of this is established by the design milestone: the design prototype simula
 
 ### Private maintenance test
 
-**Prepared, not run.** Required before compaction or permanent deletion is unlocked, and before public release (Q-49). Run it [early in Step 1.6.3](roadmap.md#early-maintenance-validation), so that a failure is found while the design can still change. It needs its own assignment and approval, because it publishes a private Artifact.
+**Harness accepted by the product owner on 2026-12-24, on simulated evidence only; not run on the platform.** All stages below and PV-11 to PV-16 stay open. Required before compaction or permanent deletion is unlocked, and before public release (Q-49). Run it [early in Step 1.6.3](roadmap.md#early-maintenance-validation), so that a failure is found while the design can still change. It needs its own assignment and approval, because it publishes a private Artifact.
 
-Setup: a new private Artifact with made-up data only, on a laptop and a physical iPhone. A small test page, still to be written, opens the workspace with `openPrivateTest` ([configuration](storage.md#activation-q-49)). Go on to the next stage only if the last one passed; at any lost fact, stop and keep the data.
+Setup: a new private Artifact with made-up data only, on a laptop and a physical iPhone. The [maintenance test harness](../feasibility/maintenance-harness/README.md) opens the workspace with `openPrivateTest` ([configuration](storage.md#activation-q-49)). It covers stages 1 to 5, PV-11, PV-12, the storage part of PV-13 to PV-15, and the open TD-10 and TD-11 checks. Instead of `slowDeletes` it stops at an exact point for the force-close. Go on to the next stage only if the last one passed; at any lost fact, stop and keep the data.
 
 | Stage | Switches | Pass if |
 |---|---|---|

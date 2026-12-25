@@ -126,7 +126,7 @@ TD-04 can be examined locally at any time. It is needed before Q-56, not before 
 
 Storage and maintenance carry the highest risk, so they are tested as early as practical, not left to 1.6.7. **Synthetic data only.**
 
-1. The real adapter has passed its basic checks (PV-10, 2026-12-24). Next, run stages 1 to 5 of the [private maintenance test](validation.md#private-maintenance-test). They need a small test page, not the finished interface. PV-11 and PV-12 belong here too.
+1. The real adapter has passed its basic checks (PV-10, 2026-12-24). Next, run stages 1 to 5 of the [private maintenance test](validation.md#private-maintenance-test). They need a small test page, not the finished interface. PV-11 and PV-12 belong here too. The [test page](../feasibility/maintenance-harness/README.md) is built and was accepted on 2026-12-24 on simulated evidence only; the real run is still to be done and needs its own approval.
 2. Stage 6 needs several days of ordinary study, so it starts once the study screen works.
 3. If a stage fails, stop and resolve it before building more on the affected behaviour.
 

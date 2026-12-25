@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maintenance Test Harness</title>
+<meta name="claude:search" content="A private test page for a laptop and an iPhone. It checks with made-up data whether stored flashcard documents survive tidying, permanent deletion, closing the app and lost connections. Most tests run by themselves; some need a person.">
+<style>
+  :root { color-scheme: light dark; --bg:#f4f5f7; --card:#fff; --ink:#171a21; --muted:#545c6c; --line:#858d9d; --accent:#2456c7; --on:#fff; --bad:#b3261e; --good:#0b6b4b; --warn:#7a4f00; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#101216; --card:#181b21; --ink:#e9ebf0; --muted:#a6adbb; --line:#6b7383; --accent:#8fb0ff; --on:#101216; --bad:#ff9f97; --good:#5fd0a6; --warn:#e8c069; } }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; --bg:#101216; --card:#181b21; --ink:#e9ebf0; --muted:#a6adbb; --line:#6b7383; --accent:#8fb0ff; --on:#101216; --bad:#ff9f97; --good:#5fd0a6; --warn:#e8c069; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui, sans-serif; overflow-wrap:anywhere; }
+  header { position:sticky; top:0; z-index:1; background:var(--card); border-bottom:1px solid var(--line); }
+  header > div, main { max-width:46rem; margin:0 auto; padding:8px 12px; }
+  h1 { font-size:1.05rem; margin:0; }
+  h2 { font-size:1.1rem; margin:0 0 6px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin:12px 0; }
+  #now { font-size:1.15rem; font-weight:600; margin:6px 0; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; align-items:center; }
+  button, select { min-height:44px; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:6px; padding:6px 12px; max-width:100%; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:var(--on); }
+  button:disabled, select:disabled { opacity:.45; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  textarea { width:100%; height:9rem; padding:8px; border:1px dashed var(--line); border-radius:6px; background:transparent; color:var(--ink); font:16px/1.4 ui-monospace, monospace; }
+  ul { list-style:none; padding:0; margin:0; }
+  li { padding:8px 0; border-top:1px solid var(--line); }
+  .muted { color:var(--muted); font-size:14px; margin:4px 0; }
+  .bad { color:var(--bad); } .good { color:var(--good); } .warn { color:var(--warn); }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header><div>
+  <h1>Maintenance test harness</h1>
+  <div class="muted">Build <span id="build">?</span> · <strong id="kind">?</strong> · <span id="locks">?</span></div>
+  <div id="now" role="status">Loading this page writes nothing.</div>
+  <div class="row" id="question" role="group" aria-labelledby="now" hidden></div>
+  <div class="muted" id="kept"></div>
+</div></header>
+<main>
+  <section aria-labelledby="t-setup">
+    <h2 id="t-setup">1. Setup, on both devices</h2>
+    <p class="muted">Made-up data only, in areas of its own. An Artifact that already holds other data is refused.</p>
+    <div class="row">
+      <label for="device">Device</label>
+      <select id="device"><option value="">Choose…</option><option value="laptop">Laptop</option><option value="iphone">iPhone</option></select>
+      <label for="run">Run, same on both</label>
+      <select id="run"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select>
+      <button class="primary" id="open">Check and start</button>
+    </div>
+  </section>
+  <section aria-labelledby="t-auto">
+    <h2 id="t-auto">2. Automatic tests</h2>
+    <p class="muted">Press on both devices, then leave both pages open and in front. <span id="wake"></span></p>
+    <div class="row"><button class="primary" id="auto" disabled>Run the automatic tests</button><button id="stop" disabled>Stop</button></div>
+  </section>
+  <section aria-labelledby="t-guided">
+    <h2 id="t-guided">3. Tests that need you</h2>
+    <p class="muted" id="guided-hint"></p>
+    <div class="row" id="assist-row"><button id="assist" disabled>Help the iPhone</button></div>
+    <ul id="guided"></ul>
+  </section>
+  <section aria-labelledby="t-results">
+    <h2 id="t-results">4. Results</h2>
+    <p class="muted">Worked out from the records in storage, for both devices.</p>
+    <div class="row"><button id="refresh" disabled>Read the results</button><button id="copy" disabled>Copy the report</button></div>
+    <ul id="results"></ul>
+    <textarea id="report" aria-label="Report" readonly hidden></textarea>
+    <div class="row" id="again-row"><label for="again">Repeat a test</label><select id="again"></select><button id="plan" disabled>Plan a new attempt</button></div>
+    <p class="muted">A repeat uses a new area. It never hides an earlier failure.</p>
+  </section>
+  <section aria-labelledby="t-outside">
+    <h2 id="t-outside">Not Tested by this page</h2>
+    <ul id="outside"></ul>
+  </section>
+</main>
+<!-- SCRIPTS -->
+</body>
+</html>

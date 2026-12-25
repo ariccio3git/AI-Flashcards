@@ -1,0 +1,69 @@
+# Maintenance test harness
+
+One private test page for the [early maintenance validation](../../docs/roadmap.md#early-maintenance-validation), on a laptop and a physical iPhone, with made-up data only. **Status: accepted by the product owner on 2026-12-24, on simulated evidence only. Not published, never run on the real platform.** A pass unlocks nothing.
+
+It runs the production files unchanged, taken from a commit, and opens them through `src/storage/private-test.js`. Faults such as a held request or a hidden answer are made below the production adapter, in `guard.js`.
+
+## Tests
+
+| ID | What | Covers | Who |
+|---|---|---|---|
+| A1 | Locks, guard and isolation | PV-16 stage 1 | Automatic |
+| A2 | Two devices study one deck at once | PV-14, PV-15, stage 1 | Automatic |
+| A3 | Compaction by hand | Stage 2 | Automatic |
+| A4 | Compaction on both devices at once, and during study | Stage 4, E18 | Automatic |
+| A5 | Delete, restore, delete for good, late card | Stage 5, Q-44 | Automatic |
+| A6 | Restore against permanent deletion: 20 rounds, then an undecided deck | Deletion checks 1 and 4 | Automatic |
+| A7 | A library of about 10 MB | PV-11 | Automatic |
+| A8 | Saves without an answer; clock set back for the app only | TD-10 | Automatic |
+| H1 | Three force-closes: compaction, after the marker, during removal | PV-12, stages 3 and 5, deletion check 3 | iPhone |
+| H2 | A deletion marker that arrives after the restoration | Deletion check 2 | iPhone, Airplane mode |
+| H3 | Offline study, force-close, reopen soon | PV-13, TD-11 | iPhone, Airplane mode |
+| H4 | Sleep while saves have no answer | TD-10 | Both |
+| H5 | Real clock set back 20 minutes (optional) | TD-10 | Laptop |
+| H6 | Offline study, force-close, reopen the next day | PV-13, TD-11 | iPhone |
+
+The page also lists what it cannot test, always as Not Tested. The deletion checks are those in [validation.md](../../docs/validation.md#restore-against-permanent-deletion).
+
+## Results
+
+- **Fail:** a check was not met, in any attempt. A repeat never hides it. After an automatic failure both devices stop, and nothing is cleaned up.
+- **Pass:** every check and condition was met on every device named, with no record missing.
+- **Not Tested:** anything else, with the reason: not run, stopped, connection lost, no real overlap, app not force-closed.
+
+Every record says `platform` or `simulated`. Only a hosted page on a platform that is not marked as simulated counts as real; the kinds are never mixed, and simulated results read "Pass (simulated)".
+
+## Safety
+
+- The page refuses to start if a production lock is open, or if the Artifact already holds app data or Stage C data.
+- Every request of the tests goes through a guard that lets through one test area only: `private-test/mh-<run>-<test>-<attempt>`. The guard also limits writes, bytes and removals.
+- A test uses an area only if it is empty. Test areas are left as they are afterwards.
+- Evidence goes to `mh-evidence/<run>` in platform storage and is read back. It is only ever added to. Nothing depends on the browser's storage, except what H3 and H6 test.
+
+## Commands
+
+```
+node feasibility/maintenance-harness/build.js            build index.html from the last commit of src/
+node feasibility/maintenance-harness/build.js --check    compare it with its sources
+node --test "feasibility/maintenance-harness/*.test.js"  simulated tests, about a minute; needs Microsoft Edge
+```
+
+Rebuild only before publishing: results belong to one build. After the real run this folder's page is evidence and stays as it is.
+
+## Running it (after approval)
+
+1. Both: open the page in the Claude app or browser, choose the device and run 1, press Check and start. Turn the screen's auto-lock off if the page asks for it.
+2. Both: Run (iPhone: Join) the automatic tests. Leave both pages in front, about 10 minutes.
+3. Both: H4. Laptop: H5 if wanted, then automatic time on again.
+4. Laptop: Help the iPhone. iPhone: H1, H2, H3, then start H6.
+5. Laptop: Copy the report. Stop, if you want to close the page.
+6. Next day, after at least 8 hours. Laptop: Check and start, Help the iPhone. iPhone: finish H6. Laptop: Copy the report.
+
+If a test fails, stop and report it. If one is Not Tested, the laptop can plan a new attempt.
+
+## Known limits
+
+- The guided tests rely on the person's word that the app was force-closed. The page can prove only that it was loaded again.
+- "Offline" is what the browser reports.
+- H2 needs the platform to deliver a save that was sent offline. If it does not, H2 is Not Tested, not passed.
+- A3 to A6 show what happened in these trials. No number of trials proves that a confirmed write is always visible.
