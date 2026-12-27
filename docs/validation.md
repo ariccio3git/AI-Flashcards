@@ -584,7 +584,21 @@ Covered: all four sections, landing page signed in and signed out, slow, failed 
 
 **Found and corrected:** the workspace did not tell its listeners that a first read had succeeded when nothing was stored, so a new user could have stayed at "loading". One condition in `sync()`; the new tests fail without it.
 
-**Not Tested:** the owner's own check, the sample content by a person, a real Artifact (including the viewer's own theme), a physical iPhone and its safe areas, screen readers, a full accessibility audit, browsers other than Edge, and a library of many full decks.
+### Owner's local acceptance test
+
+Reported by the product owner on 2026-12-27 for checkpoint `fa32c20`. User-reported: not witnessed by Claude. Browser, window sizes and screenshots were not stated.
+
+| Checked | Result |
+|---|---|
+| Appearance | Pass |
+| Responsive layout | Pass |
+| Deck and card management | Pass |
+| Deleting and restoring decks | Pass |
+| All three sample decks | Pass |
+
+No usability issues were reported. **Local validation only:** it shows nothing about a real platform, saving, synchronization or a physical phone. It closes no PV item, and TD-11 stays unresolved.
+
+**Not Tested:** a real Artifact (including the viewer's own theme), a physical iPhone and its safe areas, screen readers, a full accessibility audit, browsers other than Edge, and a library of many full decks.
 
 ## Required production validation
 
