@@ -1,6 +1,6 @@
 # TD-11 diagnosis
 
-One private test page that finds out why offline answers were [lost on the iPhone](../../docs/validation.md#offline-recovery-failure-on-the-iphone-td-11). Made-up data only. **Status: [published privately](../../docs/validation.md#td-11-diagnosis-prepared) on 2026-12-27, not run. TD-11 is unresolved.** It fixes nothing and unlocks nothing.
+One private test page that finds out why offline answers were [lost on the iPhone](../../docs/validation.md#offline-recovery-failure-on-the-iphone-td-11). Made-up data only. **Status: [published privately](../../docs/validation.md#td-11-diagnosis-prepared) on 2026-12-27 and run in part ([interim results](../../docs/validation.md#td-11-interim-results-2026-12-27)), L5 pending. TD-11 is unresolved.** It fixes nothing and unlocks nothing.
 
 It runs the committed production files unchanged, with the guard and evidence store of the [maintenance harness](../maintenance-harness/README.md), also unchanged.
 

@@ -524,14 +524,14 @@ Also covered: unreadable and old-format markers, repeated presses, partial remov
 - **Most consistent with** browser storage that does not outlive a force-close in the Claude app on the iPhone. That fits the [evidence lost in Stage C](#lost-evidence).
 - **Not excluded:** the copies were never made. The page kept that number only in the note that disappeared.
 - **Not known:** whether Restore would have brought the answers back here (it did in [E11](sync-feasibility.md#results)); whether storage survives a reload without a force-close, a longer break or another browser; how the laptop behaves.
-- **A next test** has to record outside the browser how many copies were made and read back, and compare reload, force-close, Restore accepted and Restore declined. It is [published privately](#td-11-diagnosis-prepared), not run.
+- **A next test** has to record outside the browser how many copies were made and read back, and compare reload, force-close, Restore accepted and Restore declined. It has [interim results](#td-11-interim-results-2026-12-27).
 
 #### TD-11 diagnosis: prepared
 
-**Published privately on 2026-12-27, not run on any device. TD-11 stays unresolved.** The [diagnosis page](../feasibility/td11-harness/README.md) has five tests: reload (L1), force-close online (L2), offline with Restore declined (L3) and accepted (L4), and overnight (L5, which is H6). The README holds what each outcome points to, and the manual plan.
+**Published privately on 2026-12-27 and run in part: [interim results](#td-11-interim-results-2026-12-27). TD-11 stays unresolved.** The [diagnosis page](../feasibility/td11-harness/README.md) has five tests: reload (L1), force-close online (L2), offline with Restore declined (L3) and accepted (L4), and overnight (L5, which is H6). The README holds what each outcome points to, and the manual plan.
 
 - **Copies are counted outside the browser before the page is left:** on the platform in L1 and L2, as a code the person writes down in L3 to L5.
-- **Found by reading the code, not observed on a device:** the app sends 4 saves at once. If offline saves wait without an answer, a fifth answer is only in the app's own copy. If that copy is lost, Restore could bring back 4 of 5.
+- **Found by reading the code before the run:** the app sends 4 saves at once. If offline saves wait without an answer, a fifth answer is only in the app's own copy. If that copy is lost, Restore could bring back 4 of 5.
 
 | Automated check (2026-12-24, **simulated platform**) | Result |
 |---|---|
@@ -547,6 +547,28 @@ Build `1c7b5b47fb67`, production source `2d3d867`, SHA-256 `f96f42307d42e1f69a55
 | Artifact | "TD-11 Offline Recovery Diagnosis", <https://claude.ai/artifact/2TZTpshzkvaZmekNHcwbvo>, new, visible to the owner only |
 | Version and contract | `1798400310-576b`, runtime contract **0.2.113**, capabilities `db` and `user` only. H3 failed on 0.2.111: if TD-11 does not recur, the newer runtime is one possible reason |
 | Source | Commit `2570b37`. The served page differs only in its `<title>`; with the committed title put back, the SHA-256 is the one above. Served file: `86dda79b5ae06569b31cc3204cb947c9c7612933fae17ab9326013b5e05fa096` |
+
+#### TD-11 interim results (2026-12-27)
+
+**Real platform, reported by the product owner; L5 is pending.** Build `1c7b5b47fb67`, runtime contract 0.2.113. Claude did not witness the run and has not read its records. The full report still has to be copied out of the Artifact.
+
+| Test | Where | Result | Answers back |
+|---|---|---|---|
+| L1 Reload, online | iPhone, Claude app | Pass | 5 of 5 |
+| L2 Force-close, online | iPhone, Claude app | **Fail** | 0 of 5 |
+| L2, comparison | iPhone, Safari | **Fail** | 0 of 5 |
+| L2, comparison | Windows, Claude Desktop | Pass | 5 of 5 |
+| L3 Offline, force-close, Restore declined | iPhone, Claude app | **Fail** | 0 of 5 |
+| L4 Offline, force-close, Restore accepted | iPhone, Claude app | **Fail** | 4 of 5 |
+| L5 Overnight (H6) | iPhone, Claude app | Pending | Code `5554070-653` |
+
+**L2, the page's own marks:** all three (localStorage, sessionStorage, IndexedDB) were there before closing. Those in localStorage and IndexedDB were gone afterwards in both iPhone environments and survived on Windows.
+
+- **Points to** browser storage on this iPhone that does not outlive a force-close. Offline work is not needed for the loss, a reload does not cause it, and it is not limited to the Claude app.
+- **Against a fault in the app's copying:** the page's own marks, written without production code, disappeared too.
+- **L4 fits the expectation** that Restore brings back only the 4 saves already handed to the platform. The report has to confirm which path each answer took.
+- **L5 code:** 5 answers, 5 copies made and kept, 4 handed to the platform, none confirmed, all three marks present, no storage error. It describes the state before closing, not a result.
+- **Not established:** why the storage is emptied, whether it always happens, and other iPhones or iOS versions. Single trials on one iPhone. **TD-11 stays open** until the owner accepts a cause; nothing is fixed and maintenance stays locked.
 
 ## Required production validation
 
@@ -566,7 +588,7 @@ None of this is established by the design milestone: the design prototype simula
 | PV-10 | The real Artifact adapter: reading, paging, saving, subscriptions, error codes. **Basic checks passed** on 2026-12-24 ([results](#pv-10-results)); PV10-G1 to G6 are Not Tested | PLT-06 |
 | PV-11 | Loading a large library (about 10 MB) on a physical iPhone. **Passed on the test page** (A7); open in the app | T-13 |
 | PV-12 | Force-closing the app during compaction and during permanent deletion. **Passed on the test page** (H1) | Q-44, Q-49 |
-| PV-13 | Offline study, force-close, reopen: with and without choosing Restore, after a short and a long break ([evidence rules](#lost-evidence)). **Short break without Restore: Fail** ([TD-11](#offline-recovery-failure-on-the-iphone-td-11)); the rest is Not Tested | STU-06, TD-11 |
+| PV-13 | Offline study, force-close, reopen: with and without choosing Restore, after a short and a long break ([evidence rules](#lost-evidence)). On the iPhone, short break: **Fail** without Restore (0 of 5, twice) and with Restore (4 of 5) ([TD-11 interim results](#td-11-interim-results-2026-12-27)). Long break: pending | STU-06, TD-11 |
 | PV-14 | Two devices studying one deck with several saves in flight. **Passed on the test page** (A2); open in the app | PLT-09, Q-47 |
 | PV-15 | A confirmed save is visible on the other device, and the save status shown is accurate. **Passed on the test page** (A2, A4, A8), but after H3 the status showed no sign of the lost answers; open in the app | PLT-09 |
 | PV-16 | Safe activation of compaction and permanent deletion: the [private maintenance test](#private-maintenance-test). Stages 1 to 5 passed; stage 6 and activation are open | Q-44, Q-49 |

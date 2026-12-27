@@ -52,7 +52,7 @@ Approved by the product owner on 2026-12-24. Measurements and configuration: [wo
 1. Confirm the assignment and its requirement IDs.
 2. Implement and test.
 3. Update documents; record decisions as approved only when the owner approved them.
-4. Commit locally with a clean tree.
+4. Commit locally with a clean tree. For an approved assignment this needs no separate approval (owner, 2026-12-27). Pushes, rewriting history (also `--amend`), skipping hooks, destructive operations, Artifact publication and storage changes still do. This is an authorization only: the [permission rules](workflow-optimization.md#configuration-changes) are unchanged and still ask at every commit.
 5. Report briefly; stop.
 
 ## Backup and recovery
