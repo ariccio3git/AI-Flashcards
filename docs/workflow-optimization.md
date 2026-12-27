@@ -47,11 +47,13 @@ What these figures do not show:
 |---|---|---|
 | Permission safeguards: 35 `ask` rules | [.claude/settings.json](../.claude/settings.json), commit `8726d0c` | Yes |
 | 8 `allow` rules for read-only Artifact tools (2026-12-27) | [.claude/settings.json](../.claude/settings.json) | Yes |
+| Routine local commits no longer ask (2026-12-27): 2 `ask` rules replaced by 8 narrower ones, 41 in total | [.claude/settings.json](../.claude/settings.json), edited by the owner | Yes |
 | Integrations off: Power BI Authoring, Microsoft 365, Claude Docs | `.claude/settings.local.json`: `enabledPlugins`, `deniedMcpServers` | No, this computer only |
 | 11 skills hidden | `.claude/settings.local.json`: `skillOverrides`, each `"off"` | No, this computer only |
 | Status shortened, targeted reading | [CLAUDE.md](../CLAUDE.md) | Yes |
 
-- **Safeguards:** `git commit` and `git push` in Bash and PowerShell, and Artifact creation, publishing, changes, deletion and storage writes, ask for approval even in auto mode. The approval rules in the [playbook](project-playbook.md#approval-required) still decide; the prompts only back them up.
+- **Safeguards:** `git push`, and `git commit` with `--amend`, `--no-verify`, `-n` or a git option before `commit` (such as `-C` or `-c`), in Bash and PowerShell, and Artifact creation, publishing, changes, deletion and storage writes, ask for approval even in auto mode. The approval rules in the [playbook](project-playbook.md#approval-required) still decide; the prompts only back them up.
+- **Routine commits, changed by the owner 2026-12-27:** the rules for every `git commit` were removed. No `allow` rule was added, so other settings and the permission mode now decide whether a plain commit asks. The push, Artifact and storage rules and the `allow` list are unchanged.
 - **Read-only Artifact tools, corrected 2026-12-27:** publishing the TD-11 page brought prompts for calls that only read, because no rule allowed them. Allowed by exact name, without wildcards, each described by the server as reading only: `guide`, `list_artifacts`, `get_artifact`, `read_artifact`, `list_files`, `read_file`, `read_declaration`, `describe_capabilities`. The `ask` rules are unchanged. Reading stored data (`db_get`, `db_list`, `db_query`) and other people's Artifacts (`read_shared_artifact`) is left out on purpose.
 - **Hidden skills:** `claude-approvals`, `eval-builder`, `plugin-authoring`, `schedule`, `keybindings-help`, and from `anthropic-skills:` `android-widget-builder`, `iphone-widget-builder`, `morning`, `google-workspace`, `import-memory`, `docs`.
 - **GitHub:** the ChatGPT integration is set to ask before making changes. This is an account setting, not in git.
@@ -59,7 +61,7 @@ What these figures do not show:
 
 ## Validation
 
-Claude Code 2.1.358 on Windows. No real Artifact change or storage write was made to test the rules.
+Claude Code 2.1.358 on Windows. No real Artifact change or storage write was made to test the rules. The git rows about prompts were observed before commit rules changed on 2026-12-27.
 
 | Check | Result |
 |---|---|
@@ -70,6 +72,7 @@ Claude Code 2.1.358 on Windows. No real Artifact change or storage write was mad
 | GitHub access, private visibility and commit contents | Verified independently by ChatGPT |
 | Integrations | Off in a new session here, still on in another project |
 | Skills | A new session here differs only by the 11 skills; another folder still has them |
+| Commit rule change (2026-12-27), compared with commit `ad9ad32` | Valid JSON. Only the 2 broad commit rules removed and 8 commit rules added; the other 33 `ask` rules, the `allow` list and all other keys identical. **Text comparison only:** which commands now ask was not tested |
 
 ## Rollback
 
@@ -79,7 +82,8 @@ Start a new session after any change. The first two rows need no commit.
 |---|---|
 | An integration | Remove its entry from `.claude/settings.local.json` |
 | A hidden skill | Remove its `skillOverrides` line or set it to `"on"`. `"user-invocable-only"` keeps it for the owner but hides it from Claude |
-| Permission safeguards | `git revert 8726d0c`, only with the owner's approval: it removes the enforced prompts |
+| Permission safeguards | `git revert 8726d0c`, only with the owner's approval: it removes the enforced prompts. Later commits changed the same file, so expect a conflict |
+| Prompt at every commit again | In `.claude/settings.json`, put `Bash(git commit *)` and `PowerShell(git commit *)` back in `ask`, with the owner's approval |
 | Read-only Artifact tools | Remove the `allow` list from `.claude/settings.json`. The safeguards stay |
 | `CLAUDE.md` and playbook changes | `git revert` of their commit, with approval |
 
@@ -94,7 +98,8 @@ Known gaps:
 
 - **Bypasses:** `bash -c "git commit"` and `cmd /c "git commit"` were not held. Scripts and full paths to git can also get past the rules.
 - **Not covered:** `git merge`, `revert`, `cherry-pick`, `rebase`, `gh`, and Artifact comments and pins.
-- **Extra prompts:** some harmless commands that mention a commit or push also ask, and unattended work stops at each commit.
+- **Extra prompts:** some harmless commands that mention a commit or push also ask, for example a commit whose message contains `--amend` or ` -n`.
+- **Commit flags not matched:** by their wording the rules miss `-n` combined after another letter (`-an`) and shortened long options (`--amen`, `--no-veri`). The playbook still requires approval for amending and skipping hooks.
 - **Local file:** a new clone or worktree may lack `.claude/settings.local.json`, so integrations and skills would be on again.
 - **Synced skills:** hiding the `anthropic-skills:` ones works by observation; we did not find it documented, so check again after an update.
 - **Message:** "blocked by enterprise policy" for the two connectors refers to the local file, not to a company policy.
