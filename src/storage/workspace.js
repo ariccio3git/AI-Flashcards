@@ -137,13 +137,14 @@
     function sync() {
       if (running) return (queued ||= running.then(() => { queued = null; return sync(); }));
       running = (async () => {
+        const before = state;
         try {
           let changed = false;
           for (const kind of KINDS) if (await read(kind)) changed = true;
           if (state === "new" || state === "load_failed") state = "ready";
           adoptUnsaved();
           dropPurged();
-          if (changed || state !== "ready") emit();
+          if (changed || state !== "ready" || state !== before) emit(); // also when nothing is stored yet
           if (state === "ready") outbox.retry({ automatic: true });
         } catch (error) {
           if (["revoked", "not_granted", "capability_disabled", "capability_removed"].includes(error && error.code)) state = "revoked";

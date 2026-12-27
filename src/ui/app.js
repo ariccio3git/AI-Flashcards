@@ -1,0 +1,337 @@
+// The application shell: opening the platform, navigation, appearance, and what the
+// controls of the deck pages do. Shared by all deployments (D-11): it asks what is
+// available, never which platform it runs on.
+(function (root) {
+  "use strict";
+
+  const F = root.Flashcards;
+  const { h, plural } = F.dom;
+  const { nameProblem, refusal } = F.model;
+  const { SAMPLE_IDS } = F.samples;
+
+  const VERSION = "0.1.0"; // D-08
+  const SLOW = 10000; // then the app says that it is still trying
+
+  // openPlatform: () => Promise of the platform interface (platform/platform.js).
+  // development: required while sections are placeholders. They may appear only in
+  // private development builds (Q-53), so anything else refuses to start.
+  function startApp({ openPlatform, development = false, today = () => F.dates.toLocalDate(new Date()), slowAfter = SLOW }) {
+    if (development !== true) throw new Error("This version has placeholder sections and runs only as a private development build.");
+    const $ = (id) => document.getElementById(id);
+    const main = $("main");
+
+    let platform = null;
+    let workspace = null;
+    let opening = "loading"; // "loading", "failed" or "open"
+    let slow = false;
+    let slowTimer = null;
+
+    /* ---------- the personal workspace ---------- */
+
+    // access: "loading", "unreachable" (opening or the first read failed), "visitor"
+    // (no personal storage), "ready", "read_only" or "revoked".
+    function state() {
+      const access = opening === "failed" ? "unreachable"
+        : opening === "loading" ? "loading"
+          : !workspace ? "visitor"
+            : { new: "loading", load_failed: "unreachable" }[workspace.status().state] || workspace.status().state;
+      return { access, slow: slow && access === "loading", temporary: !!workspace && !platform.can("persistence") };
+    }
+
+    function waitVisibly() {
+      clearTimeout(slowTimer);
+      slow = false;
+      slowTimer = setTimeout(() => { slow = true; changed(); }, slowAfter);
+    }
+
+    async function open() {
+      opening = "loading";
+      waitVisibly();
+      changed();
+      try {
+        platform = await openPlatform();
+      } catch {
+        opening = "failed"; // not the same as signed out
+        changed();
+        return;
+      }
+      if (platform.storage) {
+        workspace = F.workspace.createWorkspace({
+          adapter: platform.storage, recovery: platform.recovery, today, appVersion: VERSION, reservedDeckIds: SAMPLE_IDS,
+        });
+        workspace.subscribe(changed);
+        workspace.watch(); // for as long as the page is open
+      }
+      opening = "open";
+      changed();
+    }
+
+    /* ---------- drawing ---------- */
+
+    const ROUTES = { decks: "decks", deleted: "decks", generate: "generate", study: "study", progress: "progress" };
+    // Q-53: everyone lands on the decks. Without a personal workspace those are the samples.
+    function route() {
+      const name = location.hash.slice(1);
+      if (name.startsWith("deck-")) return { name: "deck", deckId: name.slice(5), section: "decks" };
+      return Object.hasOwn(ROUTES, name) ? { name, section: ROUTES[name] } : { name: "decks", section: "decks" };
+    }
+
+    const app = {
+      state, today, workspace: () => workspace, filter: { search: "", sort: "recent" }, restoring: new Set(), found: 0,
+      reopen: () => (opening === "failed" ? open() : workspace.sync()),
+      newDeck, deckMenu, deleteDeck, restoreDeck, cardMenu, editCard, setFilter,
+      clearSearch() {
+        setFilter({ search: "" });
+        const field = find("search");
+        field.value = "";
+        field.focus();
+      },
+    };
+
+    const find = (key) => [...document.querySelectorAll("[data-key]")].find((element) => element.dataset.key === key);
+    let shown = { path: null, parts: new Map() };
+    let planned = false;
+
+    // Many changes in a row are drawn once.
+    function changed() {
+      if (planned) return;
+      planned = true;
+      setTimeout(() => { planned = false; draw(); });
+    }
+
+    function draw() {
+      const at = route();
+      const page = at.name === "deck" ? F.pages.deckPage(app, at.deckId)
+        : at.name === "decks" ? F.pages.decksPage(app)
+          : at.name === "deleted" ? F.pages.deletedPage(app) : F.pages.placeholderPage(at.name);
+      const path = `${at.name} ${at.deckId || ""}`;
+      const keys = page.parts.map((part) => part.key).join(" ");
+      if (shown.path !== path || shown.keys !== keys) {
+        shown = { path, keys, parts: new Map(page.parts.map(({ key }) => [key, { place: h("div", { class: "part" }), text: null }])) };
+        main.replaceChildren(...[...shown.parts.values()].map((part) => part.place));
+      }
+      for (const { key, model, draw: drawPart } of page.parts) {
+        const part = shown.parts.get(key);
+        const text = JSON.stringify(model ?? null);
+        if (part.text === text) continue;
+        part.text = text;
+        const focused = part.place.contains(document.activeElement) ? document.activeElement.closest("[data-key]")?.dataset.key : null;
+        const opened = [...part.place.querySelectorAll("details[open] > [data-key]")].map((element) => element.dataset.key);
+        part.place.replaceChildren(...[drawPart()].flat(Infinity).filter(Boolean));
+        for (const one of opened) if (find(one)) find(one).parentElement.open = true;
+        if (focused) focusOn(focused);
+      }
+      document.title = `${page.title} · AI Flashcards`;
+      for (const item of $("nav").querySelectorAll("a")) {
+        if (item.hash === `#${at.section}`) item.setAttribute("aria-current", "page");
+        else item.removeAttribute("aria-current");
+      }
+    }
+
+    // The control with this key, or the page if it is gone.
+    function focusOn(key) {
+      const target = key && find(key);
+      (target || main).focus({ preventScroll: true });
+    }
+
+    let toastTimer = null;
+    // Says what changed on the screen. Never that something was saved: the save status
+    // is not shown yet (TD-11).
+    function say(text) {
+      $("toast").textContent = text;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { $("toast").textContent = ""; }, 5000);
+    }
+
+    const dialog = F.dialog.createDialog($("dialog"), (opener) => {
+      draw();
+      if (document.activeElement === document.body) focusOn(opener);
+    });
+
+    let countTimer = null;
+    function setFilter(filter) {
+      Object.assign(app.filter, filter);
+      draw();
+      clearTimeout(countTimer);
+      if ("search" in filter) countTimer = setTimeout(() => { $("live").textContent = `${plural(app.found, "deck")} found`; }, 600);
+    }
+
+    /* ---------- decks ---------- */
+
+    const nameOf = (deckId) => workspace.get(deckId)?.name || "";
+    const nameField = (value = "") => h("input", { type: "text", dir: "auto", autocomplete: "off", value });
+
+    function askName({ title, label, value, run }) {
+      const field = nameField(value);
+      dialog.open({
+        title, focus: field,
+        body: h("label", { class: "field" }, h("span", null, "Deck name"), field),
+        submit: {
+          label,
+          run() {
+            const name = field.value.trim();
+            const problem = nameProblem(name);
+            if (problem) field.focus();
+            return problem || run(name);
+          },
+        },
+      });
+      field.select();
+    }
+
+    function newDeck() {
+      askName({
+        title: "New deck", label: "Create deck",
+        run(name) {
+          const deckId = workspace.newId();
+          const result = workspace.createDeck({ deckId, name, cards: [] });
+          if (!result.ok) return refusal(result);
+          dialog.close();
+          location.hash = `#deck-${deckId}`;
+          say("Deck created.");
+          return null;
+        },
+      });
+    }
+
+    function renameDeck(deckId) {
+      const before = nameOf(deckId);
+      askName({
+        title: "Rename deck", label: "Rename", value: before,
+        run(name) {
+          const result = name === before ? { ok: true } : workspace.renameDeck(deckId, name);
+          if (!result.ok) return refusal(result);
+          dialog.close();
+          if (name !== before) say("Deck renamed.");
+          return null;
+        },
+      });
+    }
+
+    const menu = (title, ...items) => dialog.open({ title, body: h("div", { class: "menu" }, items), cancel: "Close", focus: items.find((item) => item) });
+    const item = (label, onclick, kind = "") => h("button", { type: "button", class: `btn ${kind}`, onclick }, label);
+
+    // here: the deck's own page is already open.
+    function deckMenu(deckId, here = false) {
+      menu(nameOf(deckId),
+        !here && item("View and edit cards", () => { dialog.close(); location.hash = `#deck-${deckId}`; }),
+        item("Rename", () => renameDeck(deckId)),
+        item("Delete deck", () => deleteDeck(deckId), "danger"));
+    }
+
+    // Also for a deleted deck that was changed since: deleting it again settles that.
+    function deleteDeck(deckId) {
+      const deck = workspace.get(deckId);
+      if (!deck) return say(refusal({ code: "unknown_deck" }));
+      const damaged = deck.status === "progress_damaged";
+      dialog.open({
+        title: "Delete this deck?",
+        body: [
+          h("p", null, h("strong", { dir: "auto" }, deck.name), ` and its ${plural(deck.cards.length, "card")} will be removed from My Decks. You can restore the deck from Deleted decks at any time.`),
+          h("p", { class: "muted" }, "Its past study sessions stay in Progress."),
+          damaged && h("p", null, "Part of its learning progress can't be read."),
+        ],
+        submit: {
+          label: "Delete deck", danger: true,
+          run() {
+            const result = workspace.deleteDeck(deckId, { discardDamaged: damaged });
+            if (!result.ok) return refusal(result);
+            dialog.close();
+            if (route().deckId === deckId) location.hash = "#decks";
+            say("Deck deleted. You can restore it from Deleted decks.");
+            return null;
+          },
+        },
+      });
+    }
+
+    async function restoreDeck(deckId, name) {
+      app.restoring.add(deckId);
+      changed();
+      let result;
+      try {
+        result = await workspace.keepDeck(deckId);
+      } catch {
+        result = { ok: false, code: "interrupted" };
+      }
+      app.restoring.delete(deckId);
+      changed();
+      say(result.ok ? `“${name}” is back in My Decks.`
+        : result.code === "not_ready" ? "Restoring needs a connection. Nothing was changed." : refusal(result));
+    }
+
+    /* ---------- cards ---------- */
+
+    function editCard(deckId, cardId = null) {
+      F.editor.openEditor({ workspace, dialog, deckId, cardId, done: say });
+    }
+
+    function cardMenu(deckId, cardId) {
+      const card = workspace.get(deckId)?.cards.find((one) => one.id === cardId);
+      if (!card) return say(refusal({ code: "unknown_card" }));
+      menu("Card options",
+        card.conflict?.kind !== "text" && item("Edit", () => editCard(deckId, cardId)),
+        item("Delete card", () => deleteCard(deckId, card), "danger"));
+    }
+
+    function deleteCard(deckId, card) {
+      dialog.open({
+        title: "Delete this card?",
+        body: [
+          h("p", { class: "quote", dir: "auto" }, card.front),
+          h("p", null, card.conflict?.kind === "text" ? "Both versions of this card are removed. A deleted card can't be restored." : "A deleted card can't be restored."),
+        ],
+        submit: {
+          label: "Delete card", danger: true,
+          run() {
+            const now = workspace.get(deckId)?.cards.find((one) => one.id === card.id);
+            if (now && now.version !== card.version) return "This card was changed on another device. Close this and look at it again first.";
+            const result = workspace.deleteCard(deckId, card.id);
+            if (!result.ok) return refusal(result);
+            dialog.close();
+            say("Card deleted.");
+            return null;
+          },
+        },
+      });
+    }
+
+    /* ---------- appearance (UX-05) ---------- */
+
+    // Follows the system until the button is used. The choice lasts until the page is
+    // closed or reloaded. A theme already set on the page counts as the current one.
+    const system = matchMedia("(prefers-color-scheme: dark)");
+    const page = document.documentElement;
+    const dark = () => (page.dataset.theme ? page.dataset.theme === "dark" : system.matches);
+    function showAppearance() {
+      const button = $("appearance");
+      const label = `Switch to ${dark() ? "light" : "dark"} appearance`;
+      button.dataset.icon = dark() ? "sun" : "moon";
+      button.setAttribute("aria-label", label);
+      button.title = label;
+    }
+    $("appearance").addEventListener("click", () => { page.dataset.theme = dark() ? "light" : "dark"; });
+    system.addEventListener("change", showAppearance);
+    new MutationObserver(showAppearance).observe(page, { attributeFilter: ["data-theme"] });
+    showAppearance();
+
+    /* ---------- start ---------- */
+
+    // Going back with unsent text in a dialog keeps the dialog.
+    window.addEventListener("hashchange", () => {
+      if (dialog.isOpen() && !dialog.isDirty()) dialog.close();
+      draw();
+      window.scrollTo(0, 0);
+      if (!dialog.isOpen()) main.focus({ preventScroll: true });
+    });
+    // A new day changes what is due.
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") changed(); });
+    $("skip").addEventListener("click", (event) => { event.preventDefault(); main.focus(); }); // the address names the page, not a place on it
+    $("version").textContent = `Version ${VERSION} · Private development build`;
+    draw();
+    open();
+    return { workspace: () => workspace };
+  }
+
+  F.app = { startApp, VERSION };
+})(globalThis);

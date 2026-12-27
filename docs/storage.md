@@ -380,7 +380,7 @@ Approved 2026-12-23 ([D-11](architecture.md#platform-independence-d-11)). All ru
 
 | Need | Use |
 |---|---|
-| Start and stay up to date | `watch()`, `subscribe(listener)` |
+| Start and stay up to date | `watch()`, `subscribe(listener)`. Listeners also hear when the first read succeeded and found nothing (corrected 2026-12-27) |
 | Save status | `status()`: `state`, `unsaved`, `saving`, `retrying`, `waitingMs`, `failures`, `recoverable`, `held`, `usage`, `canDeleteForever` |
 | Retry and export | `retry()`, `exportUnsaved()`, `importUnsaved(file)` |
 | Work of unknown origin | `keepHeld()`, `discardHeld()` after the user chooses |

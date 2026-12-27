@@ -20,7 +20,7 @@ FT-1 passed on 2026-12-23. Stage B was [accepted](requirements.md#stage-b-accept
 | 1.6.1 Scheduling and mastery engine | **Complete at the engine level** (2026-12-22): [tested](validation.md#production-engine-step-161) in Node, not yet used by an application |
 | 1.6.2 Storage, synchronization and session persistence | **Accepted as an implementation checkpoint** (2026-12-23, [scope](requirements.md#step-162-checkpoint-acceptance-2026-12-23)), **not production-validated**: [178 of 178 tests](validation.md#production-storage-layer-step-162) passed against simulated storage. Compaction and permanent deletion are locked |
 | [FT-1 ChatGPT feasibility test](#ft-1-early-chatgpt-feasibility) | **Complete, accepted as Pass** (2026-12-23), [within its limits](chatgpt-feasibility.md#result) |
-| [1.6.3 Core Application & Artifact Integration](#163-core-application--artifact-integration) | Platform foundation (Stage B) [complete and accepted](#stage-b-result) (2026-12-23), tested in simulation only. TD-03 and PV-10 [checked on the platform](#stage-c-checks) (2026-12-24), with limits. Early maintenance validation [ran](#early-maintenance-validation) the same day: stages 1 to 5 passed, offline recovery on the iPhone failed (TD-11). The application itself is not started. Design decisions approved, [technical dependencies](requirements.md#technical-dependencies) open |
+| [1.6.3 Core Application & Artifact Integration](#163-core-application--artifact-integration) | Platform foundation (Stage B) [complete and accepted](#stage-b-result) (2026-12-23), tested in simulation only. TD-03 and PV-10 [checked on the platform](#stage-c-checks) (2026-12-24), with limits. Early maintenance validation [ran](#early-maintenance-validation) the same day: stages 1 to 5 passed, offline recovery on the iPhone failed (TD-11). The [application shell, sample decks and My Decks](#application-shell-and-my-decks) are built (2026-12-27), awaiting acceptance; study screens are not started. Design decisions approved, [technical dependencies](requirements.md#technical-dependencies) open |
 | [1.6.4 AI Flashcard Generation](#164-ai-flashcard-generation) | Not started |
 | [1.6.5 Document Upload & Import/Export](#165-document-upload--importexport) | Not started |
 | [1.6.6 Progress & Learning Analytics](#166-progress--learning-analytics) | Not started |
@@ -83,6 +83,18 @@ TD-04 can be examined locally at any time. It is needed before Q-56, not before 
 **Late deletion marker:** [corrected](storage.md#restore-against-permanent-deletion) on 2026-12-24, before step 2, and passed in the platform run. [Accepted](requirements.md#acceptance-of-the-permanent-deletion-safeguards-2026-12-24) as an implementation the same day.
 
 **Still open:** TD-11, first of all ([interim diagnosis results](validation.md#td-11-interim-results-2026-12-27), L5 pending); H4 to H6 (sleep, a real clock change, offline study overnight with Restore). The synthetic documents of Stage C and of both maintenance runs stay stored until their removal is approved. Both maintenance locks stay on.
+
+#### Application shell and My Decks
+
+Built on 2026-12-27, tested locally ([evidence](validation.md#application-shell-and-my-decks-step-163)), awaiting the owner's acceptance.
+
+| Built | Not built yet |
+|---|---|
+| Shell, navigation, appearance (UX-01 to UX-03, UX-05, UX-06, D-08) | Study, which shows a placeholder until TD-11 is settled |
+| Three sample decks of 15 cards, to browse (Q-55) | Studying them (UX-04, PLT-08) |
+| Create, rename, delete, search and sort decks; add, edit and delete cards (DCK-01, DCK-02, DCK-05) | Save status and recovery screens (TD-11), Q-51, Q-52 |
+| Deleted decks with Restore (Q-50), as the delete dialog promises it | Its states that only permanent deletion can cause, which is locked |
+| Generate and Progress placeholders, landing page (Q-53) | Flag incorrect card (Q-54), Rule 3 (TD-06), reset of unreadable progress, PRG-08 |
 
 **Gates that remain**
 

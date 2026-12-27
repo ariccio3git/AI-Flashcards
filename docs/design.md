@@ -146,6 +146,8 @@ Approved 2026-12-23 ([decisions](requirements.md#approved-decisions-2026-12-23-d
 | Q-56 Progress dated in the future | A warning when progress is loaded or synchronized, with a list of what is affected. Unaffected cards can be studied. Nothing is deleted or rewritten silently | TD-03, TD-04 |
 | Rule 3 Equivalent options | Say which options count as the same and that the card is left out of multiple choice until corrected. Classic and Reverse stay available | TD-06 |
 
+**Built so far:** [application shell and My Decks](roadmap.md#application-shell-and-my-decks). Differences from the prototype while parts are missing: no Study button on decks, "New deck" creates an empty deck, no import or export, no recall bar.
+
 Still to be designed: the upload control in Generate (GEN-04, Step 1.6.5), and whole-workspace transfer (PLT-11).
 
 Supported by the data layer, but with no screen: a workspace that is read-only because a newer version wrote to it, competing deck names or notes, and a session completed, ended or set aside on another device.

@@ -959,3 +959,16 @@ test("D-03 the storage files load as plain browser scripts", () => {
   }
   assert.equal(vm.runInContext("typeof Flashcards.workspace.createWorkspace", page), "function");
 });
+
+test("listeners hear that an empty workspace has loaded, also after a failed first read", async () => {
+  const { server, device } = world();
+  const seen = [];
+  server.fail({ op: "list" });
+  const { ws } = await device();
+  assert.equal(ws.status().state, "load_failed");
+  ws.subscribe(() => seen.push(ws.status().state));
+  await ws.sync();
+  assert.deepEqual(seen, ["ready"]);
+  await ws.sync();
+  assert.deepEqual(seen, ["ready"], "nothing new, nothing announced");
+});

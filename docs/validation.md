@@ -570,6 +570,22 @@ Build `1c7b5b47fb67`, production source `2d3d867`, SHA-256 `f96f42307d42e1f69a55
 - **L5 code:** 5 answers, 5 copies made and kept, 4 handed to the platform, none confirmed, all three marks present, no storage error. It describes the state before closing, not a result.
 - **Not established:** why the storage is emptied, whether it always happens, and other iPhones or iOS versions. Single trials on one iPhone. **TD-11 stays open** until the owner accepts a cause; nothing is fixed and maintenance stays locked.
 
+## Application shell and My Decks (Step 1.6.3)
+
+2026-12-27, Windows 11, headless Microsoft Edge, Node 26. Automated, run by Claude. **Local only:** the memory platform, and the Claude adapter on a simulated platform. Nothing was published, no real platform or phone was used, and no PV item is closed.
+
+| Suite | Result |
+|---|---|
+| [app.test.js](../tests/app.test.js): the page in a browser, 18 scenarios | 19 of 19 passed |
+| All other suites except the prototype: storage, engine, platform, boundaries, and the new [samples](../tests/samples.test.js) and [screen model](../tests/ui-model.test.js) | 375 passed, 0 failed, 14 not applicable |
+| [browser.test.js](../tests/browser.test.js): the feasibility prototype | 10 of 10 passed |
+
+Covered: all four sections, landing page signed in and signed out, slow, failed and lost workspaces, appearance, decks and cards by hand, deleting and restoring, changes from another device, limits, keyboard use, and layout at 360, 767, 768, 1023 and 1280 px in both appearances (no sideways scroll, controls of at least 44 px with a name, contrast of the colour tokens).
+
+**Found and corrected:** the workspace did not tell its listeners that a first read had succeeded when nothing was stored, so a new user could have stayed at "loading". One condition in `sync()`; the new tests fail without it.
+
+**Not Tested:** the owner's own check, the sample content by a person, a real Artifact (including the viewer's own theme), a physical iPhone and its safe areas, screen readers, a full accessibility audit, browsers other than Edge, and a library of many full decks.
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed.** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).
