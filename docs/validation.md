@@ -524,7 +524,23 @@ Also covered: unreadable and old-format markers, repeated presses, partial remov
 - **Most consistent with** browser storage that does not outlive a force-close in the Claude app on the iPhone. That fits the [evidence lost in Stage C](#lost-evidence).
 - **Not excluded:** the copies were never made. The page kept that number only in the note that disappeared.
 - **Not known:** whether Restore would have brought the answers back here (it did in [E11](sync-feasibility.md#results)); whether storage survives a reload without a force-close, a longer break or another browser; how the laptop behaves.
-- **A next test** has to record outside the browser how many copies were made and read back, and compare reload, force-close, Restore accepted and Restore declined.
+- **A next test** has to record outside the browser how many copies were made and read back, and compare reload, force-close, Restore accepted and Restore declined. It is [prepared](#td-11-diagnosis-prepared), not run.
+
+#### TD-11 diagnosis: prepared
+
+**Not published, not run on any device. TD-11 stays unresolved.** The [diagnosis page](../feasibility/td11-harness/README.md) has five tests: reload (L1), force-close online (L2), offline with Restore declined (L3) and accepted (L4), and overnight (L5, which is H6). The README holds what each outcome points to, and the manual plan.
+
+- **Copies are counted outside the browser before the page is left:** on the platform in L1 and L2, as a code the person writes down in L3 to L5.
+- **Found by reading the code, not observed on a device:** the app sends 4 saves at once. If offline saves wait without an answer, a fifth answer is only in the app's own copy. If that copy is lost, Restore could bring back 4 of 5.
+
+| Automated check (2026-12-24, **simulated platform**) | Result |
+|---|---|
+| Causes told apart: refused, not made, confirmed too early, lost by reload, by force-close or only offline, new origin, only localStorage, only the copies, not used by the app | Pass |
+| Not Tested with a reason, repeats, evidence after the loss of all browser storage, refusal of used Artifacts, no removals, code check ([21 tests](../feasibility/td11-harness/logic.test.js) with the row above) | Pass |
+| The built page in Edge, with real localStorage, IndexedDB and reload; a force-close is imitated by emptying the storage ([2 tests](../feasibility/td11-harness/page.test.js)) | Pass |
+| Platform boundaries and interface (14 tests); the page of the maintenance run is unchanged | Pass |
+
+Build `1c7b5b47fb67`, production source `2d3d867`, SHA-256 `f96f42307d42e1f69a5511e9baf469aeb9395bd6e4df2937ea80f4477a0ea329`. `npm test` was not repeated as a whole: `src/` and `tests/` are unchanged.
 
 ## Required production validation
 

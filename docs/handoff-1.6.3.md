@@ -21,7 +21,7 @@ As of 2026-12-24, checkpoint `0590667`. A summary for whoever starts the next ph
 
 Approved by the product owner on 2026-12-24: TD-11 is diagnosed before the save status and recovery screens are built, and the shell, sample decks and My Decks may start meanwhile. The rest is proposed [P]. Each step needs its own assignment and approval.
 
-1. **TD-11 diagnosis.** A small private test that records outside the browser whether copies are made, and what survives a reload, a force-close, and Restore accepted or declined. H6 fits here. No fix before the cause is known.
+1. **TD-11 diagnosis.** A small private test that records outside the browser whether copies are made, and what survives a reload, a force-close, and Restore accepted or declined. H6 fits here. No fix before the cause is known. **[Prepared](validation.md#td-11-diagnosis-prepared) and tested in simulation; not published, not run.** Next: the owner approves publishing it as a new private Artifact, then follows its [manual plan](../feasibility/td11-harness/README.md#manual-plan-after-approval-to-publish).
 2. **Owner decision** on what the app promises about offline work, using that result.
 3. **Application shell** with navigation, sample decks and My Decks. It does not depend on TD-11 and can run beside 1.
 4. **Study screens, then save status and recovery screens**, after 2.
@@ -35,7 +35,7 @@ The [AI-assisted workflow](project-playbook.md#ai-assisted-workflow) applies fro
 
 | Decision | Needed before |
 |---|---|
-| Approve the TD-11 diagnosis, with a new private Artifact or a further run | Step 1 |
+| Approve publishing the TD-11 diagnosis as a new private Artifact (its preparation was approved on 2026-12-24) | Running step 1 |
 | Keep or remove the synthetic documents of Stage C and both maintenance runs. They are evidence for now | Not urgent |
 
 Other open technical work for this step: [TD-01 to TD-09](requirements.md#technical-dependencies).
