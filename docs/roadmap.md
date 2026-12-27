@@ -4,6 +4,21 @@ The authoritative order, scope and status of production development. Sequence ap
 
 Requirement IDs: [requirements.md](requirements.md). Validation IDs (PV, T, E): [validation.md](validation.md). Each step needs its own assignment, and every publication its own approval.
 
+## Public beta
+
+**Priority, approved 2026-12-27** ([decision](requirements.md#approved-decisions-2026-12-27-release-priority-and-study-screens)): a functional, Claude-powered public beta to share on LinkedIn, before ChatGPT work. One application for both stays the objective.
+
+What stands between the present build and publishing it. **Proposed [P]** apart from the facts; the owner decides what the beta needs (Q-65).
+
+| Missing | Fact today |
+|---|---|
+| Claude start file, then a private Artifact | [Only the local start file](architecture.md#application-screens) exists; publishing needs approval |
+| AI generation ([1.6.4](#164-ai-flashcard-generation)) | Not started. Without it nothing in the app is powered by Claude |
+| Placeholder sections | Generate and Progress; the app refuses to start outside a private development build (Q-53) |
+| Real platform and iPhone checks of these screens | None |
+| Saving: TD-11, save status, compaction | Unresolved, not built, locked. Without compaction the [document limit](storage.md#measured-cost) is reached in months (R-04) |
+| Link access and duplication (PV-06) | Needs link sharing, with its own approval |
+
 ## Sequence
 
 | Stage | Work | Steps |
@@ -20,7 +35,7 @@ FT-1 passed on 2026-12-23. Stage B was [accepted](requirements.md#stage-b-accept
 | 1.6.1 Scheduling and mastery engine | **Complete at the engine level** (2026-12-22): [tested](validation.md#production-engine-step-161) in Node, not yet used by an application |
 | 1.6.2 Storage, synchronization and session persistence | **Accepted as an implementation checkpoint** (2026-12-23, [scope](requirements.md#step-162-checkpoint-acceptance-2026-12-23)), **not production-validated**: [178 of 178 tests](validation.md#production-storage-layer-step-162) passed against simulated storage. Compaction and permanent deletion are locked |
 | [FT-1 ChatGPT feasibility test](#ft-1-early-chatgpt-feasibility) | **Complete, accepted as Pass** (2026-12-23), [within its limits](chatgpt-feasibility.md#result) |
-| [1.6.3 Core Application & Artifact Integration](#163-core-application--artifact-integration) | Platform foundation (Stage B) [complete and accepted](#stage-b-result) (2026-12-23), tested in simulation only. TD-03 and PV-10 [checked on the platform](#stage-c-checks) (2026-12-24), with limits. Early maintenance validation [ran](#early-maintenance-validation) the same day: stages 1 to 5 passed, offline recovery on the iPhone failed (TD-11). The [application shell, sample decks and My Decks](#application-shell-and-my-decks) are built and passed the owner's local acceptance test (2026-12-27); study screens are not started. Design decisions approved, [technical dependencies](requirements.md#technical-dependencies) open |
+| [1.6.3 Core Application & Artifact Integration](#163-core-application--artifact-integration) | Platform foundation (Stage B) [complete and accepted](#stage-b-result) (2026-12-23), tested in simulation only. TD-03 and PV-10 [checked on the platform](#stage-c-checks) (2026-12-24), with limits. Early maintenance validation [ran](#early-maintenance-validation) the same day: stages 1 to 5 passed, offline recovery on the iPhone failed (TD-11). The [application shell, sample decks and My Decks](#application-shell-and-my-decks) are built and passed the owner's local acceptance test (2026-12-27). [Study screens](#study-screens) are built and tested locally the same day; the owner's acceptance is open. Design decisions approved, [technical dependencies](requirements.md#technical-dependencies) open |
 | [1.6.4 AI Flashcard Generation](#164-ai-flashcard-generation) | Not started |
 | [1.6.5 Document Upload & Import/Export](#165-document-upload--importexport) | Not started |
 | [1.6.6 Progress & Learning Analytics](#166-progress--learning-analytics) | Not started |
@@ -90,17 +105,29 @@ Built on 2026-12-27, tested locally ([evidence](validation.md#application-shell-
 
 | Built | Not built yet |
 |---|---|
-| Shell, navigation, appearance (UX-01 to UX-03, UX-05, UX-06, D-08) | Study, which shows a placeholder until TD-11 is settled |
-| Three sample decks of 15 cards, to browse (Q-55) | Studying them (UX-04, PLT-08) |
+| Shell, navigation, appearance (UX-01 to UX-03, UX-05, UX-06, D-08) | Study ([built afterwards](#study-screens)) |
+| Three sample decks of 15 cards, to browse (Q-55) | Studying them (the same) |
 | Create, rename, delete, search and sort decks; add, edit and delete cards (DCK-01, DCK-02, DCK-05) | Save status and recovery screens (TD-11), Q-51, Q-52 |
 | Deleted decks with Restore (Q-50), as the delete dialog promises it | Its states that only permanent deletion can cause, which is locked |
 | Generate and Progress placeholders, landing page (Q-53) | Flag incorrect card (Q-54), Rule 3 (TD-06), reset of unreadable progress, PRG-08 |
+
+#### Study screens
+
+Built on 2026-12-27 against simulated storage, as [approved](requirements.md#approved-decisions-2026-12-27-release-priority-and-study-screens) while TD-11 is unresolved. **Local validation only** ([evidence](validation.md#study-screens-step-163)).
+
+| Built | Not built yet |
+|---|---|
+| Classic, Reverse and Multiple choice; ratings; all cards or due today (STU-01 to STU-04) | Flag incorrect card (Q-54) |
+| Personal and sample decks; sample study is kept in memory only (UX-04, PLT-08, D-02) | Save status and recovery screens (TD-11) |
+| Pause, resume, Finish Session, End Session (STU-06, Q-39) | Reset of unreadable progress; choosing between conflicting cards (Q-51) |
+| Session progress and recall, deck recall, results, Study missed again (PRG-01, PRG-02, Q-31) | Study history and the Progress dashboard (1.6.6) |
+| Equivalent answer options left out of multiple choice (Rule 3, TD-06) | Progress dated in the future (PRG-08) |
 
 **Gates that remain**
 
 | Gate | Blocks |
 |---|---|
-| TD-11: cause established, and an owner decision on what the app promises about offline work | The save status and recovery screens, and any statement that offline work is safe (approved 2026-12-24). The application shell, sample decks and My Decks may start before |
+| TD-11: cause established, and an owner decision on what the app promises about offline work | The save status and recovery screens, and any statement that offline work is safe (approved 2026-12-24). The application shell, sample decks, My Decks and, since 2026-12-27, the study screens may be built before |
 | PV-13 to PV-15 in the application; TD-10 on sleeping devices | Completion of 1.6.3 |
 | Stage 6 of the [private maintenance test](validation.md#private-maintenance-test), TD-08, final validation in 1.6.7 and the owner's approval ([activation gate](storage.md#activation-q-49)) | Opening either maintenance lock |
 

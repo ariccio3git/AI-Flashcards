@@ -26,6 +26,18 @@
     let slow = false;
     let slowTimer = null;
 
+    // Sample decks are studied in a second workspace that lives in memory only: the same
+    // session rules, and nothing about them is ever stored or counted (D-02). No
+    // recovery, so nothing reaches the browser either.
+    const practice = F.workspace.createWorkspace({
+      adapter: F.memoryAdapter.createMemoryAdapter(), today, appVersion: VERSION,
+    });
+    const practiceReady = practice.load().then(() => {
+      for (const { deckId, name, cards } of F.samples.SAMPLES) practice.createDeck({ deckId, name, cards });
+      practice.subscribe(changed);
+      changed();
+    });
+
     /* ---------- the personal workspace ---------- */
 
     // access: "loading", "unreachable" (opening or the first read failed), "visitor"
@@ -68,7 +80,7 @@
 
     /* ---------- drawing ---------- */
 
-    const ROUTES = { decks: "decks", deleted: "decks", generate: "generate", study: "study", progress: "progress" };
+    const ROUTES = { decks: "decks", deleted: "decks", generate: "generate", study: "study", "study-session": "study", progress: "progress" };
     // Q-53: everyone lands on the decks. Without a personal workspace those are the samples.
     function route() {
       const name = location.hash.slice(1);
@@ -101,10 +113,14 @@
 
     function draw() {
       const at = route();
-      const page = at.name === "deck" ? F.pages.deckPage(app, at.deckId)
+      const session = at.name === "study-session" ? study.sessionPage() : null;
+      const page = session || (at.name === "deck" ? F.pages.deckPage(app, at.deckId)
         : at.name === "decks" ? F.pages.decksPage(app)
-          : at.name === "deleted" ? F.pages.deletedPage(app) : F.pages.placeholderPage(at.name);
-      const path = `${at.name} ${at.deckId || ""}`;
+          : at.name === "deleted" ? F.pages.deletedPage(app)
+            : at.name === "study" || at.name === "study-session" ? study.studyPage() : F.pages.placeholderPage(at.name));
+      // A session hides the navigation and has one Exit control (design.md).
+      document.body.classList.toggle("studying", !!session);
+      const path = `${at.name} ${at.deckId || ""} ${!!session}`;
       const keys = page.parts.map((part) => part.key).join(" ");
       if (shown.path !== path || shown.keys !== keys) {
         shown = { path, keys, parts: new Map(page.parts.map(({ key }) => [key, { place: h("div", { class: "part" }), text: null }])) };
@@ -131,7 +147,7 @@
     // The control with this key, or the page if it is gone.
     function focusOn(key) {
       const target = key && find(key);
-      (target || main).focus({ preventScroll: true });
+      (target && !target.disabled ? target : main).focus({ preventScroll: true });
     }
 
     let toastTimer = null;
@@ -155,6 +171,14 @@
       clearTimeout(countTimer);
       if ("search" in filter) countTimer = setTimeout(() => { $("live").textContent = `${plural(app.found, "deck")} found`; }, 600);
     }
+
+    /* ---------- study ---------- */
+
+    const study = F.study.createStudy({
+      app, dialog, say, changed, redraw: draw, focusOn, at: () => route().name,
+      practice: { workspace: practice, ready: practiceReady },
+    });
+    app.study = study;
 
     /* ---------- decks ---------- */
 
@@ -322,8 +346,9 @@
       if (dialog.isOpen() && !dialog.isDirty()) dialog.close();
       draw();
       window.scrollTo(0, 0);
-      if (!dialog.isOpen()) main.focus({ preventScroll: true });
+      if (!dialog.isOpen() && !study.focus()) main.focus({ preventScroll: true });
     });
+    document.addEventListener("keydown", study.key);
     // A new day changes what is due.
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") changed(); });
     $("skip").addEventListener("click", (event) => { event.preventDefault(); main.focus(); }); // the address names the page, not a place on it

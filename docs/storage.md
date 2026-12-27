@@ -81,7 +81,7 @@ Stored per session: id, mode, scope, start date, ordered card ids, option order 
 |---|---|
 | One unfinished session per deck | `startSession` returns `session_open` unless `endCurrent` |
 | Resume | `activeSession(deckId)` gives the same cards, order, options, answers and position on any device |
-| Position | The latest move by move number, not by clock. A lost position never removes or repeats an assessment |
+| Position | The latest move by move number, not by clock. A lost position never removes or repeats an assessment. The study screen saves it only when the user moves by hand, not after an answer, and resumes at the first unanswered card from there: one document less for each assessment |
 | Answer and card state | One document. Until the session's start is known to be saved, each answer carries it |
 | Skip | Nothing recorded |
 | Completion | Only `completeSession`; the last card does nothing |
@@ -420,7 +420,7 @@ The first design's assumptions U1 to U6 were examined ([results](sync-feasibilit
 
 - A card whose only stored text is damaged disappears from the deck view; it is listed in `problems`.
 - Every load reads everything.
-- The multiple-choice checks for duplicate or equivalent options (STU-05) are not built: `startSession` only leaves out cards without three non-blank distractors. They are needed in [Step 1.6.3](roadmap.md#163-core-application--artifact-integration) (Rule 3).
+- Multiple choice leaves out a card without an answer and three distractors, or with two options that [count as the same](requirements.md#technical-dependencies) (Rule 3, TD-06; built 2026-12-27). Whether an option is also correct in other words is not checked.
 - Gaps against approved interface decisions (time and device of an edit, unreadable local copies, card counts, future-dated progress): [technical dependencies](requirements.md#technical-dependencies).
 - Import and export of decks are not built.
 - Conflict choices replaced by a resolution are pruned and cannot be offered again.

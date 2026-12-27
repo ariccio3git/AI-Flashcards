@@ -116,10 +116,12 @@ Built on 2026-12-27 (Step 1.6.3). Plain scripts under `src/`, loaded by [index.h
 | [ui/model.js](../src/ui/model.js) | What the deck screens show, checks of typed text, wording of refusals. Pure |
 | [ui/dom.js](../src/ui/dom.js), [ui/dialog.js](../src/ui/dialog.js) | Page elements, with text never read as HTML; the one dialog |
 | [ui/editor.js](../src/ui/editor.js), [ui/pages.js](../src/ui/pages.js) | The card editor; the pages, in parts that are redrawn only when their content changed |
+| [ui/study-model.js](../src/ui/study-model.js), [ui/study.js](../src/ui/study.js) | Which cards a session takes, where it resumes and its results (pure); choosing a deck, the session, results and the keyboard |
 | [ui/app.js](../src/ui/app.js) | `startApp({ openPlatform, development })`: opening the workspace, navigation, appearance, deck actions, version number |
 | [start.js](../src/start.js) | Local development on the memory platform. **Each deployment replaces it** with a start file that opens its platform and passes in browser storage. The Claude one is not written yet |
 
 - `startApp` refuses to run without `development: true`, so placeholders cannot reach a release (Q-53).
+- Sample decks are studied in a **second workspace in memory**, created by `startApp` without recovery: the same session rules as personal decks, nothing stored and nothing in personal Progress (D-02). It is gone when the app closes.
 - The screens tell loading, unreachable, no personal storage, too old a version and lost access apart. A workspace is called empty only after it was read completely.
 - Nothing is called saved while there is no save status (TD-11). A notice says so on the deck pages.
 

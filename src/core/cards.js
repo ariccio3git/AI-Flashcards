@@ -33,6 +33,33 @@
     return shuffle([card.back, ...distractors], random);
   }
 
+  // Rule 3 [A]: options that differ only in immaterial capitals, spacing or punctuation
+  // count as the same. When in doubt they count as different (TD-06): only a capital
+  // that starts an ordinary word of three letters or more is ignored, so "mW" and "MW"
+  // or "CO" and "Co" stay apart, and the only punctuation ignored is a final full stop.
+  function optionKey(text) {
+    return text.normalize("NFC").replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, " ").trim()
+      .replace(/ ?[.\u3002]+$/, "")
+      .replace(/\p{L}+/gu, (word) => (/^\p{Lu}\p{Ll}{2,}$/u.test(word) ? word.toLowerCase() : word));
+  }
+
+  // Why a card cannot be asked in multiple choice: { missing: true } without an answer
+  // and three wrong ones, { same: [text, text] } for two options that count as the
+  // same, or null. Whether an option is also correct in other words needs reading.
+  function choiceProblem(card) {
+    const distractors = card && card.distractors;
+    if (!card || !filled(card.back) || !Array.isArray(distractors) || distractors.length !== 3 || !distractors.every(filled)) {
+      return { missing: true };
+    }
+    const texts = [card.back, ...distractors];
+    const keys = texts.map(optionKey);
+    for (let i = 1; i < keys.length; i++) {
+      const first = keys.indexOf(keys[i]);
+      if (first < i) return { same: [texts[first], texts[i]] };
+    }
+    return null;
+  }
+
   // What the user saw, to detect a later change.
   function snapshot(card) {
     return { front: card.front, back: card.back, distractors: card.distractors ? card.distractors.slice() : undefined };
@@ -99,7 +126,7 @@
     return { card: next, state: null, clearedDistractors: card.distractors ? card.distractors.slice() : null };
   }
 
-  const api = { shuffle, buildOptions, snapshot, contentChanged, editNeedsKind, applyEdit, applyRegeneration };
+  const api = { shuffle, buildOptions, choiceProblem, snapshot, contentChanged, editNeedsKind, applyEdit, applyRegeneration };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else (root.Flashcards = root.Flashcards || {}).cards = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

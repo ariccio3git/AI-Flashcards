@@ -103,7 +103,7 @@ Apply the first rule that matches. **[A]** (Q-17, Q-18)
 - **[A]** Ending or pausing loses nothing already assessed. A session enters study history after its first assessment. Without one it can still be saved and resumed, but is not in history (2026-12-23).
 - **[A]** **Once only:** (session id, card id) identifies an assessment. On one device the first stands and a repeat is ignored. If two devices assessed the card apart, [one of them counts](#across-devices). The one exception is adding the optional rating to a correct multiple-choice answer.
 - **[A]** **First assessment is final** in every mode, so Previous cannot turn a failure into a success (Q-21).
-- **[A]** **"Study missed again"** (Q-31, not yet built) is a new session with a new id, in the same mode, of the cards not successfully recalled in the immediately preceding completed session:
+- **[A]** **"Study missed again"** (Q-31) is a new session with a new id, in the same mode, of the cards not successfully recalled in the immediately preceding completed session:
   - Included: Classic or Reverse rated Again; a wrong multiple-choice answer.
   - Excluded: Hard, Good or Easy; any correct multiple-choice answer, even if then rated Again; skipped or unassessed cards; deleted cards and cards no longer eligible for the mode.
   - A missed card edited in between is included with its new content, if it is still eligible.

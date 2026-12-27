@@ -31,6 +31,7 @@ const SCENARIOS = {
 const PARIS = { front: "Capital of France?", back: "Paris", distractors: ["Lyon", "Nice", "Lille"] };
 const seed = (cards = [PARIS], id = "d1", name = "Geography") => `app.workspace().createDeck({ deckId: "${id}", name: "${name}", cards: ${JSON.stringify(cards.map((card, i) => ({ id: `c${i + 1}`, ...card })))} }).ok`;
 const rows = 'document.querySelectorAll(".card-list > li").length';
+const buttons = '[...one("main").querySelectorAll("button")].map(nameOf)';
 const own = '[...one("main").querySelectorAll(".deck h3")].map((e) => e.innerText)';
 
 test("the application in a real browser", { skip: !EDGE && "Microsoft Edge not found", timeout: 240000 }, async (t) => {
@@ -59,8 +60,10 @@ test("the application in a real browser", { skip: !EDGE && "Microsoft Edge not f
   });
 
   await step("all four sections can be reached; the unfinished ones say so", "memory", async (page) => {
+    await page.click("Study");
+    await page.has("Choose a deck, then how you want to be asked.");
     assert.deepEqual(await page.run("[...one('nav').querySelectorAll('a')].map((a) => a.innerText)"), ["Generate", "My Decks", "Study", "Progress"]);
-    for (const [name, text] of [["Generate", "Generating cards isn't available yet"], ["Study", "Studying isn't available yet"], ["Progress", "Progress isn't available yet"]]) {
+    for (const [name, text] of [["Generate", "Generating cards isn't available yet"], ["Progress", "Progress isn't available yet"]]) {
       await page.click(name);
       await page.has(text);
       assert.equal(await page.run("one('nav [aria-current=page]').innerText"), name);
@@ -104,7 +107,7 @@ test("the application in a real browser", { skip: !EDGE && "Microsoft Edge not f
     await page.click("World capitals");
     await page.has("15 cards · Sample deck, read only");
     assert.equal(await page.run(rows), 15);
-    assert.equal(await page.run("one('main').querySelectorAll('button').length"), 0);
+    assert.deepEqual(await page.run(buttons), ["Study deck"], "nothing changes the cards");
     await page.click("Wrong answers");
     await page.has("Melbourne");
   });
@@ -343,7 +346,7 @@ test("the application in a real browser", { skip: !EDGE && "Microsoft Edge not f
   await step("signed out: the landing page is the sample decks, with nothing to change", "signedout", async (page) => {
     await page.has("You're viewing the sample decks.");
     assert.equal(await page.run("one('h1').innerText"), "Sample decks");
-    assert.equal(await page.run("one('main').querySelectorAll('button').length"), 0);
+    assert.deepEqual(await page.run(buttons), ["Study deck Solar system", "Study deck World capitals", "Study deck Everyday Spanish"]);
     await page.click("Solar system");
     await page.waitFor(`${rows} === 15`);
     await page.go("#deleted");
@@ -389,7 +392,7 @@ test("the application in a real browser", { skip: !EDGE && "Microsoft Edge not f
       await page.scheme(scheme);
       for (const width of [360, 767, 768, 1023, 1280]) {
         await page.size(width, width < 768 ? 740 : 900);
-        for (const [hash, text] of [["#decks", "World capitals"], ["#deck-d1", "Paris"], ["#deck-sample-solar-system", "Olympus"], ["#deleted", "Gone"], ["#study", "Studying isn't available yet"]]) {
+        for (const [hash, text] of [["#decks", "World capitals"], ["#deck-d1", "Paris"], ["#deck-sample-solar-system", "Olympus"], ["#deleted", "Gone"], ["#study", "Choose a deck"]]) {
           await page.go(hash);
           await page.has(text);
           await check(`${hash} at ${width} ${scheme}`);

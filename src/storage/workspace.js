@@ -888,7 +888,7 @@
 
       const usable = new Map(view.cards
         .filter((c) => !conflicted(c) && !R.learning(deck.progress, c.id, c.rev).damaged.length)
-        .filter((c) => mode !== "choice" || c.card.distractors?.every((v) => v.trim()))
+        .filter((c) => mode !== "choice" || !cards.choiceProblem(c.card))
         .map((c) => [c.id, c]));
       const order = cardIds === undefined ? [...usable.keys()] : cardIds;
       if (!order.length || new Set(order).size !== order.length || !order.every((cardId) => usable.has(cardId))) {
@@ -929,7 +929,7 @@
         const item = { cardId, card: current ? D.copy(current.card) : null, unavailable: null, answer: null };
         if (!current) item.unavailable = "deleted";
         else if (conflicted(current)) item.unavailable = "conflict";
-        else if (start.mode === "choice" && !current.card.distractors?.every((v) => v.trim())) item.unavailable = "no_distractors";
+        else if (start.mode === "choice" && cards.choiceProblem(current.card)) item.unavailable = "no_distractors";
         if (start.mode === "choice" && current?.card.distractors) item.options = optionTexts(current.card, start.options[cardId]);
         if (given) {
           const rated = R.rating(facts, cardId, given.id);
@@ -1010,7 +1010,7 @@
       const date = today();
       const event = { sessionId, cardId, date, rating: input.rating, selected: input.selected };
       if (mode === "choice") {
-        if (!current.card.distractors) return refused("rejected", ["The card has no distractors."]);
+        if (cards.choiceProblem(current.card)) return refused("rejected", ["The card has no usable wrong answers."]);
         event.options = optionTexts(current.card, options[cardId]);
       }
       const engine = sessions.createSession({ id: sessionId, mode, date: started });

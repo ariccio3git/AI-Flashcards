@@ -7,6 +7,7 @@
   const { h, icon, plural, shortDate } = root.Flashcards.dom;
   const { SORTS, deckView, library, arrange } = root.Flashcards.model;
   const { SAMPLES } = root.Flashcards.samples;
+  const { percent } = root.Flashcards.studyModel;
 
   const STATES = [["mastered", "Mastered"], ["learning", "Learning"], ["new", "New"]];
   const LIMITED = "In this version it can't be repaired yet. Nothing was changed or removed.";
@@ -50,8 +51,11 @@
     return bar;
   }));
   const dueText = ({ due, next }) => (due ? `${due} due` : next ? `next due ${shortDate(next)}` : "none due");
+  const studyButton = (app, deckId, name, count, kind = "", label = "Study deck") => h("button", {
+    type: "button", class: `btn ${kind}`, "data-key": `study-${deckId}`, disabled: !count, onclick: () => app.study.choose(deckId),
+  }, label, name && h("span", { class: "sr" }, ` ${name}`));
 
-  const tile = (deck, menu) => h("li", { class: "deck" },
+  const tile = (deck, menu, study) => h("li", { class: "deck" },
     h("div", { class: "deck-head" }, h("h3", { dir: "auto" }, h("a", { href: `#deck-${deck.deckId}`, "data-key": `open-${deck.deckId}` }, deck.name)), menu),
     h("div", { class: "deck-body" },
       deck.sample ? h("p", { class: "small muted" }, `${plural(deck.count, "card")} · Sample deck`)
@@ -60,7 +64,8 @@
           deck.count > 0 && meter(deck.progress),
           deck.count > 0 && h("p", { class: "small" }, `${deck.progress.mastered} of ${deck.count} mastered`),
         ] : [h("p", { class: "small muted" }, plural(deck.count, "card")), h("p", { class: "small warn-text" }, "Learning progress can't be read")],
-      deck.conflicts > 0 && h("p", { class: "small warn-text" }, `${plural(deck.conflicts, "card")} changed differently on two devices`)));
+      deck.conflicts > 0 && h("p", { class: "small warn-text" }, `${plural(deck.conflicts, "card")} changed differently on two devices`)),
+    study && h("div", { class: "deck-foot" }, study));
 
   function decksPage(app) {
     const { access } = app.state();
@@ -84,6 +89,7 @@
             canChange && button("New deck", "new-deck", app.newDeck, "primary")),
         },
         notice(app),
+        app.study.resumePart(),
         {
           key: "tools", model: null, draw: () => h("div", { class: "toolbar", role: "search" },
             h("input", { type: "search", "data-key": "search", "aria-label": "Search decks", placeholder: "Search decks", value: search, oninput: (event) => app.setFilter({ search: event.target.value }) }),
@@ -95,7 +101,9 @@
           draw() {
             if (visitor || access === "unreachable") return null;
             if (!known) return h("div", { role: "status" }, h("p", { class: "sr" }, "Loading your decks"), h("div", { class: "deck-grid", "aria-hidden": "true" }, h("div", { class: "skeleton" }), h("div", { class: "skeleton" })));
-            if (mine.length) return h("ul", { class: "deck-grid" }, mine.map((deck) => tile(deck, canChange && moreButton(`Manage ${deck.name}`, `menu-${deck.deckId}`, () => app.deckMenu(deck.deckId)))));
+            if (mine.length) return h("ul", { class: "deck-grid" }, mine.map((deck) => tile(deck,
+              canChange && moreButton(`Manage ${deck.name}`, `menu-${deck.deckId}`, () => app.deckMenu(deck.deckId)),
+              canChange && studyButton(app, deck.deckId, deck.name, deck.count))));
             // Only a workspace that was read completely is known to be empty.
             if (search.trim() || own.length || !canChange) return null;
             return empty("No decks yet", "Create a deck and add cards yourself, or look at the sample decks below.", button("Create a deck", "first-deck", app.newDeck, "primary"));
@@ -108,7 +116,7 @@
         },
         {
           key: "samples", model: [visitor, samples],
-          draw: () => samples.length > 0 && [!visitor && h("h2", { class: "section-title" }, "Sample decks"), h("ul", { class: "deck-grid" }, samples.map((deck) => tile(deck)))],
+          draw: () => samples.length > 0 && [!visitor && h("h2", { class: "section-title" }, "Sample decks"), h("ul", { class: "deck-grid" }, samples.map((deck) => tile(deck, null, studyButton(app, deck.deckId, deck.name, deck.count))))],
         },
         {
           key: "none", model: [known || visitor, found, search.trim()],
@@ -122,6 +130,7 @@
   /* ---------- one deck ---------- */
 
   function cardRow(card, { personal, readable, menu }) {
+    const same = card.choice?.same;
     const state = STATES.find(([key]) => key === card.status);
     return h("li", null,
       h("p", { class: "side", dir: "auto" }, card.front),
@@ -134,7 +143,8 @@
         card.conflict === "text" && h("span", { class: "warn-text" }, "Changed differently on two devices. One version is shown, both are kept. Choosing between them isn't available yet."),
         card.conflict === "distractors" ? h("span", { class: "warn-text" }, "Its wrong answers were changed differently on two devices. Edit the card to enter them again.")
           : card.distractors ? h("details", null, h("summary", { "data-key": `options-${card.id}` }, "Wrong answers"), h("ul", null, card.distractors.map((text) => h("li", { dir: "auto" }, text))))
-            : h("span", null, "No wrong answers: left out of multiple choice")));
+            : h("span", null, "No wrong answers: left out of multiple choice"),
+        same && h("span", { class: "warn-text" }, `“${same[0]}” and “${same[1]}” count as the same answer: left out of multiple choice`)));
   }
   const cardList = (cards, options) => h("div", { class: "panel" }, h("ul", { class: "card-list" }, cards.map((card) => cardRow(card, options(card)))));
 
@@ -143,7 +153,9 @@
       title: sample.name,
       parts: [
         back(app.state().access === "visitor" ? "Sample decks" : "My Decks", "#decks"),
-        { key: "head", model: null, draw: () => head(sample.name, `${plural(sample.cards.length, "card")} · Sample deck, read only`) },
+        { key: "head", model: null, draw: () => head(sample.name, `${plural(sample.cards.length, "card")} · Sample deck, read only`,
+          studyButton(app, sample.deckId, null, sample.cards.length, "primary")) },
+        app.study.resumePart(sample.deckId),
         { key: "cards", model: null, draw: () => cardList(sample.cards, () => ({ personal: false })) },
       ],
     };
@@ -174,14 +186,18 @@
           key: "head", model: [deck.name, cards.length, progress && [progress.due, progress.next], canChange],
           draw: () => head(deck.name, `${plural(cards.length, "card")}${progress && cards.length ? ` · ${dueText(progress)}` : ""}`,
             canChange && button("Manage", "manage", () => app.deckMenu(deckId, true)),
-            canChange && button("Add card", "add-card", () => app.editCard(deckId), "primary")),
+            canChange && button("Add card", "add-card", () => app.editCard(deckId), cards.length ? "" : "primary"),
+            canChange && studyButton(app, deckId, null, cards.length, cards.length ? "primary" : "")),
         },
         notice(app),
+        app.study.resumePart(deckId),
         {
-          key: "progress", model: [progress, deck.status, cards.length],
+          key: "progress", model: [progress, deck.status, cards.length, deck.totals],
           draw: () => (!progress ? note("warn", "The learning progress of this deck can't be read.", `Your cards are there and can be edited. ${LIMITED}`)
             : cards.length > 0 && h("div", { class: "deck-progress" }, meter(progress),
-              h("ul", { class: "legend" }, STATES.map(([key, label]) => h("li", null, h("i", { class: `key ${key}` }), `${label} `, h("b", null, String(progress[key]))))))),
+              h("ul", { class: "legend" }, STATES.map(([key, label]) => h("li", null, h("i", { class: `key ${key}` }), `${label} `, h("b", null, String(progress[key]))))),
+              deck.totals.answered > 0 && h("p", { class: "small" },
+                `Successful recall: ${percent(deck.totals.correct, deck.totals.answered)} (${deck.totals.correct} of ${plural(deck.totals.answered, "assessment")})`))),
         },
         {
           key: "cards", model: [cards, !!progress, canChange],
@@ -228,7 +244,6 @@
 
   const PLACEHOLDERS = {
     generate: ["Generate", "Generating cards isn't available yet", "This development version can't create cards from a topic or your notes. You can add cards yourself in My Decks."],
-    study: ["Study", "Studying isn't available yet", "This development version can't run study sessions. You can prepare decks and cards in My Decks."],
     progress: ["Progress", "Progress isn't available yet", "This development version doesn't show study history or statistics."],
   };
   function placeholderPage(name) {
@@ -236,5 +251,5 @@
     return { title, parts: [{ key: "page", model: null, draw: () => [head(title), empty(heading, text, link("Open My Decks", "#decks", "primary"))] }] };
   }
 
-  root.Flashcards.pages = { decksPage, deckPage, deletedPage, placeholderPage };
+  root.Flashcards.pages = { decksPage, deckPage, deletedPage, placeholderPage, parts: { back, button, empty, head, link, note, notice, studyButton } };
 })(globalThis);

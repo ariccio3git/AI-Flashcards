@@ -2,7 +2,7 @@
 
 A flashcard app for any subject: generate cards from a topic or your own study material, review them before saving, and study with spaced repetition.
 
-**Status: application not usable yet; the first screens can be tried locally.** The UI/UX design milestone is complete, and the first production parts, the [scheduling and mastery engine](docs/engine.md) and the [storage layer](docs/storage.md) (with sync, session resumption and recovery of unsaved work; accepted as an implementation; tested in memory, and its basic platform access in one private test), are built. The first screens, with navigation, three sample decks and managing your own decks and cards, are built and tested locally; studying, generating and progress are not. Platform feasibility was tested with a throwaway [prototype](prototype/), and the design was validated with an [interactive design prototype](design-prototype/) that uses mock data and simulated behaviour. Real AI generation, storage and import/export are [still to be validated](docs/validation.md#required-production-validation).
+**Status: not published; decks and studying can be tried locally.** The UI/UX design milestone is complete, and the first production parts, the [scheduling and mastery engine](docs/engine.md) and the [storage layer](docs/storage.md) (with sync, session resumption and recovery of unsaved work; accepted as an implementation; tested in memory, and its basic platform access in one private test), are built. Navigation, three sample decks, managing your own decks and cards, and studying in three modes are built and tested locally; generating cards and the progress dashboard are not. Platform feasibility was tested with a throwaway [prototype](prototype/), and the design was validated with an [interactive design prototype](design-prototype/) that uses mock data and simulated behaviour. Real AI generation, storage and import/export are [still to be validated](docs/validation.md#required-production-validation).
 
 ## How it will work
 
@@ -34,7 +34,7 @@ Order and scope of the work: [roadmap](docs/roadmap.md).
 
 ## Development
 
-Open `src/index.html` in a browser to try the current screens. Nothing is saved there: decks are gone after a reload.
+Open `src/index.html` in a browser to try the current screens. Nothing is saved there: decks and study progress are gone after a reload.
 
 Run the tests with `npm test` (Node 22 or later and Microsoft Edge; no packages to install).
 

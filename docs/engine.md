@@ -1,6 +1,6 @@
 # Scheduling and mastery engine
 
-Production core logic for [learning-model.md](learning-model.md) (PRG-03, PRG-04, STU-02, STU-04, and the counts behind PRG-02). Added in Step 1.6.1. The on-screen session progress of PRG-01 is **not implemented**. Results: [validation.md](validation.md#production-engine-step-161).
+Production core logic for [learning-model.md](learning-model.md) (PRG-03, PRG-04, STU-02, STU-04, and the counts behind PRG-02). Added in Step 1.6.1. The on-screen session progress of PRG-01 is in the [study screens](architecture.md#application-screens). Results: [validation.md](validation.md#production-engine-step-161).
 
 ## Structure
 

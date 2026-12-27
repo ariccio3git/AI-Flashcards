@@ -6,6 +6,7 @@
   const node = typeof module !== "undefined" && module.exports;
   const D = node ? require("../core/documents.js") : root.Flashcards.documents;
   const scheduler = node ? require("../core/scheduler.js") : root.Flashcards.scheduler;
+  const { choiceProblem } = node ? require("../core/cards.js") : root.Flashcards.cards;
 
   // Decks whose cards can be read. The other statuses: docs/storage.md "Loading and recovery".
   const READABLE = ["ready", "progress_missing", "progress_damaged", "newer_version"];
@@ -20,6 +21,7 @@
       status: progressDamaged ? "damaged" : scheduler.cardStatus(state),
       due: state && !progressDamaged ? state.due : null,
       isDue: !progressDamaged && scheduler.isDue(state, today),
+      choice: choiceProblem(card), // why multiple choice leaves it out, or null
     };
   }
 
@@ -30,6 +32,7 @@
     const cards = deck.cards.map((card) => cardView(card, today));
     const count = (status) => cards.filter((card) => card.status === status).length;
     const known = deck.status !== "progress_missing" && deck.status !== "progress_damaged";
+    const history = workspace.history(deckId);
     return {
       deckId, name: deck.name, status: deck.status, created: deck.created || "", cards,
       conflicts: cards.filter((card) => card.conflict).length,
@@ -38,8 +41,9 @@
         mastered: count("mastered"), learning: count("learning"), new: count("new"),
         due: cards.filter((card) => card.isDue).length,
         next: cards.map((card) => card.due).filter(Boolean).sort()[0] || null,
-        last: workspace.history(deckId).sessions[0]?.date || null,
+        last: history.sessions[0]?.date || null,
       } : null,
+      totals: history.totals, // every recorded assessment of the deck (PRG-02)
     };
   }
 
@@ -77,8 +81,8 @@
   /* ---------- what the user typed ---------- */
 
   const length = (text) => [...text].length;
-  // Only text that is plainly identical. Capitals and punctuation can carry meaning;
-  // the full rule (Rule 3) is TD-06.
+  // The editor refuses only text that is plainly identical. Options that merely count
+  // as the same (Rule 3, cards.choiceProblem) are saved and left out of multiple choice.
   const same = (a, b) => a.normalize("NFC").replace(/\s+/g, " ") === b.normalize("NFC").replace(/\s+/g, " ");
 
   function nameProblem(name) {
@@ -120,6 +124,8 @@
     unknown_deck: "This deck isn't there any more.",
     interrupted: "It isn't certain yet whether this worked. Check again when you are connected.",
     deletion_conflict: "The deck was changed after it was deleted. Look at it again, then decide.",
+    no_usable_cards: "None of these cards can be studied in this way.",
+    session_open: "A session of this deck was started meanwhile. Close this and look again.",
   };
   const HIDDEN = ["deleted", "restoring", "purge_pending", "unresolved", "deletion_damaged", "purged"];
 

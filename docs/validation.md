@@ -600,6 +600,25 @@ No usability issues were reported. **Local validation only:** it shows nothing a
 
 **Not Tested:** a real Artifact (including the viewer's own theme), a physical iPhone and its safe areas, screen readers, a full accessibility audit, browsers other than Edge, and a library of many full decks.
 
+## Study screens (Step 1.6.3)
+
+2026-12-27, Windows 11, headless Microsoft Edge, Node 26. Automated, run by Claude. **Local only:** the memory platform, and the Claude adapter on a simulated platform. Nothing was published, no real platform or phone was used, and no PV item is closed. **The owner has not yet accepted these screens.**
+
+| Suite | Result |
+|---|---|
+| [study.test.js](../tests/study.test.js): studying in a browser, 9 scenarios | 10 of 10 passed |
+| [study-model.test.js](../tests/study-model.test.js): answer options, scope, resuming, results, missed cards | 9 of 9 passed |
+| Full `npm test`, with the earlier suites | 437 tests: 423 passed, 0 failed, 14 not applicable |
+| One session per mode from `src/index.html` opened as a file, with real mouse clicks, at 360 and 1280 px | All 15 cards answered and finished; no control covered, no sideways scroll, no console error |
+
+Covered: the three modes by pointer and keyboard, ratings and their being final, finishing, ending, pausing, resuming (also after a reload on the simulated platform), study missed again, due cards, changes made elsewhere during a session, sample study signed out with nothing stored, lost access, and layout at 360, 768 and 1280 px in both appearances. Screenshots were looked at by Claude and not kept.
+
+Two earlier app scenarios changed with the features: the Study placeholder is gone, and sample decks now have a Study button.
+
+**Found and corrected while testing:** a "Session paused" message could cover Continue after a quick resume, and the buttons under a card moved up after a rating.
+
+**Not Tested:** a real Artifact, a physical iPhone (touch, safe areas), screen readers, a full accessibility audit, browsers other than Edge, two real devices in one session, and a long session on a large deck. Nothing here shows that answers are saved on the platform; TD-11 is unresolved.
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed.** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).

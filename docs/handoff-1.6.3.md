@@ -1,13 +1,17 @@
-# Handoff: from storage validation to the application
+# Handoff: application development
 
-As of 2026-12-27. A summary for whoever starts the next phase of [Step 1.6.3](roadmap.md#163-core-application--artifact-integration); the linked documents decide. Replace or remove it when that phase ends.
+As of 2026-12-27, after the study screens. A summary for whoever starts the next phase of [Step 1.6.3](roadmap.md#163-core-application--artifact-integration); the linked documents decide. Replace or remove it when that phase ends.
+
+## Priority
+
+A Claude-powered public beta for LinkedIn comes first (owner, 2026-12-27). What it still lacks: [roadmap](roadmap.md#public-beta). Its scope and release gates are open (Q-65).
 
 ## Where we stand
 
-- **Built:** scheduling engine, storage and synchronization, platform foundation; since 2026-12-27 the [application shell, sample decks and My Decks](architecture.md#application-screens), which passed the [owner's acceptance test](validation.md#owners-local-acceptance-test), locally only. No study screens.
-- **Shown on the real platform:** the adapter's basics; study on two devices; compaction; permanent deletion against restoration; three force-closes; a 10 MB library on the iPhone ([results](validation.md#early-maintenance-validation-step-163)).
+- **Built:** scheduling engine, storage and synchronization, platform foundation, [application shell and My Decks](roadmap.md#application-shell-and-my-decks) (passed the [owner's acceptance test](validation.md#owners-local-acceptance-test)), and since 2026-12-27 the [study screens](roadmap.md#study-screens) ([evidence](validation.md#study-screens-step-163)). All local; **the owner has not accepted the study screens**.
+- **Shown on the real platform:** the adapter's basics; study on two devices; compaction; permanent deletion against restoration; three force-closes; a 10 MB library on the iPhone ([results](validation.md#early-maintenance-validation-step-163)). No application screen has run there.
 - **Failed:** offline answers were lost on the iPhone after a force-close with Restore declined ([TD-11](validation.md#offline-recovery-failure-on-the-iphone-td-11)). Cause unresolved.
-- **TD-11 diagnosis, [interim](validation.md#td-11-interim-results-2026-12-27):** on the iPhone a force-close lost all 5 copies even online, in the Claude app and in Safari; a reload kept them, and so did Windows. Restore brought back 4 of 5.
+- **TD-11 diagnosis, [interim](validation.md#td-11-interim-results-2026-12-27):** on the iPhone a force-close lost all 5 copies even online, in the Claude app and in Safari; a reload kept them, and so did Windows. Restore brought back 4 of 5. L5 is pending: offline recovery work is suspended.
 - **Not Tested:** sleep, a real clock change, offline study overnight with Restore (H4 to H6).
 - **Locked:** compaction and permanent deletion. The passes unlock nothing.
 
@@ -20,13 +24,13 @@ As of 2026-12-27. A summary for whoever starts the next phase of [Step 1.6.3](ro
 
 ## Order
 
-Approved by the product owner on 2026-12-24: TD-11 is diagnosed before the save status and recovery screens are built, and the shell, sample decks and My Decks may start meanwhile. The rest is proposed [P]. Each step needs its own assignment and approval.
+[P] Proposed; each step needs its own assignment and approval. The study screens came before the TD-11 decision, as [approved](requirements.md#approved-decisions-2026-12-27-release-priority-and-study-screens).
 
-1. **TD-11 diagnosis.** A small private test that records outside the browser whether copies are made, and what survives a reload, a force-close, and Restore accepted or declined. H6 fits here. No fix before the cause is known. **[Published privately](validation.md#td-11-diagnosis-prepared) on 2026-12-27; L1 to L4 and the L2 comparisons are [done](validation.md#td-11-interim-results-2026-12-27), L5 is pending.** Next: after at least 8 hours reopen the page on the iPhone, accept Restore, continue L5 with code `5554070-653`, then copy the report on the laptop and save it outside the Artifact ([manual plan](../feasibility/td11-harness/README.md#manual-plan-after-approval-to-publish)).
-2. **Owner decision** on what the app promises about offline work, using that result.
-3. **Application shell** with navigation, sample decks and My Decks. **Built on 2026-12-27** ([evidence](validation.md#application-shell-and-my-decks-step-163)), and passed the [owner's local acceptance test](validation.md#owners-local-acceptance-test) the same day, including all three sample decks. Q-55 still asks for the owner's acceptance of the sample content before public release. A private Artifact needs a Claude start file first, and its own approval.
-4. **Study screens, then save status and recovery screens**, after 2.
-5. **H4 and H5** with the next session on the devices.
+1. **Owner's acceptance test** of the study screens, locally.
+2. **Owner decision on the beta** (Q-65): its features, and which release gates apply.
+3. **Private Artifact** of the application: a Claude start file, then checks on a laptop and the iPhone (Q-55 still asks for the owner's acceptance of the sample content before public release).
+4. **AI generation** ([1.6.4](roadmap.md#164-ai-flashcard-generation)).
+5. **TD-11:** finish L5 when resumed (accept Restore, code `5554070-653`, then keep the report outside the Artifact; [manual plan](../feasibility/td11-harness/README.md#manual-plan-after-approval-to-publish)), then the owner's decision on what the app promises offline, then the save status and recovery screens.
 
 ## How to work
 

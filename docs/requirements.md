@@ -169,7 +169,7 @@ The rules are stated in [learning-model.md](learning-model.md), where they are n
 | | Due dates are recommendations, not deadlines: the approved study scopes stay available whatever is due |
 | Q-29 | A multiple-choice rating uses the original answer date, including after midnight or an overnight pause |
 | Q-30 | Editing distractors after a card is answered removes its pending rating for that session, without resetting progress |
-| Q-31 | [Study missed again](learning-model.md#sessions-skips-and-repeats) takes the unsuccessful recalls of the preceding completed session. Not built |
+| Q-31 | [Study missed again](learning-model.md#sessions-skips-and-repeats) takes the unsuccessful recalls of the preceding completed session. Built 2026-12-27 |
 
 ## Approved decisions (2026-12-22, Step 1.6.2)
 
@@ -381,13 +381,22 @@ Found by reading the code, and TD-10 and TD-11 in Stage C. Only TD-10 is built. 
 | TD-03 | Q-56 | **Time reference: [feasible by observation](validation.md#td-03-results)** (2026-12-24), undocumented by the platform, not built. Still to design: what happens without a reference (offline, refused, slow); how often to ask, since each test reading wrote a document; its place in the adapter contract, and an equivalent on other platforms. **It does not date stored assessments:** they hold a date without a time, so five minutes still cannot be measured for them, and a traveller's date can rightly be one day ahead. Storing more is a data and owner decision, together with TD-04 | 1.6.3 |
 | TD-04 | Q-56 | A card's schedule is saved with each assessment and later ones build on it. Leaving one out means recalculating from the original records, including after compaction and with the [backward-clock rule](learning-model.md#dates-and-time-zones-a) (P4) | 1.6.3 |
 | TD-05 | Q-50 | `list()` gives the number of unseen changes, but not the card count. **Built 2026-12-27:** the screen reads it from each deleted deck with `get()` | 1.6.3 |
-| TD-06 | Rule 3 | The check is not built. Which capitals and punctuation carry meaning ("mW" and "MW", "C" and "C++") needs a tested rule; when in doubt, the options count as different | 1.6.3 |
+| TD-06 | Rule 3 | **Built 2026-12-27** (`choiceProblem` in [cards.js](../src/core/cards.js)): ignored are spacing, a final full stop, curly apostrophes, and the capital that starts an ordinary word of three letters or more; everything else counts as different. Limit: a capital that does carry meaning in such a word ("String", "string") is ignored too, which leaves that card out of multiple choice | 1.6.3 |
 | TD-07 | PLT-11 | `importUnsaved()` rightly refuses another workspace's data. Transfer needs its own function and file format | 1.6.5 [P] |
 | TD-08 | PLT-10 | The lock that keeps maintenance off (`ACCEPTED`) is one setting for all platforms. It must become separate per platform before it is opened on any | Before activation |
 | TD-09 | PLT-10 | Detecting return to the app and telling users apart were general browser code inside the Claude adapter: **moved out in Stage B** (accepted 2026-12-23). Open: `private-test.js` opens only that adapter | 1.6.3 |
 
 | TD-10 | PLT-06 | A device clock set back could hold up all saving for as long as the change. **Corrected; implementation [accepted](#td-10-acceptance-2026-12-24)** 2026-12-24 ([rules](storage.md#device-clock-in-the-outbox)). Repeats passed [on the platform](validation.md#early-maintenance-validation-step-163) (A8); sleep and a real clock change are Not Tested | 1.6.3 |
 | TD-11 | PLT-06, STU-06 | The local copy of unsaved work can disappear unnoticed. **Observed on the iPhone 2026-12-24:** 5 offline answers lost after a force-close with Restore declined ([analysis](validation.md#offline-recovery-failure-on-the-iphone-td-11)). Cause unresolved; not a confirmed code defect | 1.6.3, before the save status and recovery screens |
+
+## Approved decisions (2026-12-27, release priority and study screens)
+
+| Area | Decision |
+|---|---|
+| Release priority | **A functional, Claude-powered public beta, suitable for sharing on LinkedIn, comes first.** The longer-term objective is unchanged: one application for Claude and ChatGPT accounts (PLT-10). Provider authorization inquiries are pending |
+| Study screens | Built now, against simulated storage, while TD-11 is unresolved and offline recovery is suspended. No reliable offline persistence is promised. Compaction, permanent deletion and production maintenance stay off |
+
+This changes the order of work, not the approval needed to publish, the release dependencies or any validation. What the beta contains and which [release gates](roadmap.md#public-beta) apply to it is open (Q-65).
 
 ## Future requirements
 
@@ -412,6 +421,7 @@ Webpage URL ingestion, collaborative workspaces, a separate desktop application,
 | ID | Question | Status |
 |---|---|---|
 | Q-26 | REL-01: publish with paid-account duplication untested? | Deferred until publication; not needed for development |
+| Q-65 | **Public beta:** which features it contains (AI generation, the Progress page), and whether the production validation of 1.6.7, accepted compaction, TD-11 and the ban on placeholders (Q-53) apply to it as they do to the release | Open. Needed before the beta is published |
 | Q-41 | Platform behaviour the storage design relies on | U1 to U6 [examined](sync-feasibility.md#results); remaining [assumptions](storage.md#unverified-platform-dependencies) move to production validation |
 | Q-57 | **ChatGPT route:** a plugin inside ChatGPT, a separate web app, or both. Includes how anonymous visitors study samples there | Open. FT-1 showed that a private plugin can generate and review cards; it did not test public distribution, study or storage |
 | Q-58 | **Hosting:** where the ChatGPT deployment and its data live, at what cost, and who pays | Open. No recurring expense is authorized |
