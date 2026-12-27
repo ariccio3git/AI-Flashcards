@@ -1,6 +1,16 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
+    "allow": [
+      "mcp__claude-artifacts__guide",
+      "mcp__claude-artifacts__list_artifacts",
+      "mcp__claude-artifacts__get_artifact",
+      "mcp__claude-artifacts__read_artifact",
+      "mcp__claude-artifacts__list_files",
+      "mcp__claude-artifacts__read_file",
+      "mcp__claude-artifacts__read_declaration",
+      "mcp__claude-artifacts__describe_capabilities"
+    ],
     "ask": [
       "Bash(git commit *)",
       "Bash(git -* commit)",

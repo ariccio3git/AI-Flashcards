@@ -82,7 +82,7 @@ TD-04 can be examined locally at any time. It is needed before Q-56, not before 
 
 **Late deletion marker:** [corrected](storage.md#restore-against-permanent-deletion) on 2026-12-24, before step 2, and passed in the platform run. [Accepted](requirements.md#acceptance-of-the-permanent-deletion-safeguards-2026-12-24) as an implementation the same day.
 
-**Still open:** TD-11, first of all ([diagnosis prepared](validation.md#td-11-diagnosis-prepared), not run); H4 to H6 (sleep, a real clock change, offline study overnight with Restore). The synthetic documents of Stage C and of both maintenance runs stay stored until their removal is approved. Both maintenance locks stay on.
+**Still open:** TD-11, first of all ([diagnosis published privately](validation.md#td-11-diagnosis-prepared), not run); H4 to H6 (sleep, a real clock change, offline study overnight with Restore). The synthetic documents of Stage C and of both maintenance runs stay stored until their removal is approved. Both maintenance locks stay on.
 
 **Gates that remain**
 

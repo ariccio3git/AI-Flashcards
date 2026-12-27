@@ -1,6 +1,6 @@
 # TD-11 diagnosis
 
-One private test page that finds out why offline answers were [lost on the iPhone](../../docs/validation.md#offline-recovery-failure-on-the-iphone-td-11). Made-up data only. **Status: built and tested in simulation; not published, not run. TD-11 is unresolved.** It fixes nothing and unlocks nothing.
+One private test page that finds out why offline answers were [lost on the iPhone](../../docs/validation.md#offline-recovery-failure-on-the-iphone-td-11). Made-up data only. **Status: [published privately](../../docs/validation.md#td-11-diagnosis-prepared) on 2026-12-27, not run. TD-11 is unresolved.** It fixes nothing and unlocks nothing.
 
 It runs the committed production files unchanged, with the guard and evidence store of the [maintenance harness](../maintenance-harness/README.md), also unchanged.
 
@@ -55,6 +55,8 @@ node --test "feasibility/td11-harness/*.test.js"  simulated tests, under a minut
 Commit the page before publishing it: results belong to one build. Publish as a **new, private** Artifact with the capabilities `db` and `user` only, runtime contract 0.2.111 or the one then current (record it).
 
 ## Manual plan (after approval to publish)
+
+Page: <https://claude.ai/artifact/2TZTpshzkvaZmekNHcwbvo>
 
 About 15 minutes on the iPhone in the Claude app, then one night. **Before every test:** open the page in the Claude app, choose "iPhone, Claude app", press Check and start, wait for "Ready." After reopening do the same, then press the same test button again. For each test note Pass, Fail or Not Tested, a comment, and a screenshot of the result.
 

@@ -45,12 +45,14 @@ What these figures do not show:
 
 | Change | Where | In git |
 |---|---|---|
-| Permission safeguards: 35 `ask` rules, no `allow` rules | [.claude/settings.json](../.claude/settings.json), commit `8726d0c` | Yes |
+| Permission safeguards: 35 `ask` rules | [.claude/settings.json](../.claude/settings.json), commit `8726d0c` | Yes |
+| 8 `allow` rules for read-only Artifact tools (2026-12-27) | [.claude/settings.json](../.claude/settings.json) | Yes |
 | Integrations off: Power BI Authoring, Microsoft 365, Claude Docs | `.claude/settings.local.json`: `enabledPlugins`, `deniedMcpServers` | No, this computer only |
 | 11 skills hidden | `.claude/settings.local.json`: `skillOverrides`, each `"off"` | No, this computer only |
 | Status shortened, targeted reading | [CLAUDE.md](../CLAUDE.md) | Yes |
 
 - **Safeguards:** `git commit` and `git push` in Bash and PowerShell, and Artifact creation, publishing, changes, deletion and storage writes, ask for approval even in auto mode. The approval rules in the [playbook](project-playbook.md#approval-required) still decide; the prompts only back them up.
+- **Read-only Artifact tools, corrected 2026-12-27:** publishing the TD-11 page brought prompts for calls that only read, because no rule allowed them. Allowed by exact name, without wildcards, each described by the server as reading only: `guide`, `list_artifacts`, `get_artifact`, `read_artifact`, `list_files`, `read_file`, `read_declaration`, `describe_capabilities`. The `ask` rules are unchanged. Reading stored data (`db_get`, `db_list`, `db_query`) and other people's Artifacts (`read_shared_artifact`) is left out on purpose.
 - **Hidden skills:** `claude-approvals`, `eval-builder`, `plugin-authoring`, `schedule`, `keybindings-help`, and from `anthropic-skills:` `android-widget-builder`, `iphone-widget-builder`, `morning`, `google-workspace`, `import-memory`, `docs`.
 - **GitHub:** the ChatGPT integration is set to ask before making changes. This is an account setting, not in git.
 - **Unchanged:** global settings, account connections, other projects, notification hooks, Claude Artifacts, and the development, review, browser and document skills.
@@ -63,6 +65,7 @@ Claude Code 2.1.358 on Windows. No real Artifact change or storage write was mad
 |---|---|
 | Protected git, Artifact and storage calls, as dry runs and with stand-in tools in auto mode | All held; the first 25, repeated without the rules, were not |
 | Routine git, Node and read-only calls | Not held |
+| The 8 `allow` rules (2026-12-27), with a stand-in for the Artifact server, in default and auto mode | All 8 ran; all 13 protected Artifact tools were held in both modes. `db_get` and `read_shared_artifact` were held in default mode and ran in auto mode, as no rule covers them |
 | Live `git commit` and `git push` prompts | Both passed; evidence: owner screenshots, not stored in the repository |
 | GitHub access, private visibility and commit contents | Verified independently by ChatGPT |
 | Integrations | Off in a new session here, still on in another project |
@@ -77,13 +80,14 @@ Start a new session after any change. The first two rows need no commit.
 | An integration | Remove its entry from `.claude/settings.local.json` |
 | A hidden skill | Remove its `skillOverrides` line or set it to `"on"`. `"user-invocable-only"` keeps it for the owner but hides it from Claude |
 | Permission safeguards | `git revert 8726d0c`, only with the owner's approval: it removes the enforced prompts |
+| Read-only Artifact tools | Remove the `allow` list from `.claude/settings.json`. The safeguards stay |
 | `CLAUDE.md` and playbook changes | `git revert` of their commit, with approval |
 
 ## Known limitations
 
 Not Tested:
 
-- The live prompts of the real Artifact server.
+- The rules in the prompts of the real Artifact server, including the 8 `allow` rules: tested with stand-ins only.
 - Claude Desktop. It should follow the rules only with this folder open, and may still show the two connectors. Two Desktop sessions on 2026-12-23 published Artifacts with no project folder selected; the rules would not have applied there.
 
 Known gaps:
