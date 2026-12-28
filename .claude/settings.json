@@ -9,7 +9,9 @@
       "mcp__claude-artifacts__list_files",
       "mcp__claude-artifacts__read_file",
       "mcp__claude-artifacts__read_declaration",
-      "mcp__claude-artifacts__describe_capabilities"
+      "mcp__claude-artifacts__describe_capabilities",
+      "Bash(node tools/push-main.js)",
+      "PowerShell(node tools/push-main.js)"
     ],
     "ask": [
       "Bash(git commit *--amend*)",
@@ -30,6 +32,7 @@
       "PowerShell(git push *)",
       "PowerShell(git -* push)",
       "PowerShell(git -* push *)",
+      "Edit(/tools/push-main.js)",
       "Artifact",
       "ArtifactData(action:set)",
       "ArtifactData(action:update)",

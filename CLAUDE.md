@@ -35,7 +35,7 @@ Read only what the task needs: search `docs/` for the ID or heading, then read t
 Always:
 
 - A smooth, reliable user experience comes first; backend complexity is justified when it delivers that ([principle](docs/requirements.md#product-principle)).
-- Get owner approval before scope or architecture changes, destructive operations, pushes, external costs, publishing or sharing.
+- Get owner approval before scope or architecture changes, destructive operations, external costs, publishing or sharing, and every push except the [routine one](docs/project-playbook.md#backup-and-recovery): `node tools/push-main.js`, exactly so and on its own.
 - Don't call a platform capability verified until we have observed it.
 - Test evidence never lives only in browser storage ([why](docs/validation.md#lost-evidence)).
 - No credentials or personal data in the repository; it is intended to be public.

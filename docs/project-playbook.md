@@ -10,7 +10,7 @@
 
 ## Approval required
 
-Scope changes, architectural changes, destructive operations, remote pushes, external costs, public deployment (publishing an Artifact, plugin or site, or changing who can see it), external accounts and keys, recurring hosting, and any responsibility for public users' stored data. Accepted decisions are not reopened without material new evidence.
+Scope changes, architectural changes, destructive operations, remote pushes other than the [routine push](#backup-and-recovery) of `main`, making the repository public, external costs, public deployment (publishing an Artifact, plugin or site, or changing who can see it), external accounts and keys, recurring hosting, and any responsibility for public users' stored data. Accepted decisions are not reopened without material new evidence.
 
 ## Working rules
 
@@ -52,12 +52,12 @@ Approved by the product owner on 2026-12-24. Measurements and configuration: [wo
 1. Confirm the assignment and its requirement IDs.
 2. Implement and test.
 3. Update documents; record decisions as approved only when the owner approved them.
-4. Commit locally with a clean tree. For an approved assignment this needs no separate approval (owner, 2026-12-27). Pushes, rewriting history (also `--amend`), skipping hooks, destructive operations, Artifact publication and storage changes still do. The [permission rules](workflow-optimization.md#configuration-changes) match this since the same day: they no longer ask at every plain commit, and still ask for pushes, amending, skipped hooks and Artifact changes.
+4. Commit locally with a clean tree. For an approved assignment this needs no separate approval (owner, 2026-12-27). The [routine push](#backup-and-recovery) of `main` needs none either, unless the assignment says not to push. Any other push, rewriting history (also `--amend`), skipping hooks, destructive operations, Artifact publication and storage changes still do. The [permission rules](workflow-optimization.md#configuration-changes) match this since the same day: they do not ask at a plain commit or the routine push, and still ask for every other push, amending, skipped hooks and Artifact changes.
 5. Report briefly; stop.
 
 ## Backup and recovery
 
-Off-machine copy: the private GitHub repository <https://github.com/ariccio3git/AI-Flashcards> (`origin`). Push `main` after each milestone, with approval. Never force-push.
+Off-machine copy: the private GitHub repository <https://github.com/ariccio3git/AI-Flashcards> (`origin`). Push `main` after each milestone with `node tools/push-main.js`; this needs no separate approval (owner, 2026-12-27). The [script](../tools/push-main.js) pushes only `main`, never forced, and stops if the tree is not clean, the push is not a fast-forward, or the repository is not confirmed as private. If it stops, report why; do not push another way without approval. Never force-push.
 
 A local bundle in the sibling folder `AI-Flashcards-backups` was made before the 2026-12-21 email rewrite. It holds the old commit metadata: keep it local and never push from it.
 
