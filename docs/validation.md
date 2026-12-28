@@ -854,6 +854,20 @@ The [rollback reference](../deploy/claude/README.md#rollback-reference) is uncha
 
 The [rollback reference](../deploy/claude/README.md#rollback-reference), build `3ae6bc3e9044`, is unchanged, and its version is in the Artifact's history.
 
+### Private update after the QA correction
+
+2026-12-28, 22:17 UTC, authorized by the owner: build `0b0a0c560470` from the pushed commit `65aa13d`, a routine update of the [same Artifact](#private-publication). Service checks by Claude; **nobody has opened this version yet**.
+
+| Item | Value |
+|---|---|
+| Version | `1798495903-e589` (before) → `1798496267-dd0c` (live) |
+| Sent | `start.js`, `ui/progress.js`, `ui/progress-model.js`. The other 35 were kept |
+| Before | Live version, read value `owner`, live files against the build: only those 3 differed |
+| After | SHA-256 of all 38 files against the build: Pass. `read: owner`; exactly `sample`, `db` and `user`; contract 0.2.113 |
+| Stored data | 236 documents, 184,040 bytes, before and after (counts only) |
+
+The [rollback reference](../deploy/claude/README.md#rollback-reference) is unchanged.
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed.** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).

@@ -145,7 +145,7 @@ Press Study deck on a deck without a paused session, then on one with a paused s
 
 ## Fifth round: Progress dashboard
 
-**Status: not run.** For Step 1.6.6, build `4cd18b6ac1ef`, in the same Artifact since 2026-12-28 ([evidence](validation.md#private-update-with-the-progress-dashboard)). Reload any open page and check the build id at the bottom of the app. Stay online, and leave the app open about 30 seconds after studying. Nothing here uses your Claude plan. Mark one box per device; keep screenshots outside the app.
+**Status: not run.** For Step 1.6.6, build `0b0a0c560470`, in the same Artifact since 2026-12-28 ([evidence](validation.md#private-update-after-the-qa-correction)). Progress with decks that were never studied needs a new account, so only [automated tests](validation.md#progress-dashboard-step-166) cover it. Reload any open page and check the build id at the bottom of the app. Stay online, and leave the app open about 30 seconds after studying. Nothing here uses your Claude plan. Mark one box per device; keep screenshots outside the app.
 
 ### P-01 Figures of one session
 
