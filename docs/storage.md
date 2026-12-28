@@ -92,7 +92,7 @@ Stored per session: id, mode, scope, start date, ordered card ids, option order 
 
 ## Card changes
 
-`editCard`, `regenerateCard`, `annotateCard`, `deleteCard` and `resolveCard` are the only ways to change a card, and callers only receive copies. A change gives the card a new content version, which closes a pending rating on every device that sees it (DEF-03). This meets the [engine's integration requirement](engine.md#integration-expectations).
+New cards come in through `addCard` or, several in one document or none at all, `addCards` (added 2026-12-27). `editCard`, `regenerateCard`, `annotateCard`, `deleteCard` and `resolveCard` are the only ways to change a card, and callers only receive copies. A change gives the card a new content version, which closes a pending rating on every device that sees it (DEF-03). This meets the [engine's integration requirement](engine.md#integration-expectations).
 
 ## Saving and failure
 

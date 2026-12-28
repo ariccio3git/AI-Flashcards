@@ -69,6 +69,7 @@ Built in Stage B, tested in simulation only ([results](validation.md#platform-fo
 |---|---|
 | `storage` | A [storage adapter](storage.md#adapter-contract), or `null`: use the memory adapter and warn that nothing is saved |
 | `recovery` | Copies of unsaved work in this browser, or `null` |
+| `ai` | `{ name, ask(prompt, { signal, onText }) }`, or `null`. Resolves with the reply read as JSON; rejects with one of the platform-independent codes in `AI_ERRORS` and what was written until then |
 | `capabilities` | One state for each of `identity`, `persistence`, `sync`, `ai`, `readFiles` and `saveFiles` |
 | `can(name)` | `true` only for `available`. An unknown name is an error, not "no" |
 | `name` | For diagnostics and wording, never for decisions |
@@ -85,8 +86,8 @@ Built in Stage B, tested in simulation only ([results](validation.md#platform-fo
 | Storage | `storage` | `available` with a personal area, otherwise `unavailable` | Works, but `persistence` is `unsupported` |
 | Sign-in and identity | `identity`; users are kept apart by `storage.scope` | As storage | `unsupported` |
 | Synchronization | `sync`; `subscribe` and `onResume` of the adapter | As storage | `unsupported` |
-| AI generation | `ai`; function added in Step 1.6.4 | `not_built` | `unsupported` |
-| Files | `readFiles`, `saveFiles`; functions added when something uses them | `not_built` | `not_built` |
+| AI generation | `ai` (Step 1.6.4) | `sample.json` on the user's own plan: `available` where Claude offers it, otherwise `unavailable` | `unsupported`; `available` with a simulated AI passed in |
+| Files | `readFiles`: the page reads what the user picks, so no function. `saveFiles`: function added when something uses it | `available`, `not_built` | `available`, `not_built` |
 
 - `openClaudePlatform({ claude, page, browserStorage })` and `openMemoryPlatform()` make them. The memory platform is for tests, local development and use where nothing can be saved.
 - Claude does not say why there is no personal area: signed out and access refused look the same. A failed opening is an error and must not be shown as signed out.
@@ -98,13 +99,14 @@ Built in Stage B, tested in simulation only ([results](validation.md#platform-fo
 
 | Not allowed in shared code | Allowed in |
 |---|---|
-| Calling a platform (`claude.`, `openai.`) | [artifact-adapter.js](../src/storage/artifact-adapter.js) |
-| Naming a platform | Also [platform/claude.js](../src/platform/claude.js) and [private-test.js](../src/storage/private-test.js) |
+| Calling a platform (`claude.`, `openai.`) | [artifact-adapter.js](../src/storage/artifact-adapter.js) and, for AI, [platform/claude.js](../src/platform/claude.js) |
+| Naming a platform | Also [private-test.js](../src/storage/private-test.js) |
 | Opening a platform's adapter directly | The same three files |
-| Browser storage, network requests | Nowhere; browser storage is passed in by the deployment's start page |
+| Browser storage | Nowhere; it is passed in by the deployment's start page |
+| Network requests, loading code | [files/pdf.js](../src/files/pdf.js), which loads the PDF reader from the app's own files and nothing else |
 | Using the page, in `core/`, `storage/` and `platform/` | [platform/browser.js](../src/platform/browser.js). Future screens may use the page |
 
-A new exception goes into the list in [boundaries.js](../tests/support/boundaries.js) and this table, and is an architecture decision. The check reads text: it catches mistakes, not deliberate disguise.
+A new exception goes into the list in [boundaries.js](../tests/support/boundaries.js) and this table, and is an architecture decision. The check reads text: it catches mistakes, not deliberate disguise. `src/vendor/` holds unchanged code of others and is not checked.
 
 ### Application screens
 
@@ -118,9 +120,15 @@ Built on 2026-12-27 (Step 1.6.3). Plain scripts under `src/`, loaded by [index.h
 | [ui/editor.js](../src/ui/editor.js), [ui/pages.js](../src/ui/pages.js) | The card editor; the pages, in parts that are redrawn only when their content changed |
 | [ui/study-model.js](../src/ui/study-model.js), [ui/study.js](../src/ui/study.js) | Which cards a session takes, where it resumes and its results (pure); choosing a deck, the session, results and the keyboard |
 | [ui/app.js](../src/ui/app.js) | `startApp({ openPlatform, development })`: opening the workspace, navigation, appearance, deck actions, version number |
+| [core/generation.js](../src/core/generation.js), [core/quality.js](../src/core/quality.js) | Requests to the AI, reading its replies, limits of the input; hints on duplicates, passages and weak cards. Pure |
+| [files/extract.js](../src/files/extract.js), [files/pdf.js](../src/files/pdf.js) | The text of a [study guide](#study-guides-gen-04) |
+| [ui/generate.js](../src/ui/generate.js) | The Generate form, the review, and adding to a deck |
 | [start.js](../src/start.js) | Local development on the memory platform. **Each deployment replaces it** with a start file that opens its platform and passes in browser storage. The Claude one is not written yet |
 
 - `startApp` refuses to run without `development: true`, so placeholders cannot reach a release (Q-53).
+- **Generation:** one request at a time, only when the user asks, never repeated by the code. A reply that breaks off still gives its complete cards. Generated cards stay in the open page until the user adds them; all of them enter a deck in one stored document (`addCards`).
+- **Untrusted text:** topics, notes, documents and existing cards go into a request as quoted JSON, marked as data, with our instruction last. The request offers no tools and no web search, and a reply is only read as card text, never as HTML. A document can still mislead the AI about its subject; that is what the review and the passage check are for.
+- **Local trial:** `npm start` serves the app with a [simulated AI](../dev/simulated-ai.js) that also plays the failures. It is outside `src/` and never part of a deployment.
 - Sample decks are studied in a **second workspace in memory**, created by `startApp` without recovery: the same session rules as personal decks, nothing stored and nothing in personal Progress (D-02). It is gone when the app closes.
 - The screens tell loading, unreachable, no personal storage, too old a version and lost access apart. A workspace is called empty only after it was read completely.
 - Nothing is called saved while there is no save status (TD-11). A notice says so on the deck pages.
@@ -168,9 +176,20 @@ Steps, scope and status: [roadmap.md](roadmap.md). The [extended sync feasibilit
 
 Design approval does not verify platform behaviour; see [required production validation](validation.md#required-production-validation).
 
-## Open for Step 1.6.5
+## Study guides (GEN-04)
 
-How to extract text from DOCX and PDF files (GEN-04) is undecided. It may need a third-party library, which must fit D-03 (no framework or bundler), the page restrictions (F-12) and the public MIT repository. Decide after feasibility tests, with owner approval.
+Chosen on 2026-12-27 after checking the documented platform limits (F-17, F-18) and trying it with made-up files under the same page restrictions. The owner [left the choice](requirements.md#approved-decisions-2026-12-27-generation-and-document-upload) to that assignment.
+
+| Format | Method | Why |
+|---|---|---|
+| TXT | Browser: UTF-8, UTF-16 or Windows-1252 | |
+| DOCX | Browser: `DecompressionStream`, then the visible text of the main document part. Not read: headers, footnotes, pictures, list numbers | A library would add size without better text |
+| PDF | [PDF.js](../src/vendor/pdfjs/README.md) 6.5.438, legacy build, 1.9 MB, Apache 2.0, unchanged in the repository. Loaded only when a PDF is chosen, in its own worker; without a worker it falls back to the page | Reading PDFs reliably is not something to write ourselves. It fits D-03: plain files, no build. Not from a CDN: no outside service at run time |
+
+- **Limits:** 25 MB a file, 40 MB of unpacked Word text, 500 pages, 600,000 characters in all. One request takes 60,000 characters, which fits Claude's 256 KiB in any script; longer documents are used in parts that the user chooses. The numbers are ours, **not measured on a phone**.
+- **Privacy:** the file is read in the browser and dropped. Its text stays in the open page and goes to the AI with a request. Stored are the cards, each with the passage it rests on (up to 300 characters).
+- **Known gaps:** PDFs in Chinese, Japanese or Korean that rely on predefined character maps, which are left out for size; text order in complicated layouts. The user sees the extracted text and can correct it first.
+- **Before each release:** check PDF.js for security updates, because it reads files from strangers.
 
 ## Platform behaviour this relies on
 

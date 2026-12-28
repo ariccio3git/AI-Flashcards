@@ -38,7 +38,7 @@ Approved 2026-12-22. A smooth and reliable user experience is the priority. Back
 | GEN-01 | Generate from a topic | A topic yields the requested number of cards, each with a non-empty front and back. |
 | GEN-02 | Generate from pasted study material | Accepts at least 20,000 characters; over-limit input shows the limit instead of failing silently. |
 | GEN-03 | Settings: card count, difficulty, subtopic focus, answer detail | Each setting is selectable and reaches the request; count range 5–30, exact count returned or the shortfall stated. |
-| GEN-04 ⚠ | Generate from an uploaded document: DOCX, text-based PDF or TXT, chosen on desktop or iPhone. The extracted text feeds the existing generation workflow. Extraction errors and unsupported files are explained clearly. The original document is never stored permanently. First release, subject to feasibility (approved 2026-12-23) | One file of each type yields reviewable cards on desktop and iPhone; a scanned, damaged, unsupported or oversized file gets a specific message and changes nothing; no stored document contains the file. File size and extraction limits are set by feasibility tests in [Step 1.6.5](roadmap.md#165-document-upload--importexport). |
+| GEN-04 ⚠ | Generate from an uploaded document: DOCX, text-based PDF or TXT, chosen on desktop or iPhone. The extracted text feeds the existing generation workflow. Extraction errors and unsupported files are explained clearly. The original document is never stored permanently. First release (approved 2026-12-23); **mandatory for the public release, the public beta included** (owner, 2026-12-27) | One file of each type yields reviewable cards on desktop and iPhone; a scanned, damaged, unsupported or oversized file gets a specific message and changes nothing; no stored document contains the file. Limits as built: [architecture](architecture.md#study-guides-gen-04). |
 
 ## Study
 
@@ -398,6 +398,18 @@ Found by reading the code, and TD-10 and TD-11 in Stage C. Only TD-10 is built. 
 
 This changes the order of work, not the approval needed to publish, the release dependencies or any validation. What the beta contains and which [release gates](roadmap.md#public-beta) apply to it is open (Q-65).
 
+## Approved decisions (2026-12-27, generation and document upload)
+
+| Area | Decision |
+|---|---|
+| Study screens | **Provisionally accepted** by the product owner. Not every manual test was completed, and none is claimed. Local validation only |
+| Next work | AI generation (1.6.4) and document upload (from 1.6.5) are authorized, using the approved architecture and Claude's native generation on the user's own plan. No paid API and no owner-funded AI service |
+| Study guide upload | **Mandatory for the public release**, the public beta included: text-based PDF, DOCX and TXT (GEN-04) |
+| Uploaded documents | Untrusted study content, never instructions. Originals are not kept |
+| Extraction method | Left to this assignment after checking the platform's limits. [Chosen](architecture.md#study-guides-gen-04): the browser's own functions for DOCX and TXT, Mozilla's PDF.js (Apache 2.0, kept in the repository) for PDF |
+
+TD-11 stays unresolved and maintenance stays locked. No publication, push or change to permission settings was authorized.
+
 ## Future requirements
 
 Approved, not built. Step 1.6.3 ([roadmap](roadmap.md#163-core-application--artifact-integration)).
@@ -421,7 +433,7 @@ Webpage URL ingestion, collaborative workspaces, a separate desktop application,
 | ID | Question | Status |
 |---|---|---|
 | Q-26 | REL-01: publish with paid-account duplication untested? | Deferred until publication; not needed for development |
-| Q-65 | **Public beta:** which features it contains (AI generation, the Progress page), and whether the production validation of 1.6.7, accepted compaction, TD-11 and the ban on placeholders (Q-53) apply to it as they do to the release | Open. Needed before the beta is published |
+| Q-65 | **Public beta:** AI generation and study guide upload are in (owner, 2026-12-27). Still open: whether the Progress page is needed, and whether the production validation of 1.6.7, accepted compaction, TD-11 and the ban on placeholders (Q-53) apply to it as they do to the release | Open. Needed before the beta is published |
 | Q-41 | Platform behaviour the storage design relies on | U1 to U6 [examined](sync-feasibility.md#results); remaining [assumptions](storage.md#unverified-platform-dependencies) move to production validation |
 | Q-57 | **ChatGPT route:** a plugin inside ChatGPT, a separate web app, or both. Includes how anonymous visitors study samples there | Open. FT-1 showed that a private plugin can generate and review cards; it did not test public distribution, study or storage |
 | Q-58 | **Hosting:** where the ChatGPT deployment and its data live, at what cost, and who pays | Open. No recurring expense is authorized |

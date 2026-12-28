@@ -14,9 +14,11 @@
 
   // A card's learning state for the screen. Damaged progress is not shown as "new".
   function cardView(card, today) {
-    const { id, front, back, distractors = null, version, conflict, state, progressDamaged } = card;
+    const { id, front, back, distractors = null, confidence, excerpt, version, conflict, state, progressDamaged } = card;
     return {
       id, front, back, distractors, version,
+      confidence: ["high", "medium", "low"].includes(confidence) ? confidence : null, // AIQ-06
+      excerpt: typeof excerpt === "string" ? excerpt : null, // AIQ-03
       conflict: conflict ? conflict.kind : null,
       status: progressDamaged ? "damaged" : scheduler.cardStatus(state),
       due: state && !progressDamaged ? state.due : null,

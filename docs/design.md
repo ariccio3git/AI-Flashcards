@@ -118,7 +118,7 @@ Buttons (default, primary, quiet, danger, icon, disabled); segmented choice (rad
 | 768 to 1023 px | Left sidebar | Single-column Generate and charts; two-by-two tiles |
 | Below 768 px | Top bar and fixed bottom bar, padded for safe areas | Single column; 2×2 ratings; stacked card editor |
 
-Landing page (approved): new signed-in user → Generate; returning user → My Decks; anonymous visitor → sample decks. During Step 1.6.3 every signed-in user lands on My Decks (Q-53). An active session hides all navigation and has one Exit control.
+Landing page (approved): new signed-in user → Generate; returning user → My Decks; anonymous visitor → sample decks. Built with Generate: a new signed-in user is taken there once their empty workspace has been read, unless they have started something or it took long. An active session hides all navigation and has one Exit control.
 
 Each screen has its own hash (`#generate`, `#decks`, `#deck-<id>`, `#study`, `#study-session`, `#progress`), as Artifacts allow plain hashes only. Dialogs are built into the page because `alert` and `confirm` are blocked there.
 
@@ -146,11 +146,19 @@ Approved 2026-12-23 ([decisions](requirements.md#approved-decisions-2026-12-23-d
 | Q-56 Progress dated in the future | A warning when progress is loaded or synchronized, with a list of what is affected. Unaffected cards can be studied. Nothing is deleted or rewritten silently | TD-03, TD-04 |
 | Rule 3 Equivalent options | Say which options count as the same and that the card is left out of multiple choice until corrected. Classic and Reverse stay available | TD-06 |
 
-**Built so far:** [application shell and My Decks](roadmap.md#application-shell-and-my-decks) and the [study screens](roadmap.md#study-screens). Differences from the prototype while parts are missing: "New deck" creates an empty deck, no import or export, no recall bar (deck recall is one line of text), no "Flag incorrect card".
+**Built so far:** [application shell and My Decks](roadmap.md#application-shell-and-my-decks) the [study screens](roadmap.md#study-screens) and [Generate](roadmap.md#generate-and-study-guides). Differences from the prototype while parts are missing: "New deck" creates an empty deck, no import or export, no recall bar (deck recall is one line of text), no "Flag incorrect card".
 
 Choices made while building the study screens, **not yet approved [P]**: the results say what happens to the answers instead of a save status; recall so far is shown beside the position; "Due today (0)" is shown disabled instead of hidden; the space for the rating buttons is kept before they appear, so that the buttons below don't move.
 
-Still to be designed: the upload control in Generate (GEN-04, Step 1.6.5), and whole-workspace transfer (PLT-11).
+Choices made while building [Generate](roadmap.md#generate-and-study-guides), **not yet approved [P]**:
+
+- The source has three tabs: A topic, My notes, A document. The upload control is a drop area with a button; afterwards it shows the file's name and size and its text, which can be corrected.
+- "Question", "Answer" and "Wrong answers" in the review, as in the card editor, instead of Front, Back and Answer options.
+- Regenerate first asks what should change (optional). A separate button asks the AI to check the cards' meaning; doubtful wrong answers are left out unless the user changes or keeps them.
+- "Create deck" or "Add to deck" instead of "Save deck", because the app cannot confirm saving yet (TD-11).
+- Confidence and the supporting passage are also shown on the deck page.
+
+Still to be designed: whole-workspace transfer (PLT-11).
 
 Supported by the data layer, but with no screen: a workspace that is read-only because a newer version wrote to it, competing deck names or notes, and a session completed, ended or set aside on another device.
 

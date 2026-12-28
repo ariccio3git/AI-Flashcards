@@ -11,20 +11,22 @@ const path = require("node:path");
 
 const SRC = path.join(__dirname, "..", "..", "src");
 const EDGE = [process.env.BROWSER_PATH, "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe"].find((p) => p && fs.existsSync(p));
+const SIMULATED_AI = path.join(__dirname, "..", "..", "dev", "simulated-ai.js");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
 const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
-// scenarios: { name: { start, scripts } }: the text of start.js, and script addresses
-// loaded before it. "own" uses the real start file.
+// scenarios: { name: { start, scripts, headers } }: the text of start.js, script addresses
+// loaded before it, and extra response headers. "own" uses the real start file.
 async function serve(scenarios) {
   const server = http.createServer((request, response) => {
     const [, name, ...rest] = new URL(request.url, "http://x").pathname.split("/");
     const file = rest.join("/") || "index.html";
     const scenario = scenarios[name];
-    const send = (type, body) => { response.writeHead(200, { "content-type": `${type}; charset=utf-8` }); response.end(body); };
+    const send = (type, body) => { response.writeHead(200, { "content-type": `${type}; charset=utf-8`, ...scenario.headers }); response.end(body); };
     if (!scenario) { response.writeHead(name === "favicon.ico" ? 204 : 404); return response.end(); }
     if (file === "start.js" && scenario.start) return send(TYPES[".js"], scenario.start);
     if (file === "stand-in.js") return send(TYPES[".js"], `(() => { const module = {}; const Buffer = { byteLength: (text) => new TextEncoder().encode(text).length };\n${fs.readFileSync(path.join(__dirname, "platform.js"), "utf8")}\nwindow.standIn = module.exports; })();`);
+    if (file === "simulated-ai.js") return send(TYPES[".js"], fs.readFileSync(SIMULATED_AI, "utf8"));
     const full = path.join(SRC, file);
     if (!full.startsWith(SRC) || !fs.existsSync(full)) { response.writeHead(404); return response.end(); }
     let body = fs.readFileSync(full, "utf8");
@@ -94,6 +96,7 @@ async function launch() {
     await send("Runtime.enable");
     await send("Log.enable");
     await send("Page.enable");
+    await send("Emulation.setFocusEmulationEnabled", { enabled: true }); // several pages at once
     await send("Page.navigate", { url });
     const has = (text) => waitFor(`document.body.innerText.includes(${JSON.stringify(text)})`);
     const quote = JSON.stringify;
@@ -111,6 +114,12 @@ async function launch() {
       key: async (key, code, more = {}) => {
         await send("Input.dispatchKeyEvent", { type: "keyDown", key, code: key, windowsVirtualKeyCode: code, ...more });
         await send("Input.dispatchKeyEvent", { type: "keyUp", key, code: key, windowsVirtualKeyCode: code });
+      },
+      // Picks files in a file field, as the browser's own dialog would.
+      pick: async (selector, ...paths) => {
+        const { root } = await send("DOM.getDocument");
+        const { nodeId } = await send("DOM.querySelector", { nodeId: root.nodeId, selector });
+        await send("DOM.setFileInputFiles", { nodeId, files: paths });
       },
       go: (hash) => run(`location.hash = ${quote(hash)}`),
       size: (width, height = 900) => send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 768 }),

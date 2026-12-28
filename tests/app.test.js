@@ -63,7 +63,7 @@ test("the application in a real browser", { skip: !EDGE && "Microsoft Edge not f
     await page.click("Study");
     await page.has("Choose a deck, then how you want to be asked.");
     assert.deepEqual(await page.run("[...one('nav').querySelectorAll('a')].map((a) => a.innerText)"), ["Generate", "My Decks", "Study", "Progress"]);
-    for (const [name, text] of [["Generate", "Generating cards isn't available yet"], ["Progress", "Progress isn't available yet"]]) {
+    for (const [name, text] of [["Generate", "Generating cards isn't available here"], ["Progress", "Progress isn't available yet"]]) {
       await page.click(name);
       await page.has(text);
       assert.equal(await page.run("one('nav [aria-current=page]').innerText"), name);

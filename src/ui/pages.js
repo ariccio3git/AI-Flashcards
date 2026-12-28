@@ -71,6 +71,7 @@
     const { access } = app.state();
     const visitor = access === "visitor";
     const canChange = access === "ready";
+    const canGenerate = canChange && app.platform().can("ai");
     const known = canChange || access === "read_only" || access === "revoked";
     const { own, deleted, unreadable } = known ? library(app.workspace(), app.today()) : { own: [], deleted: [], unreadable: [] };
     const { search, sort } = app.filter;
@@ -106,6 +107,7 @@
               canChange && studyButton(app, deck.deckId, deck.name, deck.count))));
             // Only a workspace that was read completely is known to be empty.
             if (search.trim() || own.length || !canChange) return null;
+            if (canGenerate) return empty("No decks yet", "Generate cards from a topic, your notes or a study guide, or create a deck and add cards yourself.", link("Generate cards", "#generate", "primary"), button("Create a deck", "first-deck", app.newDeck));
             return empty("No decks yet", "Create a deck and add cards yourself, or look at the sample decks below.", button("Create a deck", "first-deck", app.newDeck, "primary"));
           },
         },
@@ -141,9 +143,11 @@
         personal && readable && state && h("span", null, !card.due ? "Not studied yet" : card.isDue ? "Due today" : `Due ${shortDate(card.due)}`),
         personal && card.status === "damaged" && h("span", { class: "warn-text" }, "Learning progress can't be read"),
         card.conflict === "text" && h("span", { class: "warn-text" }, "Changed differently on two devices. One version is shown, both are kept. Choosing between them isn't available yet."),
+        card.confidence && h("span", null, `AI's own confidence: ${card.confidence}`),
         card.conflict === "distractors" ? h("span", { class: "warn-text" }, "Its wrong answers were changed differently on two devices. Edit the card to enter them again.")
           : card.distractors ? h("details", null, h("summary", { "data-key": `options-${card.id}` }, "Wrong answers"), h("ul", null, card.distractors.map((text) => h("li", { dir: "auto" }, text))))
             : h("span", null, "No wrong answers: left out of multiple choice"),
+        card.excerpt && h("details", null, h("summary", { "data-key": `source-${card.id}` }, "From your material"), h("p", { class: "side", dir: "auto" }, `“${card.excerpt}”`)),
         same && h("span", { class: "warn-text" }, `“${same[0]}” and “${same[1]}” count as the same answer: left out of multiple choice`)));
   }
   const cardList = (cards, options) => h("div", { class: "panel" }, h("ul", { class: "card-list" }, cards.map((card) => cardRow(card, options(card)))));
@@ -243,7 +247,6 @@
   /* ---------- sections that are not built (Q-53) ---------- */
 
   const PLACEHOLDERS = {
-    generate: ["Generate", "Generating cards isn't available yet", "This development version can't create cards from a topic or your notes. You can add cards yourself in My Decks."],
     progress: ["Progress", "Progress isn't available yet", "This development version doesn't show study history or statistics."],
   };
   function placeholderPage(name) {

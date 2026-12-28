@@ -602,7 +602,7 @@ No usability issues were reported. **Local validation only:** it shows nothing a
 
 ## Study screens (Step 1.6.3)
 
-2026-12-27, Windows 11, headless Microsoft Edge, Node 26. Automated, run by Claude. **Local only:** the memory platform, and the Claude adapter on a simulated platform. Nothing was published, no real platform or phone was used, and no PV item is closed. **The owner has not yet accepted these screens.**
+2026-12-27, Windows 11, headless Microsoft Edge, Node 26. Automated, run by Claude. **Local only:** the memory platform, and the Claude adapter on a simulated platform. Nothing was published, no real platform or phone was used, and no PV item is closed. **Provisionally accepted by the owner** the same day, for checkpoint `7b1d116`. The owner did not report which manual tests were done, and not every one was; nothing is recorded as a manual Pass.
 
 | Suite | Result |
 |---|---|
@@ -619,13 +619,40 @@ Two earlier app scenarios changed with the features: the Study placeholder is go
 
 **Not Tested:** a real Artifact, a physical iPhone (touch, safe areas), screen readers, a full accessibility audit, browsers other than Edge, two real devices in one session, and a long session on a large deck. Nothing here shows that answers are saved on the platform; TD-11 is unresolved.
 
+## Generate and study guides (Steps 1.6.4 and 1.6.5)
+
+2026-12-27, Windows 11, headless Microsoft Edge, Node 26. Automated, run by Claude. **Everything the AI wrote was simulated** ([dev/simulated-ai.js](../dev/simulated-ai.js)), and so was storage. Nothing was published, no real Claude reply, Artifact or phone was used, and no PV item is closed.
+
+| Suite | Result |
+|---|---|
+| [generate.test.js](../tests/generate.test.js): the workflow in a browser, 10 scenarios | 11 of 11 passed |
+| [generate-documents.test.js](../tests/generate-documents.test.js): study guides in a browser under a page policy like the documented one, 5 scenarios | 6 of 6 passed |
+| [generation](../tests/generation.test.js), [quality](../tests/quality.test.js), [extract](../tests/extract.test.js): requests, replies, hints, files | 20 of 20 passed |
+| Full `npm test`, with the earlier suites | 463 passed, 0 failed, 14 skipped of 477 |
+
+**Simulated, so it shows only how our side behaves:** the form and its settings, review, regeneration, the check of meaning, new and existing decks, eight kinds of failure, cancelling, replies that are short or cut off, and the Claude adapter with documented error codes.
+
+**Real, but local:** reading files. PDFs printed by Edge, made-up DOCX and TXT files, and refusal of scanned, locked, damaged, oversized and other files. Also tried once, not in the suite: a DOCX and a PDF made by Word itself, with a table, a text box and tracked changes; a Word file with a password; a 300-page PDF (0.5 seconds on this computer); and a page that may not start workers, where PDFs were still read.
+
+**Found and corrected while testing:** two controls with the same name; card numbers in control names that were out of date after a removal; a "usage limit" that could be reported as an unreadable reply.
+
+**Not Tested**
+
+| What | Why it matters |
+|---|---|
+| Any real Claude reply: relevance, correctness, plausible wrong answers, honest confidence, obeying the card count | PV-01, PV-02. The quality of the cards is unknown |
+| A document that tries to give Claude instructions, with the real Claude | Only our side is tested: it stays quoted data |
+| The permission prompt, real usage limits, and generation in a duplicate and on a Free account | T-12, PLT-07 |
+| Choosing a file inside a real Artifact, on desktop and in the Claude app on the iPhone; loading the PDF reader there, also in a duplicate; memory and speed on the phone with large files | GEN-04. The documentation says that file fields, own files and workers work (F-17, F-18); not observed |
+| Screen readers, a full accessibility audit, browsers other than Edge | PV-07 |
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed.** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).
 
 | ID | To validate | Related |
 |---|---|---|
-| PV-01 | Real AI generation and topic relevance | GEN-01 to GEN-03, OBS-01 |
+| PV-01 | Real AI generation and topic relevance, from a topic, notes and study guides of each type, in the application | GEN-01 to GEN-04, OBS-01 |
 | PV-02 | Requested card count is met or the shortfall stated; distractor quality | GEN-03, STU-05, T-12 |
 | PV-03 | Actual storage capacity and persistence | PLT-06, T-13 |
 | PV-04 | Scheduling and analytics correctness in production code. Scheduling logic: [tested](#production-engine-step-161). Analytics and use in the app: outstanding | PRG-02 to PRG-07 |
@@ -706,7 +733,7 @@ R-01 (no AI by link) and R-02 (no storage by link) were observed and are handled
 | S2 | [Help Center: Share artifacts](https://support.claude.com/en/articles/9547008-share-artifacts) |
 | S3 | [Help Center: What are artifacts and how do I use them?](https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them) |
 | S4 | [Help Center: Artifacts admin guide (Team and Enterprise)](https://support.claude.com/en/articles/16994751-artifacts-admin-guide-for-team-and-enterprise-plans) |
-| S5 | Artifact platform capability specification, runtime contract 0.2.111, as served to the Claude Code session. No public URL. |
+| S5 | Artifact platform capability specification, runtime contract 0.2.111, as served to the Claude Code session. No public URL. F-17 to F-20: contract 0.2.113 and page guide, read 2026-12-27. |
 | S6 | [Help Center: Use Explore to find and make your own artifacts](https://support.claude.com/en/articles/18944521-use-explore-to-find-and-make-your-own-artifacts) |
 
 S1–S4 and S6 were read through an automated fetch and summary tool, so re-open the page before relying on exact wording.
@@ -728,5 +755,9 @@ S1–S4 and S6 were read through an automated fetch and summary tool, so re-open
 | F-13 | Privacy and data loss | Database rules are not encryption. Unpublishing or deleting permanently deletes stored data. | S2, S4, S5 |
 | F-15 | GitHub as source of truth | Feasible: publishing reads local files. No built-in git sync. | S1 |
 | F-16 | Visitor's own copy | Signed-in users can copy a publicly shared artifact. The documentation was unclear for this case; manual testing confirmed it for a Free account. | S6 |
+| F-17 | Choosing files | File fields and dropped files work in a page. | S5 |
+| F-18 | Own files | A page published from files may load its own scripts, modules and workers by relative path. Requests to other hosts are blocked. | S5 |
+| F-19 | Asking Claude | `sample.json(prompt, options)` returns parsed JSON; up to 256 KiB of text; the first text can take up to two minutes; a couple of calls at once; failures carry a code; repeated prompts are answered from a cache for five minutes unless switched off. Never to be repeated by code. | S5 |
+| F-20 | AI availability | `use("sample")` gives `null` where it cannot run; a declined permission lasts until the page is loaded again. | S5 |
 
 Legacy chat artifacts had offered AI to external visitors (S2), but none can be created since 2026-09-16 (S3), so they were not an option.

@@ -6,7 +6,7 @@ const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const fs = require("node:fs");
 const path = require("node:path");
-const { describePlatform, CAPABILITIES, STATES } = require("../src/platform/platform.js");
+const { describePlatform, CAPABILITIES, STATES, AI_ERRORS } = require("../src/platform/platform.js");
 const { openClaudePlatform } = require("../src/platform/claude.js");
 const { openMemoryPlatform } = require("../src/platform/memory.js");
 const { scopeOf, onResume } = require("../src/platform/browser.js");
@@ -49,18 +49,21 @@ test("a platform states every capability, and a wrong or forgotten one is refuse
 
 test("not built, unsupported and unavailable are told apart, and only available counts as usable", () => {
   for (const state of STATES) {
-    const one = describePlatform({ name: "x", storage: {}, capabilities: { ...every("not_built"), ai: state } });
+    const one = describePlatform({ name: "x", storage: {}, capabilities: { ...every("not_built"), ai: state }, ai: state === "available" ? { ask() {} } : null });
     assert.equal(one.capabilities.ai, state);
     assert.equal(one.can("ai"), state === "available");
   }
+  assert.throws(() => describePlatform({ name: "x", capabilities: { ...every("not_built"), ai: "available" } }), /AI/, "nothing to ask");
+  assert.throws(() => describePlatform({ name: "x", capabilities: every("not_built"), ai: { ask() {} } }), /AI/, "forgotten");
   assert.equal(openMemoryPlatform().capabilities.ai, "unsupported");
+  assert.equal(openMemoryPlatform({ ai: { ask() {} } }).can("ai"), true, "a simulated AI for tests");
   assert.equal(openMemoryPlatform().capabilities.saveFiles, "not_built");
 });
 
-test("Claude with a personal area: storage, recovery and sync; AI and files are not built", async () => {
+test("Claude with a personal area: storage, recovery, sync and files; no AI where Claude offers none", async () => {
   const platform = await openClaudePlatform({ claude: createPlatform().page("user-1").claude, browserStorage: fakeStorage() });
   assert.deepEqual(platform.capabilities, {
-    identity: "available", persistence: "available", sync: "available", ai: "not_built", readFiles: "not_built", saveFiles: "not_built",
+    identity: "available", persistence: "available", sync: "available", ai: "unavailable", readFiles: "available", saveFiles: "not_built",
   });
   assert.ok(platform.storage && platform.recovery);
   assert.equal(platform.storage.disposable, false);
@@ -73,8 +76,38 @@ test("Claude without a personal area says so; a failure is not mistaken for it",
   const platform = await openClaudePlatform({ claude: createPlatform().page(null).claude, browserStorage: fakeStorage() });
   assert.deepEqual([platform.storage, platform.recovery], [null, null]);
   for (const name of ["identity", "persistence", "sync"]) assert.equal(platform.capabilities[name], "unavailable");
-  assert.equal(platform.capabilities.ai, "not_built");
+  assert.equal(platform.capabilities.ai, "unavailable");
   await assert.rejects(openClaudePlatform({ claude: { use: async () => { throw new Error("no answer"); } } }), /no answer/);
+});
+
+test("asking Claude: a fresh answer, progress, cancelling, and every documented error as one of ours", async () => {
+  const calls = [];
+  let answer;
+  const sample = { json: async (prompt, options) => { calls.push([prompt, options]); return answer(options); } };
+  const { ai, capabilities } = await openClaudePlatform({ claude: createPlatform().page("user-1", { sample }).claude });
+  assert.equal(capabilities.ai, "available");
+  const seen = [];
+  const { signal } = new AbortController();
+  answer = ({ onText }) => { onText({ text: "{", delta: "{" }); return { cards: [] }; };
+  assert.deepEqual(await ai.ask("Hello", { signal, onText: (text) => seen.push(text) }), { cards: [] });
+  assert.deepEqual([calls[0][0], calls[0][1].cache, calls[0][1].signal, seen], ["Hello", false, signal, ["{"]]);
+  assert.equal("webSearch" in calls[0][1] || "tools" in calls[0][1], false, "untrusted text gets no tools and no search");
+  // The error codes of runtime contract 0.2.113.
+  for (const [code, ours, more] of [
+    ["cancelled", "cancelled"], ["not_granted", "not_allowed"], ["session_expired", "signed_out"], ["rate_limited", "busy"],
+    ["rate_limited", "limit_reached", { reason: "usage_limit" }], ["refused", "refused"], ["prompt_too_large", "too_long"], ["invalid_json", "unreadable"],
+    ["empty_completion", "unreadable"], ["sampling_disabled", "unavailable"], ["not_declared", "unavailable"], ["capability_disabled", "unavailable"],
+    ["capability_removed", "unavailable"], ["upstream_error", "failed"], ["something_new", "failed"],
+  ]) {
+    answer = () => { throw { code, message: "x", text: "part", ...more }; };
+    await assert.rejects(ai.ask("Hello"), (error) => { assert.deepEqual([error.code, error.text], [ours, "part"], code); assert.ok(AI_ERRORS.includes(error.code)); return true; });
+  }
+});
+
+test("Claude that cannot be asked never keeps the user from their decks", async () => {
+  const { claude } = createPlatform().page("user-1");
+  const platform = await openClaudePlatform({ claude: { use: (name) => { if (name === "sample") throw new Error("broken"); return claude.use(name); } } });
+  assert.deepEqual([platform.can("persistence"), platform.can("ai"), platform.ai], [true, false, null]);
 });
 
 test("the memory platform works and does not claim to keep anything", async () => {

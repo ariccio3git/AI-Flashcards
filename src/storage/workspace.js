@@ -826,15 +826,21 @@
       return done(author("content", deckId, { cards: { [cardId]: { text: replace(facts.text, { deleted: true }) } } }));
     }
 
-    function addCard(deckId, card) {
+    const addCard = (deckId, card) => addCards(deckId, [card]);
+
+    // All of them in one document, or none.
+    function addCards(deckId, given) {
       const { deck, refusal } = open(deckId, EDITABLE);
       if (refusal) return refusal;
-      const problems = D.cardProblems(card);
+      const problems = given.flatMap(D.cardProblems);
       if (problems.length) return no("invalid", problems);
       if (noRoom(true)) return noRoom(true);
       // A deleted card's id is never used again, nor one with leftover progress.
-      if (deck.content.cards?.[card.id] || deck.progress.cards?.[card.id]) return no("card_id_used");
-      const facts = { cards: { [card.id]: newCard(card, [now(), 0]) } };
+      if (new Set(given.map((card) => card.id)).size !== given.length
+        || given.some(({ id }) => deck.content.cards?.[id] || deck.progress.cards?.[id])) return no("card_id_used");
+      if (!given.length) return done([]);
+      const at = now();
+      const facts = { cards: Object.fromEntries(given.map((card, i) => [card.id, newCard(card, [at, i])])) };
       const tooBig = sizeRefusal(deckId, facts);
       if (tooBig) return tooBig;
       return done(author("content", deckId, facts));
@@ -1098,7 +1104,7 @@
       newId: randomId,
       list, get, history,
       createDeck, renameDeck, deleteDeck, keepDeck, recoverDeck, deleteForever, removeHistory, resetProgress,
-      addCard, editCard, regenerateCard, annotateCard, deleteCard, resolveCard,
+      addCard, addCards, editCard, regenerateCard, annotateCard, deleteCard, resolveCard,
       startSession, session, activeSession, moveTo, recordAssessment, rateAnswer,
       completeSession: (id) => finish(id, "completed"),
       endSession: (id) => finish(id, "ended"),

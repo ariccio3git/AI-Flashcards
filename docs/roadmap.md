@@ -12,9 +12,9 @@ What stands between the present build and publishing it. **Proposed [P]** apart 
 
 | Missing | Fact today |
 |---|---|
-| Claude start file, then a private Artifact | [Only the local start file](architecture.md#application-screens) exists; publishing needs approval |
-| AI generation ([1.6.4](#164-ai-flashcard-generation)) | Not started. Without it nothing in the app is powered by Claude |
-| Placeholder sections | Generate and Progress; the app refuses to start outside a private development build (Q-53) |
+| Claude start file, then a private Artifact | [Only local start files](architecture.md#application-screens) exist; publishing needs approval |
+| AI generation ([1.6.4](#164-ai-flashcard-generation)) and study guide upload ([1.6.5](#165-document-upload--importexport)), **both mandatory** (owner, 2026-12-27) | Built and tested against a simulated AI. **No real Claude reply and no real Artifact yet** |
+| Placeholder section | Progress; the app refuses to start outside a private development build (Q-53) |
 | Real platform and iPhone checks of these screens | None |
 | Saving: TD-11, save status, compaction | Unresolved, not built, locked. Without compaction the [document limit](storage.md#measured-cost) is reached in months (R-04) |
 | Link access and duplication (PV-06) | Needs link sharing, with its own approval |
@@ -35,9 +35,9 @@ FT-1 passed on 2026-12-23. Stage B was [accepted](requirements.md#stage-b-accept
 | 1.6.1 Scheduling and mastery engine | **Complete at the engine level** (2026-12-22): [tested](validation.md#production-engine-step-161) in Node, not yet used by an application |
 | 1.6.2 Storage, synchronization and session persistence | **Accepted as an implementation checkpoint** (2026-12-23, [scope](requirements.md#step-162-checkpoint-acceptance-2026-12-23)), **not production-validated**: [178 of 178 tests](validation.md#production-storage-layer-step-162) passed against simulated storage. Compaction and permanent deletion are locked |
 | [FT-1 ChatGPT feasibility test](#ft-1-early-chatgpt-feasibility) | **Complete, accepted as Pass** (2026-12-23), [within its limits](chatgpt-feasibility.md#result) |
-| [1.6.3 Core Application & Artifact Integration](#163-core-application--artifact-integration) | Platform foundation (Stage B) [complete and accepted](#stage-b-result) (2026-12-23), tested in simulation only. TD-03 and PV-10 [checked on the platform](#stage-c-checks) (2026-12-24), with limits. Early maintenance validation [ran](#early-maintenance-validation) the same day: stages 1 to 5 passed, offline recovery on the iPhone failed (TD-11). The [application shell, sample decks and My Decks](#application-shell-and-my-decks) are built and passed the owner's local acceptance test (2026-12-27). [Study screens](#study-screens) are built and tested locally the same day; the owner's acceptance is open. Design decisions approved, [technical dependencies](requirements.md#technical-dependencies) open |
-| [1.6.4 AI Flashcard Generation](#164-ai-flashcard-generation) | Not started |
-| [1.6.5 Document Upload & Import/Export](#165-document-upload--importexport) | Not started |
+| [1.6.3 Core Application & Artifact Integration](#163-core-application--artifact-integration) | Platform foundation (Stage B) [complete and accepted](#stage-b-result) (2026-12-23), tested in simulation only. TD-03 and PV-10 [checked on the platform](#stage-c-checks) (2026-12-24), with limits. Early maintenance validation [ran](#early-maintenance-validation) the same day: stages 1 to 5 passed, offline recovery on the iPhone failed (TD-11). The [application shell, sample decks and My Decks](#application-shell-and-my-decks) are built and passed the owner's local acceptance test (2026-12-27). [Study screens](#study-screens) are built and tested locally the same day, and provisionally accepted by the owner. Design decisions approved, [technical dependencies](requirements.md#technical-dependencies) open |
+| [1.6.4 AI Flashcard Generation](#164-ai-flashcard-generation) | [Generate and review](#generate-and-study-guides) built 2026-12-27, tested against a simulated AI only. Regenerating stored cards, flagging and real Claude validation are open |
+| [1.6.5 Document Upload & Import/Export](#165-document-upload--importexport) | [Document upload](#generate-and-study-guides) built 2026-12-27, tested locally only. Import, export and transfer not started |
 | [1.6.6 Progress & Learning Analytics](#166-progress--learning-analytics) | Not started |
 | [1.6.7 Production Validation](#167-production-validation) | Not started |
 | [1.6.8 Public Release](#168-public-release) (Claude) | Not started |
@@ -113,7 +113,7 @@ Built on 2026-12-27, tested locally ([evidence](validation.md#application-shell-
 
 #### Study screens
 
-Built on 2026-12-27 against simulated storage, as [approved](requirements.md#approved-decisions-2026-12-27-release-priority-and-study-screens) while TD-11 is unresolved. **Local validation only** ([evidence](validation.md#study-screens-step-163)).
+Built on 2026-12-27 against simulated storage, as [approved](requirements.md#approved-decisions-2026-12-27-release-priority-and-study-screens) while TD-11 is unresolved. **Local validation only** ([evidence](validation.md#study-screens-step-163)). [Provisionally accepted](requirements.md#approved-decisions-2026-12-27-generation-and-document-upload) by the owner the same day, without claiming that every manual test was done.
 
 | Built | Not built yet |
 |---|---|
@@ -185,11 +185,24 @@ Storage and maintenance carry the highest risk, so they are tested as early as p
 - **Depends on:** 1.6.3; whether search returns usable links (T-09) for AIQ-04.
 - **Validation:** PV-01, PV-02, T-09, T-12.
 
+### Generate and study guides
+
+Built on 2026-12-27 ([decision](requirements.md#approved-decisions-2026-12-27-generation-and-document-upload), [evidence](validation.md#generate-and-study-guides-steps-164-and-165)). **The AI in every test was simulated.**
+
+| Built | Not built yet |
+|---|---|
+| Cards from a topic, pasted notes, or a PDF, DOCX or TXT study guide (GEN-01, GEN-02, GEN-04) | Links to sources (AIQ-04, T-09) |
+| Count, difficulty, answer detail, subtopic focus; shortfall stated, missing cards on request (GEN-03) | Starting from a deck's own page |
+| Wrong answers for each question (STU-05), and an optional AI check of their meaning (Rule 3) | Wrong answers written by AI for cards added by hand (Q-13) |
+| Hints on duplicates, ambiguity, unsupported passages, giveaways; confidence (AIQ-01, AIQ-03, AIQ-06) | Flag incorrect card (Q-54, AIQ-05) |
+| Review: edit, remove, regenerate with a reason, restore; then a new or an existing deck (AIQ-02, DCK-03) | Regenerating a card that is already in a deck (rest of DCK-03) |
+| New signed-in users start at Generate (Rule 1) | Keeping unfinished reviews over a reload |
+
 ## 1.6.5 Document Upload & Import/Export
 
-- **Scope:** document upload (GEN-04); export and import of decks and the whole library (DCK-04, A-05). **Proposed [P]:** the whole-workspace transfer file (PLT-11, Q-64), checked here between two workspaces and across platforms in 1.7.
+- **Scope:** document upload (GEN-04), [built](#generate-and-study-guides) and mandatory for the public release; export and import of decks and the whole library (DCK-04, A-05). **Proposed [P]:** the whole-workspace transfer file (PLT-11, Q-64), checked here between two workspaces and across platforms in 1.7.
 - **Excluded:** scanned PDFs, handwriting, image extraction.
-- **Depends on:** the generation workflow of 1.6.4, which the extracted text feeds; feasibility tests of file selection, extraction and size limits; an [extraction method](architecture.md#open-for-step-165) that fits the platform; the design of the upload control.
+- **Depends on:** the generation workflow of 1.6.4, which the extracted text feeds; for upload on the platform: a private Artifact, to check file selection and the [PDF reader](architecture.md#study-guides-gen-04) there and on the iPhone.
 - **Validation:** PV-05, T-07, T-11, and GEN-04 with real files on desktop and iPhone.
 - **Test documents:** automated tests use made-up files. The owner's sample study guide is for private testing only: it never goes into the repository or the published sample decks.
 
@@ -211,7 +224,7 @@ Final validation of the complete application **on Claude**. Its results do not c
 ## 1.6.8 Public Release
 
 - **Scope:** publish the application (PLT-02, PLT-04) and make the repository public (PLT-03), each with its own approval.
-- **Depends on:** 1.6.7; no placeholder left; the owner's acceptance of the sample decks (Q-55); a check of which Claude plans and devices offer storage ([R-12](validation.md#risks)); compaction accepted and active, because [the document limit is otherwise reached in months](storage.md#measured-cost); permanent deletion accepted (Q-49); the owner's decision on REL-01 (T-05, Q-26); a duplication retest (R-05).
+- **Depends on:** 1.6.7; study guide upload (GEN-04) working on the platform, on desktop and iPhone; no placeholder left; the owner's acceptance of the sample decks (Q-55); a check of which Claude plans and devices offer storage ([R-12](validation.md#risks)); compaction accepted and active, because [the document limit is otherwise reached in months](storage.md#measured-cost); permanent deletion accepted (Q-49); the owner's decision on REL-01 (T-05, Q-26); a duplication retest (R-05).
 
 ## 1.7 ChatGPT Deployment
 

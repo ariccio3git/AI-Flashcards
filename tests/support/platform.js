@@ -28,7 +28,8 @@ function createPlatform() {
   };
 
   // One open page. before(call) may be async and may throw a platform error.
-  function page(uid, { before = () => {} } = {}) {
+  // sample: a stand-in for asking Claude, or null where that is not possible.
+  function page(uid, { before = () => {}, sample = null } = {}) {
     const mine = { cached: false, pending: new Set() };
     const snapshot = (path, extra = {}) => ({
       id: path.split("/").pop(),
@@ -87,6 +88,7 @@ function createPlatform() {
       state: mine,
       claude: {
         use: async (name) => {
+          if (name === "sample") return sample;
           if (uid === null) return null;
           return { db: { doc, collection: (path) => ({ ...query(path), doc: (id) => doc(`${path}/${id}`) }) }, user: { id: async () => uid } }[name] ?? null;
         },

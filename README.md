@@ -2,7 +2,7 @@
 
 A flashcard app for any subject: generate cards from a topic or your own study material, review them before saving, and study with spaced repetition.
 
-**Status: not published; decks and studying can be tried locally.** The UI/UX design milestone is complete, and the first production parts, the [scheduling and mastery engine](docs/engine.md) and the [storage layer](docs/storage.md) (with sync, session resumption and recovery of unsaved work; accepted as an implementation; tested in memory, and its basic platform access in one private test), are built. Navigation, three sample decks, managing your own decks and cards, and studying in three modes are built and tested locally; generating cards and the progress dashboard are not. Platform feasibility was tested with a throwaway [prototype](prototype/), and the design was validated with an [interactive design prototype](design-prototype/) that uses mock data and simulated behaviour. Real AI generation, storage and import/export are [still to be validated](docs/validation.md#required-production-validation).
+**Status: not published; decks and studying can be tried locally.** The UI/UX design milestone is complete, and the first production parts, the [scheduling and mastery engine](docs/engine.md) and the [storage layer](docs/storage.md) (with sync, session resumption and recovery of unsaved work; accepted as an implementation; tested in memory, and its basic platform access in one private test), are built. Navigation, three sample decks, managing your own decks and cards, studying in three modes, and generating cards from a topic, notes or a study guide are built and tested locally, the last only with a simulated AI; the progress dashboard is not built. Platform feasibility was tested with a throwaway [prototype](prototype/), and the design was validated with an [interactive design prototype](design-prototype/) that uses mock data and simulated behaviour. Real AI generation, storage and import/export are [still to be validated](docs/validation.md#required-production-validation).
 
 ## How it will work
 
@@ -34,7 +34,7 @@ Order and scope of the work: [roadmap](docs/roadmap.md).
 
 ## Development
 
-Open `src/index.html` in a browser to try the current screens. Nothing is saved there: decks and study progress are gone after a reload.
+Run `npm start` and open the address it prints to try the app, including generating cards and uploading a study guide. **The AI there is simulated:** it writes made-up cards. Nothing is saved: decks and study progress are gone after a reload. Opening `src/index.html` directly also works, without generating.
 
 Run the tests with `npm test` (Node 22 or later and Microsoft Edge; no packages to install).
 
@@ -55,4 +55,4 @@ Repository: <https://github.com/ariccio3git/AI-Flashcards>
 
 ## License
 
-[MIT](LICENSE) © 2026 Anthony Riccio
+[MIT](LICENSE) © 2026 Anthony Riccio. [PDF.js](src/vendor/pdfjs/README.md) by Mozilla is included under the Apache License 2.0.

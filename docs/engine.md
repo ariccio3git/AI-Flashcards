@@ -10,6 +10,7 @@ Plain scripts with no dependencies, DOM, platform calls, storage, clock or rando
 |---|---|---|
 | [dates.js](../src/core/dates.js) | Calendar dates as `"YYYY-MM-DD"` | `isDate`, `addDays`, `toLocalDate(Date)` |
 | [scheduler.js](../src/core/scheduler.js) | Ladder, transitions, mastery, due | `schedule(state, outcome, today)`, `cardStatus(state)`, `isDue(state, today)`, `stateProblems(state)`, `LADDER`, `RATINGS` |
+| [generation.js](../src/core/generation.js), [quality.js](../src/core/quality.js) | Requests for cards, reading replies, hints for the review (added 2026-12-27) | `cardsPrompt`, `readCards`, `splitMaterial`; `hints`, `likeness`, `isInMaterial` |
 | [cards.js](../src/core/cards.js) | Options and card edits | `shuffle`, `buildOptions(card, random)`, `snapshot`, `contentChanged`, `editNeedsKind`, `applyEdit`, `applyRegeneration` |
 | [session.js](../src/core/session.js) | Assessments, once-only, later rating, recall | `createSession`, `recordAssessment`, `noteCardChange`, `ratingProblem`, `rateAnswer`, `sessionCounts`, `recall`, `MODES` |
 

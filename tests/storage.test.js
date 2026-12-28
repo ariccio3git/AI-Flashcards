@@ -336,6 +336,23 @@ test("a day of heavy study is split into documents within the platform limit", a
   assert.equal(totals(await fresh(env)).answered, 800);
 });
 
+test("several cards join a deck in one document, or none does", async () => {
+  const { a, b } = await pair();
+  const before = a.ws.get("d1").cards.length;
+  const documents = a.link.paths ? a.link.paths().length : null;
+  await confirmed(a.ws.addCards("d1", [{ ...card("n1"), confidence: "low", excerpt: "From the notes" }, card("n2"), card("n3")]));
+  if (documents !== null) assert.equal(a.link.paths().length, documents + 1);
+  await sync(b);
+  assert.deepEqual(b.ws.get("d1").cards.slice(before).map((one) => one.id), ["n1", "n2", "n3"], "in the given order");
+  assert.deepEqual([b.ws.get("d1").cards[before].confidence, b.ws.get("d1").cards[before].excerpt], ["low", "From the notes"]);
+  for (const [cards, code] of [
+    [[card("n4"), card("n1")], "card_id_used"], [[card("n4"), card("n4")], "card_id_used"], [[card("n4"), { id: "n5", front: "", back: "x" }], "invalid"],
+    [Array.from({ length: 200 }, (_, i) => card(`m${i}`)), "limit_cards"],
+  ]) assert.equal(a.ws.addCards("d1", cards).code, code);
+  assert.equal(a.ws.addCards("gone", [card("n4")]).code, "unknown_deck");
+  assert.equal(a.ws.get("d1").cards.length, before + 3, "a refusal changes nothing");
+});
+
 test("repeated editing does not use up the deck's size limit", async () => {
   const { a } = await pair();
   for (let i = 0; i < 700; i++) {

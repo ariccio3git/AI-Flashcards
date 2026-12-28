@@ -11,7 +11,7 @@ const PRIVATE_TEST = "storage/private-test.js"; // the test configuration, not r
 // allowed: files the rule does not apply to. only: folders it is limited to.
 const RULES = [
   { id: "platform-call", why: "only a platform's own adapter calls it",
-    find: /\b(?:claude|openai)\s*(?:\?\.|\.|\[)/, allowed: [CLAUDE_ADAPTER] },
+    find: /\b(?:claude|openai)\s*(?:\?\.|\.|\[)/, allowed: [CLAUDE_ADAPTER, "platform/claude.js"] },
   { id: "platform-name", why: "shared code asks what is available, not which platform it is on",
     find: /\b(?:claude|openai|chatgpt)\b/, allowed: [CLAUDE_ADAPTER, PRIVATE_TEST, "platform/claude.js"] },
   { id: "platform-file", why: "shared code gets its storage through the platform interface",
@@ -19,8 +19,9 @@ const RULES = [
     allowed: [CLAUDE_ADAPTER, PRIVATE_TEST, "platform/claude.js"] },
   { id: "browser-storage", why: "it is passed in, because a platform may forbid it",
     find: /\b(?:localStorage|sessionStorage|indexedDB|caches|cookieStore)\b|\bdocument\s*\.\s*cookie\b/, allowed: [] },
+  // files/pdf.js loads the PDF reader from the app's own files, nothing else.
   { id: "network", why: "a platform may forbid it",
-    find: /\b(?:fetch|importScripts)\s*\(|\b(?:XMLHttpRequest|WebSocket|EventSource|sendBeacon)\b|\bimport\s*\(/, allowed: [] },
+    find: /\b(?:fetch|importScripts)\s*\(|\b(?:XMLHttpRequest|WebSocket|EventSource|sendBeacon)\b|\bimport\s*\(/, allowed: ["files/pdf.js"] },
   { id: "page", why: "learning and storage logic runs without a page",
     find: /\b(?:window|document|navigator)\s*(?:\?\.|\.|\[)|\baddEventListener\b|\bpostMessage\b/,
     only: ["core/", "storage/", "platform/"], allowed: ["platform/browser.js"] },
@@ -32,6 +33,9 @@ function withoutComments(code) {
   return code.replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\[\s\S]|[^`\\])*`|\/\/[^\n]*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g,
     (part) => (/^(?:\/[/*]|<!--)/.test(part) ? part.replace(/[^\n]/g, " ") : part));
 }
+
+// Code of others, kept unchanged. What it may do is set by the file that uses it.
+const VENDOR = "vendor/";
 
 // file: relative to src/, with forward slashes.
 function violations(file, code) {
@@ -47,7 +51,8 @@ function violations(file, code) {
 function sourceFiles(root) {
   return fs.readdirSync(root, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile() && /\.(?:[cm]?js|html)$/.test(entry.name))
-    .map((entry) => path.relative(root, path.join(entry.parentPath, entry.name)).replaceAll("\\", "/")).sort();
+    .map((entry) => path.relative(root, path.join(entry.parentPath, entry.name)).replaceAll("\\", "/"))
+    .filter((file) => !file.startsWith(VENDOR)).sort();
 }
 
 module.exports = { RULES, violations, sourceFiles };

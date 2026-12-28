@@ -7,9 +7,16 @@
 //                 nothing can be saved here. Changes from other devices and the return
 //                 to the app arrive through it (subscribe, onResume)
 //   recovery      copies of unsaved work in this browser (recovery.js), or null
+//   ai            asks the user's AI, on the user's own plan, or null:
+//                   name                  how to call it on screen, such as "Claude"
+//                   ask(prompt, { signal, onText })  resolves with the reply, read as JSON.
+//                     onText(text): everything written so far. Rejects with { code, text }:
+//                     a code of AI_ERRORS, and what was written before it failed, if any.
+//                     Call it only when the user asks for it, and never in a loop
 //   capabilities  the state of each capability below
 //
-// No functions for AI or files yet: they are added with the features that use them.
+// Files the user picks are read by the page itself (files/extract.js), so "readFiles"
+// needs no function. None for saving files yet.
 (function (root) {
   "use strict";
 
@@ -28,8 +35,21 @@
     "unsupported", // the platform cannot do it
   ]);
 
+  const AI_ERRORS = Object.freeze([
+    "cancelled", // by the signal
+    "not_allowed", // the user declined
+    "unavailable", // not for this user, plan or view
+    "signed_out",
+    "limit_reached", // the user's own usage limit
+    "busy", // too many requests; later
+    "refused", // the AI declined this request
+    "too_long",
+    "unreadable", // no JSON, or cut off
+    "failed", // anything else
+  ]);
+
   // Every capability needs a state, so that none is forgotten when one is added.
-  function describePlatform({ name, storage = null, recovery = null, capabilities }) {
+  function describePlatform({ name, storage = null, recovery = null, ai = null, capabilities }) {
     if (!name) throw new TypeError("A platform needs a name.");
     for (const key of Object.keys(capabilities)) {
       if (!CAPABILITIES.includes(key)) throw new TypeError(`Unknown capability: ${key}`);
@@ -40,18 +60,21 @@
     if (!storage && (capabilities.persistence === "available" || capabilities.sync === "available")) {
       throw new TypeError("Nothing can be saved or synchronized without storage.");
     }
+    if ((capabilities.ai === "available") !== (typeof ai?.ask === "function")) {
+      throw new TypeError("AI is available exactly when the platform can be asked.");
+    }
     const states = Object.freeze({ ...capabilities });
     const stateOf = (capability) => {
       if (!CAPABILITIES.includes(capability)) throw new TypeError(`Unknown capability: ${capability}`);
       return states[capability];
     };
     return Object.freeze({
-      name, storage, recovery, capabilities: states,
+      name, storage, recovery, ai, capabilities: states,
       can: (capability) => stateOf(capability) === "available",
     });
   }
 
-  const api = { CAPABILITIES, STATES, describePlatform };
+  const api = { CAPABILITIES, STATES, AI_ERRORS, describePlatform };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else (root.Flashcards = root.Flashcards || {}).platform = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -81,7 +81,8 @@
     /* ---------- drawing ---------- */
 
     const ROUTES = { decks: "decks", deleted: "decks", generate: "generate", study: "study", "study-session": "study", progress: "progress" };
-    // Q-53: everyone lands on the decks. Without a personal workspace those are the samples.
+    // Without an address people land on the decks, or on the samples if they have no
+    // workspace. A new signed-in user is taken on to Generate (Rule 1).
     function route() {
       const name = location.hash.slice(1);
       if (name.startsWith("deck-")) return { name: "deck", deckId: name.slice(5), section: "decks" };
@@ -89,7 +90,7 @@
     }
 
     const app = {
-      state, today, workspace: () => workspace, filter: { search: "", sort: "recent" }, restoring: new Set(), found: 0,
+      state, today, workspace: () => workspace, platform: () => platform, filter: { search: "", sort: "recent" }, restoring: new Set(), found: 0,
       reopen: () => (opening === "failed" ? open() : workspace.sync()),
       newDeck, deckMenu, deleteDeck, restoreDeck, cardMenu, editCard, setFilter,
       clearSearch() {
@@ -111,13 +112,25 @@
       setTimeout(() => { planned = false; draw(); });
     }
 
+    // Only at the start, and only if nothing was done yet: nobody is moved while working.
+    let landing = !location.hash;
+    function land() {
+      const { access } = state();
+      if (!landing || (access === "loading" && !slow)) return;
+      landing = false;
+      if (access === "ready" && !location.hash && !dialog.isOpen() && !app.filter.search
+        && platform.can("identity") && platform.can("ai") && !workspace.list().length) location.replace("#generate");
+    }
+
     function draw() {
+      land();
       const at = route();
       const session = at.name === "study-session" ? study.sessionPage() : null;
       const page = session || (at.name === "deck" ? F.pages.deckPage(app, at.deckId)
         : at.name === "decks" ? F.pages.decksPage(app)
           : at.name === "deleted" ? F.pages.deletedPage(app)
-            : at.name === "study" || at.name === "study-session" ? study.studyPage() : F.pages.placeholderPage(at.name));
+            : at.name === "study" || at.name === "study-session" ? study.studyPage()
+              : at.name === "generate" ? generate.page() : F.pages.placeholderPage(at.name));
       // A session hides the navigation and has one Exit control (design.md).
       document.body.classList.toggle("studying", !!session);
       const path = `${at.name} ${at.deckId || ""} ${!!session}`;
@@ -179,6 +192,7 @@
       practice: { workspace: practice, ready: practiceReady },
     });
     app.study = study;
+    const generate = F.generate.createGenerate({ app, dialog, say, changed, redraw: draw, focusOn, at: () => route().name });
 
     /* ---------- decks ---------- */
 

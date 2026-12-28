@@ -7,13 +7,15 @@
   const { describePlatform } = node ? require("./platform.js") : root.Flashcards.platform;
   const { createMemoryAdapter } = node ? require("../storage/memory-adapter.js") : root.Flashcards.memoryAdapter;
 
-  function openMemoryPlatform() {
+  // ai: a simulated AI for tests and local development (dev/), or null.
+  function openMemoryPlatform({ ai = null } = {}) {
     return describePlatform({
       name: "memory",
       storage: createMemoryAdapter(),
+      ai,
       capabilities: {
-        identity: "unsupported", persistence: "unsupported", sync: "unsupported", ai: "unsupported",
-        readFiles: "not_built", saveFiles: "not_built",
+        identity: "unsupported", persistence: "unsupported", sync: "unsupported", ai: ai ? "available" : "unsupported",
+        readFiles: "available", saveFiles: "not_built",
       },
     });
   }
