@@ -32,6 +32,9 @@ const last = "app.workspace().list().at(-1).deckId";
 const nth = (n) => `document.querySelectorAll('.draft')[${n - 1}]`;
 const radio = (page, name, value) => page.run(`one('input[name="${name}"][value="${value}"]').click()`);
 const count = (page, n) => page.run(`{ const e = one('[data-key=count]'); e.value = ${n}; e.dispatchEvent(new Event('input', { bubbles: true })); }`);
+// Holds back the replies, so that "Cancel" is still there to press on a busy computer.
+const SLOW = "window.quick = ai.ask; ai.ask = async (...given) => { const reply = quick(...given); reply.catch(() => {}); await new Promise((resolve) => { setTimeout(resolve, 3000); }); return reply; }";
+const QUICK = "ai.ask = window.quick";
 // From the form to the review.
 const generate = async (page, topic, n = 5) => {
   await page.go("#generate");
@@ -105,11 +108,11 @@ test("generating cards in a real browser", { skip: !EDGE && "Microsoft Edge not 
     assert.deepEqual(stored.map((one) => !!one.distractors), [true, false, true, true, true, true], "put back on card 1, gone with the new answer on card 2");
     assert.deepEqual(stored.map((one) => one.confidence), [undefined, undefined, "medium", "low", "high", "medium"], "the AI's view is about its own text only");
     assert.doesNotMatch(await page.run("document.body.innerText"), /\bsaved\b(?! here)/i, "nothing is called saved (TD-11)");
-    await page.click("Open deck");
-    await page.has("AI's own confidence: low");
-    await page.go("#generate");
     await page.click("Study now");
     await page.has("Multiple choice");
+    await page.click("Cancel");
+    await page.click("Open deck");
+    await page.has("AI's own confidence: low");
   });
 
   step("notes are quoted as data, and passages are compared with them (GEN-02, AIQ-03)", "memory", async (page) => {
@@ -151,8 +154,10 @@ test("generating cards in a real browser", { skip: !EDGE && "Microsoft Edge not 
     }
     assert.equal(await page.run("ai.asked.length"), 8, "nothing is repeated by itself");
     await page.type("Topic", "Rivers");
+    await page.run(SLOW);
     await page.click("Generate flashcards");
     await page.click("Cancel");
+    await page.run(QUICK);
     await page.waitFor("!!named('Generate flashcards') && !one('main .note.error')");
     await sleep(120);
     assert.equal(await page.run("one('h1').innerText"), "Generate", "a late reply is ignored");
@@ -186,9 +191,11 @@ test("generating cards in a real browser", { skip: !EDGE && "Microsoft Edge not 
     assert.equal(await page.run("[...document.querySelectorAll('.draft textarea')].map((e) => e.value).filter((v, i) => i < 10 || i >= 15).join()"), others, "only the chosen card changes");
     await page.click("Restore original card 3");
     assert.equal(await page.value("Question 3"), before);
+    await page.run(SLOW);
     await page.click("Regenerate card 3");
     await page.click("Regenerate");
     await page.click("Cancel card 3");
+    await page.run(QUICK);
     await page.waitFor("!!named('Regenerate card 3')");
     assert.equal(await page.value("Question 3"), before);
     await page.click("Regenerate card 3");
@@ -266,6 +273,59 @@ test("generating cards in a real browser", { skip: !EDGE && "Microsoft Edge not 
     assert.equal(await page.run("[...sim.docs.keys()].filter((key) => key.includes('/content/')).length"), 1);
     await page.click("My Decks");
     await page.has("Rivers");
+  });
+
+  step("once the cards are in a deck, Generate opens empty; a review that waits is kept (UI-1)", "memory", async (page) => {
+    const clean = async () => {
+      await page.waitFor("!!named('Generate flashcards')");
+      assert.equal(await page.run("[one('h1').innerText, one('[data-key=topic]').value, one('[data-key=focus]').value, one('[data-key=count]').value, one('input[name=difficulty]:checked').value].join('|')"), "Generate|||10|Intermediate");
+    };
+    await page.go("#generate");
+    await page.type("Subtopic focus (optional)", "deltas");
+    await radio(page, "difficulty", "Advanced");
+    await generate(page, "Rivers");
+    // Not completed: leaving and coming back finds the review.
+    await page.click("My Decks");
+    await page.click("Generate");
+    await page.has("Review your cards");
+    await page.click("Create deck");
+    await page.has("Deck created");
+    await page.click("Generate"); // already there
+    await clean();
+    await generate(page, "Lakes");
+    await page.click("Create deck");
+    await page.has("Deck created");
+    await page.click("My Decks");
+    await page.has("Lakes");
+    await page.click("Generate");
+    await clean();
+    // "Generate more" stays with what was asked, for the next part of the same material.
+    await generate(page, "Seas");
+    await page.click("Create deck");
+    await page.click("Generate more");
+    await page.waitFor("named('Topic')?.value === 'Seas'");
+  });
+
+  step("Clear inputs empties the form after asking, and never the cards under review (UI-2)", "memory", async (page) => {
+    await generate(page, "Rivers");
+    await page.click("Back to options");
+    await page.type("Subtopic focus (optional)", "deltas");
+    await page.click("Clear inputs");
+    await page.has("The 5 cards waiting for review stay.");
+    await page.click("Cancel");
+    assert.equal(await page.value("Topic"), "Rivers");
+    await page.click("Clear inputs");
+    await page.waitFor("one('dialog').open");
+    await page.run("[...one('dialog').querySelectorAll('button')].find((b) => b.type === 'submit').click()");
+    await page.waitFor("!one('dialog').open && named('Topic').value === ''");
+    assert.equal(await page.value("Subtopic focus (optional)"), "");
+    assert.equal(await page.run("one('[data-key=count]').value"), "10");
+    await page.has("5 cards from last time aren't in a deck yet.");
+    await page.click("Clear inputs"); // nothing to lose: no question
+    assert.equal(await page.run("one('dialog').open"), false);
+    await page.click("Continue review");
+    assert.equal(await page.run(drafts), 5);
+    assert.equal(await page.value("Deck name"), "Rivers");
   });
 
   step("without an AI the page explains what to do, and visitors stay on the samples (PLT-07, PLT-08)", "noai", async (page) => {

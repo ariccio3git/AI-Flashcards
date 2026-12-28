@@ -140,7 +140,7 @@ Prepared on 2026-12-27 ([package](../deploy/claude/README.md), [evidence](valida
 
 #### Approved UX improvements
 
-[UI-1 to UI-8](requirements.md#approved-decisions-2026-12-28-manual-validation-and-ux-improvements), approved on 2026-12-28. **Not built**; they need their own assignment, and a new version of the Artifact needs its own approval. UI-4 waits for the save status, and so for TD-11. Afterwards, repeat on the platform only what changed.
+[UI-1 to UI-8](requirements.md#approved-decisions-2026-12-28-manual-validation-and-ux-improvements), approved on 2026-12-28. **Built the same day, except UI-4** ([evidence](validation.md#ux-improvements-ui-1-to-ui-8)); **not published**: a new version of the Artifact needs its own approval. UI-4 waits for the save status, and so for TD-11. Then the [focused manual tests](claude-app-validation.md#second-round-ux-improvements), for what changed only.
 
 **Gates that remain**
 

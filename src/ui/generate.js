@@ -23,7 +23,9 @@
     const { button, empty, head, link, note, notice } = F.pages.parts;
 
     let view = "form"; // "form", "review" or "done"
-    const draft = { source: "topic", topic: "", notes: "", count: G.COUNT.start, difficulty: "Intermediate", detail: "Short", focus: "" };
+    const blank = () => ({ topic: "", notes: "", count: G.COUNT.start, difficulty: "Intermediate", detail: "Short", focus: "" });
+    const draft = { source: "topic", ...blank() };
+    let cleared = 0; // how often the form was emptied, so that it is drawn again
     let file = null; // { name, about, warnings, parts, part }: the text of the document, never the file
     let reading = null; // { name, controller, text }
     let fileProblem = null;
@@ -106,6 +108,45 @@
     }
     const progressText = () => (job.written ? `${job.written} so far` : "This can take a minute or two.");
     const failureNote = (...kinds) => failure && kinds.includes(failure.kind) && h("div", { class: "note error", role: "alert" }, h("p", null, h("strong", null, failure.title), " ", failure.text));
+
+    /* ---------- an empty form (UI-1, UI-2) ---------- */
+
+    // What was typed, chosen and set on the form. The source tab stays, and so do the
+    // cards under review: they keep their own copy of what was asked.
+    function emptyForm() {
+      reading?.controller.abort();
+      reading = null;
+      Object.assign(draft, blank());
+      file = null;
+      fileProblem = null;
+      if (failure?.kind === "cards") failure = null;
+      cleared++;
+    }
+
+    // Asks first only if there is text or a document to lose.
+    function clearInputs() {
+      const run = () => {
+        emptyForm();
+        redraw();
+        focusOn(draft.source === "document" ? "file" : draft.source);
+      };
+      if (![draft.topic, draft.notes, draft.focus].some((text) => text.trim()) && !file) return run();
+      dialog.open({
+        title: "Clear the inputs?",
+        body: h("p", null, "The topic, notes, document and focus are emptied and the options reset.",
+          review?.cards.length ? ` The ${plural(review.cards.length, "card")} waiting for review ${review.cards.length === 1 ? "stays" : "stay"}.` : ""),
+        submit: { label: "Clear inputs", danger: true, run() { dialog.close(); run(); return null; } },
+      });
+    }
+
+    // Once the cards are in a deck, Generate opens empty again (UI-1). A review that
+    // isn't in a deck yet is not finished, and nothing of it is touched.
+    function leave() {
+      if (view !== "done") return;
+      view = "form";
+      added = null;
+      emptyForm();
+    }
 
     /* ---------- the study guide ---------- */
 
@@ -241,7 +282,8 @@
             h("div", { role: "status" }, h("p", null, h("strong", null, `Writing ${draft.count} cards…`), " Your text stays here if you cancel.")),
             h("p", { class: "muted", "data-place": "written" }, progressText()), h("div", { class: "working" }, h("i")),
             h("div", { class: "row" }, button("Cancel", "cancel", cancel)))
-            : [h("button", { type: "submit", class: "btn primary", "data-key": "start", disabled: !!job || !!reading }, "Generate flashcards"),
+            : [h("div", { class: "row spread" }, h("button", { type: "submit", class: "btn primary", "data-key": "start", disabled: !!job || !!reading }, "Generate flashcards"),
+              h("button", { type: "button", class: "btn quiet", "data-key": "clear", disabled: !!job || !!reading, onclick: clearInputs }, "Clear inputs")),
               h("p", { class: "small muted" }, `Uses your ${ai().name} plan. You review the cards before any deck changes.`)]),
         h("div", { class: "panel box stack" }, h("h2", null, "Options"),
           h("div", { class: "field" }, h("span", { "aria-hidden": "true" }, "Number of cards"), h("div", { class: "row range" }, range, h("output", { "data-place": "count" }, String(draft.count)))),
@@ -634,14 +676,14 @@
             draw: () => review?.cards.length > 0 && h("div", { class: "resume" }, h("p", null, `${plural(review.cards.length, "card")} from last time ${review.cards.length === 1 ? "isn't" : "aren't"} in a deck yet.`), button("Continue review", "continue", () => show("review"), "primary")),
           },
           {
-            key: "form", model: [draft.source, job?.kind || null, failure, file && [file.id, file.part], fileProblem, reading?.name || null],
+            key: "form", model: [cleared, draft.source, job?.kind || null, failure, file && [file.id, file.part], fileProblem, reading?.name || null],
             draw: drawForm,
           },
         ],
       };
     }
 
-    return { page };
+    return { page, leave };
   }
 
   F.generate = { createGenerate };

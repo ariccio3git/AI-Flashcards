@@ -7,7 +7,9 @@
   const { recall } = node ? require("../core/session.js") : root.Flashcards.session;
 
   const MODES = Object.freeze([["classic", "Classic"], ["reverse", "Reverse"], ["choice", "Multiple choice"]]);
-  const RATINGS = Object.freeze([["again", "Again"], ["hard", "Hard"], ["good", "Good"], ["easy", "Easy"]]);
+  // In the order of the buttons and of the keys 1 to 4 (UI-8). Screen order only: what a
+  // rating means is the scheduler's.
+  const RATINGS = Object.freeze([["easy", "Easy"], ["good", "Good"], ["hard", "Hard"], ["again", "Again"]]);
   const modeName = (mode) => MODES.find(([key]) => key === mode)[1];
 
   // PRG-02. A dash, not 0 %, when nothing was answered.

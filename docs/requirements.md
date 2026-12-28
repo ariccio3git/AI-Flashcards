@@ -422,7 +422,7 @@ Publishing the private Artifact was **not** authorized by this. The owner approv
 
 ## Approved decisions (2026-12-28, manual validation and UX improvements)
 
-The owner reported [V-01 to V-08 as passed](claude-app-validation.md#results) and **provisionally accepted Generate and Study**, subject to these improvements. **Approved, not built.**
+The owner reported [V-01 to V-08 as passed](claude-app-validation.md#results) and **provisionally accepted Generate and Study**, subject to these improvements. **All but UI-4 built on 2026-12-28**, not yet published ([evidence](validation.md#ux-improvements-ui-1-to-ui-8), [manual tests](claude-app-validation.md#second-round-ux-improvements)).
 
 | ID | Improvement | To respect or settle when building |
 |---|---|---|
@@ -437,6 +437,22 @@ The owner reported [V-01 to V-08 as passed](claude-app-validation.md#results) an
 
 - **Rollback reference:** build `a5eaffd90f1a` from commit `350a969` ([how](../deploy/claude/README.md#rollback-reference)).
 - **Not decided or claimed:** production validation is not complete, and saving is not shown to be reliable when something fails. TD-11 stays suspended, and maintenance stays locked. What the beta needs is still open (Q-65).
+
+## Approved decisions (2026-12-28, rating colors and order)
+
+Given with the assignment to build UI-1 to UI-3 and UI-5 to UI-8. It settles the open points of UI-7 and UI-8.
+
+| Area | Decision |
+|---|---|
+| Rating colors (UI-7) | The existing ones stay: Easy green, Good blue, Hard amber, Again red. The session progress segments take them |
+| Without color (UI-7) | Accessible indicators that don't depend on color. Skipped and unrated cards stay neutral |
+| Ratings and mastery (UI-7) | Told apart by labels and context |
+| Order (UI-8) | Easy, Good, Hard, Again. Classic and Reverse: keys 1, 2, 3, 4 |
+| Multiple choice (UI-8) | 1 to 4 still choose an answer; E, G, H, A rate. All keyboard hints say so |
+| Study (UI-3) | Optimized for desktop and for a phone held upright and sideways |
+| Unchanged | Learning rules, rating meanings, stored data, saving, platform independence. UI-4 is not included: the development notice stays. TD-11 stays suspended, maintenance locked |
+
+Publishing or updating the Artifact was **not** authorized. The [rollback reference](../deploy/claude/README.md#rollback-reference) stays.
 
 ## Future requirements
 

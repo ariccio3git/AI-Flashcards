@@ -90,7 +90,9 @@ test("studying in a real browser", { skip: !EDGE && "Microsoft Edge not found", 
     await press(page, "Enter");
     await page.waitFor(`${text} === "Capital of France?"`);
     await press(page, "Enter");
-    await press(page, "1"); // Again
+    assert.deepEqual(await page.run("[...document.querySelectorAll('.rate')].map((b) => `${b.getAttribute('aria-label')} ${b.querySelector('kbd').textContent}`)"), ["Easy 1", "Good 2", "Hard 3", "Again 4"]);
+    await page.has("Keys: Space reveal · 1 Easy, 2 Good, 3 Hard, 4 Again");
+    await press(page, "4"); // Again
     await page.waitFor(`${text} === "Capital of Italy?"`);
     assert.equal(await page.run(counter), "2 of 3 · 1 left · 0% recalled");
     assert.equal(await page.run(`${stored("c1")}.due`), "2027-03-05");
@@ -101,7 +103,7 @@ test("studying in a real browser", { skip: !EDGE && "Microsoft Edge not found", 
     await page.has("Rating recorded. The first rating is final.");
     assert.equal(await page.run("[...document.querySelectorAll('.rate')].every((b) => b.disabled)"), true);
     assert.equal(await page.run("one('.rate[aria-pressed=true]').getAttribute('aria-label')"), "Again");
-    await press(page, "4");
+    await press(page, "1");
     assert.equal(await page.run(`${stored("c1")}.step + ${stored("c1")}.due`), "02027-03-05");
     await press(page, "ArrowRight");
 
@@ -110,7 +112,7 @@ test("studying in a real browser", { skip: !EDGE && "Microsoft Edge not found", 
     await page.waitFor(`${text} === "Capital of Spain?"`);
     // The last card never finishes the session, whatever is done on it.
     await press(page, " ");
-    await press(page, "4");
+    await press(page, "1"); // Easy
     await page.has("That was the last card. Finish the session when you're ready.");
     await press(page, "ArrowRight");
     assert.equal(await page.run("location.hash + " + counter), "#study-session3 of 3 · 0 left · 67% recalled");
@@ -122,7 +124,7 @@ test("studying in a real browser", { skip: !EDGE && "Microsoft Edge not found", 
     await page.has("Session complete");
     await page.has("successful recall · 2 of 3 answers");
     assert.equal(await page.run("one('.summary-score').innerText"), "67%");
-    assert.equal(await page.run("[...document.querySelectorAll('.summary dd')].map((e) => e.innerText).join()"), "1,0,1,1");
+    assert.equal(await page.run("[...document.querySelectorAll('.summary dd')].map((e) => e.innerText).join()"), "1,1,0,1");
     assert.equal(await page.run(session()), null);
     assert.doesNotMatch(await page.run("document.body.innerText"), /\bsaved to\b|safe/i);
 
@@ -132,7 +134,7 @@ test("studying in a real browser", { skip: !EDGE && "Microsoft Edge not found", 
     assert.equal(await page.run(text), "Capital of France?");
     assert.equal(await page.run(`${session()}.scope`), "missed");
     await press(page, " ");
-    await press(page, "3");
+    await press(page, "2"); // Good
     await page.click("Finish session");
     await page.has("successful recall · 1 of 1 answer");
     assert.equal(await page.run("!!named('Study 1 missed again')"), false);
@@ -322,12 +324,12 @@ test("studying in a real browser", { skip: !EDGE && "Microsoft Edge not found", 
     await page.click("Study deck Solar system");
     await begin(page);
     await press(page, " ");
-    await press(page, "3");
+    await press(page, "2");
     await page.go("#study");
     await page.click("Study deck Geography");
     await begin(page);
     await press(page, " ");
-    await press(page, "3");
+    await press(page, "2");
     await page.has("Development version: it doesn't show yet whether your answers were saved.");
     await page.run("app.workspace().flush().then(() => true)");
     await page.reload();
@@ -341,13 +343,127 @@ test("studying in a real browser", { skip: !EDGE && "Microsoft Edge not found", 
     // Offline, answers are still taken and never called saved.
     await page.run("window.off = 'unavailable'");
     await press(page, " ");
-    await press(page, "3");
+    await press(page, "2");
     await page.waitFor(`${text} === "Capital of Spain?"`);
     assert.ok(await page.run("app.workspace().status().unsaved") > 0);
     await page.run("window.off = null");
     // Access withdrawn during the session.
     await page.run("window.off = 'revoked'; app.workspace().sync()");
     await page.has("Access to your workspace was lost.");
+  });
+
+  const MORE = [...CARDS, card("c4", "Capital of Peru?", "Lima", "Quito", "Bogota", "Sucre"), card("c5", "Capital of Chile?", "Santiago", "Cusco", "Salta", "Potosi")];
+  const marks = "[...document.querySelectorAll('.segment')].map((e) => [...e.classList].filter((c) => c !== 'segment' && c !== 'current').join()).join(' ')";
+  const tally = "[...document.querySelectorAll('.rating-key li')].map((e) => e.innerText).join(', ')";
+
+  await step("session progress: a segment per card in the colour, height and initial of its rating; skipped stay neutral (UI-7)", "memory", async (page) => {
+    await page.run(seed(MORE));
+    await page.click("Study deck Geography");
+    await begin(page);
+    assert.equal(await page.run(marks), "open open open open open");
+    for (const key of ["1", "2", "3", "4"]) {
+      await press(page, " ");
+      await press(page, key);
+    }
+    await page.waitFor(`${counter}.startsWith("5 of 5")`);
+    assert.equal(await page.run(marks), "easy good hard again open");
+    assert.equal(await page.run(tally), "Easy 1, Good 1, Hard 1, Again 1");
+    const seen = await page.run("[...document.querySelectorAll('.segment')].map((e) => ({ color: getComputedStyle(e.querySelector('i')).backgroundColor, height: e.querySelector('i').offsetHeight, letter: e.querySelector('b').textContent }))");
+    assert.deepEqual(seen.map((one) => one.letter), ["E", "G", "H", "A", ""]);
+    assert.equal(new Set(seen.map((one) => one.color)).size, 5, "four ratings and neutral");
+    assert.equal(new Set(seen.map((one) => one.height)).size, 5, "told apart without colour");
+    await press(page, " ");
+    await page.waitFor("!!one('.ratings')");
+    const tokens = await page.run("['easy', 'good', 'hard', 'again'].map((name) => getComputedStyle(one(`.rate.${name}`)).borderTopColor)");
+    assert.deepEqual(seen.slice(0, 4).map((one) => one.color), tokens, "as on the buttons");
+
+    // Multiple choice: a correct answer that was not rated is neutral, a wrong one is Again.
+    await page.go("#study");
+    await page.click("Study deck Geography");
+    await begin(page, "Multiple choice", null, "End it and start");
+    await choose(page, MORE);
+    await page.has("Rate it if you like.");
+    assert.equal(await page.run(marks), "unrated open open open open");
+    await page.click("Next");
+    await page.click("Skip");
+    await choose(page, MORE, false);
+    await page.has("Recorded as Again.");
+    assert.equal(await page.run(marks), "unrated open again open open");
+    assert.equal(await page.run(tally), "Easy 0, Good 0, Hard 0, Again 1");
+    await page.has("Keys: 1–4 choose · E Easy, G Good, H Hard, A Again");
+  });
+
+  await step("Multiple choice is rated with E, G, H and A, whatever the order of the buttons (UI-8)", "memory", async (page) => {
+    await page.run(seed(MORE));
+    await page.click("Study deck Geography");
+    await begin(page, "Multiple choice");
+    assert.equal(await page.run("!!one('.ratings')"), false);
+    const rated = [];
+    for (const [i, key] of ["e", "g", "h", "a"].entries()) {
+      await choose(page, MORE);
+      await page.has("Rate it if you like.");
+      assert.deepEqual(await page.run("[...document.querySelectorAll('.rate kbd')].map((k) => k.textContent)"), ["E", "G", "H", "A"]);
+      await press(page, key);
+      await page.waitFor(`${counter}.startsWith("${i + 2} of 5")`);
+      rated.push(await page.run(`${session()}.cards[${i}].answer.rating`));
+    }
+    assert.deepEqual(rated, ["easy", "good", "hard", "again"]);
+  });
+
+  await step("the second tap of a double tap rates nothing and reveals nothing (UI-3)", "memory", async (page) => {
+    await page.run(seed());
+    await page.click("Study deck Geography");
+    await begin(page);
+    const tap = (selector) => page.run(`one('${selector}').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))`);
+    await tap(".flashcard");
+    await page.waitFor(`${text} === "Paris"`);
+    await tap(".rate.easy");
+    assert.equal(await page.run(`${session()}.answered`), 0, "too soon to be meant");
+    await sleep(450);
+    await tap(".rate.easy");
+    await page.waitFor(`${text} === "Capital of Italy?"`);
+    await tap(".flashcard");
+    assert.equal(await page.run(text), "Capital of Italy?", "the next card is not revealed by the same double tap");
+    await sleep(450);
+    await tap(".flashcard");
+    await page.waitFor(`${text} === "Rome"`);
+  });
+
+  await step("portrait and landscape: a session fits the screen and the buttons stay put (UI-3)", "memory", async (page) => {
+    await page.run(seed(MORE));
+    const bottom = () => page.run("Math.round(one('[data-key=next]').getBoundingClientRect().top) + ' ' + Math.round(one('[data-key=finish]').getBoundingClientRect().top)");
+    // Anything below the fold, or a part of the screen drawn over another.
+    const fits = async (label) => {
+      const found = await page.run(`(() => {
+        const overflow = [document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight];
+        const boxes = [...document.querySelectorAll("main button, .segments, .rating-key, .study-foot, .quiz-status, div.flashcard, .study-top h1")].filter(seen).filter((e) => !e.closest("button.flashcard .flashcard")).map((e) => [e.className || e.tagName, e.getBoundingClientRect()]);
+        const over = [];
+        boxes.forEach(([a, r], i) => boxes.slice(i + 1).forEach(([b, s]) => { if (Math.min(r.right, s.right) - Math.max(r.left, s.left) > 1 && Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top) > 1) over.push(a + " / " + b); }));
+        return { overflow, over };
+      })()`);
+      assert.deepEqual(found, { overflow: [0, 0], over: [] }, label);
+    };
+    for (const [width, height] of [[390, 750], [360, 700], [844, 390], [667, 375], [768, 1024], [1280, 800]]) {
+      await page.size(width, height);
+      for (const mode of ["Classic", "Multiple choice"]) {
+        const label = `${mode} at ${width}x${height}`;
+        await page.go("#study");
+        await page.click("Study deck Geography");
+        await begin(page, mode, null, await page.run(`${session()} ? "End it and start" : "Start studying"`));
+        await fits(label);
+        await page.shot(`fit-${mode[0]}-${width}x${height}-question`);
+        const place = await bottom();
+        const options = () => page.run("[...document.querySelectorAll('.quiz-option')].map((e) => Math.round(e.getBoundingClientRect().top)).join()");
+        const before = await options();
+        if (mode === "Classic") await page.run("one('.flashcard').click()");
+        else await choose(page, MORE);
+        await page.waitFor("!!one('.ratings')");
+        await fits(`${label}, answered`);
+        await page.shot(`fit-${mode[0]}-${width}x${height}-answered`);
+        assert.equal(await bottom(), place, `${label}: the buttons at the bottom don't move`);
+        assert.equal(await options(), before, `${label}: the options don't move`);
+      }
+    }
   });
 
   await step("layout: no sideways scroll, 44 px controls with names, in both appearances (UX-01, UX-02)", "memory", async (page) => {
@@ -362,8 +478,8 @@ test("studying in a real browser", { skip: !EDGE && "Microsoft Edge not found", 
     const snap = async (name, width, scheme) => { await check(`${name} at ${width} ${scheme}`); await page.shot(`study-${name}-${width}-${scheme}`); };
     for (const scheme of ["light", "dark"]) {
       await page.scheme(scheme);
-      for (const width of [360, 768, 1280]) {
-        await page.size(width, width < 768 ? 740 : 900);
+      for (const [width, height] of [[360, 740], [768, 900], [1280, 900], [844, 390], [667, 375]]) {
+        await page.size(width, height);
         await page.go("#study");
         await page.has("Choose a deck");
         await snap("list", width, scheme);

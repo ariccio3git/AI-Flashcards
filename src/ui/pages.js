@@ -79,6 +79,7 @@
     const samples = arrange(SAMPLES.map(({ deckId, name, cards }) => ({ deckId, name, sample: true, count: cards.length })), { search, sort });
     const found = mine.length + samples.length;
     app.found = found;
+    const metered = own.some((deck) => deck.progress && deck.count > 0);
 
     return {
       title: visitor ? "Sample decks" : "My Decks",
@@ -96,6 +97,12 @@
             h("input", { type: "search", "data-key": "search", "aria-label": "Search decks", placeholder: "Search decks", value: search, oninput: (event) => app.setFilter({ search: event.target.value }) }),
             h("select", { "data-key": "sort", "aria-label": "Sort decks", onchange: (event) => app.setFilter({ sort: event.target.value }) },
               SORTS.map(([value, label]) => h("option", { value, selected: value === sort }, label)))),
+        },
+        // One legend for the bars of all decks (UI-6), where there is a bar to explain.
+        {
+          key: "mastery", model: metered,
+          draw: () => metered && h("div", { class: "mastery-key" }, h("span", { "aria-hidden": "true" }, "Mastery"),
+            h("ul", { class: "legend", "aria-label": "Mastery colors" }, STATES.map(([key, label]) => h("li", null, h("i", { class: `key ${key}`, "aria-hidden": "true" }), label)))),
         },
         {
           key: "own", model: [access, mine, own.length, found, !!search.trim()],

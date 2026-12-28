@@ -16,6 +16,10 @@
     const { button, empty, head, link, note, notice, studyButton } = F.pages.parts;
     let current = null; // the open session: { deckId, sessionId, cardId, flipped, text }
     let result = null; // the session just finished or ended
+    // When a tap or an answer last moved something under the finger. The second tap of a
+    // double tap is ignored; keys and assistive activation (detail 0) never are.
+    let moved = -Infinity;
+    const tooSoon = (event) => event?.detail > 0 && performance.now() - moved < 350;
 
     const isSample = (deckId) => SAMPLE_IDS.includes(deckId);
     const wsOf = (deckId) => (isSample(deckId) ? practice.workspace : app.workspace());
@@ -95,7 +99,7 @@
         due.querySelector("input").disabled = !waiting;
         if (!waiting) all.querySelector("input").checked = true;
       };
-      const body = h("div", { class: "stack", onchange: (event) => { if (event.target.name === "mode") count(event.target.value); } },
+      const body = h("div", { class: "stack study-choose", onchange: (event) => { if (event.target.name === "mode") count(event.target.value); } },
         session && h("div", { class: "note warn" },
           h("p", null, "A session of this deck is paused. Starting a new one ends it; its answers are kept."),
           h("button", { type: "button", class: "btn", onclick: () => { dialog.close(); resume(deckId); } }, "Resume it")),
@@ -204,7 +208,9 @@
       redraw();
     }
 
-    function flip() {
+    function flip(event) {
+      if (tooSoon(event)) return;
+      moved = performance.now();
       current.flipped = !current.flipped;
       redraw();
       focusOn("flashcard");
@@ -216,6 +222,7 @@
       if (!now?.item || now.item.answer || now.item.options?.[index] !== text) return redraw();
       const answer = wsOf(current.deckId).recordAssessment(current.sessionId, now.item.cardId, { selected: index });
       if (answer.status === "rejected") return refuse(answer);
+      moved = performance.now();
       redraw();
       const given = view().item?.answer;
       focusOn(given && !given.success && !now.last ? "continue" : now.last ? "finish" : "next");
@@ -223,7 +230,8 @@
 
     // Classic and Reverse record the rating as the answer; in multiple choice it is the
     // one optional rating of a correct answer. The first is final either way (Q-21).
-    function rate(rating) {
+    function rate(rating, event) {
+      if (tooSoon(event)) return;
       const now = view();
       if (!now?.item) return;
       const workspace = wsOf(current.deckId);
@@ -237,6 +245,7 @@
         answer = workspace.recordAssessment(current.sessionId, cardId, { rating });
       }
       if (answer.status === "rejected") return refuse(answer);
+      moved = performance.now();
       advance();
     }
 
@@ -347,8 +356,8 @@
       const enabled = choice ? !!answer?.canRate : !answer;
       return {
         key: "ratings", model: [mode, item.cardId, visible, enabled, answer?.rating, !!answer, last],
-        // The space is kept while there is no rating yet, so that the buttons below don't
-        // move under a second tap.
+        // In multiple choice the style sheet keeps this space, so that the options don't
+        // move; otherwise the card takes it until the ratings appear.
         draw: () => h("div", { class: "rating-space" }, content()),
       };
       function content() {
@@ -359,12 +368,28 @@
         return [
           visible && h("div", { class: "ratings", role: "group", "aria-label": "How well did you know it?" }, M.RATINGS.map(([key, label], i) => h("button", {
             type: "button", class: `btn rate ${key}`, "data-key": `rate-${key}`, disabled: !enabled, "aria-label": label,
-            "aria-pressed": String(answer?.rating === key), onclick: () => rate(key),
+            "aria-pressed": String(answer?.rating === key), onclick: (event) => rate(key, event),
           }, label, h("kbd", { "aria-hidden": "true" }, choice ? label[0] : String(i + 1))))),
           !choice && answer && h("p", { class: "study-foot", role: "status" }, "Rating recorded. The first rating is final."),
           answer && last && h("p", { class: "study-foot" }, "That was the last card. Finish the session when you're ready."),
         ];
       }
+    }
+
+    // The session card by card, each segment in the colour of its rating (UI-7). Never by
+    // colour alone: the height differs, the initial is written where it fits, and the
+    // ratings are counted in words underneath.
+    function trackPart(list, position) {
+      const marks = list.map((one) => (one.answer ? one.answer.rating || "unrated" : "open"));
+      return {
+        key: "track", model: [marks, position],
+        draw: () => h("div", { class: "track" },
+          h("div", { class: `segments ${marks.length > 50 ? "dense" : ""}`, "aria-hidden": "true" }, marks.map((mark, i) => h("span", { class: `segment ${mark} ${i === position ? "current" : ""}` },
+            h("i"), h("b", null, M.RATINGS.find(([key]) => key === mark)?.[1][0])))),
+          h("div", { class: "rating-key" }, h("span", { "aria-hidden": "true" }, "Ratings"),
+            h("ul", { "aria-label": "Ratings in this session" }, M.RATINGS.map(([key, label]) => h("li", null,
+              h("i", { class: `swatch ${key}`, "aria-hidden": "true" }), `${label} ${marks.filter((mark) => mark === key).length}`))))),
+      };
     }
 
     // A session that is no longer open: ended here or elsewhere, or its deck deleted.
@@ -414,23 +439,17 @@
       }
       const { answered, correct } = session;
       const status = `${position + 1} of ${list.length} · ${list.length - position - 1} left${answered ? ` · ${M.percent(correct, answered)} recalled` : ""}`;
-      const done = (list.filter((one) => one.answer).length / list.length) * 100;
       const choice = session.mode === "choice";
       return {
         title: name,
+        layout: choice ? "choice" : "cards",
         parts: [
           {
             key: "top", model: [name, status],
-            draw: () => h("div", { class: "study-top" }, exitButton(), h("h1", { dir: "auto" }, name), h("p", { class: "small muted", role: "status" }, status)),
+            draw: () => h("div", { class: "study-top" }, exitButton(),
+              h("div", null, h("h1", { dir: "auto" }, name), h("p", { class: "small muted", role: "status" }, status))),
           },
-          {
-            key: "track", model: done,
-            draw() {
-              const bar = h("i");
-              bar.style.width = `${done}%`;
-              return h("div", { class: "track", "aria-hidden": "true" }, bar);
-            },
-          },
+          trackPart(list, position),
           notes,
           cardPart(session.mode, item, current.flipped),
           ratingPart(session.mode, item, current.flipped, last),
@@ -446,7 +465,7 @@
           {
             key: "foot", model: [choice, keeping(deckId)],
             draw: () => h("div", { class: "study-foot" },
-              h("p", { class: "keys-hint" }, choice ? "Keys: 1–4 choose · A H G E rate · ← → move · Esc exit" : "Keys: Space reveal · 1–4 rate · ← → move · Esc exit"),
+              h("p", { class: "keys-hint" }, choice ? "Keys: 1–4 choose · E Easy, G Good, H Hard, A Again · ← → move · Esc exit" : "Keys: Space reveal · 1 Easy, 2 Good, 3 Hard, 4 Again · ← → move · Esc exit"),
               h("p", null, keeping(deckId))),
           },
         ],
@@ -540,8 +559,8 @@
         const index = "1234".indexOf(pressed);
         if (pressed.length !== 1) return;
         if (index >= 0) return now.item.answer ? undefined : pick(index, now.item.options?.[index]);
-        const letter = "ahge".indexOf(pressed);
-        if (letter >= 0) rate(rating(letter));
+        const [key] = M.RATINGS.find(([, label]) => label[0].toLowerCase() === pressed) || [];
+        if (key) rate(key);
       } else if (pressed === " " || pressed === "enter") {
         // A focused button does this itself.
         if (event.target.closest("button, a")) return;

@@ -112,6 +112,24 @@ test("the application in a real browser", { skip: !EDGE && "Microsoft Edge not f
     await page.has("Melbourne");
   });
 
+  await step("search and sorting share a row, and one mastery legend explains the bars (UI-5, UI-6)", "memory", async (page) => {
+    const row = () => page.run("Math.abs(named('Search decks').getBoundingClientRect().top - named('Sort decks').getBoundingClientRect().top) < 1");
+    const legends = "[...document.querySelectorAll('.mastery-key li')].map((e) => e.innerText).join()";
+    assert.equal(await page.run(legends), "", "no bar, no legend");
+    await page.run(`${seed()}; ${seed([PARIS], "d2", "Animals")}`);
+    await page.waitFor(`${legends} === "Mastered,Learning,New"`);
+    assert.equal(await page.run("document.querySelectorAll('.mastery-key').length"), 1);
+    assert.equal(await page.run("one('.mastery-key').getBoundingClientRect().bottom < one('.deck').getBoundingClientRect().top"), true, "above the decks");
+    for (const width of [360, 390, 844, 1280]) {
+      await page.size(width, 740);
+      assert.equal(await row(), true, `one row at ${width}`);
+      assert.equal(await page.run("document.documentElement.scrollWidth <= innerWidth"), true);
+    }
+    await page.go("#study");
+    await page.has("Choose a deck");
+    assert.equal(await page.run(legends), "", "not in Study");
+  });
+
   await step("create, rename, find, sort, delete and restore a deck (DCK-01, DCK-05, Q-50)", "memory", async (page) => {
     await page.click("Create a deck");
     await page.click("Create deck");

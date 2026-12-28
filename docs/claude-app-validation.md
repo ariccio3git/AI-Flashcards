@@ -1,6 +1,6 @@
 # Manual validation: the application on Claude
 
-For the owner. **Status: done; V-01 to V-08 passed**, reported by the owner on 2026-12-28 ([results](#results)). The private Artifact exists since 2026-12-27 ([evidence](validation.md#private-publication)).
+For the owner. **Status: V-01 to V-08 passed**, reported by the owner on 2026-12-28 ([results](#results)); the [second round](#second-round-ux-improvements) for the UX improvements is open. The private Artifact exists since 2026-12-27 ([evidence](validation.md#private-publication)).
 
 It covers what cannot be tested without a real account and real devices. Not repeated, because [automated tests](validation.md#claude-package-private-development-build) cover it: form checks, error messages, unusable files, study rules, layout at fixed widths. **Not part of it:** offline work and force-closing (TD-11 is suspended), compaction, permanent deletion, sharing, duplicates and other accounts.
 
@@ -27,6 +27,71 @@ Reported by the owner on 2026-12-28, for build `a5eaffd90f1a` in the private Art
 - **Online only:** nothing about failed saves, lost connections, offline work or force-closing.
 
 **Design decisions:** the owner provisionally accepted Generate and Study as a whole, subject to those improvements. The [single choices](#design-decisions) were not decided one by one.
+
+## Second round: UX improvements
+
+**Status: not done.** For the changes of UI-1 to UI-8 (not UI-4), build `e8096ac2a4fa`. It is **not in the Artifact yet**: publishing it needs your approval ([how](../deploy/claude/README.md#a-new-version-of-the-artifact)). Check the build id at the bottom of the app first. Same rules as [below](#before-you-start): stay online, use decks you can do without, and leave the app open about 30 seconds after a change. U-02 uses your Claude plan for two generations.
+
+### U-01 Opening and existing decks
+
+Open the link. **Expected:** build `e8096ac2a4fa`; the decks and card counts you had before; the "Development version" notice.
+
+- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+
+### U-02 Generate: clean screen and Clear inputs (UI-1, UI-2)
+
+1. Generate 5 cards from a topic. Before Create deck, open My Decks and come back.
+2. Create deck. Open My Decks, then press Generate.
+3. Type a topic and a subtopic focus, press Clear inputs, Cancel, then Clear inputs again and confirm.
+4. Generate 5 cards, press Back to options, press Clear inputs, then Continue review.
+
+**Expected:** after 1 the review is still there. After 2 the form is empty. After 3 it is empty only after confirming. After 4 the 5 cards are still there.
+
+- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+
+### U-03 My Decks (UI-5, UI-6)
+
+**Expected:** search and sorting on one row (iPhone upright too); one "Mastery" legend above the decks; none in Study.
+
+- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+
+### U-04 Study, upright and sideways (UI-3)
+
+Study a few cards in Classic and in Multiple choice; on the iPhone upright and turned both ways; on the desktop in a normal and a narrow window. Double-tap a card and a rating once.
+
+**Expected:** with short cards nothing to scroll and no large gap; nothing under Claude's own bars or the notch; the buttons at the bottom don't move; a double tap rates nothing by accident.
+
+- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone upright: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone sideways: ☐ Pass ☐ Fail ☐ Not Tested
+
+### U-05 Rating order and keys (UI-8)
+
+**Expected:** buttons read Easy, Good, Hard, Again. Desktop: 1–4 rate in that order in Classic and Reverse; in Multiple choice 1–4 choose and E, G, H, A rate; the hints say so. iPhone: order only.
+
+- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+
+### U-06 Progress segments (UI-7)
+
+In one session rate a card each Easy, Good, Hard and Again, skip one, and in Multiple choice answer one without rating it.
+
+**Expected:** green, blue, amber and red segments of falling height with E, G, H, A; skipped and unrated gray; the counts match; readable in both appearances, and distinct from the mastery legend of My Decks.
+
+- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+
+### U-07 A session continues
+
+Pause a session on one device, resume it on the other, finish it.
+
+**Expected:** the same place and the same segment colors; the results list Easy, Good, Hard, Again.
+
+- Other device: ☐ Pass ☐ Fail ☐ Not Tested
+- Comment, screenshots:
 
 ## Before you start
 

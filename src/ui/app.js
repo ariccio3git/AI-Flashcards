@@ -134,10 +134,13 @@
               : at.name === "generate" ? generate.page() : F.pages.placeholderPage(at.name));
       // A session hides the navigation and has one Exit control (design.md).
       document.body.classList.toggle("studying", !!session);
+      // How a running session fills the screen (styles.css).
+      if (page.layout) main.dataset.layout = page.layout;
+      else delete main.dataset.layout;
       const path = `${at.name} ${at.deckId || ""} ${!!session}`;
       const keys = page.parts.map((part) => part.key).join(" ");
       if (shown.path !== path || shown.keys !== keys) {
-        shown = { path, keys, parts: new Map(page.parts.map(({ key }) => [key, { place: h("div", { class: "part" }), text: null }])) };
+        shown = { path, keys, parts: new Map(page.parts.map(({ key }) => [key, { place: h("div", { class: "part", "data-part": key }), text: null }])) };
         main.replaceChildren(...[...shown.parts.values()].map((part) => part.place));
       }
       for (const { key, model, draw: drawPart } of page.parts) {
@@ -359,9 +362,14 @@
     // Going back with unsent text in a dialog keeps the dialog.
     window.addEventListener("hashchange", () => {
       if (dialog.isOpen() && !dialog.isDirty()) dialog.close();
+      if (route().name !== "generate") generate.leave();
       draw();
       window.scrollTo(0, 0);
       if (!dialog.isOpen() && !study.focus()) main.focus({ preventScroll: true });
+    });
+    // The Generate link while already there changes no address (UI-1).
+    $("nav").addEventListener("click", (event) => {
+      if (event.target.closest("a")?.hash === "#generate" && route().name === "generate") { generate.leave(); draw(); }
     });
     document.addEventListener("keydown", study.key);
     // A new day changes what is due.

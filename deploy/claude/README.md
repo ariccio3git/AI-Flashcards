@@ -2,6 +2,8 @@
 
 Makes the application ready for a private Artifact. **Status: build `a5eaffd90f1a` is in a [private Artifact](https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn)** that only the owner can open, since 2026-12-27 ([evidence](../../docs/validation.md#private-publication)). What was checked before: [validation](../../docs/validation.md#claude-package-private-development-build). Manual tests: [passed](../../docs/claude-app-validation.md#results), reported by the owner on 2026-12-28.
 
+**Prepared, not published:** build `e8096ac2a4fa` with the [UX improvements](../../docs/validation.md#ux-improvements-ui-1-to-ui-8). The Artifact still holds `a5eaffd90f1a`.
+
 | File | Purpose |
 |---|---|
 | [build.js](build.js) | Writes `dist/claude/` (the files) and `dist/claude.json` (build id, commit, capabilities, size and SHA-256 of each file). Not in git; made again from the commit at any time |
@@ -44,11 +46,21 @@ Makes the application ready for a private Artifact. **Status: build `a5eaffd90f1
 
 So a slug in the prompt does not by itself mean that something is overwritten. Compare it with `list_artifacts`, and refuse the call if it is there or if the prompt shows a `base_version`, unless a new version of that Artifact was approved.
 
+## A new version of the Artifact
+
+Needs the owner's approval. The Artifact is the **same** one, so the decks stay.
+
+1. Build from a clean checkout, and compare the id with the approved one.
+2. `get_artifact` for slug `70848699-06d9-455f-9a24-b63c5328f635`: the live version should still be `1798423225-5e16` and the read value `owner`. Stop if not.
+3. `publish_files` with every file in `dist/claude.json`, that slug and that version as `base_version`.
+4. Check: `list_files` against the SHA-256 values, `read_declaration` (still exactly the three capabilities), and the read value.
+5. Record the new version id here, and run the [second round of tests](../../docs/claude-app-validation.md#second-round-ux-improvements).
+
 ## Rollback reference
 
 **Build `a5eaffd90f1a`, from commit `350a969`**, passed the owner's [manual validation](../../docs/claude-app-validation.md#results). It is Artifact version `1798423225-5e16`. Keep the commit in the history.
 
-To go back, check out `350a969` in a separate clone, build, compare the id, and publish it as a new version of the same Artifact, with the owner's approval. Going back has not been tried. Decks stay with the Artifact, so check first that the old build can read what newer ones have stored.
+To go back, check out `350a969` in a separate clone, build, compare the id, and publish it as a new version of the same Artifact, with the owner's approval. Going back has not been tried. Decks stay with the Artifact, so check first that the old build can read what newer ones have stored (`e8096ac2a4fa` changes screens only, not what is stored).
 
 ## Later versions
 

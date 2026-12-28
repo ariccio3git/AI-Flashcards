@@ -67,6 +67,7 @@ Defined at the top of [styles.css](../design-prototype/styles.css).
 | `mastered` / `learning` / `new` | `#12805c` / `#b97700` / `#9aa1af` | `#1f9d74` / `#c4860f` / `#6b7383` | Card states, always with a text label |
 | `series` | `#2456c7` | `#5b8cf0` | Single-series charts |
 | `danger` | `#b3261e` | `#ff9f97` | Destructive actions, errors |
+| `rate-easy` / `rate-good` / `rate-hard` / `rate-again` | as `mastered` / `accent` / `learning` / `danger` | likewise | Rating buttons and session progress, always with a text label or initial |
 
 - Spacing: 4, 8, 12, 16, 24, 32, 48 px. Radius: 6 px controls and deck cards, 10 px panels. Shadow only on deck cards and the flashcard, light theme only.
 - Type: system UI stack at 15 px; headings 1.6 / 1.05 / 0.95 rem; card face 1.3 to 1.75 rem serif (Charter, Cambria, Georgia).
@@ -116,7 +117,7 @@ Buttons (default, primary, quiet, danger, icon, disabled); segmented choice (rad
 |---|---|---|
 | 1024 px and up | Left sidebar | Two-column Generate; deck grid; four KPI tiles; charts side by side |
 | 768 to 1023 px | Left sidebar | Single-column Generate and charts; two-by-two tiles |
-| Below 768 px | Top bar and fixed bottom bar, padded for safe areas | Single column; 2×2 ratings; stacked card editor |
+| Below 768 px | Top bar and fixed bottom bar, padded for safe areas | Single column; ratings in one row; stacked card editor |
 
 Landing page (approved): new signed-in user → Generate; returning user → My Decks; anonymous visitor → sample decks. Built with Generate: a new signed-in user is taken there once their empty workspace has been read, unless they have started something or it took long. An active session hides all navigation and has one Exit control.
 
@@ -126,10 +127,10 @@ Each screen has its own hash (`#generate`, `#decks`, `#deck-<id>`, `#study`, `#s
 
 - **Generate:** topic or pasted material, then count (5 to 30), difficulty, answer detail and subtopic focus → loading with Cancel → review (edit, remove, regenerate, report, confidence, source excerpt, quality flag) → name and save → Study now or My Decks.
 - **My Decks:** resume banner, search, sort, deck cards with mastery and direct Study. Deck menu: view cards, rename, export, delete. Deck page: add, edit, regenerate, report and delete cards. Import from the list page.
-- **Study:** choose deck → Classic, Reverse or Multiple choice, and all cards or due only → reveal → Again / Hard / Good / Easy → summary, with a "study missed again" action. Exit pauses; Resume continues. **Approved change, not built:** the order Easy / Good / Hard / Again ([UI-8](requirements.md#approved-decisions-2026-12-28-manual-validation-and-ux-improvements)).
+- **Study:** choose deck → Classic, Reverse or Multiple choice, and all cards or due only → reveal → Easy / Good / Hard / Again ([UI-8](requirements.md#approved-decisions-2026-12-28-rating-colors-and-order)) → summary, with a "study missed again" action. Exit pauses; Resume continues.
 - **Progress:** date range, four tiles, reviews and recall over time, mastery now, mastery by deck, cards due, study history.
 
-Keyboard in a session: Space or Enter reveals; 1–4 rate (in multiple choice, 1–4 choose and A, H, G, E rate); ← → move; Esc exits. **Approved change, not built:** 1 Easy, 2 Good, 3 Hard, 4 Again ([UI-8](requirements.md#approved-decisions-2026-12-28-manual-validation-and-ux-improvements)).
+Keyboard in a session: Space or Enter reveals; 1 Easy, 2 Good, 3 Hard, 4 Again (in multiple choice, 1–4 choose and E, G, H, A rate); ← → move; Esc exits.
 
 ## Screens and behaviour added after the prototype
 
@@ -148,7 +149,7 @@ Approved 2026-12-23 ([decisions](requirements.md#approved-decisions-2026-12-23-d
 
 **Built so far:** [application shell and My Decks](roadmap.md#application-shell-and-my-decks), the [study screens](roadmap.md#study-screens) and [Generate](roadmap.md#generate-and-study-guides). Differences from the prototype while parts are missing: "New deck" creates an empty deck, no import or export, no recall bar (deck recall is one line of text), no "Flag incorrect card".
 
-Choices made while building the study screens, **not yet approved [P]**: the results say what happens to the answers instead of a save status; recall so far is shown beside the position; "Due today (0)" is shown disabled instead of hidden; the space for the rating buttons is kept before they appear, so that the buttons below don't move.
+Choices made while building the study screens, **not yet approved [P]**: the results say what happens to the answers instead of a save status; recall so far is shown beside the position; "Due today (0)" is shown disabled instead of hidden. (The space kept for the rating buttons was replaced by [UI-3](#ux-improvements-ui-1-to-ui-8).)
 
 Choices made while building [Generate](roadmap.md#generate-and-study-guides), **not yet approved [P]**:
 
@@ -158,13 +159,27 @@ Choices made while building [Generate](roadmap.md#generate-and-study-guides), **
 - "Create deck" or "Add to deck" instead of "Save deck", because the app cannot confirm saving yet (TD-11).
 - Confidence and the supporting passage are also shown on the deck page.
 
-**Provisionally accepted as a whole** by the owner on 2026-12-28, subject to [eight improvements](requirements.md#approved-decisions-2026-12-28-manual-validation-and-ux-improvements), UI-1 to UI-8. The choices on both lists were not decided one by one, so they keep their [P]; UI-3 changes the last one on Study.
+**Provisionally accepted as a whole** by the owner on 2026-12-28, subject to [eight improvements](requirements.md#approved-decisions-2026-12-28-manual-validation-and-ux-improvements), UI-1 to UI-8. The choices on both lists were not decided one by one, so they keep their [P].
 
 **Safe areas, corrected 2026-12-27:** the Claude iOS app draws its top bar over pages like ours (documented). The header, study sessions and dialogs now keep clear of it, and of the sides when the phone is turned. The owner reported no problem with it on the iPhone ([V-01, V-08](claude-app-validation.md#results)).
 
 Still to be designed: whole-workspace transfer (PLT-11).
 
 Supported by the data layer, but with no screen: a workspace that is read-only because a newer version wrote to it, competing deck names or notes, and a session completed, ended or set aside on another device.
+
+## UX improvements (UI-1 to UI-8)
+
+Approved 2026-12-28 ([improvements](requirements.md#approved-decisions-2026-12-28-manual-validation-and-ux-improvements), [decisions](requirements.md#approved-decisions-2026-12-28-rating-colors-and-order)); built the same day, except UI-4. The details below were chosen while building and are **not yet approved [P]**.
+
+| ID | As built |
+|---|---|
+| UI-1 | The inputs are emptied when the "Deck created" or "Cards added" page is left by navigation, or Generate is pressed on it. "Generate more" keeps them, for the next part of the same material. The source tab stays |
+| UI-2 | "Clear inputs" sits beside "Generate flashcards" and empties topic, notes, document and focus and resets the options. It asks first if there is text or a document. Cards under review are not touched |
+| UI-3 | A session fills the screen (up to 52rem high) and the card takes the free room, so the buttons at the bottom stay put. Ratings are one row on an upright phone. In multiple choice the space under the options stays reserved, so that they don't move. A tap within 350 ms of a reveal or rating is ignored (second tap of a double tap). On a low screen held sideways the card and the controls are side by side, and so are the two choices of the mode dialog |
+| UI-5 | One row from about 340 px |
+| UI-6 | "Mastery: Mastered, Learning, New" above the decks, only when a deck of your own shows a bar |
+| UI-7 | One segment per card. Easy is the tallest bar, then Good, Hard and Again; the initial is written under it where the segment is wide enough. Counts by name are listed below under "Ratings". The current card is outlined. Skipped, unanswered and unrated cards are gray |
+| UI-8 | The results page lists the ratings in the same order |
 
 ## Deleted decks
 
