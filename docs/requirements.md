@@ -422,7 +422,7 @@ Publishing the private Artifact was **not** authorized by this. The owner approv
 
 ## Approved decisions (2026-12-28, manual validation and UX improvements)
 
-The owner reported [V-01 to V-08 as passed](claude-app-validation.md#results) and **provisionally accepted Generate and Study**, subject to these improvements. **All but UI-4 built on 2026-12-28**, not yet published ([evidence](validation.md#ux-improvements-ui-1-to-ui-8), [manual tests](claude-app-validation.md#second-round-ux-improvements)).
+The owner reported [V-01 to V-08 as passed](claude-app-validation.md#results) and **provisionally accepted Generate and Study**, subject to these improvements. **All but UI-4 built on 2026-12-28** and in the private Artifact since the same day ([evidence](validation.md#ux-improvements-ui-1-to-ui-8), [manual tests](claude-app-validation.md#second-round-ux-improvements)).
 
 | ID | Improvement | To respect or settle when building |
 |---|---|---|
@@ -452,7 +452,7 @@ Given with the assignment to build UI-1 to UI-3 and UI-5 to UI-8. It settles the
 | Study (UI-3) | Optimized for desktop and for a phone held upright and sideways |
 | Unchanged | Learning rules, rating meanings, stored data, saving, platform independence. UI-4 is not included: the development notice stays. TD-11 stays suspended, maintenance locked |
 
-Publishing or updating the Artifact was **not** authorized. The [rollback reference](../deploy/claude/README.md#rollback-reference) stays.
+Publishing or updating the Artifact was **not** authorized by this. The owner approved it separately on the same day, for checkpoint `2604544` and build `05385de0102d`, as a new version of the same private Artifact ([evidence](validation.md#private-update)). Public sharing, other Artifacts, maintenance and TD-11 were excluded. The [rollback reference](../deploy/claude/README.md#rollback-reference) stays.
 
 ## Future requirements
 

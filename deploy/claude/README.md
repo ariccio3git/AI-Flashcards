@@ -1,8 +1,6 @@
 # Claude Artifact package
 
-Makes the application ready for a private Artifact. **Status: build `a5eaffd90f1a` is in a [private Artifact](https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn)** that only the owner can open, since 2026-12-27 ([evidence](../../docs/validation.md#private-publication)). What was checked before: [validation](../../docs/validation.md#claude-package-private-development-build). Manual tests: [passed](../../docs/claude-app-validation.md#results), reported by the owner on 2026-12-28.
-
-**Prepared, not published:** build `05385de0102d` with the [UX improvements](../../docs/validation.md#ux-improvements-ui-1-to-ui-8). The Artifact still holds `a5eaffd90f1a`.
+Makes the application ready for a private Artifact. **Status: build `05385de0102d`, with the [UX improvements](../../docs/validation.md#ux-improvements-ui-1-to-ui-8), is in a [private Artifact](https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn)** that only the owner can open: version `1798488338-2eef`, since 2026-12-28 ([evidence](../../docs/validation.md#private-update)). Its [manual tests](../../docs/claude-app-validation.md#second-round-ux-improvements) are open. The first build was published on 2026-12-27 ([evidence](../../docs/validation.md#private-publication)). What was checked before that: [validation](../../docs/validation.md#claude-package-private-development-build). Manual tests of the first build: [passed](../../docs/claude-app-validation.md#results), reported by the owner on 2026-12-28.
 
 | File | Purpose |
 |---|---|
@@ -51,14 +49,14 @@ So a slug in the prompt does not by itself mean that something is overwritten. C
 Needs the owner's approval. The Artifact is the **same** one, so the decks stay.
 
 1. Build from a clean checkout, and compare the id with the approved one.
-2. `get_artifact` for slug `70848699-06d9-455f-9a24-b63c5328f635`: the live version should still be `1798423225-5e16` and the read value `owner`. Stop if not.
-3. `publish_files` with every file in `dist/claude.json`, that slug and that version as `base_version`.
-4. Check: `list_files` against the SHA-256 values, `read_declaration` (still exactly the three capabilities), and the read value.
-5. Record the new version id here, and run the [second round of tests](../../docs/claude-app-validation.md#second-round-ux-improvements).
+2. `get_artifact` for slug `70848699-06d9-455f-9a24-b63c5328f635`: the live version should be the one recorded above and the read value `owner`. Stop if not.
+3. `publish_files` with that slug, that version as `base_version`, and the files of `dist/claude.json` that differ from the live ones (`list_files`). The others stay as they are; a file that the build no longer has goes in `remove`.
+4. Check: `list_files` against the SHA-256 value of **every** file, `read_declaration` (still exactly the three capabilities), and the read value.
+5. Record the new version id above, and run the manual tests for what changed.
 
 ## Rollback reference
 
-**Build `a5eaffd90f1a`, from commit `350a969`**, passed the owner's [manual validation](../../docs/claude-app-validation.md#results). It is Artifact version `1798423225-5e16`. Keep the commit in the history.
+**Build `a5eaffd90f1a`, from commit `350a969`**, passed the owner's [manual validation](../../docs/claude-app-validation.md#results). It is Artifact version `1798423225-5e16`, live until 2026-12-28. It stays the reference until a later build has passed the owner's tests. Keep the commit in the history.
 
 To go back, check out `350a969` in a separate clone, build, compare the id, and publish it as a new version of the same Artifact, with the owner's approval. Going back has not been tried. Decks stay with the Artifact, so check first that the old build can read what newer ones have stored (`05385de0102d` changes screens only, not what is stored).
 

@@ -720,7 +720,26 @@ It shows that generation, upload, saving online, synchronization and resuming wo
 
 **QA correction, the same day.** The progress segments were hidden from screen readers, which only got the totals; each card's rating is now given as text that is not seen. The two "Cancel" tests asserted before the late reply had arrived; they now hold the reply, release it after cancelling and assert once the page has dealt with it. Both failed when the page's guard against late replies was removed for one run.
 
-**Not Tested:** a real Artifact, a physical iPhone (touch, safe areas, the Claude app's own bars), screen readers, browsers other than Edge. Long cards, large text settings, a notice above the card or a screen lower than those above can still need scrolling. The [manual tests](claude-app-validation.md#second-round-ux-improvements) are open.
+**Not Tested** by these: a real Artifact, a physical iPhone (touch, safe areas, the Claude app's own bars), screen readers, browsers other than Edge. Long cards, large text settings, a notice above the card or a screen lower than those above can still need scrolling. The [manual tests](claude-app-validation.md#second-round-ux-improvements) are open.
+
+### Private update
+
+2026-12-28, 20:05 UTC, approved by the owner for checkpoint `2604544` and build `05385de0102d`: a new version of the [same Artifact](#private-publication). Service checks by Claude through the Artifact server. **They say what is stored, not that the application works:** nobody has opened the new version yet, and no PV item is closed.
+
+| Item | Value |
+|---|---|
+| Version | `1798423225-5e16` (before) → `1798488338-2eef` (live) |
+| Sent | The 7 files that differ: `start.js`, `ui/app.js`, `ui/generate.js`, `ui/pages.js`, `ui/study-model.js`, `ui/study.js`, `ui/styles.css`. The other 29 were kept, the PDF reader among them |
+
+| Check | Result |
+|---|---|
+| Before: checkpoint on both sides, rebuilt id, live version, read value `owner`, capabilities | Pass, all as approved |
+| Before: the 7 live files against a rebuild of the rollback reference | Pass: identical; the rebuild gave `a5eaffd90f1a` |
+| After: size and SHA-256 of every file against the build | Pass: 36 of 36, none missing or extra |
+| Build id in the stored `start.js` | Pass: its SHA-256 is that of the built file, which names `05385de0102d` |
+| Visibility | Pass: `read: owner`; the link fails for everyone but the owner |
+| Capabilities, read back | Pass: exactly `sample`, `db` and `user`, without options; contract 0.2.113 |
+| Stored data | 116 documents, 110,124 bytes, before and after. Counts only: no document was read or written |
 
 ## Required production validation
 

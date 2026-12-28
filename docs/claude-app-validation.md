@@ -30,7 +30,7 @@ Reported by the owner on 2026-12-28, for build `a5eaffd90f1a` in the private Art
 
 ## Second round: UX improvements
 
-**Status: not done.** For the changes of UI-1 to UI-8 (not UI-4), build `05385de0102d`. It is **not in the Artifact yet**: publishing it needs your approval ([how](../deploy/claude/README.md#a-new-version-of-the-artifact)). Check the build id at the bottom of the app first. Same rules as [below](#before-you-start): stay online, use decks you can do without, and leave the app open about 30 seconds after a change. U-02 uses your Claude plan for two generations.
+**Status: not done.** For the changes of UI-1 to UI-8 (not UI-4), build `05385de0102d`, in the [same Artifact](https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn) since 2026-12-28 ([evidence](validation.md#private-update)). Reload any page that was already open, and check the build id at the bottom of the app first. Same rules as [below](#before-you-start): stay online, use decks you can do without, and leave the app open about 30 seconds after a change. U-02 uses your Claude plan for two generations.
 
 ### U-01 Opening and existing decks
 
