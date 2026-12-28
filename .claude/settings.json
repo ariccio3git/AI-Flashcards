@@ -33,7 +33,16 @@
       "PowerShell(git -* push)",
       "PowerShell(git -* push *)",
       "Edit(/tools/push-main.js)",
-      "Artifact",
+      "Edit(/.claude/hooks/ask-artifact.js)",
+      "Artifact(action:publish)",
+      "Artifact(action:delete)",
+      "Artifact(action:upload_asset)",
+      "Artifact(action:delete_asset)",
+      "Artifact(action:pin)",
+      "Artifact(action:unpin)",
+      "Artifact(action:quickstart)",
+      "ArtifactComments(action:reply)",
+      "ArtifactComments(action:resolve)",
       "ArtifactData(action:set)",
       "ArtifactData(action:update)",
       "ArtifactData(action:delete)",
@@ -52,10 +61,31 @@
       "mcp__claude-artifacts__db_write",
       "mcp__claude-artifacts__db_write_files",
       "mcp__claude-artifacts__db_str_replace",
+      "mcp__claude-artifacts__pin_artifact",
+      "mcp__claude-artifacts__unpin_artifact",
+      "mcp__claude-artifacts__reply_comment",
+      "mcp__claude-artifacts__reply_shared_comment",
+      "mcp__claude-artifacts__resolve_comment",
       "mcp__claude_ai_Claude_Docs__batch",
       "mcp__claude_ai_Claude_Docs__create",
       "mcp__claude_ai_Claude_Docs__update",
       "mcp__claude_ai_Claude_Docs__delete"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Artifact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/ask-artifact.js"],
+            "timeout": 20,
+            "onFailure": "block"
+          }
+        ]
+      }
     ]
   }
 }

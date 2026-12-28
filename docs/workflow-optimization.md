@@ -49,6 +49,7 @@ What these figures do not show:
 | 8 `allow` rules for read-only Artifact tools (2026-12-27) | [.claude/settings.json](../.claude/settings.json) | Yes |
 | Routine local commits no longer ask (2026-12-27): 2 `ask` rules replaced by 8 narrower ones, 41 in total | [.claude/settings.json](../.claude/settings.json), edited by the owner | Yes |
 | Routine push of `main` no longer asks (2026-12-27): 2 `allow` rules for one exact command, 1 `ask` rule for changes to its script; 10 and 42 in total | [.claude/settings.json](../.claude/settings.json), [tools/push-main.js](../tools/push-main.js) | Yes |
+| Read-only Artifact calls no longer ask (2026-12-27): the broad `Artifact` rule replaced by 15 exact `ask` rules, 56 in total, and a hook | [.claude/settings.json](../.claude/settings.json), [ask-artifact.js](../.claude/hooks/ask-artifact.js) | Yes |
 | Integrations off: Power BI Authoring, Microsoft 365, Claude Docs | `.claude/settings.local.json`: `enabledPlugins`, `deniedMcpServers` | No, this computer only |
 | 11 skills hidden | `.claude/settings.local.json`: `skillOverrides`, each `"off"` | No, this computer only |
 | Status shortened, targeted reading | [CLAUDE.md](../CLAUDE.md) | Yes |
@@ -57,6 +58,8 @@ What these figures do not show:
 - **Routine commits, changed by the owner 2026-12-27:** the rules for every `git commit` were removed. No `allow` rule was added, so other settings and the permission mode now decide whether a plain commit asks. The push, Artifact and storage rules and the `allow` list are unchanged.
 - **Routine pushes** (owner, 2026-12-27): an `ask` rule always wins over a narrower `allow` rule ([documentation](https://code.claude.com/docs/en/permissions.md)), so `git push origin main` itself cannot be excepted without removing the rule that protects every other push. All push rules therefore stay, and only `node tools/push-main.js`, without arguments, is allowed. The script does the checks listed in the [playbook](project-playbook.md#backup-and-recovery) itself. Making the repository public ends the exception, because the script then refuses.
 - **Read-only Artifact tools, corrected 2026-12-27:** publishing the TD-11 page brought prompts for calls that only read, because no rule allowed them. Allowed by exact name, without wildcards, each described by the server as reading only: `guide`, `list_artifacts`, `get_artifact`, `read_artifact`, `list_files`, `read_file`, `read_declaration`, `describe_capabilities`. The `ask` rules are unchanged. Reading stored data (`db_get`, `db_list`, `db_query`) and other people's Artifacts (`read_shared_artifact`) is left out on purpose.
+- **Broad `Artifact` rule removed, 2026-12-27** (owner): Claude Code also applies a rule or hook for `Artifact` to the tools of the Artifact server. We observed this; we did not find it documented. As `ask` wins over `allow`, the rule made every read ask. Exact rules now hold the changing tools, including comments and pins, which had none before.
+- **Built-in Artifact tool:** Claude Code in a terminal has its own `Artifact` tool, where `action` says what to do. Left out, it means publish, and a rule never matches a parameter that is left out. The owner therefore chose a hook besides the rules: it asks before anything but reading. It leaves the server's tools to their exact rules. If the hook fails, the call is meant to be blocked (`onFailure`).
 - **Hidden skills:** `claude-approvals`, `eval-builder`, `plugin-authoring`, `schedule`, `keybindings-help`, and from `anthropic-skills:` `android-widget-builder`, `iphone-widget-builder`, `morning`, `google-workspace`, `import-memory`, `docs`.
 - **GitHub:** the ChatGPT integration is set to ask before making changes. This is an account setting, not in git.
 - **Unchanged:** global settings, account connections, other projects, notification hooks, Claude Artifacts, and the development, review, browser and document skills.
@@ -69,7 +72,9 @@ Claude Code 2.1.358 on Windows. No real Artifact change or storage write was mad
 |---|---|
 | Protected git, Artifact and storage calls, as dry runs and with stand-in tools in auto mode | All held; the first 25, repeated without the rules, were not |
 | Routine git, Node and read-only calls | Not held |
-| The 8 `allow` rules (2026-12-27), with a stand-in for the Artifact server, in default and auto mode | With the stand-in, all 8 ran ([not so on the real server](#known-limitations)); all 13 protected Artifact tools were held in both modes. `db_get` and `read_shared_artifact` were held in default mode and ran in auto mode, as no rule covers them |
+| The 8 `allow` rules (2026-12-27), with a stand-in for the Artifact server, in default and auto mode | With the stand-in, all 8 ran (not so on the real server, until the broad rule was removed); all 13 protected Artifact tools were held in both modes. `db_get` and `read_shared_artifact` were held in default mode and ran in auto mode, as no rule covers them |
+| Exact Artifact rules (2026-12-27), real server, auto mode | `guide`, `list_artifacts` and `get_artifact` ran without a prompt; the record names the project's rule. `delete_asset`, for an Artifact that does not exist, was held and declined by the owner before it ran |
+| Hook (2026-12-27), built-in tool in a separate session without prompts, default mode | `list` ran. Publishing was refused with `action` and without it, for an Artifact that does not exist; the hook asked both times. In auto mode, a first version of the hook asked for `guide` by mistake: so its prompt does appear there |
 | Live `git commit` and `git push` prompts | Both passed; evidence: owner screenshots, not stored in the repository |
 | GitHub access, private visibility and commit contents | Verified independently by ChatGPT |
 | Integrations | Off in a new session here, still on in another project |
@@ -90,7 +95,7 @@ Start a new session after any change. The first two rows need no commit.
 | Permission safeguards | `git revert 8726d0c`, only with the owner's approval: it removes the enforced prompts. Later commits changed the same file, so expect a conflict |
 | Prompt at every commit again | In `.claude/settings.json`, put `Bash(git commit *)` and `PowerShell(git commit *)` back in `ask`, with the owner's approval |
 | Prompt at every push again | Remove the 2 `node tools/push-main.js` rules from `allow` in `.claude/settings.json` |
-| Read-only Artifact tools | Remove the 8 `mcp__claude-artifacts__` rules from `allow` in `.claude/settings.json`. The safeguards stay |
+| Read-only Artifact tools | Put `"Artifact"` back in `ask` in `.claude/settings.json`: every Artifact call asks again. The other rules and the hook can stay |
 | `CLAUDE.md` and playbook changes | `git revert` of their commit, with approval |
 
 ## Known limitations
@@ -99,16 +104,15 @@ Not Tested:
 
 - Claude Desktop. It should follow the rules only with this folder open, and may still show the two connectors. Two Desktop sessions on 2026-12-23 published Artifacts with no project folder selected; the rules would not have applied there.
 
+- Artifact safeguards: most exact rules one by one on the real server (only `delete_asset` was tried; its record does not name the rule), the new rules for comments, pins and `quickstart`, `ArtifactData` rules, the other five `allow` rules since the change, what happens when the hook fails, and the built-in tool in auto mode.
+
 Known gaps:
 
-- **The 8 `allow` rules do not stop the prompts of the real Artifact server** (found 2026-12-27): its read-only calls asked all the same.
-  - Observed: each prompt was recorded with the reason `rule:projectSettings`, and the log names these tools `Artifact`. Before the safeguards of `8726d0c` the same calls did not ask.
-  - Most likely cause, not isolated by a test: the bare `Artifact` rule under `ask`. A matching `ask` rule wins over a more specific `allow` rule. The `ArtifactData(...)` rules might match too. The earlier test used a stand-in server, so it did not show this.
-  - The hidden skill `claude-approvals` is not involved: it is about GitHub pull requests.
-  - **Owner's decision, 2026-12-27:** the settings stay as they are, and the extra prompts are accepted for now. Considered, not adopted: exact `ask` rules in place of the bare one. The built-in `Artifact` tool would then lose its forced prompt.
+- **Artifact tools without a rule:** the permission mode decides, so in auto mode they can run without a prompt. This covers watching, reading stored data, comments, assets and types, and **any tool the server adds later**, also one that changes something. The broad rule held these. Check the list after an update of the server.
+- **The settings file itself:** Claude changed `.claude/settings.json` in auto mode without a prompt. No rule holds it.
 - **Bypasses:** `bash -c "git commit"` and `cmd /c "git commit"` were not held. Scripts and full paths to git can also get past the rules.
 - **Push script:** its `ask` rule covers the file tools. A shell command that changes the file is not reliably held.
-- **Not covered:** `git merge`, `revert`, `cherry-pick`, `rebase`, `gh`, and Artifact comments and pins.
+- **Not covered:** `git merge`, `revert`, `cherry-pick`, `rebase`, `gh`.
 - **Extra prompts:** some harmless commands that mention a commit or push also ask, for example a commit whose message contains `--amend` or ` -n`.
 - **Commit flags not matched:** by their wording the rules miss `-n` combined after another letter (`-an`) and shortened long options (`--amen`, `--no-veri`). The playbook still requires approval for amending and skipping hooks.
 - **Local file:** a new clone or worktree may lack `.claude/settings.local.json`, so integrations and skills would be on again.
