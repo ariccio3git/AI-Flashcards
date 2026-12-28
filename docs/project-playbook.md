@@ -10,7 +10,7 @@
 
 ## Approval required
 
-Scope changes, architectural changes, destructive operations, remote pushes other than the [routine push](#backup-and-recovery) of `main`, making the repository public, external costs, public deployment (publishing an Artifact, plugin or site, or changing who can see it), external accounts and keys, recurring hosting, and any responsibility for public users' stored data. Accepted decisions are not reopened without material new evidence.
+Scope changes, architectural changes, destructive operations, remote pushes other than the [routine push](#backup-and-recovery) of `main`, making the repository public, external costs, public deployment (publishing an Artifact, plugin or site, or changing who can see it), external accounts and keys, recurring hosting, and any responsibility for public users' stored data. Accepted decisions are not reopened without material new evidence. A [routine update](../deploy/claude/README.md#a-new-version-of-the-artifact) of the private AI Flashcards Artifact still needs the owner's approval, given in the conversation; Claude Code no longer asks a second time.
 
 ## Working rules
 

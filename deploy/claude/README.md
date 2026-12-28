@@ -49,10 +49,12 @@ So a slug in the prompt does not by itself mean that something is overwritten. C
 Needs the owner's approval. The Artifact is the **same** one, so the decks stay.
 
 1. Build from a clean checkout, and compare the id with the approved one.
-2. `get_artifact` for slug `70848699-06d9-455f-9a24-b63c5328f635`: the live version should be the one recorded above and the read value `owner`. Stop if not.
+2. `get_artifact` for slug `70848699-06d9-455f-9a24-b63c5328f635`: the live version should be the one in [artifact.json](artifact.json) and the read value `owner`. Stop if not.
 3. `publish_files` with that slug, that version as `base_version`, and the files of `dist/claude.json` that differ from the live ones (`list_files`). The others stay as they are; a file that the build no longer has goes in `remove`.
 4. Check: `list_files` against the SHA-256 value of **every** file, `read_declaration` (still exactly the three capabilities), and the read value.
-5. Record the new version id above, and run the manual tests for what changed.
+5. Put the new version id in [artifact.json](artifact.json) and above, commit and push, and run the manual tests for what changed.
+
+Claude Code does not ask at step 3 when the call is a **routine update**: this slug; the `base_version` of `artifact.json`; nothing but `files` and `label`; every file from `dist/claude/`, as the build of the committed code makes it; and `src/` and `deploy/` committed and pushed. Anything else asks, for example `remove`, a new title or `shared_live` ([hook](../../.claude/hooks/ask-artifact.js)). The missing prompt is not the approval: the owner gives that in the conversation.
 
 ## Rollback reference
 
