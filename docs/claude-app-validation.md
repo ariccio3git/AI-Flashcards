@@ -1,6 +1,6 @@
 # Manual validation: the application on Claude
 
-For the owner, after the private Artifact is published. **Status: not started; every result is Not Tested.** Made-up data only.
+For the owner. **Status: ready to start; every result is Not Tested.** The private Artifact exists since 2026-12-27 ([evidence](validation.md#private-publication)). Made-up data only.
 
 It covers what cannot be tested without a real account and real devices. Not repeated, because [automated tests](validation.md#claude-package-private-development-build) cover it: form checks, error messages, unusable files, study rules, layout at fixed widths. **Not part of it:** offline work and force-closing (TD-11 is suspended), compaction, permanent deletion, sharing, duplicates and other accounts.
 
@@ -9,7 +9,7 @@ It covers what cannot be tested without a real account and real devices. Not rep
 | Need | Details |
 |---|---|
 | Build | `a5eaffd90f1a`, shown at the bottom of the app |
-| Link | *Added after publication* |
+| Link | <https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn>, only for the owner |
 | Desktop and iPhone | Same Claude account. On the iPhone, use the Claude app |
 | Test files | [tide-clock.pdf](../deploy/claude/test-files/tide-clock.pdf), [lantern-moth.docx](../deploy/claude/test-files/lantern-moth.docx), [salt-trade.txt](../deploy/claude/test-files/salt-trade.txt). Put them in the Files app of the iPhone too. Their subject is invented, so a fact that is not in the file was made up by the AI |
 

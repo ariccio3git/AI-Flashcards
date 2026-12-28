@@ -672,6 +672,27 @@ Two earlier app scenarios changed with the features: the Study placeholder is go
 
 PDF.js 6.5.438 was the newest version on npm that day, with no advisory listed there.
 
+### Private publication
+
+2026-12-27, 18:59 to 19:00 local time, approved by the owner. Service checks by Claude through the Artifact server. **The page has not been opened: these checks say what is stored, not that the application works.** No PV item is closed.
+
+| Item | Value |
+|---|---|
+| Link | <https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn> |
+| Slug | `70848699-06d9-455f-9a24-b63c5328f635`, new |
+| Build and commit | `a5eaffd90f1a`, from `350a969` |
+| Versions | `1798423157-47dd` (files), `1798423225-5e16` (capabilities declared; live) |
+
+| Check | Result |
+|---|---|
+| Visibility, before the capabilities were declared and after | Pass: `read: owner`; the link fails for everyone but the owner |
+| Files: size and SHA-256 of each, in both versions | Pass: 36 of 36 match the build, none missing or extra |
+| Build id in the stored `start.js` | Pass: `a5eaffd90f1a` |
+| Capabilities, read back | Pass: exactly `sample`, `db` and `user`, without options; contract 0.2.113 |
+| Existing Artifacts | Pass: all 9 have the version and date they had before |
+
+A first call was refused by the owner, because the prompt showed a slug that we had not sent ([observation](../deploy/claude/README.md#the-slug-in-the-approval-prompt)). It created nothing.
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed.** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).

@@ -69,7 +69,7 @@ Claude Code 2.1.358 on Windows. No real Artifact change or storage write was mad
 |---|---|
 | Protected git, Artifact and storage calls, as dry runs and with stand-in tools in auto mode | All held; the first 25, repeated without the rules, were not |
 | Routine git, Node and read-only calls | Not held |
-| The 8 `allow` rules (2026-12-27), with a stand-in for the Artifact server, in default and auto mode | All 8 ran; all 13 protected Artifact tools were held in both modes. `db_get` and `read_shared_artifact` were held in default mode and ran in auto mode, as no rule covers them |
+| The 8 `allow` rules (2026-12-27), with a stand-in for the Artifact server, in default and auto mode | With the stand-in, all 8 ran ([not so on the real server](#known-limitations)); all 13 protected Artifact tools were held in both modes. `db_get` and `read_shared_artifact` were held in default mode and ran in auto mode, as no rule covers them |
 | Live `git commit` and `git push` prompts | Both passed; evidence: owner screenshots, not stored in the repository |
 | GitHub access, private visibility and commit contents | Verified independently by ChatGPT |
 | Integrations | Off in a new session here, still on in another project |
@@ -97,11 +97,15 @@ Start a new session after any change. The first two rows need no commit.
 
 Not Tested:
 
-- The rules in the prompts of the real Artifact server, including the 8 `allow` rules: tested with stand-ins only.
 - Claude Desktop. It should follow the rules only with this folder open, and may still show the two connectors. Two Desktop sessions on 2026-12-23 published Artifacts with no project folder selected; the rules would not have applied there.
 
 Known gaps:
 
+- **The 8 `allow` rules do not stop the prompts of the real Artifact server** (found 2026-12-27): its read-only calls asked all the same.
+  - Observed: each prompt was recorded with the reason `rule:projectSettings`, and the log names these tools `Artifact`. Before the safeguards of `8726d0c` the same calls did not ask.
+  - Most likely cause, not isolated by a test: the bare `Artifact` rule under `ask`. A matching `ask` rule wins over a more specific `allow` rule. The `ArtifactData(...)` rules might match too. The earlier test used a stand-in server, so it did not show this.
+  - The hidden skill `claude-approvals` is not involved: it is about GitHub pull requests.
+  - **Owner's decision, 2026-12-27:** the settings stay as they are, and the extra prompts are accepted for now. Considered, not adopted: exact `ask` rules in place of the bare one. The built-in `Artifact` tool would then lose its forced prompt.
 - **Bypasses:** `bash -c "git commit"` and `cmd /c "git commit"` were not held. Scripts and full paths to git can also get past the rules.
 - **Push script:** its `ask` rule covers the file tools. A shell command that changes the file is not reliably held.
 - **Not covered:** `git merge`, `revert`, `cherry-pick`, `rebase`, `gh`, and Artifact comments and pins.

@@ -1,6 +1,6 @@
 # Claude Artifact package
 
-Makes the application ready for a private Artifact. **Status: prepared, not published.** What was checked and what was not: [validation](../../docs/validation.md#claude-package-private-development-build). Manual tests: [plan](../../docs/claude-app-validation.md).
+Makes the application ready for a private Artifact. **Status: build `a5eaffd90f1a` is in a [private Artifact](https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn)** that only the owner can open, since 2026-12-27 ([evidence](../../docs/validation.md#private-publication)). What was checked before: [validation](../../docs/validation.md#claude-package-private-development-build). Manual tests: [plan](../../docs/claude-app-validation.md).
 
 | File | Purpose |
 |---|---|
@@ -30,9 +30,20 @@ Makes the application ready for a private Artifact. **Status: prepared, not publ
 ## Publishing (needs the owner's approval)
 
 1. Build, and compare the id with the approved one.
-2. `publish_files` with every file in `dist/claude.json`, its title and an icon, without `slug`: a **new** Artifact, visible only to its owner. No existing Artifact is touched.
-3. `declare_capabilities` with the three above. Until then the page shows only the sample decks and can store nothing.
-4. Check: `list_files` against the SHA-256 values (the server may rewrite the title in `index.html`), `read_declaration`, and that the read value is `owner`.
-5. Record the link and build id in the [plan](../../docs/claude-app-validation.md).
+2. `publish_files` with every file in `dist/claude.json`, its title and an icon, without `slug`: a **new** Artifact, visible only to its owner. No existing Artifact is touched. The approval prompt can show a slug all the same ([below](#the-slug-in-the-approval-prompt)).
+3. Check that the read value is `owner`, before anything is declared.
+4. `declare_capabilities` with the three above. Until then the page shows only the sample decks and can store nothing.
+5. Check: `list_files` against the SHA-256 values, `read_declaration`, and the read value again.
+6. Record the link and build id in the [plan](../../docs/claude-app-validation.md).
+
+### The slug in the approval prompt
+
+**Observed on 2026-12-27:** our call to `publish_files` held no `slug`, but the approval prompt showed one. The owner refused that call. The server did not know the slug, and it was in neither the list of Artifacts nor the repository. The same call, sent again and approved, made a new Artifact under a **different** slug.
+
+**Not confirmed:** the cause. Messages inside Claude Code 2.1.358 suggest that it reserves a slug for a new Artifact before it uploads the files. We found no documentation of this.
+
+So a slug in the prompt does not by itself mean that something is overwritten. Compare it with `list_artifacts`, and refuse the call if it is there or if the prompt shows a `base_version`, unless a new version of that Artifact was approved.
+
+## Later versions
 
 Later versions go to the **same** Artifact, because the decks are stored with it: deleting it deletes them (R-07). A new version reloads every open page, which loses cards that are not in a deck yet, so don't publish during a test.

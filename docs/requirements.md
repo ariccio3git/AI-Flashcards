@@ -418,7 +418,7 @@ TD-11 stays unresolved and maintenance stays locked. No publication, push or cha
 | Reliable online saving | **Mandatory for the public beta.** What counts as evidence for it is still to be agreed (Q-65). It is separate from offline recovery (TD-11), which stays suspended and unresolved |
 | Claude integration | Prepare a private development build on Claude's own AI, storage and identity (`sample`, `db`, `user`), without simulated AI or development controls. No paid API |
 
-Publishing the private Artifact was **not** authorized and needs its own approval. Existing Artifacts, their storage and the permission settings stay as they are, and maintenance stays locked.
+Publishing the private Artifact was **not** authorized by this. The owner approved it separately on the same day, for build `a5eaffd90f1a` as a new Artifact that only the owner can open ([evidence](validation.md#private-publication)). Public sharing needs its own approval. Existing Artifacts, their storage and the permission settings stay as they are, and maintenance stays locked.
 
 ## Future requirements
 

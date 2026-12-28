@@ -14,7 +14,7 @@ What stands between the present build and publishing it. Which release gates als
 
 | Missing | Fact today |
 |---|---|
-| Private Artifact | [Package prepared](#private-claude-integration) and tested locally. **Not published**; publishing needs approval |
+| Private Artifact | [Exists](#private-claude-integration) since 2026-12-27, for the owner only. The application has not been tried in it |
 | AI generation ([1.6.4](#164-ai-flashcard-generation)) and study guide upload ([1.6.5](#165-document-upload--importexport)), **mandatory** | Built and tested against a simulated AI. **No real Claude reply and no real Artifact yet** |
 | Progress ([1.6.6](#166-progress--learning-analytics)), **mandatory** | Placeholder; the app refuses to start outside a private development build (Q-53) |
 | Reliable online saving, **mandatory** | Passed [on test pages](validation.md#early-maintenance-validation-step-163) only; not observed in the application. The app has no save status |
@@ -39,7 +39,7 @@ FT-1 passed on 2026-12-23. Stage B was [accepted](requirements.md#stage-b-accept
 | 1.6.2 Storage, synchronization and session persistence | **Accepted as an implementation checkpoint** (2026-12-23, [scope](requirements.md#step-162-checkpoint-acceptance-2026-12-23)), **not production-validated**: [178 of 178 tests](validation.md#production-storage-layer-step-162) passed against simulated storage. Compaction and permanent deletion are locked |
 | [FT-1 ChatGPT feasibility test](#ft-1-early-chatgpt-feasibility) | **Complete, accepted as Pass** (2026-12-23), [within its limits](chatgpt-feasibility.md#result) |
 | [1.6.3 Core Application & Artifact Integration](#163-core-application--artifact-integration) | Platform foundation (Stage B) [complete and accepted](#stage-b-result) (2026-12-23), tested in simulation only. TD-03 and PV-10 [checked on the platform](#stage-c-checks) (2026-12-24), with limits. Early maintenance validation [ran](#early-maintenance-validation) the same day: stages 1 to 5 passed, offline recovery on the iPhone failed (TD-11). The [application shell, sample decks and My Decks](#application-shell-and-my-decks) are built and passed the owner's local acceptance test (2026-12-27). [Study screens](#study-screens) are built and tested locally the same day, and provisionally accepted by the owner. Design decisions approved, [technical dependencies](requirements.md#technical-dependencies) open |
-| [1.6.4 AI Flashcard Generation](#164-ai-flashcard-generation) | [Generate and review](#generate-and-study-guides) built 2026-12-27, tested against a simulated AI only; [ready for a private Artifact](#private-claude-integration). Regenerating stored cards, flagging and real Claude validation are open |
+| [1.6.4 AI Flashcard Generation](#164-ai-flashcard-generation) | [Generate and review](#generate-and-study-guides) built 2026-12-27, tested against a simulated AI only; [in a private Artifact](#private-claude-integration), not tried there yet. Regenerating stored cards, flagging and real Claude validation are open |
 | [1.6.5 Document Upload & Import/Export](#165-document-upload--importexport) | [Document upload](#generate-and-study-guides) built 2026-12-27, tested locally only. Import, export and transfer not started |
 | [1.6.6 Progress & Learning Analytics](#166-progress--learning-analytics) | Not started |
 | [1.6.7 Production Validation](#167-production-validation) | Not started |
@@ -128,13 +128,13 @@ Built on 2026-12-27 against simulated storage, as [approved](requirements.md#app
 
 #### Private Claude integration
 
-Prepared on 2026-12-27 ([package](../deploy/claude/README.md), [evidence](validation.md#claude-package-private-development-build)). **Not published, and nothing observed on the platform.**
+Prepared on 2026-12-27 ([package](../deploy/claude/README.md), [evidence](validation.md#claude-package-private-development-build)). In a [private Artifact](validation.md#private-publication) since the same day. **The application has not been observed on the platform.**
 
 | Order | Gate | State |
 |---|---|---|
 | 1 | Package with the Claude start file, tested locally under the documented limits | Done |
-| 2 | Owner's approval to publish it as a new private Artifact | **Open** |
-| 3 | [Manual validation](claude-app-validation.md) on desktop and iPhone, with the pending design decisions | Not started |
+| 2 | New private Artifact, with the owner's approval | Done ([evidence](validation.md#private-publication)) |
+| 3 | [Manual validation](claude-app-validation.md) on desktop and iPhone, with the pending design decisions | **Next**, not started |
 | 4 | Owner's decision on Generate and on what remains for the beta (Q-65) | After 3 |
 
 **Gates that remain**
