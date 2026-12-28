@@ -15,7 +15,8 @@
   // openPlatform: () => Promise of the platform interface (platform/platform.js).
   // development: required while sections are placeholders. They may appear only in
   // private development builds (Q-53), so anything else refuses to start.
-  function startApp({ openPlatform, development = false, today = () => F.dates.toLocalDate(new Date()), slowAfter = SLOW }) {
+  // build: names a deployed package, so that a test result can be traced to its files.
+  function startApp({ openPlatform, development = false, build = null, today = () => F.dates.toLocalDate(new Date()), slowAfter = SLOW }) {
     if (development !== true) throw new Error("This version has placeholder sections and runs only as a private development build.");
     const $ = (id) => document.getElementById(id);
     const main = $("main");
@@ -366,7 +367,7 @@
     // A new day changes what is due.
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") changed(); });
     $("skip").addEventListener("click", (event) => { event.preventDefault(); main.focus(); }); // the address names the page, not a place on it
-    $("version").textContent = `Version ${VERSION} · Private development build`;
+    $("version").textContent = `Version ${VERSION} · Private development build${build ? ` ${build}` : ""}`;
     draw();
     open();
     return { workspace: () => workspace };

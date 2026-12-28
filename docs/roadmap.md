@@ -8,15 +8,18 @@ Requirement IDs: [requirements.md](requirements.md). Validation IDs (PV, T, E): 
 
 **Priority, approved 2026-12-27** ([decision](requirements.md#approved-decisions-2026-12-27-release-priority-and-study-screens)): a functional, Claude-powered public beta to share on LinkedIn, before ChatGPT work. One application for both stays the objective.
 
-What stands between the present build and publishing it. **Proposed [P]** apart from the facts; the owner decides what the beta needs (Q-65).
+**Mandatory** (owner, 2026-12-27): AI generation, study guide upload, [Progress and reliable online saving](requirements.md#approved-decisions-2026-12-27-beta-requirements-and-claude-integration).
+
+What stands between the present build and publishing it. Which release gates also apply is open (Q-65).
 
 | Missing | Fact today |
 |---|---|
-| Claude start file, then a private Artifact | [Only local start files](architecture.md#application-screens) exist; publishing needs approval |
-| AI generation ([1.6.4](#164-ai-flashcard-generation)) and study guide upload ([1.6.5](#165-document-upload--importexport)), **both mandatory** (owner, 2026-12-27) | Built and tested against a simulated AI. **No real Claude reply and no real Artifact yet** |
-| Placeholder section | Progress; the app refuses to start outside a private development build (Q-53) |
-| Real platform and iPhone checks of these screens | None |
-| Saving: TD-11, save status, compaction | Unresolved, not built, locked. Without compaction the [document limit](storage.md#measured-cost) is reached in months (R-04) |
+| Private Artifact | [Package prepared](#private-claude-integration) and tested locally. **Not published**; publishing needs approval |
+| AI generation ([1.6.4](#164-ai-flashcard-generation)) and study guide upload ([1.6.5](#165-document-upload--importexport)), **mandatory** | Built and tested against a simulated AI. **No real Claude reply and no real Artifact yet** |
+| Progress ([1.6.6](#166-progress--learning-analytics)), **mandatory** | Placeholder; the app refuses to start outside a private development build (Q-53) |
+| Reliable online saving, **mandatory** | Passed [on test pages](validation.md#early-maintenance-validation-step-163) only; not observed in the application. The app has no save status |
+| Real platform and iPhone checks of these screens | None; [plan](claude-app-validation.md) |
+| Offline recovery (TD-11) and compaction | Unresolved and suspended; locked. Without compaction the [document limit](storage.md#measured-cost) is reached in months (R-04) |
 | Link access and duplication (PV-06) | Needs link sharing, with its own approval |
 
 ## Sequence
@@ -36,7 +39,7 @@ FT-1 passed on 2026-12-23. Stage B was [accepted](requirements.md#stage-b-accept
 | 1.6.2 Storage, synchronization and session persistence | **Accepted as an implementation checkpoint** (2026-12-23, [scope](requirements.md#step-162-checkpoint-acceptance-2026-12-23)), **not production-validated**: [178 of 178 tests](validation.md#production-storage-layer-step-162) passed against simulated storage. Compaction and permanent deletion are locked |
 | [FT-1 ChatGPT feasibility test](#ft-1-early-chatgpt-feasibility) | **Complete, accepted as Pass** (2026-12-23), [within its limits](chatgpt-feasibility.md#result) |
 | [1.6.3 Core Application & Artifact Integration](#163-core-application--artifact-integration) | Platform foundation (Stage B) [complete and accepted](#stage-b-result) (2026-12-23), tested in simulation only. TD-03 and PV-10 [checked on the platform](#stage-c-checks) (2026-12-24), with limits. Early maintenance validation [ran](#early-maintenance-validation) the same day: stages 1 to 5 passed, offline recovery on the iPhone failed (TD-11). The [application shell, sample decks and My Decks](#application-shell-and-my-decks) are built and passed the owner's local acceptance test (2026-12-27). [Study screens](#study-screens) are built and tested locally the same day, and provisionally accepted by the owner. Design decisions approved, [technical dependencies](requirements.md#technical-dependencies) open |
-| [1.6.4 AI Flashcard Generation](#164-ai-flashcard-generation) | [Generate and review](#generate-and-study-guides) built 2026-12-27, tested against a simulated AI only. Regenerating stored cards, flagging and real Claude validation are open |
+| [1.6.4 AI Flashcard Generation](#164-ai-flashcard-generation) | [Generate and review](#generate-and-study-guides) built 2026-12-27, tested against a simulated AI only; [ready for a private Artifact](#private-claude-integration). Regenerating stored cards, flagging and real Claude validation are open |
 | [1.6.5 Document Upload & Import/Export](#165-document-upload--importexport) | [Document upload](#generate-and-study-guides) built 2026-12-27, tested locally only. Import, export and transfer not started |
 | [1.6.6 Progress & Learning Analytics](#166-progress--learning-analytics) | Not started |
 | [1.6.7 Production Validation](#167-production-validation) | Not started |
@@ -123,6 +126,17 @@ Built on 2026-12-27 against simulated storage, as [approved](requirements.md#app
 | Session progress and recall, deck recall, results, Study missed again (PRG-01, PRG-02, Q-31) | Study history and the Progress dashboard (1.6.6) |
 | Equivalent answer options left out of multiple choice (Rule 3, TD-06) | Progress dated in the future (PRG-08) |
 
+#### Private Claude integration
+
+Prepared on 2026-12-27 ([package](../deploy/claude/README.md), [evidence](validation.md#claude-package-private-development-build)). **Not published, and nothing observed on the platform.**
+
+| Order | Gate | State |
+|---|---|---|
+| 1 | Package with the Claude start file, tested locally under the documented limits | Done |
+| 2 | Owner's approval to publish it as a new private Artifact | **Open** |
+| 3 | [Manual validation](claude-app-validation.md) on desktop and iPhone, with the pending design decisions | Not started |
+| 4 | Owner's decision on Generate and on what remains for the beta (Q-65) | After 3 |
+
 **Gates that remain**
 
 | Gate | Blocks |
@@ -208,6 +222,7 @@ Built on 2026-12-27 ([decision](requirements.md#approved-decisions-2026-12-27-ge
 
 ## 1.6.6 Progress & Learning Analytics
 
+- **Mandatory for the public beta** (owner, 2026-12-27).
 - **Scope:** the Progress dashboard, study history, date filters, deck and overall recall (PRG-02, PRG-05 to PRG-07); how the dashboard presents future-dated progress (PRG-08); removing a permanently deleted deck's history, once permanent deletion is active.
 - **Depends on:** 1.6.3 for recorded study; 1.6.5 to check that imports do not count history twice.
 - **Validation:** the analytics part of PV-04.

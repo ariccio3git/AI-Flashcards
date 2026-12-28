@@ -146,7 +146,7 @@ Approved 2026-12-23 ([decisions](requirements.md#approved-decisions-2026-12-23-d
 | Q-56 Progress dated in the future | A warning when progress is loaded or synchronized, with a list of what is affected. Unaffected cards can be studied. Nothing is deleted or rewritten silently | TD-03, TD-04 |
 | Rule 3 Equivalent options | Say which options count as the same and that the card is left out of multiple choice until corrected. Classic and Reverse stay available | TD-06 |
 
-**Built so far:** [application shell and My Decks](roadmap.md#application-shell-and-my-decks) the [study screens](roadmap.md#study-screens) and [Generate](roadmap.md#generate-and-study-guides). Differences from the prototype while parts are missing: "New deck" creates an empty deck, no import or export, no recall bar (deck recall is one line of text), no "Flag incorrect card".
+**Built so far:** [application shell and My Decks](roadmap.md#application-shell-and-my-decks), the [study screens](roadmap.md#study-screens) and [Generate](roadmap.md#generate-and-study-guides). Differences from the prototype while parts are missing: "New deck" creates an empty deck, no import or export, no recall bar (deck recall is one line of text), no "Flag incorrect card".
 
 Choices made while building the study screens, **not yet approved [P]**: the results say what happens to the answers instead of a save status; recall so far is shown beside the position; "Due today (0)" is shown disabled instead of hidden; the space for the rating buttons is kept before they appear, so that the buttons below don't move.
 
@@ -157,6 +157,10 @@ Choices made while building [Generate](roadmap.md#generate-and-study-guides), **
 - Regenerate first asks what should change (optional). A separate button asks the AI to check the cards' meaning; doubtful wrong answers are left out unless the user changes or keeps them.
 - "Create deck" or "Add to deck" instead of "Save deck", because the app cannot confirm saving yet (TD-11).
 - Confidence and the supporting passage are also shown on the deck page.
+
+Decisions on both lists are collected in the [validation plan](claude-app-validation.md#design-decisions).
+
+**Safe areas, corrected 2026-12-27:** the Claude iOS app draws its top bar over pages like ours (documented). The header, study sessions and dialogs now keep clear of it, and of the sides when the phone is turned. Not yet seen on a phone.
 
 Still to be designed: whole-workspace transfer (PLT-11).
 

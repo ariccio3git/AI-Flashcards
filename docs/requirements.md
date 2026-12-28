@@ -410,6 +410,16 @@ This changes the order of work, not the approval needed to publish, the release 
 
 TD-11 stays unresolved and maintenance stays locked. No publication, push or change to permission settings was authorized.
 
+## Approved decisions (2026-12-27, beta requirements and Claude integration)
+
+| Area | Decision |
+|---|---|
+| Progress | **Mandatory for the public beta.** The placeholder may stay in private development builds only |
+| Reliable online saving | **Mandatory for the public beta.** What counts as evidence for it is still to be agreed (Q-65). It is separate from offline recovery (TD-11), which stays suspended and unresolved |
+| Claude integration | Prepare a private development build on Claude's own AI, storage and identity (`sample`, `db`, `user`), without simulated AI or development controls. No paid API |
+
+Publishing the private Artifact was **not** authorized and needs its own approval. Existing Artifacts, their storage and the permission settings stay as they are, and maintenance stays locked.
+
 ## Future requirements
 
 Approved, not built. Step 1.6.3 ([roadmap](roadmap.md#163-core-application--artifact-integration)).
@@ -433,7 +443,7 @@ Webpage URL ingestion, collaborative workspaces, a separate desktop application,
 | ID | Question | Status |
 |---|---|---|
 | Q-26 | REL-01: publish with paid-account duplication untested? | Deferred until publication; not needed for development |
-| Q-65 | **Public beta:** AI generation and study guide upload are in (owner, 2026-12-27). Still open: whether the Progress page is needed, and whether the production validation of 1.6.7, accepted compaction, TD-11 and the ban on placeholders (Q-53) apply to it as they do to the release | Open. Needed before the beta is published |
+| Q-65 | **Public beta:** AI generation, study guide upload, the Progress page and reliable online saving are in (owner, 2026-12-27). Still open: what evidence shows that online saving is reliable, and whether the production validation of 1.6.7, accepted compaction and TD-11 apply to the beta as they do to the release | Open. Needed before the beta is published |
 | Q-41 | Platform behaviour the storage design relies on | U1 to U6 [examined](sync-feasibility.md#results); remaining [assumptions](storage.md#unverified-platform-dependencies) move to production validation |
 | Q-57 | **ChatGPT route:** a plugin inside ChatGPT, a separate web app, or both. Includes how anonymous visitors study samples there | Open. FT-1 showed that a private plugin can generate and review cards; it did not test public distribution, study or storage |
 | Q-58 | **Hosting:** where the ChatGPT deployment and its data live, at what cost, and who pays | Open. No recurring expense is authorized |

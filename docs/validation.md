@@ -646,6 +646,32 @@ Two earlier app scenarios changed with the features: the Study placeholder is go
 | Choosing a file inside a real Artifact, on desktop and in the Claude app on the iPhone; loading the PDF reader there, also in a duplicate; memory and speed on the phone with large files | GEN-04. The documentation says that file fields, own files and workers work (F-17, F-18); not observed |
 | Screen readers, a full accessibility audit, browsers other than Edge | PV-07 |
 
+## Claude package (private development build)
+
+2026-12-27, Windows 11, headless Microsoft Edge, Node 26. Automated, run by Claude, on build `a5eaffd90f1a`: 36 files, 2.2 MB. **Local only.** The platform, its storage and every AI answer were stand-ins. Nothing was published, no real Artifact, Claude reply or phone was used, and no PV item is closed.
+
+| Suite | Result |
+|---|---|
+| [deploy-claude.test.js](../tests/deploy-claude.test.js): content of the package, and the package itself in a browser, 7 scenarios | 10 of 10 passed |
+| Full `npm test`, with the earlier suites | 473 passed, 0 failed, 14 skipped of 487 |
+
+| Checked | How | Result |
+|---|---|---|
+| Content | Compared with `src/`; simulated AI, memory platform and private test refused | Production files unchanged, nothing for development |
+| File paths | Served from the package folder only | No missing file |
+| Capabilities | Compared with the documentation of contract 0.2.113 (F-19 to F-22); options of each AI request recorded | `sample`, `db`, `user` are enough. The adapter's calls and error codes match the documentation |
+| PDF reader | Under a policy and sandbox like the documented ones | Runs in a real worker; without workers it still reads |
+| PDF, DOCX, TXT | The three [test files](../deploy/claude/test-files/) of the manual plan | Complete text, then cards from the stand-in |
+| No Claude, signed out, no AI, no browser storage | Stand-ins | Each says what is missing; the sample decks work |
+
+**Found and corrected:** on an iPhone the header, study sessions and dialogs would have lain under the top bar of the Claude app (F-21). The new check fails with the old styles.
+
+**Limit found:** in a frame without an origin of its own, a PDF can't be read, and the app says so; DOCX and TXT work. Artifacts have kept browser storage in earlier runs, which suggests that their frame has an origin. The manual plan decides.
+
+**Not Tested:** everything that needs the platform: [manual plan](claude-app-validation.md). Large files on the phone, duplicates and other accounts are in neither.
+
+PDF.js 6.5.438 was the newest version on npm that day, with no advisory listed there.
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed.** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).
@@ -733,7 +759,7 @@ R-01 (no AI by link) and R-02 (no storage by link) were observed and are handled
 | S2 | [Help Center: Share artifacts](https://support.claude.com/en/articles/9547008-share-artifacts) |
 | S3 | [Help Center: What are artifacts and how do I use them?](https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them) |
 | S4 | [Help Center: Artifacts admin guide (Team and Enterprise)](https://support.claude.com/en/articles/16994751-artifacts-admin-guide-for-team-and-enterprise-plans) |
-| S5 | Artifact platform capability specification, runtime contract 0.2.111, as served to the Claude Code session. No public URL. F-17 to F-20: contract 0.2.113 and page guide, read 2026-12-27. |
+| S5 | Artifact platform capability specification, runtime contract 0.2.111, as served to the Claude Code session. No public URL. F-17 to F-22: contract 0.2.113 and page guide, read 2026-12-27. |
 | S6 | [Help Center: Use Explore to find and make your own artifacts](https://support.claude.com/en/articles/18944521-use-explore-to-find-and-make-your-own-artifacts) |
 
 S1–S4 and S6 were read through an automated fetch and summary tool, so re-open the page before relying on exact wording.
@@ -759,5 +785,7 @@ S1–S4 and S6 were read through an automated fetch and summary tool, so re-open
 | F-18 | Own files | A page published from files may load its own scripts, modules and workers by relative path. Requests to other hosts are blocked. | S5 |
 | F-19 | Asking Claude | `sample.json(prompt, options)` returns parsed JSON; up to 256 KiB of text; the first text can take up to two minutes; a couple of calls at once; failures carry a code; repeated prompts are answered from a cache for five minutes unless switched off. Never to be repeated by code. | S5 |
 | F-20 | AI availability | `use("sample")` gives `null` where it cannot run; a declined permission lasts until the page is loaded again. | S5 |
+| F-21 | Phone edges | The Claude iOS app draws a page with `viewport-fit=cover` under its top bar, so the page needs safe-area padding. | S5 |
+| F-22 | Publishing with capabilities | A new page is published first, then its capabilities are declared. A new version reloads every open page. | S5 |
 
 Legacy chat artifacts had offered AI to external visitors (S2), but none can be created since 2026-09-16 (S3), so they were not an option.

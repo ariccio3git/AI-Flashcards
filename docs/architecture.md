@@ -119,11 +119,12 @@ Built on 2026-12-27 (Step 1.6.3). Plain scripts under `src/`, loaded by [index.h
 | [ui/dom.js](../src/ui/dom.js), [ui/dialog.js](../src/ui/dialog.js) | Page elements, with text never read as HTML; the one dialog |
 | [ui/editor.js](../src/ui/editor.js), [ui/pages.js](../src/ui/pages.js) | The card editor; the pages, in parts that are redrawn only when their content changed |
 | [ui/study-model.js](../src/ui/study-model.js), [ui/study.js](../src/ui/study.js) | Which cards a session takes, where it resumes and its results (pure); choosing a deck, the session, results and the keyboard |
-| [ui/app.js](../src/ui/app.js) | `startApp({ openPlatform, development })`: opening the workspace, navigation, appearance, deck actions, version number |
+| [ui/app.js](../src/ui/app.js) | `startApp({ openPlatform, development, build })`: opening the workspace, navigation, appearance, deck actions, version number and build id |
 | [core/generation.js](../src/core/generation.js), [core/quality.js](../src/core/quality.js) | Requests to the AI, reading its replies, limits of the input; hints on duplicates, passages and weak cards. Pure |
 | [files/extract.js](../src/files/extract.js), [files/pdf.js](../src/files/pdf.js) | The text of a [study guide](#study-guides-gen-04) |
 | [ui/generate.js](../src/ui/generate.js) | The Generate form, the review, and adding to a deck |
-| [start.js](../src/start.js) | Local development on the memory platform. **Each deployment replaces it** with a start file that opens its platform and passes in browser storage. The Claude one is not written yet |
+| [start.js](../src/start.js) | Local development on the memory platform. **Each deployment replaces it** with a start file that opens its platform and passes in browser storage |
+| [deploy/claude/](../deploy/claude/README.md) | The Claude start file, and the script that makes the [package](#claude-package) |
 
 - `startApp` refuses to run without `development: true`, so placeholders cannot reach a release (Q-53).
 - **Generation:** one request at a time, only when the user asks, never repeated by the code. A reply that breaks off still gives its complete cards. Generated cards stay in the open page until the user adds them; all of them enter a deck in one stored document (`addCards`).
@@ -132,6 +133,15 @@ Built on 2026-12-27 (Step 1.6.3). Plain scripts under `src/`, loaded by [index.h
 - Sample decks are studied in a **second workspace in memory**, created by `startApp` without recovery: the same session rules as personal decks, nothing stored and nothing in personal Progress (D-02). It is gone when the app closes.
 - The screens tell loading, unreachable, no personal storage, too old a version and lost access apart. A workspace is called empty only after it was read completely.
 - Nothing is called saved while there is no save status (TD-11). A notice says so on the deck pages.
+
+### Claude package
+
+[build.js](../deploy/claude/build.js) derives the package from `src/index.html`: production files unchanged, the Claude platform and start file instead of the local ones. This is copying, not bundling (D-03, D-05).
+
+- The start file is outside `src/`, like the local ones in `dev/`, so [the boundary rules](#platform-boundaries) need no exception. It passes in `window.claude` and `localStorage`; if the browser refuses the latter, the app runs without copies of unsaved work.
+- Capabilities: `sample`, `db` and `user`, each without options.
+- The build id is a fingerprint of the content. The app shows it in the footer, so that a result can be traced to its files.
+- Paths are relative, and the PDF reader finds its files from the address of its own script. So the page needs no fixed address; not yet observed on the platform.
 
 **Evidence:** Claude behaviour is partly [observed](#platform-behaviour-this-relies-on). For ChatGPT, [FT-1](chatgpt-feasibility.md#result) observed generation, delivery and review in a private plugin on one Plus account. Everything else about it is [documented or assumed](chatgpt-feasibility.md#what-is-known).
 

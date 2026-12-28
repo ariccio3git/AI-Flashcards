@@ -15,8 +15,13 @@ const SIMULATED_AI = path.join(__dirname, "..", "..", "dev", "simulated-ai.js");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
 const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
-// scenarios: { name: { start, scripts, headers } }: the text of start.js, script addresses
-// loaded before it, and extra response headers. "own" uses the real start file.
+// A stand-in for the platform as a page script (window.standIn). Served as stand-in.js,
+// or given to open() as something that is there before the page's own scripts.
+const STAND_IN = `(() => { const module = {}; const Buffer = { byteLength: (text) => new TextEncoder().encode(text).length };\n${fs.readFileSync(path.join(__dirname, "platform.js"), "utf8")}\nwindow.standIn = module.exports; })();`;
+
+// scenarios: { name: { start, scripts, headers, root } }: the text of start.js, script
+// addresses loaded before it, extra response headers, and a folder other than src/.
+// "own" uses the real start file.
 async function serve(scenarios) {
   const server = http.createServer((request, response) => {
     const [, name, ...rest] = new URL(request.url, "http://x").pathname.split("/");
@@ -25,10 +30,11 @@ async function serve(scenarios) {
     const send = (type, body) => { response.writeHead(200, { "content-type": `${type}; charset=utf-8`, ...scenario.headers }); response.end(body); };
     if (!scenario) { response.writeHead(name === "favicon.ico" ? 204 : 404); return response.end(); }
     if (file === "start.js" && scenario.start) return send(TYPES[".js"], scenario.start);
-    if (file === "stand-in.js") return send(TYPES[".js"], `(() => { const module = {}; const Buffer = { byteLength: (text) => new TextEncoder().encode(text).length };\n${fs.readFileSync(path.join(__dirname, "platform.js"), "utf8")}\nwindow.standIn = module.exports; })();`);
+    if (file === "stand-in.js") return send(TYPES[".js"], STAND_IN);
     if (file === "simulated-ai.js") return send(TYPES[".js"], fs.readFileSync(SIMULATED_AI, "utf8"));
-    const full = path.join(SRC, file);
-    if (!full.startsWith(SRC) || !fs.existsSync(full)) { response.writeHead(404); return response.end(); }
+    const root = scenario.root || SRC;
+    const full = path.join(root, file);
+    if (!full.startsWith(root) || !fs.existsSync(full)) { response.writeHead(404); return response.end(); }
     let body = fs.readFileSync(full, "utf8");
     if (file === "index.html") {
       const extra = (scenario.scripts || []).map((src) => `<script src="${src}"></script>\n`).join("");
@@ -70,7 +76,8 @@ async function launch() {
     return { send, problems, close: () => socket.close() };
   }
 
-  async function open(url) {
+  // first: a script that runs in the page before its own ones.
+  async function open(url, { first = "" } = {}) {
     const target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json();
     const tab = await connect(target.webSocketDebuggerUrl);
     const { send } = tab;
@@ -92,7 +99,7 @@ async function launch() {
       window.seen = (e) => !!e && e.getClientRects().length > 0;
       window.nameOf = (e) => (e.getAttribute("aria-label") || (e.labels && [...e.labels].map((l) => l.innerText).join(" ")) || e.innerText || "").replace(/\\s+/g, " ").trim();
       window.named = (name) => { const scope = one("dialog[open]") || document; return [...scope.querySelectorAll("a, button, input, select, textarea, summary")].find((e) => seen(e) && nameOf(e) === name); };`;
-    await send("Page.addScriptToEvaluateOnNewDocument", { source: HELPERS });
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: HELPERS + first });
     await send("Runtime.enable");
     await send("Log.enable");
     await send("Page.enable");
@@ -147,4 +154,4 @@ async function launch() {
   return { open, close };
 }
 
-module.exports = { EDGE, serve, launch, sleep };
+module.exports = { EDGE, STAND_IN, serve, launch, sleep };

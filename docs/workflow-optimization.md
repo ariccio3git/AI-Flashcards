@@ -76,7 +76,8 @@ Claude Code 2.1.358 on Windows. No real Artifact change or storage write was mad
 | Skills | A new session here differs only by the 11 skills; another folder still has them |
 | Commit rule change (2026-12-27), compared with commit `ad9ad32` | Valid JSON. Only the 2 broad commit rules removed and 8 commit rules added; the other 33 `ask` rules, the `allow` list and all other keys identical. **Text comparison only:** which commands now ask was not tested |
 | Push exception (2026-12-27), rules in Claude Code 2.1.358 with a stand-in script and no remote, in default and auto mode | The exact command ran in Bash and PowerShell. Held in both: `git push origin main`, `--force`, `git -C . push`, `--amend`, the command chained with a forced push, and editing the script. With an argument added it was held in default mode and ran in auto mode; the real script refuses arguments |
-| The script on throwaway local repositories, address and visibility check replaced | Pushed only `main`, without tags, despite git settings that ask for more. Refused: an argument, changed files, a public or unconfirmed repository, another branch, another push address, rewritten history, GitHub ahead. **Not Tested:** a real push to GitHub with it |
+| The script on throwaway local repositories, address and visibility check replaced | Pushed only `main`, without tags, despite git settings that ask for more. Refused: an argument, changed files, a public or unconfirmed repository, another branch, another push address, rewritten history, GitHub ahead |
+| The script, first real execution (2026-12-27) | **Pass.** Pushed checkpoint `f742f4d`. Reported by the owner; the local record of `origin/main` shows a push at 18:31, and GitHub `main` was read as `f742f4d` afterwards |
 
 ## Rollback
 
