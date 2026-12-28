@@ -34,6 +34,7 @@
       "PowerShell(git -* push *)",
       "Edit(/tools/push-main.js)",
       "Edit(/.claude/hooks/ask-artifact.js)",
+      "Edit(/.claude/settings.json)",
       "Artifact(action:publish)",
       "Artifact(action:delete)",
       "Artifact(action:upload_asset)",
@@ -75,7 +76,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Artifact",
+        "matcher": "^(Artifact|mcp__claude-artifacts__)",
         "hooks": [
           {
             "type": "command",
