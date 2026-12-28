@@ -80,7 +80,7 @@ Owner requirement UX-05. One icon button, at the right end of the brand header: 
 - A click switches to the opposite appearance. The override is held in memory, so it lasts until the page is closed or reloaded, and a new launch follows the system again.
 - There is no control to return to "follow the system" within a launch; reloading does that.
 - Like navigation, it is hidden during an active study session.
-- In a published Artifact the Claude viewer can set the theme itself. How that interacts with this button is **not tested**.
+- In a published Artifact the Claude viewer can set the theme itself. How that interacts with this button was part of V-08, which [passed](claude-app-validation.md#results) without details.
 
 ## Multiple-choice options
 
@@ -126,10 +126,10 @@ Each screen has its own hash (`#generate`, `#decks`, `#deck-<id>`, `#study`, `#s
 
 - **Generate:** topic or pasted material, then count (5 to 30), difficulty, answer detail and subtopic focus → loading with Cancel → review (edit, remove, regenerate, report, confidence, source excerpt, quality flag) → name and save → Study now or My Decks.
 - **My Decks:** resume banner, search, sort, deck cards with mastery and direct Study. Deck menu: view cards, rename, export, delete. Deck page: add, edit, regenerate, report and delete cards. Import from the list page.
-- **Study:** choose deck → Classic, Reverse or Multiple choice, and all cards or due only → reveal → Again / Hard / Good / Easy → summary, with a "study missed again" action. Exit pauses; Resume continues.
+- **Study:** choose deck → Classic, Reverse or Multiple choice, and all cards or due only → reveal → Again / Hard / Good / Easy → summary, with a "study missed again" action. Exit pauses; Resume continues. **Approved change, not built:** the order Easy / Good / Hard / Again ([UI-8](requirements.md#approved-decisions-2026-12-28-manual-validation-and-ux-improvements)).
 - **Progress:** date range, four tiles, reviews and recall over time, mastery now, mastery by deck, cards due, study history.
 
-Keyboard in a session: Space or Enter reveals; 1–4 rate (in multiple choice, 1–4 choose and A, H, G, E rate); ← → move; Esc exits.
+Keyboard in a session: Space or Enter reveals; 1–4 rate (in multiple choice, 1–4 choose and A, H, G, E rate); ← → move; Esc exits. **Approved change, not built:** 1 Easy, 2 Good, 3 Hard, 4 Again ([UI-8](requirements.md#approved-decisions-2026-12-28-manual-validation-and-ux-improvements)).
 
 ## Screens and behaviour added after the prototype
 
@@ -158,9 +158,9 @@ Choices made while building [Generate](roadmap.md#generate-and-study-guides), **
 - "Create deck" or "Add to deck" instead of "Save deck", because the app cannot confirm saving yet (TD-11).
 - Confidence and the supporting passage are also shown on the deck page.
 
-Decisions on both lists are collected in the [validation plan](claude-app-validation.md#design-decisions).
+**Provisionally accepted as a whole** by the owner on 2026-12-28, subject to [eight improvements](requirements.md#approved-decisions-2026-12-28-manual-validation-and-ux-improvements), UI-1 to UI-8. The choices on both lists were not decided one by one, so they keep their [P]; UI-3 changes the last one on Study.
 
-**Safe areas, corrected 2026-12-27:** the Claude iOS app draws its top bar over pages like ours (documented). The header, study sessions and dialogs now keep clear of it, and of the sides when the phone is turned. Not yet seen on a phone.
+**Safe areas, corrected 2026-12-27:** the Claude iOS app draws its top bar over pages like ours (documented). The header, study sessions and dialogs now keep clear of it, and of the sides when the phone is turned. The owner reported no problem with it on the iPhone ([V-01, V-08](claude-app-validation.md#results)).
 
 Still to be designed: whole-workspace transfer (PLT-11).
 

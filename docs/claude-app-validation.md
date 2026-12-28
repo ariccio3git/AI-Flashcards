@@ -1,8 +1,32 @@
 # Manual validation: the application on Claude
 
-For the owner. **Status: ready to start; every result is Not Tested.** The private Artifact exists since 2026-12-27 ([evidence](validation.md#private-publication)). Made-up data only.
+For the owner. **Status: done; V-01 to V-08 passed**, reported by the owner on 2026-12-28 ([results](#results)). The private Artifact exists since 2026-12-27 ([evidence](validation.md#private-publication)).
 
 It covers what cannot be tested without a real account and real devices. Not repeated, because [automated tests](validation.md#claude-package-private-development-build) cover it: form checks, error messages, unusable files, study rules, layout at fixed widths. **Not part of it:** offline work and force-closing (TD-11 is suspended), compaction, permanent deletion, sharing, duplicates and other accounts.
+
+## Results
+
+Reported by the owner on 2026-12-28, for build `a5eaffd90f1a` in the private Artifact. **User-reported:** not witnessed by Claude; the screenshots are with the owner. The boxes below are the empty form.
+
+| Test | Result | Reported |
+|---|---|---|
+| V-01 Opening | **Pass** | Desktop and iPhone |
+| V-02 Topic | **Pass** | Power BI basics on the desktop, the water cycle on the iPhone |
+| V-03 Notes | **Pass** | iPhone |
+| V-04 Reading study guides | **Pass** | PDF, DOCX and TXT on both devices |
+| V-05 Cards from study guides | **Pass** | All three formats; the instruction hidden in the text file was not followed |
+| V-06 Review | **Pass** | Editing, removing, regenerating, restoring, Check with Claude, adding to an existing deck |
+| V-07 Online saving | **Pass** | Still there after reopening, on the iPhone and the next day; live synchronization; a session resumed on the other device. Desktop screenshots showed 8 decks with 77 cards before and after reopening |
+| V-08 Usability | **Pass** | Desktop and iPhone, with [layout improvements](requirements.md#approved-decisions-2026-12-28-manual-validation-and-ux-improvements) requested |
+
+**Limits of these results**
+
+- **Card count not confirmed:** the deck from the text file has 5 cards, where the plan asked for 10. Whether 10 were requested, and whether the app announced a shortfall, is not known.
+- **Card quality not measured:** the [table](#card-quality) was not filled in, so its proposed limits were not applied.
+- **Not stated:** the devices of V-05 and V-06, how long generation and synchronization took, app and system versions, and results for single steps.
+- **Online only:** nothing about failed saves, lost connections, offline work or force-closing.
+
+**Design decisions:** the owner provisionally accepted Generate and Study as a whole, subject to those improvements. The [single choices](#design-decisions) were not decided one by one.
 
 ## Before you start
 

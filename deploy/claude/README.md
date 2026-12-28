@@ -1,6 +1,6 @@
 # Claude Artifact package
 
-Makes the application ready for a private Artifact. **Status: build `a5eaffd90f1a` is in a [private Artifact](https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn)** that only the owner can open, since 2026-12-27 ([evidence](../../docs/validation.md#private-publication)). What was checked before: [validation](../../docs/validation.md#claude-package-private-development-build). Manual tests: [plan](../../docs/claude-app-validation.md).
+Makes the application ready for a private Artifact. **Status: build `a5eaffd90f1a` is in a [private Artifact](https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn)** that only the owner can open, since 2026-12-27 ([evidence](../../docs/validation.md#private-publication)). What was checked before: [validation](../../docs/validation.md#claude-package-private-development-build). Manual tests: [passed](../../docs/claude-app-validation.md#results), reported by the owner on 2026-12-28.
 
 | File | Purpose |
 |---|---|
@@ -43,6 +43,12 @@ Makes the application ready for a private Artifact. **Status: build `a5eaffd90f1
 **Not confirmed:** the cause. Messages inside Claude Code 2.1.358 suggest that it reserves a slug for a new Artifact before it uploads the files. We found no documentation of this.
 
 So a slug in the prompt does not by itself mean that something is overwritten. Compare it with `list_artifacts`, and refuse the call if it is there or if the prompt shows a `base_version`, unless a new version of that Artifact was approved.
+
+## Rollback reference
+
+**Build `a5eaffd90f1a`, from commit `350a969`**, passed the owner's [manual validation](../../docs/claude-app-validation.md#results). It is Artifact version `1798423225-5e16`. Keep the commit in the history.
+
+To go back, check out `350a969` in a separate clone, build, compare the id, and publish it as a new version of the same Artifact, with the owner's approval. Going back has not been tried. Decks stay with the Artifact, so check first that the old build can read what newer ones have stored.
 
 ## Later versions
 

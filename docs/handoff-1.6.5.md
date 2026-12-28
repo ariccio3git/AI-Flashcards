@@ -1,6 +1,6 @@
 # Handoff: application development
 
-As of 2026-12-27, after the private publication of the Claude build. A summary for whoever starts the next phase; the linked documents decide. Replace or remove it when that phase ends.
+As of 2026-12-28, after the milestone "private Artifact integration and validation" was closed. A summary for whoever starts the next phase; the linked documents decide. Replace or remove it when that phase ends.
 
 ## Priority
 
@@ -8,9 +8,9 @@ A Claude-powered public beta for LinkedIn comes first (owner, 2026-12-27). AI ge
 
 ## Where we stand
 
-- **Built:** scheduling engine, storage and synchronization, platform foundation, [application shell and My Decks](roadmap.md#application-shell-and-my-decks) (accepted by the owner locally), [study screens](roadmap.md#study-screens) (provisionally accepted; not every manual test was done), and [Generate with study guides](roadmap.md#generate-and-study-guides) ([evidence](validation.md#generate-and-study-guides-steps-164-and-165)). **The owner has not accepted Generate.**
-- **In a [private Artifact](https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn)**, for the owner only: the [Claude package](../deploy/claude/README.md), build `a5eaffd90f1a`, with the capabilities `sample`, `db` and `user` ([evidence](validation.md#private-publication)). Not opened during publication; no test has been done in it.
-- **Simulated only:** every AI reply so far. No real Claude has written a card for this application, and no application screen has run in a real Artifact or on a phone. Reading PDF, DOCX and TXT files is real, but was only run on this computer.
+- **Built:** scheduling engine, storage and synchronization, platform foundation, [application shell and My Decks](roadmap.md#application-shell-and-my-decks) (accepted by the owner locally), [study screens](roadmap.md#study-screens), and [Generate with study guides](roadmap.md#generate-and-study-guides) ([evidence](validation.md#generate-and-study-guides-steps-164-and-165)). **Generate and Study are provisionally accepted**, subject to [UI-1 to UI-8](requirements.md#approved-decisions-2026-12-28-manual-validation-and-ux-improvements).
+- **In a [private Artifact](https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn)**, for the owner only: the [Claude package](../deploy/claude/README.md), build `a5eaffd90f1a`, with the capabilities `sample`, `db` and `user` ([evidence](validation.md#private-publication)). **V-01 to V-08 passed**, reported by the owner ([results and limits](claude-app-validation.md#results)). This build is the [rollback reference](../deploy/claude/README.md#rollback-reference).
+- **Not shown by that:** saving when something fails, offline work, measured card quality, other accounts. The card count of one deck is unconfirmed. The app has no save status. Automated tests still use a simulated AI.
 - **Shown on the real platform, on test pages:** the storage adapter's basics; study on two devices; compaction; permanent deletion against restoration; three force-closes; a 10 MB library on the iPhone ([results](validation.md#early-maintenance-validation-step-163)).
 - **Failed:** offline answers were lost on the iPhone after a force-close with Restore declined ([TD-11](validation.md#offline-recovery-failure-on-the-iphone-td-11)). Cause unresolved. [Interim diagnosis](validation.md#td-11-interim-results-2026-12-27): a force-close lost all 5 copies even online; Restore brought back 4 of 5. L5 is pending: offline recovery work is suspended.
 - **Not Tested:** sleep, a real clock change, offline study overnight with Restore (H4 to H6).
@@ -27,11 +27,11 @@ A Claude-powered public beta for LinkedIn comes first (owner, 2026-12-27). AI ge
 
 [P] Proposed; each step needs its own assignment and approval.
 
-1. **[Manual validation](claude-app-validation.md)** on desktop and iPhone: real generation, upload, online saving, usability, and the design decisions on Generate. This replaces a separate local acceptance test, and decides whether upload, a mandatory feature, works.
+1. **UX improvements** [UI-1 to UI-8](requirements.md#approved-decisions-2026-12-28-manual-validation-and-ux-improvements), except UI-4. Read the column "To respect or settle" first; ask the owner about the open points of UI-7 and UI-8 before building. Then a new version of the **same** Artifact, with its own approval, and a short check of the changed screens on both devices.
 2. **Owner decision on the beta** (Q-65): which release gates apply, and what shows that online saving is reliable.
 3. **Progress** (1.6.6), mandatory for the beta.
 4. **Rest of 1.6.4:** Flag incorrect card, regenerating cards that are in a deck, wrong answers by AI for manual cards.
-5. **TD-11:** finish L5 when resumed (accept Restore, code `5554070-653`, then keep the report outside the Artifact; [manual plan](../feasibility/td11-harness/README.md#manual-plan-after-approval-to-publish)), then the owner's decision on what the app promises offline, then the save status and recovery screens.
+5. **TD-11:** finish L5 when resumed (accept Restore, code `5554070-653`, then keep the report outside the Artifact; [manual plan](../feasibility/td11-harness/README.md#manual-plan-after-approval-to-publish)), then the owner's decision on what the app promises offline, then the save status and recovery screens, and UI-4.
 
 ## How to work
 
@@ -41,7 +41,8 @@ The [AI-assisted workflow](project-playbook.md#ai-assisted-workflow) applies: st
 
 | Decision | Needed before |
 |---|---|
-| Accept Generate, and the [design choices](design.md#screens-and-behaviour-added-after-the-prototype) marked [P] | The beta |
+| What the beta needs (Q-65) | The beta |
+| Final acceptance of Generate and Study, and the [design choices](design.md#screens-and-behaviour-added-after-the-prototype) still marked [P] | After the improvements |
 | Keep or remove the synthetic documents of Stage C and both maintenance runs. They are evidence for now | Not urgent |
 
 Other open technical work for Step 1.6.3: [TD-01 to TD-09](requirements.md#technical-dependencies).

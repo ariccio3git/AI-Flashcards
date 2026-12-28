@@ -14,11 +14,11 @@ What stands between the present build and publishing it. Which release gates als
 
 | Missing | Fact today |
 |---|---|
-| Private Artifact | [Exists](#private-claude-integration) since 2026-12-27, for the owner only. The application has not been tried in it |
-| AI generation ([1.6.4](#164-ai-flashcard-generation)) and study guide upload ([1.6.5](#165-document-upload--importexport)), **mandatory** | Built and tested against a simulated AI. **No real Claude reply and no real Artifact yet** |
+| Private Artifact | [Exists](#private-claude-integration) since 2026-12-27, for the owner only. [Manual validation passed](claude-app-validation.md#results) |
+| AI generation ([1.6.4](#164-ai-flashcard-generation)) and study guide upload ([1.6.5](#165-document-upload--importexport)), **mandatory** | Both [worked in the private Artifact](claude-app-validation.md#results), online, for the owner. Provisionally accepted; [improvements](#approved-ux-improvements) not built |
 | Progress ([1.6.6](#166-progress--learning-analytics)), **mandatory** | Placeholder; the app refuses to start outside a private development build (Q-53) |
-| Reliable online saving, **mandatory** | Passed [on test pages](validation.md#early-maintenance-validation-step-163) only; not observed in the application. The app has no save status |
-| Real platform and iPhone checks of these screens | None; [plan](claude-app-validation.md) |
+| Reliable online saving, **mandatory** | Passed [on test pages](validation.md#early-maintenance-validation-step-163) and, online, [in the application](claude-app-validation.md#results). Not shown under failures. The app has no save status |
+| Real platform and iPhone checks of these screens | [V-01 to V-08 passed](claude-app-validation.md#results), reported by the owner. No accessibility audit |
 | Offline recovery (TD-11) and compaction | Unresolved and suspended; locked. Without compaction the [document limit](storage.md#measured-cost) is reached in months (R-04) |
 | Link access and duplication (PV-06) | Needs link sharing, with its own approval |
 
@@ -39,8 +39,8 @@ FT-1 passed on 2026-12-23. Stage B was [accepted](requirements.md#stage-b-accept
 | 1.6.2 Storage, synchronization and session persistence | **Accepted as an implementation checkpoint** (2026-12-23, [scope](requirements.md#step-162-checkpoint-acceptance-2026-12-23)), **not production-validated**: [178 of 178 tests](validation.md#production-storage-layer-step-162) passed against simulated storage. Compaction and permanent deletion are locked |
 | [FT-1 ChatGPT feasibility test](#ft-1-early-chatgpt-feasibility) | **Complete, accepted as Pass** (2026-12-23), [within its limits](chatgpt-feasibility.md#result) |
 | [1.6.3 Core Application & Artifact Integration](#163-core-application--artifact-integration) | Platform foundation (Stage B) [complete and accepted](#stage-b-result) (2026-12-23), tested in simulation only. TD-03 and PV-10 [checked on the platform](#stage-c-checks) (2026-12-24), with limits. Early maintenance validation [ran](#early-maintenance-validation) the same day: stages 1 to 5 passed, offline recovery on the iPhone failed (TD-11). The [application shell, sample decks and My Decks](#application-shell-and-my-decks) are built and passed the owner's local acceptance test (2026-12-27). [Study screens](#study-screens) are built and tested locally the same day, and provisionally accepted by the owner. Design decisions approved, [technical dependencies](requirements.md#technical-dependencies) open |
-| [1.6.4 AI Flashcard Generation](#164-ai-flashcard-generation) | [Generate and review](#generate-and-study-guides) built 2026-12-27, tested against a simulated AI only; [in a private Artifact](#private-claude-integration), not tried there yet. Regenerating stored cards, flagging and real Claude validation are open |
-| [1.6.5 Document Upload & Import/Export](#165-document-upload--importexport) | [Document upload](#generate-and-study-guides) built 2026-12-27, tested locally only. Import, export and transfer not started |
+| [1.6.4 AI Flashcard Generation](#164-ai-flashcard-generation) | [Generate and review](#generate-and-study-guides) built 2026-12-27, [worked with the real Claude](claude-app-validation.md#results) and provisionally accepted on 2026-12-28. Regenerating stored cards, flagging and measuring card quality are open |
+| [1.6.5 Document Upload & Import/Export](#165-document-upload--importexport) | [Document upload](#generate-and-study-guides) built 2026-12-27; [worked on desktop and iPhone](claude-app-validation.md#results). Import, export and transfer not started |
 | [1.6.6 Progress & Learning Analytics](#166-progress--learning-analytics) | Not started |
 | [1.6.7 Production Validation](#167-production-validation) | Not started |
 | [1.6.8 Public Release](#168-public-release) (Claude) | Not started |
@@ -128,14 +128,19 @@ Built on 2026-12-27 against simulated storage, as [approved](requirements.md#app
 
 #### Private Claude integration
 
-Prepared on 2026-12-27 ([package](../deploy/claude/README.md), [evidence](validation.md#claude-package-private-development-build)). In a [private Artifact](validation.md#private-publication) since the same day. **The application has not been observed on the platform.**
+Prepared on 2026-12-27 ([package](../deploy/claude/README.md), [evidence](validation.md#claude-package-private-development-build)). In a [private Artifact](validation.md#private-publication) since the same day. **Milestone closed on 2026-12-28:** the owner reported the manual validation as passed ([results and limits](claude-app-validation.md#results)). This does not complete production validation.
 
 | Order | Gate | State |
 |---|---|---|
 | 1 | Package with the Claude start file, tested locally under the documented limits | Done |
 | 2 | New private Artifact, with the owner's approval | Done ([evidence](validation.md#private-publication)) |
-| 3 | [Manual validation](claude-app-validation.md) on desktop and iPhone, with the pending design decisions | **Next**, not started |
-| 4 | Owner's decision on Generate and on what remains for the beta (Q-65) | After 3 |
+| 3 | [Manual validation](claude-app-validation.md) on desktop and iPhone, with the pending design decisions | Done ([results](claude-app-validation.md#results)) |
+| 4 | Owner's decision on Generate | Provisionally accepted, with Study, subject to the improvements below |
+| 5 | Owner's decision on what remains for the beta (Q-65) | **Open** |
+
+#### Approved UX improvements
+
+[UI-1 to UI-8](requirements.md#approved-decisions-2026-12-28-manual-validation-and-ux-improvements), approved on 2026-12-28. **Not built**; they need their own assignment, and a new version of the Artifact needs its own approval. UI-4 waits for the save status, and so for TD-11. Afterwards, repeat on the platform only what changed.
 
 **Gates that remain**
 
@@ -201,7 +206,7 @@ Storage and maintenance carry the highest risk, so they are tested as early as p
 
 ### Generate and study guides
 
-Built on 2026-12-27 ([decision](requirements.md#approved-decisions-2026-12-27-generation-and-document-upload), [evidence](validation.md#generate-and-study-guides-steps-164-and-165)). **The AI in every test was simulated.**
+Built on 2026-12-27 ([decision](requirements.md#approved-decisions-2026-12-27-generation-and-document-upload), [evidence](validation.md#generate-and-study-guides-steps-164-and-165)). The AI in these tests was simulated; the real one was [tried by hand](claude-app-validation.md#results) afterwards.
 
 | Built | Not built yet |
 |---|---|

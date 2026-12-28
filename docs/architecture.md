@@ -182,7 +182,7 @@ Details: [storage-analytics.md](storage-analytics.md), [learning-model.md](learn
 
 The UI/UX design milestone was completed and approved on 2026-12-22. Production development starts fresh (D-03): neither prototype's code is reused as is.
 
-Steps, scope and status: [roadmap.md](roadmap.md). The [extended sync feasibility](sync-feasibility.md) work is closed; production synchronization is not validated in the application. On test pages, the storage adapter's [basic behaviour](validation.md#pv-10-results) and [two-device use](validation.md#early-maintenance-validation-step-163) passed, for one account.
+Steps, scope and status: [roadmap.md](roadmap.md). The [extended sync feasibility](sync-feasibility.md) work is closed; production synchronization in the application [passed the owner's online test](claude-app-validation.md#results) and is otherwise not validated. On test pages, the storage adapter's [basic behaviour](validation.md#pv-10-results) and [two-device use](validation.md#early-maintenance-validation-step-163) passed, for one account.
 
 Design approval does not verify platform behaviour; see [required production validation](validation.md#required-production-validation).
 

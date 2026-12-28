@@ -420,6 +420,24 @@ TD-11 stays unresolved and maintenance stays locked. No publication, push or cha
 
 Publishing the private Artifact was **not** authorized by this. The owner approved it separately on the same day, for build `a5eaffd90f1a` as a new Artifact that only the owner can open ([evidence](validation.md#private-publication)). Public sharing needs its own approval. Existing Artifacts, their storage and the permission settings stay as they are, and maintenance stays locked.
 
+## Approved decisions (2026-12-28, manual validation and UX improvements)
+
+The owner reported [V-01 to V-08 as passed](claude-app-validation.md#results) and **provisionally accepted Generate and Study**, subject to these improvements. **Approved, not built.**
+
+| ID | Improvement | To respect or settle when building |
+|---|---|---|
+| UI-1 | Once generation is completed, Generate in the navigation opens a clean input screen again | An unfinished review is not completed and must stay |
+| UI-2 | A "Clear inputs" button on Generate, which protects unfinished reviews | |
+| UI-3 | Study uses portrait and landscape well: as little scrolling and empty space as possible | Replaces the [proposed](design.md#screens-and-behaviour-added-after-the-prototype) space kept for the rating buttons, or needs another way to stop the buttons from moving |
+| UI-4 | Remove the permanent "Development version" notice once an accurate save status exists. Meaningful alerts stay | **Waits for the save status**, which TD-11 holds up. Until then the notice stays |
+| UI-5 | Deck search and sorting on one row where there is space | |
+| UI-6 | One legend of the mastery colors near the top of My Decks, not in Study | |
+| UI-7 | The segments of the session progress take the color of each card's rating | Needs four rating colors that are not mistaken for the mastery colors. Color must not be the only sign (UX-02). Skipped cards have no rating |
+| UI-8 | Rating buttons and keys in the order Easy 1, Good 2, Hard 3, Again 4 | Order and keys only: learning rules and stored ratings do not change. In multiple choice, 1 to 4 choose an answer and E, G, H, A rate; the owner did not mention these keys |
+
+- **Rollback reference:** build `a5eaffd90f1a` from commit `350a969` ([how](../deploy/claude/README.md#rollback-reference)).
+- **Not decided or claimed:** production validation is not complete, and saving is not shown to be reliable when something fails. TD-11 stays suspended, and maintenance stays locked. What the beta needs is still open (Q-65).
+
 ## Future requirements
 
 Approved, not built. Step 1.6.3 ([roadmap](roadmap.md#163-core-application--artifact-integration)).

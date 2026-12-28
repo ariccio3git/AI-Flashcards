@@ -636,7 +636,7 @@ Two earlier app scenarios changed with the features: the Study placeholder is go
 
 **Found and corrected while testing:** two controls with the same name; card numbers in control names that were out of date after a removal; a "usage limit" that could be reported as an unreadable reply.
 
-**Not Tested**
+**Not Tested here.** Some of it has since [passed by hand](#manual-validation-on-claude).
 
 | What | Why it matters |
 |---|---|
@@ -666,15 +666,15 @@ Two earlier app scenarios changed with the features: the Study placeholder is go
 
 **Found and corrected:** on an iPhone the header, study sessions and dialogs would have lain under the top bar of the Claude app (F-21). The new check fails with the old styles.
 
-**Limit found:** in a frame without an origin of its own, a PDF can't be read, and the app says so; DOCX and TXT work. Artifacts have kept browser storage in earlier runs, which suggests that their frame has an origin. The manual plan decides.
+**Limit found:** in a frame without an origin of its own, a PDF can't be read, and the app says so; DOCX and TXT work. Artifacts have kept browser storage in earlier runs, which suggests that their frame has an origin. Since then the PDF was read on both devices ([V-04](claude-app-validation.md#results)).
 
-**Not Tested:** everything that needs the platform: [manual plan](claude-app-validation.md). Large files on the phone, duplicates and other accounts are in neither.
+**Not tested here:** everything that needs the platform; since then [passed by hand](#manual-validation-on-claude), within limits. Large files on the phone, duplicates and other accounts are in neither.
 
 PDF.js 6.5.438 was the newest version on npm that day, with no advisory listed there.
 
 ### Private publication
 
-2026-12-27, 18:59 to 19:00 local time, approved by the owner. Service checks by Claude through the Artifact server. **The page has not been opened: these checks say what is stored, not that the application works.** No PV item is closed.
+2026-12-27, 18:59 to 19:00 local time, approved by the owner. Service checks by Claude through the Artifact server. **These checks say what is stored, not that the application works;** for that see [below](#manual-validation-on-claude). No PV item is closed.
 
 | Item | Value |
 |---|---|
@@ -693,14 +693,20 @@ PDF.js 6.5.438 was the newest version on npm that day, with no advisory listed t
 
 A first call was refused by the owner, because the prompt showed a slug that we had not sent ([observation](../deploy/claude/README.md#the-slug-in-the-approval-prompt)). It created nothing.
 
+### Manual validation on Claude
+
+**V-01 to V-08: Pass**, reported by the owner on 2026-12-28 for build `a5eaffd90f1a`, on a desktop and an iPhone ([results and limits](claude-app-validation.md#results)). User-reported. First use of the application with the real Claude, its storage and a phone.
+
+It shows that generation, upload, saving online, synchronization and resuming worked for one account. **It does not complete production validation:** no PV item is closed, saving under failures was not tested, and TD-11 stays unresolved.
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed.** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).
 
 | ID | To validate | Related |
 |---|---|---|
-| PV-01 | Real AI generation and topic relevance, from a topic, notes and study guides of each type, in the application | GEN-01 to GEN-04, OBS-01 |
-| PV-02 | Requested card count is met or the shortfall stated; distractor quality | GEN-03, STU-05, T-12 |
+| PV-01 | Real AI generation and topic relevance, from a topic, notes and study guides of each type, in the application. **Worked for the owner** ([V-02, V-03, V-05](claude-app-validation.md#results)); relevance and quality not measured | GEN-01 to GEN-04, OBS-01 |
+| PV-02 | Requested card count is met or the shortfall stated; distractor quality. Open: the count is [not confirmed](claude-app-validation.md#results) for one deck | GEN-03, STU-05, T-12 |
 | PV-03 | Actual storage capacity and persistence | PLT-06, T-13 |
 | PV-04 | Scheduling and analytics correctness in production code. Scheduling logic: [tested](#production-engine-step-161). Analytics and use in the app: outstanding | PRG-02 to PRG-07 |
 | PV-05 | Import, export and data recovery with real files and storage | DCK-04, T-07, T-11 |
@@ -712,8 +718,8 @@ None of this is established by the design milestone: the design prototype simula
 | PV-11 | Loading a large library (about 10 MB) on a physical iPhone. **Passed on the test page** (A7); open in the app | T-13 |
 | PV-12 | Force-closing the app during compaction and during permanent deletion. **Passed on the test page** (H1) | Q-44, Q-49 |
 | PV-13 | Offline study, force-close, reopen: with and without choosing Restore, after a short and a long break ([evidence rules](#lost-evidence)). On the iPhone, short break: **Fail** without Restore (0 of 5, twice) and with Restore (4 of 5) ([TD-11 interim results](#td-11-interim-results-2026-12-27)). Long break: pending | STU-06, TD-11 |
-| PV-14 | Two devices studying one deck with several saves in flight. **Passed on the test page** (A2); open in the app | PLT-09, Q-47 |
-| PV-15 | A confirmed save is visible on the other device, and the save status shown is accurate. **Passed on the test page** (A2, A4, A8), but after H3 the status showed no sign of the lost answers; open in the app | PLT-09 |
+| PV-14 | Two devices studying one deck with several saves in flight. **Passed on the test page** (A2). In the app, live synchronization and resuming [passed online](claude-app-validation.md#results); several saves in flight is open | PLT-09, Q-47 |
+| PV-15 | A confirmed save is visible on the other device, and the save status shown is accurate. **Passed on the test page** (A2, A4, A8), but after H3 the status showed no sign of the lost answers. In the app, changes [reached the other device online](claude-app-validation.md#results); it has no save status yet | PLT-09 |
 | PV-16 | Safe activation of compaction and permanent deletion: the [private maintenance test](#private-maintenance-test). Stages 1 to 5 passed; stage 6 and activation are open | Q-44, Q-49 |
 
 ### Private maintenance test
