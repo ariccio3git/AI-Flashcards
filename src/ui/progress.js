@@ -120,18 +120,18 @@
   }
 
   const named = (names) => names.map((name) => (name ? `“${name}”` : "a deck without a readable name")).join(", ");
-  const gaps = (left, readOnly) => [
+  const gaps = (left) => [
     left.progress.length > 0 && `Learning progress of ${named(left.progress)} can't be read, so it is left out of the mastery and due counts.`,
     left.decks.length > 0 && `Cards of ${named(left.decks)} can't be read, so they are left out of the mastery and due counts.`,
     left.cards > 0 && `${plural(left.cards, "card")} with unreadable progress ${left.cards === 1 ? "is" : "are"} left out of the mastery and due counts.`,
     left.partial.length > 0 && `Some saved data of ${named(left.partial)} can't be read, so figures may be incomplete.`,
-    readOnly && "A newer version of the app has saved data here, so figures may be incomplete.",
+    left.newer && "A newer version of the app has saved data here, so figures may be incomplete.",
   ].filter(Boolean);
 
   const share = (part, total) => (total ? ` (${Math.round((part / total) * 100)}%)` : "");
-  function mastery({ now }) {
-    return panel("Card mastery", "As of today, not affected by date range",
-      !now ? h("p", { class: "muted" }, "Not available: the cards can't be read.")
+  function mastery({ now, any }) {
+    return panel("Card mastery", any ? "As of today, not affected by date range" : "As of today",
+      !now ? h("p", { class: "muted" }, "Not available: the saved data can't all be read.")
         : !now.total ? h("p", { class: "muted" }, "No cards in your decks now.")
           : h("div", { class: "stack" },
             h("div", { class: "tall" }, meter(now)),
@@ -139,19 +139,19 @@
             h("p", null, h("strong", null, `${plural(now.due, "card")} due today.`), now.due > 0 && [" ", h("a", { href: "#study", "data-key": "study-now" }, "Study now")])));
   }
 
-  function byDeck({ decks, range }) {
+  function byDeck({ decks, range, incomplete }) {
     return panel("By deck", `Mastery today · recall for last ${range} days`, decks.length
       ? h("ul", { class: "deck-bars" }, decks.map((deck) => {
         const bar = h("i");
         bar.style.width = deck.answered ? `${(deck.correct / deck.answered) * 100}%` : "0";
         return h("li", { class: "stack tight" },
           h("div", { class: "row spread" }, h("a", { href: `#deck-${deck.deckId}`, dir: "auto", "data-key": `deck-${deck.deckId}` }, deck.name),
-            h("span", { class: "small muted" }, `${deck.mastered} of ${deck.total} mastered · ${deck.due} due`)),
+            h("span", { class: "small muted" }, deck.unreadable ? "Mastery and due: not available" : `${deck.mastered} of ${deck.total} mastered · ${deck.due} due`)),
           deck.total > 0 && meter(deck),
           h("p", { class: "small" }, `Recall, last ${range} days: `, h("b", null, percent(deck.correct, deck.answered)), deck.answered > 0 && ` (${deck.correct} of ${deck.answered})`),
           h("div", { class: "recall-bar", "aria-hidden": "true" }, bar));
       }))
-      : h("p", { class: "muted" }, "No decks to show."));
+      : h("p", { class: "muted" }, incomplete ? "Not available: the saved data can't all be read." : "No decks to show."));
   }
 
   function deckCell(row) {
@@ -183,8 +183,11 @@
     }
     if (data.any) return null;
     const next = data.decks.length ? link("Start studying", "#study", "primary")
-      : access === "ready" && app.platform().can("ai") ? link("Generate your first deck", "#generate", "primary") : link("Open My Decks", "#decks", "primary");
-    return empty("No study sessions yet", "Rate some cards in one of your own decks and your activity and recall appear here.", next);
+      : !data.hasDecks && access === "ready" && app.platform().can("ai") ? link("Generate your first deck", "#generate", "primary") : link("Open My Decks", "#decks", "primary");
+    // Only data that was read completely shows that there is no study.
+    return data.incomplete
+      ? empty("No study history to show", "Some saved data can't be read, so past sessions may be missing.", next)
+      : empty("No study sessions yet", "Rate some cards in one of your own decks and your activity and recall appear here.", next);
   }
 
   function progressPage(app) {
@@ -192,7 +195,9 @@
     const known = ["ready", "read_only", "revoked"].includes(access);
     const data = known ? progress(app.workspace(), app.today(), app.range) : null;
     const full = !!data && data.any;
-    const notes = full ? gaps(data.left, access === "read_only") : [];
+    // Current counts stand without any study, as soon as there is a deck of one's own.
+    const current = !!data && (full || data.hasDecks);
+    const notes = data ? gaps(data.left) : [];
     const part = (key, model, draw) => ({ key, model, draw: () => (model === null ? null : draw()) });
 
     return {
@@ -200,8 +205,8 @@
       parts: [
         { key: "head", model: full, draw: () => head("Progress", null, full && ranges(app)) },
         known || access === "loading" ? notice(app) : { key: "notice", model: null, draw: () => null },
-        part("state", full ? null : [access, data && data.decks.length > 0], () => instead(app, access, data)),
         part("gaps", notes.length ? notes : null, () => notes.map((text) => note("warn", "", text))),
+        part("state", full ? null : [access, data && [data.decks.length > 0, data.hasDecks, data.incomplete]], () => instead(app, access, data)),
         part("tiles", full ? [data.period, data.range, data.now] : null, () => tiles(data)),
         part("charts", full ? [data.buckets, data.range] : null, () => (data.period.answered
           ? [h("div", { class: "duo" },
@@ -210,7 +215,7 @@
           : h("div", { class: "duo" },
             panel("Cards reviewed", null, h("p", { class: "muted" }, "No sessions in this period.")),
             panel("Successful recall", null, h("p", { class: "muted" }, "No sessions in this period."))))),
-        part("mastery", full ? [data.now, data.decks, data.range] : null, () => h("div", { class: "duo" }, mastery(data), byDeck(data))),
+        part("mastery", current ? [data.any, data.now, data.decks, data.range, data.incomplete] : null, () => h("div", { class: "duo" }, mastery(data), byDeck(data))),
         part("history", full ? [data.history, data.range] : null, () => past(data, app)),
       ],
     };

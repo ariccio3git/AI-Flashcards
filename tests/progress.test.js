@@ -182,3 +182,56 @@ test("compaction changes no figure", async () => {
   assert.ok(a.ws.status().usage.documents < loose, "documents were merged");
   assert.deepEqual(at(a, 90), before);
 });
+
+/* ---------- decks, but no assessment yet ---------- */
+
+// A stored document with a damaged or newer entry, written below the workspace.
+const stored = (server, kind, id, facts, schemaVersion = 1) => server.seed(`app/${kind}/${id}~zz-1`, { schemaVersion, deckId: id, k: "000000~zz-1", ...facts });
+
+test("decks without study have their current counts, and nothing is called incomplete", async () => {
+  const { a } = await single();
+  await confirmed(a.ws.startSession("d1", { id: "open", mode: "classic" })); // no answer: not history
+  const data = at(a);
+  assert.deepEqual([data.any, data.incomplete, data.hasDecks, data.history.length], [false, false, true, 0]);
+  assert.deepEqual(data.now, { mastered: 0, learning: 0, new: 3, total: 3, due: 0 });
+  assert.deepEqual(data.decks.map((one) => [one.name, one.new, one.due, one.unreadable]), [["Geography", 3, 0, false]]);
+});
+
+test("missing progress without history is incomplete, and no count of it is zero", async () => {
+  const { a, server, device } = await single();
+  for (const path of server.paths().filter((p) => p.startsWith("app/progress/d1~"))) await a.link.delete(path);
+  const data = at(await device());
+  assert.deepEqual([data.any, data.incomplete, data.hasDecks, data.now], [false, true, true, null]);
+  assert.deepEqual(data.left.progress, ["Geography"]);
+});
+
+test("cards whose progress can't be read make a deck unavailable, not a deck of zero", async () => {
+  const env = world();
+  const a = await env.device();
+  await confirmed(a.ws.createDeck(deck({ cards: [card("c1")] })));
+  stored(env.server, "progress", "d1", { cards: { c1: { broken: { rev: 1 } } } });
+  let data = at(await env.device());
+  assert.deepEqual([data.any, data.incomplete, data.left.cards, data.now, data.decks[0].unreadable], [false, true, 1, null, true]);
+  // Beside a deck that can be read, the counts are that deck's, and the gap is still named.
+  await confirmed(a.ws.createDeck(deck({ deckId: "d2", name: "Art" })));
+  data = at(await env.device());
+  assert.deepEqual([data.incomplete, data.now.new, data.now.total, data.left.cards], [true, 3, 3, 1]);
+});
+
+test("an empty deck beside an unreadable one does not turn the counts into zero", async () => {
+  const env = world();
+  const a = await env.device();
+  await confirmed(a.ws.createDeck(deck({ cards: [] })));
+  assert.deepEqual(at(a).now, { mastered: 0, learning: 0, new: 0, total: 0, due: 0 }, "an empty deck alone is truly zero");
+  await confirmed(a.ws.createDeck(deck({ deckId: "d2", name: "Art" })));
+  for (const path of env.server.paths().filter((p) => p.startsWith("app/content/d2~"))) await a.link.delete(path);
+  const data = at(await env.device());
+  assert.deepEqual([data.incomplete, data.left.decks.length, data.now], [true, 1, null]);
+});
+
+test("data saved by a newer version is incomplete even if nothing of it can be shown", async () => {
+  const env = world();
+  stored(env.server, "content", "d1", {}, 99);
+  const data = at(await env.device());
+  assert.deepEqual([data.any, data.incomplete, data.left.newer, data.now], [false, true, true, null]);
+});

@@ -827,6 +827,8 @@ The [rollback reference](../deploy/claude/README.md#rollback-reference) is uncha
 | `npm test` | 529 tests: 515 passed, 14 skipped, 0 failed |
 | Screenshots at those widths, light and dark | Looked at by Claude; two layout faults found and corrected |
 
+**Found by independent QA and corrected the same day:** with decks but no assessment, the page showed only its empty state, without the mastery and due counts and without the warnings about unreadable data. Related: an empty or unreadable deck could be counted as zero. Both are covered by 5 new cases in [progress.test.js](../tests/progress.test.js) and 3 in [progress-app.test.js](../tests/progress-app.test.js) (17 and 10 now). `npm test` afterwards: 537 tests, 523 passed, 14 skipped, 0 failed.
+
 **Limits**
 
 - A session dated after today (a wrong device date, or travel) counts in no period and is not listed until that date. PRG-08 is not built.

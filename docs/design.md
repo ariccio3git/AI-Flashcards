@@ -187,11 +187,11 @@ Built 2026-12-28 to the approved page and [figures](storage-analytics.md#analyti
 
 | Detail | As built |
 |---|---|
-| Empty | Without any study: only "No study sessions yet" and a next step. A range without study: zeros, a dash for recall, "No sessions in this period" |
+| Empty | Without any study: "No study sessions yet" and a next step, then mastery and cards due now, if there is a deck of the user's own (owner, after QA, 2026-12-28). A range without study: zeros, a dash for recall, "No sessions in this period" |
 | Charts | Each chart is one tab stop. Arrow keys, Home and End step through it; a pointer anywhere takes the nearest mark. The figures are also a table behind a disclosure |
 | Recall line | Days or weeks without an answer have no point; the line joins their neighbours |
 | History | Open up to 8 sessions. A deleted deck's name says "(deleted)". Daily summaries say how many sessions they hold. A phone shows the mode under the deck name and leaves out the year |
-| Unreadable data | Named in a warning; such decks and cards are left out of the current counts, never shown as zero |
+| Unreadable data | Named in a warning, with or without study; such decks and cards are left out of the current counts. Where nothing can be counted the figure says it is not available, never zero. Without history: "No study history to show" instead of "No study sessions yet" |
 | Order of decks | As My Decks: recently studied first |
 
 ## Deleted decks

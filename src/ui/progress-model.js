@@ -36,11 +36,15 @@
     let any = false;
     const history = [];
     const partial = []; // decks with saved data that can't be read
+    const damaged = new Set(); // their ids
     for (const { deckId, name, deleted } of workspace.list()) {
       if (SAMPLE_IDS.includes(deckId)) continue; // Q-14
       const { sessions, days } = workspace.history(deckId);
       if (sessions.length || days.length) any = true;
-      if (workspace.get(deckId).problems.length) partial.push(name);
+      if (workspace.get(deckId).problems.length) {
+        partial.push(name);
+        damaged.add(deckId);
+      }
       const about = { deckId, deck: name, deleted: deleted !== null };
       for (const one of sessions) {
         if (!within(one.date)) continue;
@@ -60,9 +64,12 @@
       const { mastered, learning, due } = deck.progress;
       const fresh = deck.progress.new;
       const rows = history.filter((row) => row.deckId === deck.deckId);
+      const total = mastered + learning + fresh;
       return {
-        deckId: deck.deckId, name: deck.name, cards: deck.count, mastered, learning, new: fresh, due,
-        total: mastered + learning + fresh, answered: sum(rows, "answered"), correct: sum(rows, "correct"),
+        deckId: deck.deckId, name: deck.name, cards: deck.count, mastered, learning, new: fresh, due, total,
+        // Nothing of it can be counted, although it may hold cards.
+        unreadable: !total && (deck.count > 0 || damaged.has(deck.deckId)),
+        answered: sum(rows, "answered"), correct: sum(rows, "correct"),
       };
     });
 
@@ -72,17 +79,22 @@
       decks: unreadable.map((deck) => deck.name),
       cards: sum(decks, "cards") - sum(decks, "total"),
       partial,
+      newer: workspace.status().state === "read_only", // saved by a newer version of the app
     };
-    const unknown = !decks.length && (left.progress.length > 0 || left.decks.length > 0);
+    // Then figures and past sessions may be missing, and a zero may not be one.
+    const incomplete = left.newer || left.cards > 0 || [left.progress, left.decks, left.partial].some((list) => list.length > 0);
+    const counts = Object.fromEntries(["mastered", "learning", "new", "total", "due"].map((key) => [key, sum(decks, key)]));
 
     return {
       any, range, from, weekly: range > 30,
       period: totals(history),
       buckets: periods(today, range).map((period) => ({ ...period, ...totals(history.filter((row) => row.date >= period.first && row.date <= period.last)) })),
       history,
-      now: unknown ? null : Object.fromEntries(["mastered", "learning", "new", "total", "due"].map((key) => [key, sum(decks, key)])),
+      now: incomplete && !counts.total ? null : counts, // null: not available
       decks,
       left,
+      incomplete,
+      hasDecks: personal.length > 0 || unreadable.length > 0,
     };
   }
 

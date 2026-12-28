@@ -15,6 +15,20 @@ const claude = (uid) => `
   const page = sim.page(${JSON.stringify(uid)}, { before: async () => { if (window.off) throw sim.fail(window.off); } });
   window.app = Flashcards.app.startApp({ development: true, openPlatform: () => Flashcards.claudePlatform.openClaudePlatform({ claude: page.claude, page: window, browserStorage: localStorage }) });`;
 const CLAUDE_FILES = ["storage/artifact-adapter.js", "platform/claude.js", "stand-in.js"];
+// Two decks that were never studied. The second one's progress is gone before the app reads.
+const UNREADABLE_PROGRESS = `
+  (async () => {
+    const platform = window.platform = Flashcards.memoryPlatform.openMemoryPlatform();
+    const writer = Flashcards.workspace.createWorkspace({ adapter: platform.storage, today: () => "${TODAY}" });
+    await writer.load();
+    writer.createDeck({ deckId: "d1", name: "Readable", cards: [{ id: "c1", front: "a", back: "b" }] });
+    writer.createDeck({ deckId: "d2", name: "Broken", cards: [{ id: "c1", front: "a", back: "b" }] });
+    await writer.flush();
+    for (const [id] of await platform.storage.list("app/progress")) if (id.startsWith("d2~") || (window.both && id.startsWith("d1~"))) await platform.storage.delete("app/progress/" + id);
+    window.app = Flashcards.app.startApp({ development: true, openPlatform: async () => platform, today: () => "${TODAY}" });
+  })();`;
+const mastery = "one('[data-part=mastery]').innerText.replace(/\\s+/g, ' ')";
+const warnings = "one('[data-part=gaps]').innerText.replace(/\\s+/g, ' ')";
 
 // Made-up study, written by another device on the same storage, on the dates given.
 const SEED = `window.seed = async () => {
@@ -51,6 +65,8 @@ const columns = (selector) => `getComputedStyle(one(${JSON.stringify(selector)})
 test("the Progress page in a real browser", { skip: !EDGE && "Microsoft Edge not found", timeout: 120000 }, async (t) => {
   const site = await serve({
     memory: { start: SEED + MEMORY },
+    partly: { start: UNREADABLE_PROGRESS },
+    wholly: { start: `window.both = true; ${UNREADABLE_PROGRESS}` },
     signedout: { start: claude(null), scripts: CLAUDE_FILES },
     unreadable: { start: `window.off = "unavailable"; ${claude("u_sim")}`, scripts: CLAUDE_FILES },
   });
@@ -72,7 +88,7 @@ test("the Progress page in a real browser", { skip: !EDGE && "Microsoft Edge not
 
   await step("without study there is nothing to filter, and sample study stays out (PRG-06, Q-14)", "memory", async (page) => {
     await page.has("No study sessions yet");
-    assert.equal(await page.run("document.querySelectorAll('input[name=range], .tile').length"), 0);
+    assert.equal(await page.run("document.querySelectorAll('input[name=range], .tile, .duo').length"), 0, "no deck of one's own, so no counts");
     await page.go("#decks");
     await page.click("Study deck Solar system");
     await page.click("Start studying");
@@ -82,6 +98,32 @@ test("the Progress page in a real browser", { skip: !EDGE && "Microsoft Edge not
     await page.run("one('.btn.rate.good').click()");
     await page.go("#progress");
     await page.has("No study sessions yet");
+  });
+
+  await step("decks that were never studied show their mastery and due counts, with an empty history", "memory", async (page) => {
+    await page.has("No study sessions yet");
+    await page.run(`app.workspace().createDeck({ deckId: "d1", name: "Fresh", cards: [{ id: "c1", front: "a", back: "b" }, { id: "c2", front: "c", back: "d" }] })`);
+    await page.has("Card mastery");
+    await page.has("No study sessions yet");
+    assert.match(await page.run(mastery), /New 2 \(100%\).*Learning 0.*Mastered 0.*0 cards due today\..*Fresh 0 of 2 mastered · 0 due Recall, last 30 days: –/);
+    await page.shot("progress-unstudied");
+    assert.equal(await page.run("document.querySelectorAll('input[name=range], .tile, [data-part=charts] *, [data-part=history] *, [data-part=gaps] *').length"), 0);
+  });
+
+  await step("unreadable progress is warned about without any study, beside the counts that can be read", "partly", async (page) => {
+    await page.has("No study history to show");
+    assert.match(await page.run(warnings), /Learning progress of “Broken” can't be read/);
+    assert.match(await page.run(mastery), /New 1 \(100%\).*Readable 0 of 1 mastered/);
+    assert.equal(await page.run("document.body.innerText.includes('No study sessions yet')"), false);
+  });
+
+  await step("when nothing can be counted, the figures are not available rather than zero", "wholly", async (page) => {
+    await page.has("No study history to show");
+    assert.match(await page.run(warnings), /“Readable”.*“Broken”|“Broken”.*“Readable”/);
+    await page.size(390, 844);
+    await page.shot("progress-unreadable");
+    assert.match(await page.run(mastery), /Card mastery .*Not available.*By deck .*Not available/);
+    assert.doesNotMatch(await page.run(mastery), /\d+ of \d+|cards? due|New \d/);
   });
 
   await step("visitors are told that nothing is recorded", "signedout", async (page) => {
