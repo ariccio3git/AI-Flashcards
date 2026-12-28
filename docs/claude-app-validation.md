@@ -125,7 +125,7 @@ In a running session, after rating a card, press the appearance button twice. Al
 
 ## Fourth round: final refinements
 
-**Status: not done.** For [UI-13 and UI-14](requirements.md#approved-decisions-2026-12-28-third-round-of-manual-tests-and-final-refinements), build `3ae6bc3e9044`, in the same Artifact. Reload any open page and check the build id at the bottom of the app. Stay online.
+**Status: not done.** For [UI-13 and UI-14](requirements.md#approved-decisions-2026-12-28-third-round-of-manual-tests-and-final-refinements), build `3ae6bc3e9044`, in the same Artifact since 2026-12-28 ([evidence](validation.md#private-update-of-the-final-refinements)). Reload any open page and check the build id at the bottom of the app. Stay online.
 
 ### X-01 Mastery bars (UI-13)
 

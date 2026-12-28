@@ -793,6 +793,25 @@ Automated, run by Claude on build `3ae6bc3e9044`, headless Microsoft Edge, memor
 
 **Limits:** emulation is not an iPhone, and the height the Claude app leaves was only approximated. A long deck name, large text or a lower screen can still make the dialog scroll. The [manual tests](claude-app-validation.md#fourth-round-final-refinements) are open. [REL-02](requirements.md#release-limitations) is open.
 
+### Private update of the final refinements
+
+2026-12-28, 21:32 UTC, authorized by the owner with the assignment: build `3ae6bc3e9044` from the pushed commit `160b4b0`, a routine update of the [same Artifact](#private-publication). Service checks by Claude through the Artifact server. **They say what is stored, not that the application works:** nobody has opened the new version yet, and no PV item is closed.
+
+| Item | Value |
+|---|---|
+| Version | `1798492056-d837` (before) → `1798493546-f428` (live) |
+| Sent | The 3 files that differ: `start.js`, `ui/pages.js`, `ui/styles.css`. The other 33 were kept |
+
+| Check | Result |
+|---|---|
+| Before: pushed checkpoint, rebuilt id, live version, read value `owner`, capabilities, the 3 live files against a rebuild of the previous version | Pass |
+| After: size and SHA-256 of every file against the build | Pass: 36 of 36, none missing or extra |
+| Visibility and capabilities, read back | Pass: `read: owner`; exactly `sample`, `db` and `user`; contract 0.2.113 |
+| Stored data | 234 documents, 182,959 bytes, before and after. Counts only: no document was read or written |
+| Approval | No prompt: a [routine update](../deploy/claude/README.md#a-new-version-of-the-artifact) accepted by the hook |
+
+The [rollback reference](../deploy/claude/README.md#rollback-reference) is unchanged, and its version is still in the Artifact's history.
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed.** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).
