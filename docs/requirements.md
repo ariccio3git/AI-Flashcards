@@ -478,6 +478,17 @@ The owner reported the [third round](claude-app-validation.md#third-round-refine
 
 Unchanged: everything accepted before, learning rules, stored data, platform independence. UI-4 stays deferred, TD-11 suspended and maintenance locked. A visual sign besides color for a single rating segment stays owed before public release ([REL-02](#release-limitations)). The owner authorized a routine update of the private Artifact after automated validation and the prerequisite checks, not public sharing.
 
+## UX Refinements and Study Experience: closed (2026-12-28)
+
+The owner reported the [fourth round](claude-app-validation.md#fourth-round-final-refinements) on build `3ae6bc3e9044` as passed and closed the milestone.
+
+- **Accepted:** the UX refinements (UI-1 to UI-14 except UI-4) and the Generate and Study experience, **within the tested online scope**: the owner's account, a desktop and an iPhone, online. This ends the provisional acceptance of Generate and Study. Single [design choices](design.md#screens-and-behaviour-added-after-the-prototype) marked [P] were not decided one by one.
+- **History stays:** U-04 [failed](claude-app-validation.md#second-round-ux-improvements) on the iPhone held sideways (build `05385de0102d`); UI-11 replaced that layout, and W-02 [passed](claude-app-validation.md#third-round-refinements) on build `6323500e50ed`. Earlier failures elsewhere, TD-11 among them, are not resolved by this.
+- **Not tested or claimed:** a tablet, failed saves, offline work, other accounts, accessibility. Every [production validation](validation.md#required-production-validation) requirement stays.
+- **Rollback reference:** build `3ae6bc3e9044`, the latest the owner validated ([details and earlier references](../deploy/claude/README.md#rollback-reference)).
+- **Unchanged:** UI-4 deferred, TD-11 suspended, maintenance locked, [REL-02](#release-limitations) open.
+- **Next:** 17 — Public Beta Release Gates and Progress Dashboard ([handoff](handoff-public-beta.md)). Q-65 is the owner's next decision, before Progress is implemented.
+
 ## Future requirements
 
 Approved, not built. Step 1.6.3 ([roadmap](roadmap.md#163-core-application--artifact-integration)).

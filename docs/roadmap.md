@@ -15,7 +15,7 @@ What stands between the present build and publishing it. Which release gates als
 | Missing | Fact today |
 |---|---|
 | Private Artifact | [Exists](#private-claude-integration) since 2026-12-27, for the owner only. [Manual validation passed](claude-app-validation.md#results) |
-| AI generation ([1.6.4](#164-ai-flashcard-generation)) and study guide upload ([1.6.5](#165-document-upload--importexport)), **mandatory** | Both [worked in the private Artifact](claude-app-validation.md#results), online, for the owner. Provisionally accepted; [improvements](#approved-ux-improvements) not built |
+| AI generation ([1.6.4](#164-ai-flashcard-generation)) and study guide upload ([1.6.5](#165-document-upload--importexport)), **mandatory** | Both [worked in the private Artifact](claude-app-validation.md#results), online, for the owner. [Accepted within the tested online scope](requirements.md#ux-refinements-and-study-experience-closed-2026-12-28) (2026-12-28), with the [improvements](#approved-ux-improvements) |
 | Progress ([1.6.6](#166-progress--learning-analytics)), **mandatory** | Placeholder; the app refuses to start outside a private development build (Q-53) |
 | Reliable online saving, **mandatory** | Passed [on test pages](validation.md#early-maintenance-validation-step-163) and, online, [in the application](claude-app-validation.md#results). Not shown under failures. The app has no save status |
 | Real platform and iPhone checks of these screens | [V-01 to V-08 passed](claude-app-validation.md#results), reported by the owner. No accessibility audit |
@@ -140,7 +140,7 @@ Prepared on 2026-12-27 ([package](../deploy/claude/README.md), [evidence](valida
 
 #### Approved UX improvements
 
-[UI-1 to UI-8](requirements.md#approved-decisions-2026-12-28-manual-validation-and-ux-improvements), approved on 2026-12-28. **Built the same day, except UI-4** ([evidence](validation.md#ux-improvements-ui-1-to-ui-8)); **in the private Artifact** since the same day, with the owner's approval ([evidence](validation.md#private-update)). The [focused manual tests](claude-app-validation.md#second-round-ux-improvements), for what changed only, are open. UI-4 waits for the save status, and so for TD-11.
+[UI-1 to UI-8](requirements.md#approved-decisions-2026-12-28-manual-validation-and-ux-improvements), approved on 2026-12-28. **Built the same day, except UI-4** ([evidence](validation.md#ux-improvements-ui-1-to-ui-8)); **in the private Artifact** since the same day, with the owner's approval ([evidence](validation.md#private-update)). Later rounds added UI-9 to UI-14; the milestone is [closed and accepted](requirements.md#ux-refinements-and-study-experience-closed-2026-12-28) (2026-12-28). UI-4 waits for the save status, and so for TD-11.
 
 **Gates that remain**
 

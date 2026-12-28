@@ -4,7 +4,7 @@ AI-powered flashcard app: one platform-independent codebase with separate Claude
 
 **Priority** (owner, 2026-12-27): a Claude-powered [public beta](docs/roadmap.md#public-beta) first; one app for Claude and ChatGPT stays the objective.
 
-**Status:** state, order of work and open decisions are in the [handoff](docs/handoff-1.6.5.md), the authority on current status; read it before starting development work. Scope: [docs/roadmap.md](docs/roadmap.md). Each step needs its own assignment.
+**Status:** state, order of work and open decisions are in the [handoff](docs/handoff-public-beta.md), the authority on current status; read it before starting development work. Scope: [docs/roadmap.md](docs/roadmap.md). Each step needs its own assignment.
 
 Limits that hold until the owner accepts new evidence:
 

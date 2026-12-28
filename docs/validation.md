@@ -812,6 +812,10 @@ Automated, run by Claude on build `3ae6bc3e9044`, headless Microsoft Edge, memor
 
 The [rollback reference](../deploy/claude/README.md#rollback-reference) is unchanged, and its version is still in the Artifact's history.
 
+## Final validation of the refinements
+
+2026-12-28. **Owner-reported, build `3ae6bc3e9044`** ([tests](claude-app-validation.md#fourth-round-final-refinements)): X-01 passed on desktop and iPhone; X-02 passed with the iPhone sideways, with and without a paused session, and upright. User-reported, not witnessed by Claude. The owner [accepted the milestone](requirements.md#ux-refinements-and-study-experience-closed-2026-12-28) within the tested online scope. No PV item is closed, a tablet is not tested, and REL-02 is open.
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed.** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).

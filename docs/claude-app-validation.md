@@ -1,6 +1,6 @@
 # Manual validation: the application on Claude
 
-For the owner. **Status: V-01 to V-08 passed**, reported by the owner on 2026-12-28 ([results](#results)); the [second round](#second-round-ux-improvements) for the UX improvements is open. The private Artifact exists since 2026-12-27 ([evidence](validation.md#private-publication)).
+For the owner. **Status: V-01 to V-08 passed**, reported by the owner on 2026-12-28 ([results](#results)); the later rounds for the UX improvements ([second](#second-round-ux-improvements), [third](#third-round-refinements), [fourth](#fourth-round-final-refinements)) are done, with one [failure](#second-round-ux-improvements) since resolved. The private Artifact exists since 2026-12-27 ([evidence](validation.md#private-publication)).
 
 It covers what cannot be tested without a real account and real devices. Not repeated, because [automated tests](validation.md#claude-package-private-development-build) cover it: form checks, error messages, unusable files, study rules, layout at fixed widths. **Not part of it:** offline work and force-closing (TD-11 is suspended), compaction, permanent deletion, sharing, duplicates and other accounts.
 
@@ -125,14 +125,14 @@ In a running session, after rating a card, press the appearance button twice. Al
 
 ## Fourth round: final refinements
 
-**Status: not done.** For [UI-13 and UI-14](requirements.md#approved-decisions-2026-12-28-third-round-of-manual-tests-and-final-refinements), build `3ae6bc3e9044`, in the same Artifact since 2026-12-28 ([evidence](validation.md#private-update-of-the-final-refinements)). Reload any open page and check the build id at the bottom of the app. Stay online.
+**Status: done, reported by the owner on 2026-12-28:** all passed; the dialog sideways both with and without a paused session. For [UI-13 and UI-14](requirements.md#approved-decisions-2026-12-28-third-round-of-manual-tests-and-final-refinements), build `3ae6bc3e9044`, in the same Artifact since 2026-12-28 ([evidence](validation.md#private-update-of-the-final-refinements)). Reload any open page and check the build id at the bottom of the app. Stay online.
 
 ### X-01 Mastery bars (UI-13)
 
 Open My Decks and a deck you have studied. **Expected:** bars gray, amber, green from the left (New, Learning, Mastered), as the legend reads; counts as before.
 
-- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
-- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- Desktop: ☒ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☒ Pass ☐ Fail ☐ Not Tested
 
 ### X-02 Study dialog with the iPhone sideways (UI-14)
 
@@ -140,9 +140,8 @@ Press Study deck on a deck without a paused session, then on one with a paused s
 
 **Expected:** Mode in one row and Cards in one row; Cancel and Start visible without scrolling; nothing under the notch, the home bar or Claude's bars. Upright as before.
 
-- iPhone sideways: ☐ Pass ☐ Fail ☐ Not Tested
-- iPhone upright: ☐ Pass ☐ Fail ☐ Not Tested
-- Comment, screenshots:
+- iPhone sideways: ☒ Pass ☐ Fail ☐ Not Tested
+- iPhone upright: ☒ Pass ☐ Fail ☐ Not Tested
 
 ## Before you start
 
