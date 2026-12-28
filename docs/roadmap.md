@@ -8,19 +8,52 @@ Requirement IDs: [requirements.md](requirements.md). Validation IDs (PV, T, E): 
 
 **Priority, approved 2026-12-27** ([decision](requirements.md#approved-decisions-2026-12-27-release-priority-and-study-screens)): a functional, Claude-powered public beta to share on LinkedIn, before ChatGPT work. One application for both stays the objective.
 
-**Mandatory** (owner, 2026-12-27): AI generation, study guide upload, [Progress and reliable online saving](requirements.md#approved-decisions-2026-12-27-beta-requirements-and-claude-integration).
-
-What stands between the present build and publishing it. Which release gates also apply is open (Q-65).
+**Mandatory** (owner, 2026-12-27): AI generation, study guide upload, [Progress and reliable online saving](requirements.md#approved-decisions-2026-12-27-beta-requirements-and-claude-integration). **Decided 2026-12-28** (Q-65, [decisions](requirements.md#approved-decisions-2026-12-28-public-beta-q-65)): online-first, automatic compaction, risk-based validation. **Target:** January 8, 2027, subject to release readiness.
 
 | Missing | Fact today |
 |---|---|
 | Private Artifact | [Exists](#private-claude-integration) since 2026-12-27, for the owner only. [Manual validation passed](claude-app-validation.md#results) |
-| AI generation ([1.6.4](#164-ai-flashcard-generation)) and study guide upload ([1.6.5](#165-document-upload--importexport)), **mandatory** | Both [worked in the private Artifact](claude-app-validation.md#results), online, for the owner. [Accepted within the tested online scope](requirements.md#ux-refinements-and-study-experience-closed-2026-12-28) (2026-12-28), with the [improvements](#approved-ux-improvements) |
-| Progress ([1.6.6](#166-progress--learning-analytics)), **mandatory** | Placeholder; the app refuses to start outside a private development build (Q-53) |
-| Reliable online saving, **mandatory** | Passed [on test pages](validation.md#early-maintenance-validation-step-163) and, online, [in the application](claude-app-validation.md#results). Not shown under failures. The app has no save status |
-| Real platform and iPhone checks of these screens | [V-01 to V-08 passed](claude-app-validation.md#results), reported by the owner. No accessibility audit |
-| Offline recovery (TD-11) and compaction | Unresolved and suspended; locked. Without compaction the [document limit](storage.md#measured-cost) is reached in months (R-04) |
+| AI generation ([1.6.4](#164-ai-flashcard-generation)) and study guide upload ([1.6.5](#165-document-upload--importexport)), **mandatory** | Both [worked in the private Artifact](claude-app-validation.md#results), online, for the owner. [Accepted within the tested online scope](requirements.md#ux-refinements-and-study-experience-closed-2026-12-28) (2026-12-28) |
+| Progress ([1.6.6](#166-progress--learning-analytics)), **mandatory** | [Built 2026-12-28](validation.md#progress-dashboard-step-166), tested in simulation. [Owner's checks](claude-app-validation.md#fifth-round-progress-dashboard) pending |
+| Reliable online saving, **mandatory** | Passed [on test pages](validation.md#early-maintenance-validation-step-163) and, online, [in the application](claude-app-validation.md#results). Not shown under failures. **The app has no save status, Retry or Export screen** |
+| Automatic compaction, **mandatory** | Built for testing and [locked](storage.md#activation-q-49) |
+| Release build | The app starts only as a private development build (Q-53) |
 | Link access and duplication (PV-06) | Needs link sharing, with its own approval |
+| Offline study and offline recovery | **Deferred** (2026-12-28) |
+
+### Proposed release gates [P]
+
+Proposed 2026-12-28; **the owner has accepted none of it.** A "candidate" is not a deferral until the owner accepts it, one by one. Nothing here is newly passed. [What each PV covers](validation.md#required-production-validation).
+
+| Gate | Proposed beta blocker | Candidate for deferral | Evidence today |
+|---|---|---|---|
+| PV-01 Real AI generation | One generation from a topic and from each guide type, on the release build in a duplicate | Measured relevance | Worked for the owner (V-02, V-03, V-05), on an earlier build |
+| PV-02 Card count and distractors | Requested count met or the shortfall stated | Measured card and distractor quality | One deck's count unconfirmed |
+| PV-03 Capacity and persistence | Work persists with compaction on; near a limit the app refuses clearly (simulated) | Filling the real store (PV10-G2) | Reopening and next day (V-07) |
+| PV-04 Scheduling and analytics | Progress figures checked on desktop and iPhone | PRG-08 | Scheduling and analytics tested in simulation |
+| PV-05 Recovery with real files | Export of unsaved work, and its return, on desktop and iPhone | Deck import and export (DCK-04, not built) | Simulation only |
+| PV-06 Publication and duplication | Link access, signed-out study, a duplicate with an empty private area, separation of users (PV10-G1) | None | Not tested with the application |
+| PV-07 Devices and accessibility | All screens usable on desktop and a physical iPhone, also by keyboard | Full audit, screen readers, tablet, other browsers | V-08 passed, before Progress |
+| PV-08 and PV-14 Several devices | Two devices study one deck with several saves in flight, in the app | Provoking rate limits (PV10-G3) | Test page (A2); live sync online (V-07) |
+| PV-09 Synchronization | Follows PV-10 to PV-16 | None of its own | |
+| PV-10 Storage adapter | Failed and unconfirmed saves shown truthfully, for the errors a test can cause | PV10-G2 to G6 (only simulated) | Basic checks passed |
+| PV-11 Large library | A large, compacted library opens in the app on the iPhone | Loading near the storage limit | Test page (A7) |
+| PV-12 Force-close in maintenance | Force-close during automatic compaction, in the app | During permanent deletion (stays locked) | Test page (H1) |
+| PV-13 Interrupted saves | **Online:** closing or force-closing with unconfirmed work leaves nothing claimed as saved. TD-11 as far as that needs | Offline runs and long break (H4 to H6), with offline recovery | **Fail** on the iPhone: offline, and [online with saves held back](validation.md#td-11-interim-results-2026-12-27) (L2, 0 of 5) |
+| PV-15 Save status | The status is accurate and a confirmed save shows on the other device | None | No save status yet |
+| PV-16 Compaction activation | Stage 6 of the [maintenance test](validation.md#private-maintenance-test), final results for compaction, the owner's approval | Permanent deletion | Stages 1 to 5 passed |
+
+**Also proposed as blockers, outside PV:**
+
+- The save status with Retry and Export, and the notice for unsaved work of unknown origin (Q-52): without it such work stays unsent and unseen.
+- Automatic compaction switched on in the application, after TD-08 (a lock per platform).
+- A release build: no development flag, title or notice (UI-4).
+- The owner's acceptance of the sample decks (Q-55), a check of which Claude plans and devices offer storage (R-12), and a duplication retest (R-05).
+- The owner's decision on REL-01 (second paid account).
+
+**Candidates for deferral, outside PV:** choosing between conflicting cards (Q-51), Flag incorrect card (Q-54), reset of unreadable progress, REL-02.
+
+**Order matters for the date [P]:** stage 6 needs an accurate save status and then several days of ordinary study, so the save status is first on the path to January 8.
 
 ## Sequence
 
@@ -41,7 +74,7 @@ FT-1 passed on 2026-12-23. Stage B was [accepted](requirements.md#stage-b-accept
 | [1.6.3 Core Application & Artifact Integration](#163-core-application--artifact-integration) | Platform foundation (Stage B) [complete and accepted](#stage-b-result) (2026-12-23), tested in simulation only. TD-03 and PV-10 [checked on the platform](#stage-c-checks) (2026-12-24), with limits. Early maintenance validation [ran](#early-maintenance-validation) the same day: stages 1 to 5 passed, offline recovery on the iPhone failed (TD-11). The [application shell, sample decks and My Decks](#application-shell-and-my-decks) are built and passed the owner's local acceptance test (2026-12-27). [Study screens](#study-screens) are built and tested locally the same day, and provisionally accepted by the owner. Design decisions approved, [technical dependencies](requirements.md#technical-dependencies) open |
 | [1.6.4 AI Flashcard Generation](#164-ai-flashcard-generation) | [Generate and review](#generate-and-study-guides) built 2026-12-27, [worked with the real Claude](claude-app-validation.md#results) and provisionally accepted on 2026-12-28. Regenerating stored cards, flagging and measuring card quality are open |
 | [1.6.5 Document Upload & Import/Export](#165-document-upload--importexport) | [Document upload](#generate-and-study-guides) built 2026-12-27; [worked on desktop and iPhone](claude-app-validation.md#results). Import, export and transfer not started |
-| [1.6.6 Progress & Learning Analytics](#166-progress--learning-analytics) | Not started |
+| [1.6.6 Progress & Learning Analytics](#166-progress--learning-analytics) | [Dashboard built](validation.md#progress-dashboard-step-166) 2026-12-28, tested in simulation; not yet accepted. PRG-08 and removing a permanently deleted deck's history are open |
 | [1.6.7 Production Validation](#167-production-validation) | Not started |
 | [1.6.8 Public Release](#168-public-release) (Claude) | Not started |
 | [1.7 ChatGPT Deployment](#17-chatgpt-deployment) | Not started |
@@ -136,7 +169,7 @@ Prepared on 2026-12-27 ([package](../deploy/claude/README.md), [evidence](valida
 | 2 | New private Artifact, with the owner's approval | Done ([evidence](validation.md#private-publication)) |
 | 3 | [Manual validation](claude-app-validation.md) on desktop and iPhone, with the pending design decisions | Done ([results](claude-app-validation.md#results)) |
 | 4 | Owner's decision on Generate | Provisionally accepted, with Study, subject to the improvements below |
-| 5 | Owner's decision on what remains for the beta (Q-65) | **Open** |
+| 5 | Owner's decision on what remains for the beta (Q-65) | [Decided](requirements.md#approved-decisions-2026-12-28-public-beta-q-65) 2026-12-28; the [release gates](#proposed-release-gates-p) are proposed |
 
 #### Approved UX improvements
 
@@ -146,7 +179,7 @@ Prepared on 2026-12-27 ([package](../deploy/claude/README.md), [evidence](valida
 
 | Gate | Blocks |
 |---|---|
-| TD-11: cause established, and an owner decision on what the app promises about offline work | The save status and recovery screens, and any statement that offline work is safe (approved 2026-12-24). The application shell, sample decks, My Decks and, since 2026-12-27, the study screens may be built before |
+| TD-11: cause established, and an owner decision on what the app promises about offline work. [Narrowed 2026-12-28](requirements.md#approved-decisions-2026-12-28-public-beta-q-65): the beta is online-first, so the investigation needs to cover online use | The save status and recovery screens, and any statement that offline work is safe (approved 2026-12-24). The application shell, sample decks, My Decks and, since 2026-12-27, the study screens may be built before |
 | PV-13 to PV-15 in the application; TD-10 on sleeping devices | Completion of 1.6.3 |
 | Stage 6 of the [private maintenance test](validation.md#private-maintenance-test), TD-08, final validation in 1.6.7 and the owner's approval ([activation gate](storage.md#activation-q-49)) | Opening either maintenance lock |
 

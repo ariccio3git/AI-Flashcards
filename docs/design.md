@@ -147,7 +147,7 @@ Approved 2026-12-23 ([decisions](requirements.md#approved-decisions-2026-12-23-d
 | Q-56 Progress dated in the future | A warning when progress is loaded or synchronized, with a list of what is affected. Unaffected cards can be studied. Nothing is deleted or rewritten silently | TD-03, TD-04 |
 | Rule 3 Equivalent options | Say which options count as the same and that the card is left out of multiple choice until corrected. Classic and Reverse stay available | TD-06 |
 
-**Built so far:** [application shell and My Decks](roadmap.md#application-shell-and-my-decks), the [study screens](roadmap.md#study-screens) and [Generate](roadmap.md#generate-and-study-guides). Differences from the prototype while parts are missing: "New deck" creates an empty deck, no import or export, no recall bar (deck recall is one line of text), no "Flag incorrect card".
+**Built so far:** [application shell and My Decks](roadmap.md#application-shell-and-my-decks), the [study screens](roadmap.md#study-screens), [Generate](roadmap.md#generate-and-study-guides) and [Progress](#progress-page). Differences from the prototype while parts are missing: "New deck" creates an empty deck, no import or export, no recall bar (deck recall is one line of text), no "Flag incorrect card".
 
 Choices made while building the study screens, **not yet approved [P]**: the results say what happens to the answers instead of a save status; recall so far is shown beside the position; "Due today (0)" is shown disabled instead of hidden. (The space kept for the rating buttons was replaced by [UI-3](#ux-improvements-ui-1-to-ui-8).)
 
@@ -180,6 +180,19 @@ Approved 2026-12-28 ([improvements](requirements.md#approved-decisions-2026-12-2
 | UI-6 | "New, Learning, Mastered" above the decks, without a title ([UI-9](requirements.md#approved-decisions-2026-12-28-second-round-of-manual-tests-and-refinements)), only when a deck of your own shows a bar. The bars run in the same order ([UI-13](requirements.md#approved-decisions-2026-12-28-third-round-of-manual-tests-and-final-refinements)) |
 | UI-7 | One thin segment per card, all the same height ([UI-10](requirements.md#approved-decisions-2026-12-28-second-round-of-manual-tests-and-refinements)). Counts by name are listed under "Ratings". A screen reader gets each card's rating as text that is not seen. The current card is outlined. Skipped, unanswered and unrated cards are gray. A sign besides color per segment is owed before public release ([REL-02](requirements.md#release-limitations)) |
 | UI-8 | The results page lists the ratings in the same order |
+
+## Progress page
+
+Built 2026-12-28 to the approved page and [figures](storage-analytics.md#analytics): the range (30 days at first), four tiles (study sessions, cards reviewed and successful recall for the range; cards mastered as of today), cards reviewed and recall over time (by week for 90 days), mastery and cards due now, by deck, and study history for the range. The details below were chosen while building and are **not yet approved [P]**.
+
+| Detail | As built |
+|---|---|
+| Empty | Without any study: only "No study sessions yet" and a next step. A range without study: zeros, a dash for recall, "No sessions in this period" |
+| Charts | Each chart is one tab stop. Arrow keys, Home and End step through it; a pointer anywhere takes the nearest mark. The figures are also a table behind a disclosure |
+| Recall line | Days or weeks without an answer have no point; the line joins their neighbours |
+| History | Open up to 8 sessions. A deleted deck's name says "(deleted)". Daily summaries say how many sessions they hold. A phone shows the mode under the deck name and leaves out the year |
+| Unreadable data | Named in a warning; such decks and cards are left out of the current counts, never shown as zero |
+| Order of decks | As My Decks: recently studied first |
 
 ## Deleted decks
 

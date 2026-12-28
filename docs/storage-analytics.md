@@ -84,7 +84,7 @@ The app measures serialized size before writing and says which limit was reached
 
 ## Analytics
 
-Work from the merged facts the workspace holds in memory.
+Work from the merged facts the workspace holds in memory. Built in [progress-model.js](../src/ui/progress-model.js) (2026-12-28): it stores nothing, reads each deck's history from the workspace and takes current counts from the same function as My Decks.
 
 | Figure | Source |
 |---|---|

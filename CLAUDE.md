@@ -2,7 +2,7 @@
 
 AI-powered flashcard app: one platform-independent codebase with separate Claude Artifact and ChatGPT deployments ([D-11](docs/architecture.md#platform-independence-d-11)), with a public GitHub repository (private for now). MIT license.
 
-**Priority** (owner, 2026-12-27): a Claude-powered [public beta](docs/roadmap.md#public-beta) first; one app for Claude and ChatGPT stays the objective.
+**Priority** (owner, 2026-12-27): a Claude-powered [public beta](docs/roadmap.md#public-beta) first; one app for Claude and ChatGPT stays the objective. The beta is online-first and needs automatic compaction ([Q-65 decisions](docs/requirements.md#approved-decisions-2026-12-28-public-beta-q-65), 2026-12-28; not yet implemented).
 
 **Status:** state, order of work and open decisions are in the [handoff](docs/handoff-public-beta.md), the authority on current status; read it before starting development work. Scope: [docs/roadmap.md](docs/roadmap.md). Each step needs its own assignment.
 

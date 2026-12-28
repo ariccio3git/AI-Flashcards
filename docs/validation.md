@@ -816,6 +816,23 @@ The [rollback reference](../deploy/claude/README.md#rollback-reference) is uncha
 
 2026-12-28. **Owner-reported, build `3ae6bc3e9044`** ([tests](claude-app-validation.md#fourth-round-final-refinements)): X-01 passed on desktop and iPhone; X-02 passed with the iPhone sideways, with and without a paused session, and upright. User-reported, not witnessed by Claude. The owner [accepted the milestone](requirements.md#ux-refinements-and-study-experience-closed-2026-12-28) within the tested online scope. No PV item is closed, a tablet is not tested, and REL-02 is open.
 
+## Progress dashboard (Step 1.6.6)
+
+2026-12-28. PRG-02 and PRG-05 to PRG-07. **Simulated storage and fixed dates; nothing here ran on Claude or a phone.**
+
+| Check | Result |
+|---|---|
+| Figures from made-up data with known results ([progress.test.js](../tests/progress.test.js), 12 tests): empty data, weighted recall, the ends of 7, 30 and 90 days, weeks, mastery and due, sample decks, deleted, restored and permanently deleted decks, unreadable progress, two devices, 205 sessions of one deck, compaction, order | Pass |
+| The page in Edge ([progress-app.test.js](../tests/progress-app.test.js), 7 cases): empty, visitor and unreachable states, the filter, synchronization, history, charts by keyboard and pointer, widths 360 to 1280 px and 844 px sideways | Pass |
+| `npm test` | 529 tests: 515 passed, 14 skipped, 0 failed |
+| Screenshots at those widths, light and dark | Looked at by Claude; two layout faults found and corrected |
+
+**Limits**
+
+- A session dated after today (a wrong device date, or travel) counts in no period and is not listed until that date. PRG-08 is not built.
+- Study history follows the range, so sessions older than 90 days are kept but shown on no screen. Whether PRG-05 needs more is for the owner.
+- Not checked: screen readers, a touch screen, Safari, the real platform, a very large history on a phone.
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed.** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).
@@ -825,7 +842,7 @@ None of this is established by the design milestone: the design prototype simula
 | PV-01 | Real AI generation and topic relevance, from a topic, notes and study guides of each type, in the application. **Worked for the owner** ([V-02, V-03, V-05](claude-app-validation.md#results)); relevance and quality not measured | GEN-01 to GEN-04, OBS-01 |
 | PV-02 | Requested card count is met or the shortfall stated; distractor quality. Open: the count is [not confirmed](claude-app-validation.md#results) for one deck | GEN-03, STU-05, T-12 |
 | PV-03 | Actual storage capacity and persistence | PLT-06, T-13 |
-| PV-04 | Scheduling and analytics correctness in production code. Scheduling logic: [tested](#production-engine-step-161). Analytics and use in the app: outstanding | PRG-02 to PRG-07 |
+| PV-04 | Scheduling and analytics correctness in production code. Scheduling logic: [tested](#production-engine-step-161). Analytics: [tested in simulation](#progress-dashboard-step-166); on the platform: outstanding | PRG-02 to PRG-07 |
 | PV-05 | Import, export and data recovery with real files and storage | DCK-04, T-07, T-11 |
 | PV-06 | Claude Artifact integration, including publication, signed-out access and duplication (a duplicate should start with an empty private area). A private Artifact cannot show signed-out access | PLT-02, PLT-07 |
 | PV-07 | Accessibility audit, and testing on physical mobile devices | UX-01, UX-02 |

@@ -252,15 +252,5 @@
     };
   }
 
-  /* ---------- sections that are not built (Q-53) ---------- */
-
-  const PLACEHOLDERS = {
-    progress: ["Progress", "Progress isn't available yet", "This development version doesn't show study history or statistics."],
-  };
-  function placeholderPage(name) {
-    const [title, heading, text] = PLACEHOLDERS[name];
-    return { title, parts: [{ key: "page", model: null, draw: () => [head(title), empty(heading, text, link("Open My Decks", "#decks", "primary"))] }] };
-  }
-
-  root.Flashcards.pages = { decksPage, deckPage, deletedPage, placeholderPage, parts: { back, button, empty, head, link, note, notice, studyButton } };
+  root.Flashcards.pages = { decksPage, deckPage, deletedPage, parts: { back, button, empty, head, link, note, notice, studyButton, meter, STATES } };
 })(globalThis);

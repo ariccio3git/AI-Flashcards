@@ -97,7 +97,7 @@ test("the package in a browser, under the documented limits of an Artifact", { s
     assert.equal(await page.run("one('#version').innerText"), `Version 0.1.0 · Private development build ${id}`);
     assert.deepEqual(await page.run("[typeof Flashcards.simulatedAi, typeof Flashcards.memoryPlatform, typeof Flashcards.privateTest]"), ["undefined", "undefined", "undefined"]);
     await page.click("Progress");
-    await page.has("Progress isn't available yet");
+    await page.has("No study sessions yet");
     await page.click("My Decks");
     await page.click("Create a deck");
     await page.type("Deck name", "Kept");

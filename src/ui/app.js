@@ -13,11 +13,11 @@
   const SLOW = 10000; // then the app says that it is still trying
 
   // openPlatform: () => Promise of the platform interface (platform/platform.js).
-  // development: required while sections are placeholders. They may appear only in
-  // private development builds (Q-53), so anything else refuses to start.
+  // development: required until the app may be released. Unfinished parts may appear only
+  // in private development builds (Q-53), so anything else refuses to start.
   // build: names a deployed package, so that a test result can be traced to its files.
   function startApp({ openPlatform, development = false, build = null, today = () => F.dates.toLocalDate(new Date()), slowAfter = SLOW }) {
-    if (development !== true) throw new Error("This version has placeholder sections and runs only as a private development build.");
+    if (development !== true) throw new Error("This version is unfinished and runs only as a private development build.");
     const $ = (id) => document.getElementById(id);
     const main = $("main");
 
@@ -91,9 +91,9 @@
     }
 
     const app = {
-      state, today, workspace: () => workspace, platform: () => platform, filter: { search: "", sort: "recent" }, restoring: new Set(), found: 0,
+      state, today, workspace: () => workspace, platform: () => platform, filter: { search: "", sort: "recent" }, range: 30, historyOpen: null, restoring: new Set(), found: 0,
       reopen: () => (opening === "failed" ? open() : workspace.sync()),
-      newDeck, deckMenu, deleteDeck, restoreDeck, cardMenu, editCard, setFilter,
+      newDeck, deckMenu, deleteDeck, restoreDeck, cardMenu, editCard, setFilter, setRange,
       clearSearch() {
         setFilter({ search: "" });
         const field = find("search");
@@ -131,7 +131,7 @@
         : at.name === "decks" ? F.pages.decksPage(app)
           : at.name === "deleted" ? F.pages.deletedPage(app)
             : at.name === "study" || at.name === "study-session" ? study.studyPage()
-              : at.name === "generate" ? generate.page() : F.pages.placeholderPage(at.name));
+              : at.name === "generate" ? generate.page() : F.progressPage(app));
       // A session hides the navigation and has one Exit control (design.md).
       document.body.classList.toggle("studying", !!session);
       // How a running session fills the screen (styles.css).
@@ -187,6 +187,14 @@
       draw();
       clearTimeout(countTimer);
       if ("search" in filter) countTimer = setTimeout(() => { $("live").textContent = `${plural(app.found, "deck")} found`; }, 600);
+    }
+
+    // The date range of the period figures on Progress (PRG-07). Kept while the page is open.
+    function setRange(days) {
+      app.range = days;
+      app.historyOpen = null;
+      draw();
+      $("live").textContent = `Showing the last ${days} days`;
     }
 
     /* ---------- study ---------- */

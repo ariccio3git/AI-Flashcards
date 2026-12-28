@@ -186,6 +186,8 @@ Compaction and permanent deletion remove documents. **Both are built for testing
 
 ### Activation (Q-49)
 
+Decided 2026-12-28: validated, automatic compaction is [mandatory before the public beta](requirements.md#approved-decisions-2026-12-28-public-beta-q-65); permanent deletion may stay locked. Both are still locked.
+
 | Lock | Effect |
 |---|---|
 | `ACCEPTED` in [maintenance.js](../src/storage/maintenance.js) | `false` for both. While it is, they refuse to run on any storage not marked `disposable`, whatever the settings. Changing it needs the [private maintenance test](validation.md#private-maintenance-test), final production validation ([Step 1.6.7](roadmap.md#167-production-validation)) and the owner's explicit approval, **for each platform separately** ([below](#other-platforms)) |

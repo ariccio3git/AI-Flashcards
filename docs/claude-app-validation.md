@@ -1,6 +1,6 @@
 # Manual validation: the application on Claude
 
-For the owner. **Status: V-01 to V-08 passed**, reported by the owner on 2026-12-28 ([results](#results)); the later rounds for the UX improvements ([second](#second-round-ux-improvements), [third](#third-round-refinements), [fourth](#fourth-round-final-refinements)) are done, with one [failure](#second-round-ux-improvements) since resolved. The private Artifact exists since 2026-12-27 ([evidence](validation.md#private-publication)).
+For the owner. **Status: V-01 to V-08 passed**, reported by the owner on 2026-12-28 ([results](#results)); the later rounds for the UX improvements ([second](#second-round-ux-improvements), [third](#third-round-refinements), [fourth](#fourth-round-final-refinements)) are done, with one [failure](#second-round-ux-improvements) since resolved. The [fifth round](#fifth-round-progress-dashboard), for Progress, is not run. The private Artifact exists since 2026-12-27 ([evidence](validation.md#private-publication)).
 
 It covers what cannot be tested without a real account and real devices. Not repeated, because [automated tests](validation.md#claude-package-private-development-build) cover it: form checks, error messages, unusable files, study rules, layout at fixed widths. **Not part of it:** offline work and force-closing (TD-11 is suspended), compaction, permanent deletion, sharing, duplicates and other accounts.
 
@@ -142,6 +142,70 @@ Press Study deck on a deck without a paused session, then on one with a paused s
 
 - iPhone sideways: ☒ Pass ☐ Fail ☐ Not Tested
 - iPhone upright: ☒ Pass ☐ Fail ☐ Not Tested
+
+## Fifth round: Progress dashboard
+
+**Status: not run.** For Step 1.6.6, in the same Artifact. Reload any open page and check the build id at the bottom of the app against the [package](../deploy/claude/README.md). Stay online, and leave the app open about 30 seconds after studying. Nothing here uses your Claude plan. Mark one box per device; keep screenshots outside the app.
+
+### P-01 Figures of one session
+
+**Needs:** a deck of your own that you can study. **Steps:** open Progress and note the four tiles (or "No study sessions yet"). Study 4 cards in Classic: Good, Good, Good, Again. Press Finish Session, then open Progress.
+
+**Expected:** sessions up by 1, cards reviewed up by 4; the newest history row shows today, the deck, Classic, 4 cards, 75%; the "x of y" under recall grows by 3 and 4; the chart's last bar has 4 more.
+
+- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- Comment, screenshot:
+
+### P-02 Date range
+
+**Steps:** press 7 days, 90 days, 30 days.
+
+**Expected:** the first three tiles, both charts, the recall by deck and the history follow; cards mastered, mastery and cards due don't change. 90 days shows weeks.
+
+- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- Comment:
+
+### P-03 Mastery and cards due
+
+**Steps:** compare Progress with My Decks. Open one deck from "By deck".
+
+**Expected:** per deck the same mastered and due numbers as on My Decks; the total is their sum; New, Learning, Mastered run gray, amber, green.
+
+- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- Comment:
+
+### P-04 Sample and deleted decks
+
+**Steps:** note the tiles. Study a few cards of a sample deck and look again. Then create a deck with 2 cards, study both, note the tiles, delete the deck and look again. Restore it.
+
+**Expected:** the sample study changes nothing. After deleting, sessions, cards reviewed and recall stay; the history says "(deleted)"; the deck's cards leave mastery and due. After restoring they return.
+
+- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- Comment:
+
+### P-05 The other device
+
+**Needs:** Progress open on one device. **Steps:** study 3 cards on the other, wait 30 seconds, don't reload.
+
+**Expected:** the open page shows the new session by itself, within a minute, once.
+
+- Desktop watching: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone watching: ☐ Pass ☐ Fail ☐ Not Tested
+- Comment, seconds:
+
+### P-06 Layout and charts
+
+**Steps:** iPhone: scroll the page upright and sideways, tap and drag on both charts, open the table and the history. Desktop: use Tab and the arrow keys on the range and the charts; try a narrow window and both appearances.
+
+**Expected:** nothing cut off, covered or scrolling sideways; a tap shows the figure of the nearest bar or point; keys work and the focus is visible; text and charts readable in light and dark.
+
+- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- Comment, screenshots:
 
 ## Before you start
 

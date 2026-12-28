@@ -296,7 +296,7 @@
   // [A] Each assessment counts once. 200 detailed rows, daily rows for older ones
   // within the newest 400 study dates, and totals over everything stored.
   // These are views: nothing stored is removed, so a wrong device date loses nothing.
-  // The clock time only orders the rows of one day.
+  // The clock time (`at`) only orders the rows of one day.
   function history(progress) {
     const statuses = sessionStatuses(progress);
     const rows = [];
@@ -314,8 +314,6 @@
       });
     }
     rows.sort((a, b) => compare([b.date, b.at, b.id], [a.date, a.at, a.id]));
-    for (const row of rows) delete row.at;
-
     const dates = new Set([...new Set(rows.map((row) => row.date))].slice(0, D.LIMITS.studyDates));
     const days = new Map();
     for (const row of rows.slice(D.LIMITS.sessions)) {

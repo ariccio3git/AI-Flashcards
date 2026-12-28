@@ -489,6 +489,20 @@ The owner reported the [fourth round](claude-app-validation.md#fourth-round-fina
 - **Unchanged:** UI-4 deferred, TD-11 suspended, maintenance locked, [REL-02](#release-limitations) open.
 - **Next:** 17 — Public Beta Release Gates and Progress Dashboard ([handoff](handoff-public-beta.md)). Q-65 is the owner's next decision, before Progress is implemented.
 
+## Approved decisions (2026-12-28, public beta, Q-65)
+
+Given with the assignment to build the Progress dashboard. **Decided, not implemented or validated**: no test is passed and no deferral approved by these decisions.
+
+| Area | Decision |
+|---|---|
+| Online saving | **Mandatory:** reliable online saving, persistence and synchronization, an accurate save status, Retry and Export, and clear handling of interrupted saves |
+| Validation | Risk-based for the public beta. Existing valid evidence is reused. Each deferral of a lower-risk test needs the owner's explicit acceptance |
+| Compaction | **Validated, automatic compaction is mandatory before the public beta.** Permanent deletion may stay locked. The [activation gate](storage.md#activation-q-49) still applies; this decision unlocks nothing |
+| Offline | **The public beta is online-first.** TD-11 is investigated far enough to prevent misleading save confirmations and silent data loss during supported online use. Full offline study and persistent offline recovery are deferred |
+| Target | A Claude-powered public beta and LinkedIn launch by **January 8, 2027**, subject to release readiness |
+
+Which checks block the beta is [proposed](roadmap.md#proposed-release-gates-p), not decided.
+
 ## Future requirements
 
 Approved, not built. Step 1.6.3 ([roadmap](roadmap.md#163-core-application--artifact-integration)).
@@ -513,7 +527,6 @@ Webpage URL ingestion, collaborative workspaces, a separate desktop application,
 | ID | Question | Status |
 |---|---|---|
 | Q-26 | REL-01: publish with paid-account duplication untested? | Deferred until publication; not needed for development |
-| Q-65 | **Public beta:** AI generation, study guide upload, the Progress page and reliable online saving are in (owner, 2026-12-27). Still open: what evidence shows that online saving is reliable, and whether the production validation of 1.6.7, accepted compaction and TD-11 apply to the beta as they do to the release | Open. Needed before the beta is published |
 | Q-41 | Platform behaviour the storage design relies on | U1 to U6 [examined](sync-feasibility.md#results); remaining [assumptions](storage.md#unverified-platform-dependencies) move to production validation |
 | Q-57 | **ChatGPT route:** a plugin inside ChatGPT, a separate web app, or both. Includes how anonymous visitors study samples there | Open. FT-1 showed that a private plugin can generate and review cards; it did not test public distribution, study or storage |
 | Q-58 | **Hosting:** where the ChatGPT deployment and its data live, at what cost, and who pays | Open. No recurring expense is authorized |
@@ -524,6 +537,6 @@ Webpage URL ingestion, collaborative workspaces, a separate desktop application,
 | Q-63 | **Eligibility:** which plans, countries, ages and devices can use each route, and whether OpenAI accepts a free, open-source, hosted app | Open; FT-5. FT-1 covers one Plus account, on a computer and an iPhone |
 | Q-64 | **Whole-workspace transfer:** what happens when the target already has data, and in which step it is built | Open. Proposed: Step 1.6.5, into an empty workspace first |
 
-Closed on 2026-12-21: Q-01 and Q-02 (duplication workflow approved), Q-03 (MIT license), Q-04 (GitHub `noreply` address), Q-05 (Free account tested; paid account moved to Q-08), Q-07 (no longer needed), Q-06 and Q-08 to Q-16 (Step 1.5.7), Q-17 to Q-25 and Q-27 (Step 1.5.9). Closed on 2026-12-22: Q-28 to Q-31 (Step 1.6.1), Q-32 to Q-38 and Q-40 (Step 1.6.2), Q-42, Q-43, Q-45 and Q-46 (Step 1.6.2 QA). Closed on 2026-12-23: Q-44, Q-47, Q-48 and Q-49 (Step 1.6.2), Q-39 and Q-50 to Q-56 ([design and behaviour](#approved-decisions-2026-12-23-design-and-behaviour)).
+Closed on 2026-12-28: Q-65 ([public beta](#approved-decisions-2026-12-28-public-beta-q-65)). Closed on 2026-12-21: Q-01 and Q-02 (duplication workflow approved), Q-03 (MIT license), Q-04 (GitHub `noreply` address), Q-05 (Free account tested; paid account moved to Q-08), Q-07 (no longer needed), Q-06 and Q-08 to Q-16 (Step 1.5.7), Q-17 to Q-25 and Q-27 (Step 1.5.9). Closed on 2026-12-22: Q-28 to Q-31 (Step 1.6.1), Q-32 to Q-38 and Q-40 (Step 1.6.2), Q-42, Q-43, Q-45 and Q-46 (Step 1.6.2 QA). Closed on 2026-12-23: Q-44, Q-47, Q-48 and Q-49 (Step 1.6.2), Q-39 and Q-50 to Q-56 ([design and behaviour](#approved-decisions-2026-12-23-design-and-behaviour)).
 
 Other proposed detail is marked **[P]** in [learning-model.md](learning-model.md), or not marked **[A]** in [storage-analytics.md](storage-analytics.md).
