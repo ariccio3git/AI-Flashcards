@@ -32,9 +32,24 @@ const last = "app.workspace().list().at(-1).deckId";
 const nth = (n) => `document.querySelectorAll('.draft')[${n - 1}]`;
 const radio = (page, name, value) => page.run(`one('input[name="${name}"][value="${value}"]').click()`);
 const count = (page, n) => page.run(`{ const e = one('[data-key=count]'); e.value = ${n}; e.dispatchEvent(new Event('input', { bubbles: true })); }`);
-// Holds back the replies, so that "Cancel" is still there to press on a busy computer.
-const SLOW = "window.quick = ai.ask; ai.ask = async (...given) => { const reply = quick(...given); reply.catch(() => {}); await new Promise((resolve) => { setTimeout(resolve, 3000); }); return reply; }";
-const QUICK = "ai.ask = window.quick";
+// Holds back the next reply until release(), so that "Cancel" is pressed while it is on its
+// way, however busy the computer is. The simulated AI is not told about the cancelling, so
+// a whole reply arrives late and only the page can ignore it. release() returns after the
+// page has dealt with the reply and drawn again.
+const HOLD = `{ const quick = ai.ask;
+  ai.ask = (prompt, { signal, onText }) => {
+    ai.ask = quick;
+    window.cancelSignal = signal;
+    const reply = quick(prompt, { onText });
+    return new Promise((resolve) => {
+      window.release = async () => {
+        const late = await reply;
+        resolve(late);
+        for (let turn = 0; turn < 2; turn++) await new Promise((done) => { setTimeout(done); });
+        return typeof late;
+      };
+    });
+  }; }`;
 // From the form to the review.
 const generate = async (page, topic, n = 5) => {
   await page.go("#generate");
@@ -154,13 +169,14 @@ test("generating cards in a real browser", { skip: !EDGE && "Microsoft Edge not 
     }
     assert.equal(await page.run("ai.asked.length"), 8, "nothing is repeated by itself");
     await page.type("Topic", "Rivers");
-    await page.run(SLOW);
+    await page.run(HOLD);
     await page.click("Generate flashcards");
     await page.click("Cancel");
-    await page.run(QUICK);
     await page.waitFor("!!named('Generate flashcards') && !one('main .note.error')");
-    await sleep(120);
-    assert.equal(await page.run("one('h1').innerText"), "Generate", "a late reply is ignored");
+    assert.equal(await page.run("cancelSignal.aborted"), true, "the request is called off");
+    assert.equal(await page.run("release()"), "object", "the whole reply arrives all the same");
+    assert.deepEqual(await page.run(`[one('h1').innerText, ${drafts}, !!one('main .note.error'), !!named('Generate flashcards'), !!named('Continue review')]`),
+      ["Generate", 0, false, true, false], "a late reply is ignored");
     // Too few cards, then the missing ones.
     await generate(page, "simulate short", 10);
     await page.has("You asked for 10 cards and got 8.");
@@ -191,13 +207,15 @@ test("generating cards in a real browser", { skip: !EDGE && "Microsoft Edge not 
     assert.equal(await page.run("[...document.querySelectorAll('.draft textarea')].map((e) => e.value).filter((v, i) => i < 10 || i >= 15).join()"), others, "only the chosen card changes");
     await page.click("Restore original card 3");
     assert.equal(await page.value("Question 3"), before);
-    await page.run(SLOW);
+    await page.run(HOLD);
     await page.click("Regenerate card 3");
     await page.click("Regenerate");
     await page.click("Cancel card 3");
-    await page.run(QUICK);
     await page.waitFor("!!named('Regenerate card 3')");
-    assert.equal(await page.value("Question 3"), before);
+    assert.equal(await page.run("cancelSignal.aborted"), true, "the request is called off");
+    assert.equal(await page.run("release()"), "object", "the whole reply arrives all the same");
+    assert.equal(await page.value("Question 3"), before, "a late reply changes nothing");
+    assert.equal(await page.run("!!named('Restore original card 3')"), false);
     await page.click("Regenerate card 3");
     await page.click("Regenerate");
     await page.click("Keep new card 3");

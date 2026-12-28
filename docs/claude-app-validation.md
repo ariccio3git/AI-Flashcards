@@ -30,11 +30,11 @@ Reported by the owner on 2026-12-28, for build `a5eaffd90f1a` in the private Art
 
 ## Second round: UX improvements
 
-**Status: not done.** For the changes of UI-1 to UI-8 (not UI-4), build `e8096ac2a4fa`. It is **not in the Artifact yet**: publishing it needs your approval ([how](../deploy/claude/README.md#a-new-version-of-the-artifact)). Check the build id at the bottom of the app first. Same rules as [below](#before-you-start): stay online, use decks you can do without, and leave the app open about 30 seconds after a change. U-02 uses your Claude plan for two generations.
+**Status: not done.** For the changes of UI-1 to UI-8 (not UI-4), build `05385de0102d`. It is **not in the Artifact yet**: publishing it needs your approval ([how](../deploy/claude/README.md#a-new-version-of-the-artifact)). Check the build id at the bottom of the app first. Same rules as [below](#before-you-start): stay online, use decks you can do without, and leave the app open about 30 seconds after a change. U-02 uses your Claude plan for two generations.
 
 ### U-01 Opening and existing decks
 
-Open the link. **Expected:** build `e8096ac2a4fa`; the decks and card counts you had before; the "Development version" notice.
+Open the link. **Expected:** build `05385de0102d`; the decks and card counts you had before; the "Development version" notice.
 
 - Desktop: ☐ Pass ☐ Fail ☐ Not Tested
 - iPhone: ☐ Pass ☐ Fail ☐ Not Tested
@@ -44,7 +44,7 @@ Open the link. **Expected:** build `e8096ac2a4fa`; the decks and card counts you
 1. Generate 5 cards from a topic. Before Create deck, open My Decks and come back.
 2. Create deck. Open My Decks, then press Generate.
 3. Type a topic and a subtopic focus, press Clear inputs, Cancel, then Clear inputs again and confirm.
-4. Generate 5 cards, press Back to options, press Clear inputs, then Continue review.
+4. Type a new topic, generate 5 cards and press Back to options. Press Clear inputs and confirm, then Continue review.
 
 **Expected:** after 1 the review is still there. After 2 the form is empty. After 3 it is empty only after confirming. After 4 the 5 cards are still there.
 

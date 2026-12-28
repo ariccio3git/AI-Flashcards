@@ -219,9 +219,9 @@ main[data-layout] > [data-part="card"] { display: flex; flex: 1 0 auto; flex-dir
 .study-top h1 { overflow: hidden; font-size: 1.05rem; text-overflow: ellipsis; white-space: nowrap; }
 
 /* One segment for each card: the height as well as the colour tells the rating. */
-.segments { display: flex; align-items: stretch; gap: 3px; padding-inline: 3px; }
+.segments { display: flex; align-items: stretch; gap: 3px; margin: 0; padding: 0 3px; list-style: none; }
 .segments.dense { gap: 0; }
-.segment { container-type: inline-size; display: flex; flex: 1 1 0; flex-direction: column; justify-content: flex-end; height: 32px; }
+.segment { position: relative; container-type: inline-size; display: flex; flex: 1 1 0; flex-direction: column; justify-content: flex-end; height: 32px; }
 .segment i { height: 3px; background: var(--line-strong); opacity: .5; }
 .segment b { height: 12px; font: 600 .68rem/12px var(--ui); text-align: center; }
 .segment.current i { outline: 2px solid var(--ink); outline-offset: 1px; }

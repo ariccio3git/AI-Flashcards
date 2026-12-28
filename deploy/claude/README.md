@@ -2,7 +2,7 @@
 
 Makes the application ready for a private Artifact. **Status: build `a5eaffd90f1a` is in a [private Artifact](https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn)** that only the owner can open, since 2026-12-27 ([evidence](../../docs/validation.md#private-publication)). What was checked before: [validation](../../docs/validation.md#claude-package-private-development-build). Manual tests: [passed](../../docs/claude-app-validation.md#results), reported by the owner on 2026-12-28.
 
-**Prepared, not published:** build `e8096ac2a4fa` with the [UX improvements](../../docs/validation.md#ux-improvements-ui-1-to-ui-8). The Artifact still holds `a5eaffd90f1a`.
+**Prepared, not published:** build `05385de0102d` with the [UX improvements](../../docs/validation.md#ux-improvements-ui-1-to-ui-8). The Artifact still holds `a5eaffd90f1a`.
 
 | File | Purpose |
 |---|---|
@@ -60,7 +60,7 @@ Needs the owner's approval. The Artifact is the **same** one, so the decks stay.
 
 **Build `a5eaffd90f1a`, from commit `350a969`**, passed the owner's [manual validation](../../docs/claude-app-validation.md#results). It is Artifact version `1798423225-5e16`. Keep the commit in the history.
 
-To go back, check out `350a969` in a separate clone, build, compare the id, and publish it as a new version of the same Artifact, with the owner's approval. Going back has not been tried. Decks stay with the Artifact, so check first that the old build can read what newer ones have stored (`e8096ac2a4fa` changes screens only, not what is stored).
+To go back, check out `350a969` in a separate clone, build, compare the id, and publish it as a new version of the same Artifact, with the owner's approval. Going back has not been tried. Decks stay with the Artifact, so check first that the old build can read what newer ones have stored (`05385de0102d` changes screens only, not what is stored).
 
 ## Later versions
 

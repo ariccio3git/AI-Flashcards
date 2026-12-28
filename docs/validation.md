@@ -701,21 +701,24 @@ It shows that generation, upload, saving online, synchronization and resuming wo
 
 ## UX improvements (UI-1 to UI-8)
 
-2026-12-28, Windows 11, headless Microsoft Edge, Node 26. Automated, run by Claude, for build `e8096ac2a4fa`: all improvements but UI-4. **Local only:** the memory platform, a simulated platform and a simulated AI. Nothing was published, no phone was used, and no PV item is closed.
+2026-12-28, Windows 11, headless Microsoft Edge, Node 26. Automated, run by Claude: all improvements but UI-4. **Local only:** the memory platform, a simulated platform and a simulated AI. Nothing was published, no phone was used, and no PV item is closed.
 
 | Suite | Result |
 |---|---|
-| Full `npm test`, run twice | 486 passed, 0 failed, 14 skipped of 500 |
+| Full `npm test`, run twice, build `e8096ac2a4fa` (commit `4e0db60`) | 486 passed, 0 failed, 14 skipped of 500 |
+| After the QA correction, build `05385de0102d`: study, Generate, Claude package and platform boundary suites only | 41 passed, 0 failed |
 
 | Checked | How |
 |---|---|
 | UI-1, UI-2 | Empty form after a completed generation; a waiting review is kept; "Clear inputs" asks, and keeps the review |
 | UI-3 | Both a Classic and a multiple-choice session with short cards, before and after answering, at 390×750, 360×700, 768×1024, 1280×800, and sideways 844×390 and 667×375: nothing to scroll, nothing drawn over, the bottom buttons and the options don't move. A double tap rates and reveals nothing extra |
 | UI-5, UI-6 | One row at 360, 390, 844 and 1280 px; one legend, on My Decks only |
-| UI-7, UI-8 | Color, height and initial per rating; skipped and unrated gray; button order, keys 1–4 and E G H A; stored ratings unchanged in meaning |
+| UI-7, UI-8 | Color, height and initial per rating; each card's rating as text in Edge's accessibility tree; skipped and unrated gray; button order, keys 1–4 and E G H A; stored ratings unchanged in meaning |
 | Regressions | Study, Generate, deck pages and the Claude package as before; layout at 360 to 1280 px in both appearances. Screenshots were looked at by Claude and not kept |
 
-**Found and corrected while testing:** a pixel of page scroll from a hidden status element; a double-tap guard that also caught the first tap just after opening. In the tests only: two "Cancel" steps of [generate.test.js](../tests/generate.test.js) raced a 40 ms simulated reply and failed in full runs, also on the unchanged checkpoint `71e8ead`; the reply is now held back there.
+**Found and corrected while testing:** a pixel of page scroll from a hidden status element; a double-tap guard that also caught the first tap just after opening. In the tests only: two "Cancel" steps of [generate.test.js](../tests/generate.test.js) raced a 40 ms simulated reply and failed in full runs, also on the unchanged checkpoint `71e8ead`.
+
+**QA correction, the same day.** The progress segments were hidden from screen readers, which only got the totals; each card's rating is now given as text that is not seen. The two "Cancel" tests asserted before the late reply had arrived; they now hold the reply, release it after cancelling and assert once the page has dealt with it. Both failed when the page's guard against late replies was removed for one run.
 
 **Not Tested:** a real Artifact, a physical iPhone (touch, safe areas, the Claude app's own bars), screen readers, browsers other than Edge. Long cards, large text settings, a notice above the card or a screen lower than those above can still need scrolling. The [manual tests](claude-app-validation.md#second-round-ux-improvements) are open.
 

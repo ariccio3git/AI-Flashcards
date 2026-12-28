@@ -178,7 +178,7 @@ Approved 2026-12-28 ([improvements](requirements.md#approved-decisions-2026-12-2
 | UI-3 | A session fills the screen (up to 52rem high) and the card takes the free room, so the buttons at the bottom stay put. Ratings are one row on an upright phone. In multiple choice the space under the options stays reserved, so that they don't move. A tap within 350 ms of a reveal or rating is ignored (second tap of a double tap). On a low screen held sideways the card and the controls are side by side, and so are the two choices of the mode dialog |
 | UI-5 | One row from about 340 px |
 | UI-6 | "Mastery: Mastered, Learning, New" above the decks, only when a deck of your own shows a bar |
-| UI-7 | One segment per card. Easy is the tallest bar, then Good, Hard and Again; the initial is written under it where the segment is wide enough. Counts by name are listed below under "Ratings". The current card is outlined. Skipped, unanswered and unrated cards are gray |
+| UI-7 | One segment per card. Easy is the tallest bar, then Good, Hard and Again; the initial is written under it where the segment is wide enough. Counts by name are listed below under "Ratings". A screen reader gets each card's rating as text that is not seen. The current card is outlined. Skipped, unanswered and unrated cards are gray |
 | UI-8 | The results page lists the ratings in the same order |
 
 ## Deleted decks

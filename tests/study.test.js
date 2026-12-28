@@ -355,12 +355,17 @@ test("studying in a real browser", { skip: !EDGE && "Microsoft Edge not found", 
   const MORE = [...CARDS, card("c4", "Capital of Peru?", "Lima", "Quito", "Bogota", "Sucre"), card("c5", "Capital of Chile?", "Santiago", "Cusco", "Salta", "Potosi")];
   const marks = "[...document.querySelectorAll('.segment')].map((e) => [...e.classList].filter((c) => c !== 'segment' && c !== 'current').join()).join(' ')";
   const tally = "[...document.querySelectorAll('.rating-key li')].map((e) => e.innerText).join(', ')";
+  // What a screen reader is given: the text of each card's segment in the accessibility tree.
+  const spoken = async (page) => (await page.send("Accessibility.getFullAXTree")).nodes
+    .filter((node) => !node.ignored && node.role?.value === "StaticText" && /^Card \d+: /.test(node.name?.value)).map((node) => node.name.value);
+  const current = "[...document.querySelectorAll('.segment')].map((e) => e.getAttribute('aria-current') || '-').join('')";
 
   await step("session progress: a segment per card in the colour, height and initial of its rating; skipped stay neutral (UI-7)", "memory", async (page) => {
     await page.run(seed(MORE));
     await page.click("Study deck Geography");
     await begin(page);
     assert.equal(await page.run(marks), "open open open open open");
+    assert.deepEqual(await spoken(page), [1, 2, 3, 4, 5].map((n) => `Card ${n}: not answered`));
     for (const key of ["1", "2", "3", "4"]) {
       await press(page, " ");
       await press(page, key);
@@ -368,6 +373,9 @@ test("studying in a real browser", { skip: !EDGE && "Microsoft Edge not found", 
     await page.waitFor(`${counter}.startsWith("5 of 5")`);
     assert.equal(await page.run(marks), "easy good hard again open");
     assert.equal(await page.run(tally), "Easy 1, Good 1, Hard 1, Again 1");
+    assert.deepEqual(await spoken(page), ["Card 1: Easy", "Card 2: Good", "Card 3: Hard", "Card 4: Again", "Card 5: not answered"]);
+    assert.equal(await page.run(current), "----step");
+    assert.equal(await page.run("[...document.querySelectorAll('.segment .sr')].every((e) => e.getBoundingClientRect().width <= 1)"), true, "nothing more to see");
     const seen = await page.run("[...document.querySelectorAll('.segment')].map((e) => ({ color: getComputedStyle(e.querySelector('i')).backgroundColor, height: e.querySelector('i').offsetHeight, letter: e.querySelector('b').textContent }))");
     assert.deepEqual(seen.map((one) => one.letter), ["E", "G", "H", "A", ""]);
     assert.equal(new Set(seen.map((one) => one.color)).size, 5, "four ratings and neutral");
@@ -389,6 +397,7 @@ test("studying in a real browser", { skip: !EDGE && "Microsoft Edge not found", 
     await choose(page, MORE, false);
     await page.has("Recorded as Again.");
     assert.equal(await page.run(marks), "unrated open again open open");
+    assert.deepEqual(await spoken(page), ["Card 1: answered, not rated", "Card 2: not answered", "Card 3: Again", "Card 4: not answered", "Card 5: not answered"]);
     assert.equal(await page.run(tally), "Easy 0, Good 0, Hard 0, Again 1");
     await page.has("Keys: 1–4 choose · E Easy, G Good, H Hard, A Again");
   });

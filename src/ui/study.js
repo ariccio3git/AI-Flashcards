@@ -384,8 +384,14 @@
       return {
         key: "track", model: [marks, position],
         draw: () => h("div", { class: "track" },
-          h("div", { class: `segments ${marks.length > 50 ? "dense" : ""}`, "aria-hidden": "true" }, marks.map((mark, i) => h("span", { class: `segment ${mark} ${i === position ? "current" : ""}` },
-            h("i"), h("b", null, M.RATINGS.find(([key]) => key === mark)?.[1][0])))),
+          // Read out card by card; what is seen is left out of that. role: a list
+          // without markers is otherwise not announced as one everywhere.
+          h("ol", { class: `segments ${marks.length > 50 ? "dense" : ""}`, role: "list", "aria-label": "Cards in this session" }, marks.map((mark, i) => {
+            const rated = M.RATINGS.find(([key]) => key === mark)?.[1];
+            return h("li", { class: `segment ${mark} ${i === position ? "current" : ""}`, "aria-current": i === position && "step" },
+              h("span", { class: "sr" }, `Card ${i + 1}: ${rated || (mark === "unrated" ? "answered, not rated" : "not answered")}`),
+              h("i", { "aria-hidden": "true" }), h("b", { "aria-hidden": "true" }, rated?.[0]));
+          })),
           h("div", { class: "rating-key" }, h("span", { "aria-hidden": "true" }, "Ratings"),
             h("ul", { "aria-label": "Ratings in this session" }, M.RATINGS.map(([key, label]) => h("li", null,
               h("i", { class: `swatch ${key}`, "aria-hidden": "true" }), `${label} ${marks.filter((mark) => mark === key).length}`))))),
