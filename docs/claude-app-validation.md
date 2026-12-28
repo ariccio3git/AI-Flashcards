@@ -94,14 +94,14 @@ Pause a session on one device, resume it on the other, finish it.
 
 ## Third round: refinements
 
-**Status: not done.** For [UI-9 to UI-12](requirements.md#approved-decisions-2026-12-28-second-round-of-manual-tests-and-refinements), build `6323500e50ed`, in the same Artifact since 2026-12-28 ([evidence](validation.md#private-update-of-the-refinements)). Reload any open page and check the build id at the bottom of the app. Stay online.
+**Status: done, reported by the owner on 2026-12-28:** all passed; a tablet was not tested. No screenshots or versions were recorded. For [UI-9 to UI-12](requirements.md#approved-decisions-2026-12-28-second-round-of-manual-tests-and-refinements), build `6323500e50ed`, in the same Artifact since 2026-12-28 ([evidence](validation.md#private-update-of-the-refinements)). Reload any open page and check the build id at the bottom of the app. Stay online.
 
 ### W-01 Legend and progress segments (UI-9, UI-10)
 
 **Expected:** My Decks: "New, Learning, Mastered", no "Mastery" title. In a session: thin segments of equal height in the rating colors, no letters; the counts match.
 
-- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
-- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- Desktop: ☒ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☒ Pass ☐ Fail ☐ Not Tested
 
 ### W-02 Study with the iPhone sideways (UI-11)
 
@@ -109,10 +109,10 @@ Study a few cards in Classic and in Multiple choice; turn the phone both ways, a
 
 **Expected:** question on top; four answers in one row (two for long answers); four ratings in one row; Previous, Skip or Next, End session and Finish session in one row; nothing under the notch or Claude's bars; scrolling only where the text needs it. Upright as before.
 
-- iPhone sideways: ☐ Pass ☐ Fail ☐ Not Tested
-- iPhone upright: ☐ Pass ☐ Fail ☐ Not Tested
-- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
-- Tablet: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone sideways: ☒ Pass ☐ Fail ☐ Not Tested
+- iPhone upright: ☒ Pass ☐ Fail ☐ Not Tested
+- Desktop: ☒ Pass ☐ Fail ☐ Not Tested
+- Tablet: ☐ Pass ☐ Fail ☒ Not Tested
 
 ### W-03 Appearance during a session (UI-12)
 
@@ -120,8 +120,28 @@ In a running session, after rating a card, press the appearance button twice. Al
 
 **Expected:** at the top right everywhere; the same card, progress and ratings after switching.
 
+- Desktop: ☒ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☒ Pass ☐ Fail ☐ Not Tested
+
+## Fourth round: final refinements
+
+**Status: not done.** For [UI-13 and UI-14](requirements.md#approved-decisions-2026-12-28-third-round-of-manual-tests-and-final-refinements), build `3ae6bc3e9044`, in the same Artifact. Reload any open page and check the build id at the bottom of the app. Stay online.
+
+### X-01 Mastery bars (UI-13)
+
+Open My Decks and a deck you have studied. **Expected:** bars gray, amber, green from the left (New, Learning, Mastered), as the legend reads; counts as before.
+
 - Desktop: ☐ Pass ☐ Fail ☐ Not Tested
 - iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+
+### X-02 Study dialog with the iPhone sideways (UI-14)
+
+Press Study deck on a deck without a paused session, then on one with a paused session.
+
+**Expected:** Mode in one row and Cards in one row; Cancel and Start visible without scrolling; nothing under the notch, the home bar or Claude's bars. Upright as before.
+
+- iPhone sideways: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone upright: ☐ Pass ☐ Fail ☐ Not Tested
 - Comment, screenshots:
 
 ## Before you start

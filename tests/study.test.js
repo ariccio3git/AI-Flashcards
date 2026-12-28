@@ -521,6 +521,50 @@ test("studying in a real browser", { skip: !EDGE && "Microsoft Edge not found", 
     await page.shot("land-long-844x390");
   });
 
+  await step("phone landscape: the Mode and Cards dialog fits without scrolling, inside the safe areas (UI-14)", "memory", async (page) => {
+    // One card has no wrong answers, so the dialog also says how many multiple choice uses.
+    await page.run(seed([...CARDS, card("c4", "Capital of Peru?", "Lima")]));
+    await page.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+    const measure = () => page.run(`(() => { const d = one('dialog'), r = d.getBoundingClientRect(); return {
+      hidden: d.scrollHeight - d.clientHeight, top: r.top, bottom: innerHeight - r.bottom, left: r.left, right: innerWidth - r.right,
+      small: [...d.querySelectorAll('button, label.choice')].filter(seen).filter((e) => { const b = e.getBoundingClientRect(); return b.height < 43.5 || b.width < 43.5; }).length,
+      rows: [...d.querySelectorAll('.choices')].map((f) => new Set([...f.querySelectorAll('label.choice')].map((e) => Math.round(e.getBoundingClientRect().top))).size),
+    }; })()`);
+    const open = async (width, height, insets) => {
+      await page.size(width, height);
+      await page.send("Emulation.setSafeAreaInsetsOverride", { insets });
+      await page.go("#study");
+      await page.click("Study deck Geography");
+      await page.waitFor("one('dialog').open");
+    };
+    const home = { top: 0, bottom: 21, left: 47, right: 47 };
+    const sizes = [[844, 390, {}], [844, 390, home], [932, 430, home], [667, 375, {}], [844, 340, home], [568, 320, {}]];
+    for (const paused of [false, true]) {
+      for (const [width, height, insets] of sizes) {
+        const label = `${width}x${height}${insets.bottom ? " with insets" : ""}${paused ? ", a session paused" : ""}`;
+        await open(width, height, insets);
+        const found = await measure();
+        assert.equal(found.small, 0, `${label}: 44 px`);
+        assert.deepEqual(found.rows, [1, 1], `${label}: each group in one row`);
+        for (const side of ["top", "bottom", "left", "right"]) assert.ok(found[side] >= (insets[side] || 0) - 0.5, `${label}: ${side} ${found[side]}`);
+        assert.ok(found.hidden <= 0, `${label}: scrolls by ${found.hidden}`);
+        await page.shot(`dialog-${width}x${height}${insets.bottom ? "-insets" : ""}${paused ? "-paused" : ""}`);
+        await page.click("Cancel");
+      }
+      if (!paused) {
+        await open(844, 390, {});
+        await begin(page);
+        await press(page, "Escape");
+        await page.has("Choose a deck");
+      }
+    }
+    // Where it does not fit, the last button can still be reached.
+    await open(568, 240, {});
+    assert.ok((await measure()).hidden > 0);
+    await page.run("one('dialog button[type=submit]').scrollIntoView({ block: 'nearest' })");
+    assert.equal(await page.run("(() => { const b = one('dialog button[type=submit]').getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; })()"), true);
+  });
+
   await step("a tablet gives a session its screen; a desktop window of the same size does not (UI-3)", "memory", async (page) => {
     await page.run(seed(MORE));
     const room = () => page.run("[Math.round(one('main').getBoundingClientRect().width), Math.round(one('main').getBoundingClientRect().height)].join('x')");

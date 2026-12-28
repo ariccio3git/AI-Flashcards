@@ -119,6 +119,28 @@ test("the application in a real browser", { skip: !EDGE && "Microsoft Edge not f
     await page.run(`${seed()}; ${seed([PARIS], "d2", "Animals")}`);
     await page.waitFor(`${legends} === "New,Learning,Mastered"`);
     assert.equal(await page.run("one('.mastery-key').innerText.includes('Mastery')"), false, "no title");
+    // The bars run in the same order, on My Decks and on the deck page (UI-13).
+    assert.equal(await page.run(`app.workspace().createDeck({ deckId: "d3", name: "Mixed", cards: ${JSON.stringify([{ id: "m1", ...PARIS }, { id: "m2", front: "b", back: "b" }, { id: "m3", front: "c", back: "c" }])} }).ok`), true);
+    // A card is mastered by recalling it again on a later day.
+    await page.run(`(async () => {
+      const rate = (ws, id) => { const s = ws.newId(); ws.startSession("d3", { id: s, mode: "classic", scope: "all", cardIds: [id] }); ws.recordAssessment(s, id, { rating: "good" }); ws.completeSession(s); };
+      rate(app.workspace(), "m2"); rate(app.workspace(), "m3");
+      await app.workspace().flush();
+      const later = Flashcards.workspace.createWorkspace({ adapter: platform.storage, today: () => "2027-03-09" });
+      await later.load(); rate(later, "m3"); await later.flush();
+      await app.workspace().sync();
+    })()`);
+    const bars = "[...one('.meter').children].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).map((e) => e.className).join()";
+    await page.run("location.hash = '#deck-d3'");
+    await page.waitFor("!!one('.deck-progress .meter')");
+    assert.equal(await page.run(bars), "new,learning,mastered");
+    await page.shot("mastery-deck");
+    assert.equal(await page.run("one('.meter').getAttribute('aria-label')"), "1 new, 1 learning, 1 mastered");
+    assert.deepEqual(await page.run("[...document.querySelectorAll('.deck-progress .legend li')].map((e) => e.innerText.split(' ')[0])"), ["New", "Learning", "Mastered"]);
+    await page.go("#decks");
+    await page.waitFor("!!one('.deck .meter')");
+    assert.equal(await page.run("[...document.querySelectorAll('.deck')].find((d) => d.innerText.includes('Mixed')).querySelector('.meter').children[0].className"), "new");
+    await page.shot("mastery-decks");
     assert.equal(await page.run("document.querySelectorAll('.mastery-key').length"), 1);
     assert.equal(await page.run("one('.mastery-key').getBoundingClientRect().bottom < one('.deck').getBoundingClientRect().top"), true, "above the decks");
     for (const width of [360, 390, 844, 1280]) {

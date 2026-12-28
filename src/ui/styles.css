@@ -353,8 +353,20 @@ dialog::backdrop { background: rgb(8 10 16 / .55); }
   .summary { gap: 8px; padding: 8px; }
   .summary-score { font-size: 2.2rem; }
   dialog { padding: 8px 16px 12px; }
-  .study-choose { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
-  .study-choose > :not(fieldset) { grid-column: 1 / -1; }
+  /* The study dialog fits without scrolling (UI-14): the choices of each group share a row,
+     inside the safe areas. It still scrolls where the screen is too low for that. */
+  dialog:has(.study-choose) {
+    top: env(safe-area-inset-top); bottom: env(safe-area-inset-bottom); padding: 2px 12px 6px;
+    width: min(34rem, calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    max-height: calc(100vh - 8px); max-height: calc(100dvh - 8px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+  dialog:has(.study-choose) form, .study-choose { gap: 4px; }
+  .study-choose .choices { grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0 4px; padding: 0 8px; }
+  .study-choose legend { font-size: .85rem; line-height: 1.2; }
+  /* A paused session: what it says and its button on one row. */
+  .study-choose .note { flex-wrap: nowrap; gap: 8px; padding: 0 12px; font-size: .85rem; line-height: 1.3; }
+  .study-choose .note .btn { flex: none; }
+  .study-choose > p { font-size: .8rem; line-height: 1.3; }
 }
 
 /* A tablet (touch, and tall enough) gives a session its screen; a desktop window stays as it was. */

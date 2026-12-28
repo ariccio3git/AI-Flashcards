@@ -467,6 +467,17 @@ The owner reported the [second round](claude-app-validation.md#second-round-ux-i
 
 Unchanged: learning rules, rating meanings, stored data, platform independence. UI-4 stays deferred, TD-11 suspended and maintenance locked. The owner authorized a routine update of the existing private Artifact once automated validation and the prerequisite checks passed, not public sharing.
 
+## Approved decisions (2026-12-28, third round of manual tests and final refinements)
+
+The owner reported the [third round](claude-app-validation.md#third-round-refinements) on build `6323500e50ed`: all passed; a tablet was not tested. Two final UX refinements, built the same day. The numbers are given here.
+
+| ID | Requirement |
+|---|---|
+| UI-13 | The mastery bars run New, Learning, Mastered from left to right, as the legend reads, wherever mastery is displayed |
+| UI-14 | On an iPhone held sideways, the Mode and Cards dialog doesn't scroll unless it has to. Touch targets and safe areas are kept |
+
+Unchanged: everything accepted before, learning rules, stored data, platform independence. UI-4 stays deferred, TD-11 suspended and maintenance locked. A visual sign besides color for a single rating segment stays owed before public release ([REL-02](#release-limitations)). The owner authorized a routine update of the private Artifact after automated validation and the prerequisite checks, not public sharing.
+
 ## Future requirements
 
 Approved, not built. Step 1.6.3 ([roadmap](roadmap.md#163-core-application--artifact-integration)).
@@ -480,6 +491,7 @@ Approved, not built. Step 1.6.3 ([roadmap](roadmap.md#163-core-application--arti
 | ID | Limitation | Required before publication |
 |---|---|---|
 | REL-01 | Duplication, generation and saving on a second **paid** account are **not tested** (T-05). No second paid account is available. This is not a pass | The product owner's explicit decision to publish with it untested, or a completed test |
+| REL-02 | A single segment of the session progress shows its rating on screen by color alone ([UI-10](#approved-decisions-2026-12-28-second-round-of-manual-tests-and-refinements)). Totals in words and each card's rating for screen readers remain (UX-02) | A visual sign besides color, as a public release follow-up (owner, 2026-12-28) |
 
 ## Out of scope
 

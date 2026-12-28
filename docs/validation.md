@@ -779,6 +779,20 @@ Automated, run by Claude on build `6323500e50ed`, headless Microsoft Edge, memor
 
 The [rollback reference](../deploy/claude/README.md#rollback-reference) is unchanged, and its version is still in the Artifact's history.
 
+## Third-round results and final refinements (UI-13, UI-14)
+
+2026-12-28. **Owner-reported, build `6323500e50ed`** ([tests](claude-app-validation.md#third-round-refinements)): W-01 and W-03 passed on desktop and iPhone; W-02 passed on desktop and on the iPhone upright and sideways. A tablet was **not tested**.
+
+Automated, run by Claude on build `3ae6bc3e9044`, headless Microsoft Edge, memory and simulated platform: the same suites as [before](#second-round-results-and-refinements-ui-9-to-ui-12), 99 passed, 0 failed.
+
+| Checked | Result |
+|---|---|
+| UI-13 | A deck with one card of each state: bars New, Learning, Mastered from the left on the deck page and on My Decks; the deck page's counts and the bar's spoken label in the same order |
+| UI-14 | With emulated touch at 844×390, 932×430, 667×375, 844×340 and 568×320, some with safe-area insets, with and without a paused session, for a deck that also shows the multiple-choice note: no scrolling, each group in one row, controls at least 44 px, inside the safe area. At 568×240 it scrolls and Start can be reached |
+| Rendered layouts | Dialog screenshots sideways and upright, and both mastery pages, were looked at by Claude and not kept |
+
+**Limits:** emulation is not an iPhone, and the height the Claude app leaves was only approximated. A long deck name, large text or a lower screen can still make the dialog scroll. The [manual tests](claude-app-validation.md#fourth-round-final-refinements) are open. [REL-02](requirements.md#release-limitations) is open.
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed.** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).

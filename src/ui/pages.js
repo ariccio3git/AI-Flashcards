@@ -9,7 +9,8 @@
   const { SAMPLES } = root.Flashcards.samples;
   const { percent } = root.Flashcards.studyModel;
 
-  const STATES = [["mastered", "Mastered"], ["learning", "Learning"], ["new", "New"]];
+  // The order of the bars and their legends, from left to right (UI-13).
+  const STATES = [["new", "New"], ["learning", "Learning"], ["mastered", "Mastered"]];
   const LIMITED = "In this version it can't be repaired yet. Nothing was changed or removed.";
 
   const button = (label, key, onclick, kind = "") => h("button", { type: "button", class: `btn ${kind}`, "data-key": key, onclick }, label);
@@ -102,7 +103,7 @@
         {
           key: "mastery", model: metered,
           draw: () => metered && h("div", { class: "mastery-key" },
-            h("ul", { class: "legend", "aria-label": "Mastery colors" }, [...STATES].reverse().map(([key, label]) => h("li", null, h("i", { class: `key ${key}`, "aria-hidden": "true" }), label)))),
+            h("ul", { class: "legend", "aria-label": "Mastery colors" }, STATES.map(([key, label]) => h("li", null, h("i", { class: `key ${key}`, "aria-hidden": "true" }), label)))),
         },
         {
           key: "own", model: [access, mine, own.length, found, !!search.trim()],
