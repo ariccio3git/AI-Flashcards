@@ -760,6 +760,25 @@ Automated, run by Claude on build `6323500e50ed`, headless Microsoft Edge, memor
 
 **Limits:** emulation is not an iPhone or a tablet, and the Claude app's own bars take height that was only approximated. Long cards, long answers, large text or a notice can need scrolling. A tablet used with a trackpad counts as a desktop. The [manual tests](claude-app-validation.md#third-round-refinements) are open.
 
+### Private update of the refinements
+
+2026-12-28, 21:07 UTC, authorized by the owner with the assignment: build `6323500e50ed` from the pushed commit `d2910e4`, a routine update of the [same Artifact](#private-publication). Service checks by Claude through the Artifact server. **They say what is stored, not that the application works:** nobody has opened the new version yet, and no PV item is closed.
+
+| Item | Value |
+|---|---|
+| Version | `1798488338-2eef` (before) → `1798492056-d837` (live) |
+| Sent | The 5 files that differ: `start.js`, `ui/app.js`, `ui/pages.js`, `ui/study.js`, `ui/styles.css`. The other 31 were kept |
+
+| Check | Result |
+|---|---|
+| Before: pushed checkpoint, rebuilt id, live version, read value `owner`, capabilities, the 5 live files against a rebuild of the previous version | Pass |
+| After: size and SHA-256 of every file against the build | Pass: 36 of 36, none missing or extra |
+| Visibility and capabilities, read back | Pass: `read: owner`; exactly `sample`, `db` and `user`; contract 0.2.113 |
+| Stored data | 184 documents, 153,186 bytes, before and after (116 and 110,124 before the owner's second-round tests). Counts only: no document was read or written |
+| Approval | No prompt: the hook accepted the [routine update](../deploy/claude/README.md#a-new-version-of-the-artifact), observed for the first time |
+
+The [rollback reference](../deploy/claude/README.md#rollback-reference) is unchanged, and its version is still in the Artifact's history.
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed.** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).

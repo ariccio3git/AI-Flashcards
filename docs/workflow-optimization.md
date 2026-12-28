@@ -84,7 +84,7 @@ Claude Code 2.1.358 on Windows. No real Artifact change or storage write was mad
 | Hook, second version (2026-12-27): [6 local tests](../tests/ask-artifact.test.js) | Pass: the 8 approved tools get no decision; other server tools, invented ones and unreadable input ask; the matcher covers every Artifact tool and no other. Local only: not repeated inside Claude Code |
 | Server calls as the hook receives them (2026-12-28), by a temporary log in the hook | As described above. `publish_files` was captured by having the hook deny it, so nothing was sent |
 | Hook, third version (2026-12-28): [11 local tests](../tests/ask-artifact.test.js) | Pass: the approved calls, and every changed condition of an update asks, on a temporary repository |
-| Hook in Claude Code, auto mode (2026-12-28) | `guide`, `db_usage` and `describe_capabilities` were accepted by the hook without a prompt; under the old hook `describe_capabilities` had needed the owner's approval minutes before. **The routine update is not observed:** no publish was made |
+| Hook in Claude Code, auto mode (2026-12-28) | `guide`, `db_usage` and `describe_capabilities` were accepted by the hook without a prompt; under the old hook `describe_capabilities` had needed the owner's approval minutes before. A routine update followed the same day, also [without a prompt](validation.md#private-update-of-the-refinements) |
 | Live `git commit` and `git push` prompts | Both passed; evidence: owner screenshots, not stored in the repository |
 | GitHub access, private visibility and commit contents | Verified independently by ChatGPT |
 | Integrations | Off in a new session here, still on in another project |
@@ -115,7 +115,7 @@ Not Tested:
 
 - Claude Desktop. It should follow the rules only with this folder open, and may still show the two connectors. Two Desktop sessions on 2026-12-23 published Artifacts with no project folder selected; the rules would not have applied there.
 
-- Artifact safeguards: most exact rules one by one on the real server (only `delete_asset` was tried; its record does not name the rule), the new rules for comments, pins and `quickstart`, `ArtifactData` rules, the other five `allow` rules since the change, what happens when the hook fails, the built-in tool in auto mode, and a routine update without a prompt.
+- Artifact safeguards: most exact rules one by one on the real server (only `delete_asset` was tried; its record does not name the rule), the new rules for comments, pins and `quickstart`, `ArtifactData` rules, the other five `allow` rules since the change, what happens when the hook fails, and the built-in tool in auto mode.
 
 Known gaps:
 

@@ -1,6 +1,6 @@
 # Claude Artifact package
 
-Makes the application ready for a private Artifact. **Status: build `05385de0102d`, with the [UX improvements](../../docs/validation.md#ux-improvements-ui-1-to-ui-8), is in a [private Artifact](https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn)** that only the owner can open: version `1798488338-2eef`, since 2026-12-28 ([evidence](../../docs/validation.md#private-update)). Its [manual tests](../../docs/claude-app-validation.md#second-round-ux-improvements) are open. The first build was published on 2026-12-27 ([evidence](../../docs/validation.md#private-publication)). What was checked before that: [validation](../../docs/validation.md#claude-package-private-development-build). Manual tests of the first build: [passed](../../docs/claude-app-validation.md#results), reported by the owner on 2026-12-28.
+Makes the application ready for a private Artifact. **Status: build `6323500e50ed`, with the [refinements](../../docs/validation.md#second-round-results-and-refinements-ui-9-to-ui-12), is in a [private Artifact](https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn)** that only the owner can open: version `1798492056-d837`, since 2026-12-28 ([evidence](../../docs/validation.md#private-update-of-the-refinements)). Its [manual tests](../../docs/claude-app-validation.md#third-round-refinements) are open. The first build was published on 2026-12-27 ([evidence](../../docs/validation.md#private-publication)). What was checked before that: [validation](../../docs/validation.md#claude-package-private-development-build). Manual tests of the first build: [passed](../../docs/claude-app-validation.md#results), reported by the owner on 2026-12-28.
 
 | File | Purpose |
 |---|---|
@@ -60,7 +60,7 @@ Claude Code does not ask at step 3 when the call is a **routine update**: this s
 
 **Build `a5eaffd90f1a`, from commit `350a969`**, passed the owner's [manual validation](../../docs/claude-app-validation.md#results). It is Artifact version `1798423225-5e16`, live until 2026-12-28. It stays the reference until a later build has passed the owner's tests. Keep the commit in the history.
 
-To go back, check out `350a969` in a separate clone, build, compare the id, and publish it as a new version of the same Artifact, with the owner's approval. Going back has not been tried. Decks stay with the Artifact, so check first that the old build can read what newer ones have stored (`05385de0102d` changes screens only, not what is stored).
+To go back, check out `350a969` in a separate clone, build, compare the id, and publish it as a new version of the same Artifact, with the owner's approval. Going back has not been tried. Decks stay with the Artifact, so check first that the old build can read what newer ones have stored (`05385de0102d` and `6323500e50ed` change screens only, not what is stored).
 
 ## Later versions
 

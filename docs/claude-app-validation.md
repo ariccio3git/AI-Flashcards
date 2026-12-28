@@ -94,7 +94,7 @@ Pause a session on one device, resume it on the other, finish it.
 
 ## Third round: refinements
 
-**Status: not done.** For [UI-9 to UI-12](requirements.md#approved-decisions-2026-12-28-second-round-of-manual-tests-and-refinements), build `6323500e50ed`, in the same Artifact. Reload any open page and check the build id at the bottom of the app. Stay online.
+**Status: not done.** For [UI-9 to UI-12](requirements.md#approved-decisions-2026-12-28-second-round-of-manual-tests-and-refinements), build `6323500e50ed`, in the same Artifact since 2026-12-28 ([evidence](validation.md#private-update-of-the-refinements)). Reload any open page and check the build id at the bottom of the app. Stay online.
 
 ### W-01 Legend and progress segments (UI-9, UI-10)
 
