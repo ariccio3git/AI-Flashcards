@@ -341,7 +341,7 @@
           return [
             h("div", { class: "flashcard", tabindex: "-1", "data-key": "question" },
               h("span", { class: "label" }, "Question"), h("span", { class: "text", dir: "auto" }, card.front)),
-            options ? h("div", { class: "quiz" }, options.map(option))
+            options ? h("div", { class: options.some((text) => text.length > 60) ? "quiz long" : "quiz" }, options.map(option))
               : h("p", { class: "muted" }, "This card changed after you answered. The correct answer now is: ", h("strong", { dir: "auto" }, card.back)),
             h("p", { class: "quiz-status", role: "status" }, status && [h("strong", null, status[0]), ` ${status[1]}`]),
           ];
@@ -376,9 +376,8 @@
       }
     }
 
-    // The session card by card, each segment in the colour of its rating (UI-7). Never by
-    // colour alone: the height differs, the initial is written where it fits, and the
-    // ratings are counted in words underneath.
+    // The session card by card, each thin segment in the colour of its rating (UI-7). The
+    // ratings are counted in words beside them, and a screen reader is told each card's.
     function trackPart(list, position) {
       const marks = list.map((one) => (one.answer ? one.answer.rating || "unrated" : "open"));
       return {
@@ -390,7 +389,7 @@
             const rated = M.RATINGS.find(([key]) => key === mark)?.[1];
             return h("li", { class: `segment ${mark} ${i === position ? "current" : ""}`, "aria-current": i === position && "step" },
               h("span", { class: "sr" }, `Card ${i + 1}: ${rated || (mark === "unrated" ? "answered, not rated" : "not answered")}`),
-              h("i", { "aria-hidden": "true" }), h("b", { "aria-hidden": "true" }, rated?.[0]));
+              h("i", { "aria-hidden": "true" }));
           })),
           h("div", { class: "rating-key" }, h("span", { "aria-hidden": "true" }, "Ratings"),
             h("ul", { "aria-label": "Ratings in this session" }, M.RATINGS.map(([key, label]) => h("li", null,

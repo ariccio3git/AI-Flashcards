@@ -117,8 +117,6 @@ footer { padding: 0 16px 24px; text-align: center; color: var(--muted); font-siz
 /* Search and sorting share a row unless the screen is very narrow (UI-5). */
 .toolbar input { flex: 1 1 8rem; width: auto; }
 .toolbar select { flex: 0 1 auto; width: auto; }
-.mastery-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; color: var(--muted); font-size: .85rem; font-weight: 600; }
-.mastery-key .legend { font-weight: 400; }
 .section-title { margin-bottom: 12px; }
 
 .deck-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; }
@@ -206,43 +204,38 @@ input[type="range"] { flex: 1; padding: 0; border: 0; background: none; accent-c
 .resume { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 16px; border-radius: var(--radius-panel); background: var(--accent-soft); }
 .resume + .resume { margin-top: 8px; }
 
-body.studying .sidebar, body.studying footer { display: none; }
+body.studying { --study-width: 820px; --study-edge: 16px; --study-top: 12px; }
+body.studying .brand, body.studying nav, body.studying footer { display: none; }
 body.studying .shell { grid-template-columns: minmax(0, 1fr); padding-right: 0; }
-body.studying main { max-width: 820px; padding: calc(12px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+body.studying main { max-width: var(--study-width); padding: calc(var(--study-top) + env(safe-area-inset-top)) max(var(--study-edge), env(safe-area-inset-right)) calc(var(--study-top) + env(safe-area-inset-bottom)) max(var(--study-edge), env(safe-area-inset-left)); }
+/* Of the header only the appearance button stays, at the top right of the session (UX-05). */
+body.studying .sidebar {
+  position: absolute; z-index: 1; top: calc(var(--study-top) + env(safe-area-inset-top)); right: max(var(--study-edge), env(safe-area-inset-right), calc((100% - var(--study-width)) / 2 + var(--study-edge)));
+  display: block; height: auto; padding: 0; overflow: visible; border: 0; background: none;
+}
 /* A running session fills the screen (UI-3): the card takes the room that is left, so the
    buttons at the bottom stay where they are when the ratings appear. */
 body.studying main[data-layout] { display: flex; flex-direction: column; gap: 8px; min-height: min(100vh, 52rem); min-height: min(100dvh, 52rem); }
 body.studying main[data-layout] > .part { margin: 0; }
 body.studying main[data-layout] > .part:empty { display: none; }
 main[data-layout] > [data-part="card"] { display: flex; flex: 1 0 auto; flex-direction: column; gap: 8px; }
-.study-top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
+.study-top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding-right: 52px; } /* the appearance button */
 .study-top h1 { overflow: hidden; font-size: 1.05rem; text-overflow: ellipsis; white-space: nowrap; }
 
-/* One segment for each card: the height as well as the colour tells the rating. */
-.segments { display: flex; align-items: stretch; gap: 3px; margin: 0; padding: 0 3px; list-style: none; }
+/* One thin segment for each card (UI-7). The ratings are also counted in words. */
+.segments { display: flex; gap: 3px; margin: 0; padding: 3px; list-style: none; }
 .segments.dense { gap: 0; }
-.segment { position: relative; container-type: inline-size; display: flex; flex: 1 1 0; flex-direction: column; justify-content: flex-end; height: 32px; }
-.segment i { height: 3px; background: var(--line-strong); opacity: .5; }
-.segment b { height: 12px; font: 600 .68rem/12px var(--ui); text-align: center; }
+.segment { position: relative; flex: 1 1 0; }
+.segment i { display: block; height: 4px; background: var(--line-strong); opacity: .5; }
 .segment.current i { outline: 2px solid var(--ink); outline-offset: 1px; }
-.segment.unrated i { height: 5px; opacity: 1; }
-.segment.easy i, .segment.good i, .segment.hard i, .segment.again i { opacity: 1; }
-.segment.easy i { height: 20px; }
-.segment.good i { height: 16px; }
-.segment.hard i { height: 12px; }
-.segment.again i { height: 8px; }
+.segment.unrated i, .segment.easy i, .segment.good i, .segment.hard i, .segment.again i { opacity: 1; }
 .segment.easy i, .swatch.easy { background: var(--rate-easy); }
 .segment.good i, .swatch.good { background: var(--rate-good); }
 .segment.hard i, .swatch.hard { background: var(--rate-hard); }
 .segment.again i, .swatch.again { background: var(--rate-again); }
-@container (max-width: 8px) { .segment b { visibility: hidden; } }
-.rating-key, .rating-key ul { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 10px; }
+.rating-key, .rating-key ul { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 10px; }
 .rating-key { margin-top: 4px; color: var(--muted); font-size: .8rem; }
-.swatch { display: inline-block; width: 8px; margin-right: 4px; }
-.swatch.easy { height: 11px; }
-.swatch.good { height: 9px; }
-.swatch.hard { height: 7px; }
-.swatch.again { height: 5px; }
+.swatch { display: inline-block; width: 12px; height: 4px; margin-right: 4px; vertical-align: middle; }
 
 .flashcard { display: flex; flex-direction: column; width: 100%; flex: 1 0 auto; min-height: 9rem; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--shadow); text-align: center; }
 button.flashcard { cursor: pointer; }
@@ -330,42 +323,44 @@ dialog::backdrop { background: rgb(8 10 16 / .55); }
   .quiz kbd, .ratings kbd, .keys-hint { display: none; }
 }
 
-/* ---------- a low screen held sideways (UI-3) ---------- */
+/* ---------- a low screen held sideways: one compact column (UI-3) ---------- */
 
+/* Question, answers, ratings and the session's buttons, each on one row where there is room.
+   What doesn't fit wraps or scrolls; nothing gets smaller than a finger. */
 @media (orientation: landscape) and (max-height: 500px) {
-  body.studying main { max-width: 1100px; padding-top: calc(6px + env(safe-area-inset-top)); padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
-  /* The card on the left, the controls beside it. */
-  body.studying main[data-layout] {
-    display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto; gap: 6px 12px;
-    grid-template-areas: "top track" "notes notes" "card ratings" "card nav" "card foot";
-  }
-  /* Multiple choice: question and options side by side, the controls under them. */
-  body.studying main[data-layout="choice"] {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr auto auto;
-    grid-template-areas: "top track" "notes notes" "card card" "ratings nav" "foot foot";
-  }
-  [data-part="top"] { grid-area: top; align-self: center; }
-  [data-part="track"] { grid-area: track; }
-  [data-part="notes"] { grid-area: notes; }
-  [data-part="card"] { grid-area: card; }
-  [data-part="ratings"] { grid-area: ratings; }
-  [data-part="nav"] { grid-area: nav; align-self: end; align-content: flex-end; }
-  [data-part="foot"] { grid-area: foot; align-self: end; }
-  main[data-layout="choice"] > [data-part="card"] { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: 1fr auto; grid-template-areas: "question quiz" "question status"; gap: 4px 12px; }
-  main[data-layout="choice"] [data-key="question"] { grid-area: question; }
-  main[data-layout="choice"] .quiz, main[data-layout="choice"] [data-part="card"] > p.muted { grid-area: quiz; align-self: start; }
-  main[data-layout="choice"] .quiz { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; align-self: stretch; }
-  main[data-layout="choice"] .quiz-status { grid-area: status; }
-  main[data-layout="cards"] .ratings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  main[data-layout="choice"] .rating-space { min-height: 48px; }
-  .btn.rate { min-height: 48px; }
-  .flashcard, div.flashcard { min-height: 6rem; }
-  .flashcard .text { padding: 8px 16px; font-size: 1.25rem; }
+  body.studying { --study-width: 1100px; --study-edge: 8px; --study-top: 4px; }
+  body.studying main[data-layout] { gap: 4px; min-height: 100vh; min-height: 100dvh; }
+  .btn.back { margin-left: 0; } /* the edge is narrow here */
+  .study-top > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+  .track { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+  .track .segments { flex: 1 1 12rem; }
+  .rating-key { flex: 0 1 auto; margin: 0 auto; font-size: .75rem; }
+  main[data-layout] > [data-part="card"] { gap: 4px; }
+  .flashcard, div.flashcard { min-height: 4rem; }
+  .flashcard .label { padding: 1px 12px; }
+  .flashcard .asked { padding-top: 4px; }
+  .flashcard .text { padding: 4px 12px; font-size: 1.15rem; }
+  .flashcard .prompt { padding-bottom: 2px; font-size: .8rem; }
+  .quiz { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .quiz.long { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .btn.quiz-option { min-height: 44px; padding: 4px 8px; }
+  .quiz-status { min-height: 1.3em; font-size: .85rem; line-height: 1.3; }
+  main[data-layout="choice"] .rating-space { min-height: 44px; }
+  .btn.rate { flex-direction: row; gap: 6px; min-height: 44px; }
+  .study-nav { flex: 1 1 17rem; }
+  .study-nav .btn { flex: 1 1 auto; padding-inline: 8px; }
+  .study-foot { font-size: .75rem; }
   .summary { gap: 8px; padding: 8px; }
   .summary-score { font-size: 2.2rem; }
   dialog { padding: 8px 16px 12px; }
   .study-choose { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
   .study-choose > :not(fieldset) { grid-column: 1 / -1; }
+}
+
+/* A tablet (touch, and tall enough) gives a session its screen; a desktop window stays as it was. */
+@media (pointer: coarse) and (min-width: 600px) and (min-height: 501px) {
+  body.studying { --study-width: 1100px; }
+  body.studying main[data-layout] { min-height: 100vh; min-height: 100dvh; }
 }
 
 /* Keys are no help on a phone held sideways. */

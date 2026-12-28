@@ -30,14 +30,14 @@ Reported by the owner on 2026-12-28, for build `a5eaffd90f1a` in the private Art
 
 ## Second round: UX improvements
 
-**Status: not done.** For the changes of UI-1 to UI-8 (not UI-4), build `05385de0102d`, in the [same Artifact](https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn) since 2026-12-28 ([evidence](validation.md#private-update)). Reload any page that was already open, and check the build id at the bottom of the app first. Same rules as [below](#before-you-start): stay online, use decks you can do without, and leave the app open about 30 seconds after a change. U-02 uses your Claude plan for two generations.
+**Status: done, reported by the owner on 2026-12-28:** all passed, except U-04 on the iPhone held sideways. No reason, screenshots or versions were recorded. For the changes of UI-1 to UI-8 (not UI-4), build `05385de0102d`, in the [same Artifact](https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn) since 2026-12-28 ([evidence](validation.md#private-update)). Reload any page that was already open, and check the build id at the bottom of the app first. Same rules as [below](#before-you-start): stay online, use decks you can do without, and leave the app open about 30 seconds after a change. U-02 uses your Claude plan for two generations.
 
 ### U-01 Opening and existing decks
 
 Open the link. **Expected:** build `05385de0102d`; the decks and card counts you had before; the "Development version" notice.
 
-- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
-- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- Desktop: ☒ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☒ Pass ☐ Fail ☐ Not Tested
 
 ### U-02 Generate: clean screen and Clear inputs (UI-1, UI-2)
 
@@ -48,15 +48,15 @@ Open the link. **Expected:** build `05385de0102d`; the decks and card counts you
 
 **Expected:** after 1 the review is still there. After 2 the form is empty. After 3 it is empty only after confirming. After 4 the 5 cards are still there.
 
-- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
-- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- Desktop: ☒ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☒ Pass ☐ Fail ☐ Not Tested
 
 ### U-03 My Decks (UI-5, UI-6)
 
 **Expected:** search and sorting on one row (iPhone upright too); one "Mastery" legend above the decks; none in Study.
 
-- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
-- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- Desktop: ☒ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☒ Pass ☐ Fail ☐ Not Tested
 
 ### U-04 Study, upright and sideways (UI-3)
 
@@ -64,16 +64,16 @@ Study a few cards in Classic and in Multiple choice; on the iPhone upright and t
 
 **Expected:** with short cards nothing to scroll and no large gap; nothing under Claude's own bars or the notch; the buttons at the bottom don't move; a double tap rates nothing by accident.
 
-- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
-- iPhone upright: ☐ Pass ☐ Fail ☐ Not Tested
-- iPhone sideways: ☐ Pass ☐ Fail ☐ Not Tested
+- Desktop: ☒ Pass ☐ Fail ☐ Not Tested
+- iPhone upright: ☒ Pass ☐ Fail ☐ Not Tested
+- iPhone sideways: ☐ Pass ☒ Fail ☐ Not Tested
 
 ### U-05 Rating order and keys (UI-8)
 
 **Expected:** buttons read Easy, Good, Hard, Again. Desktop: 1–4 rate in that order in Classic and Reverse; in Multiple choice 1–4 choose and E, G, H, A rate; the hints say so. iPhone: order only.
 
-- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
-- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- Desktop: ☒ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☒ Pass ☐ Fail ☐ Not Tested
 
 ### U-06 Progress segments (UI-7)
 
@@ -81,8 +81,8 @@ In one session rate a card each Easy, Good, Hard and Again, skip one, and in Mul
 
 **Expected:** green, blue, amber and red segments of falling height with E, G, H, A; skipped and unrated gray; the counts match; readable in both appearances, and distinct from the mastery legend of My Decks.
 
-- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
-- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- Desktop: ☒ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☒ Pass ☐ Fail ☐ Not Tested
 
 ### U-07 A session continues
 
@@ -90,7 +90,38 @@ Pause a session on one device, resume it on the other, finish it.
 
 **Expected:** the same place and the same segment colors; the results list Easy, Good, Hard, Again.
 
-- Other device: ☐ Pass ☐ Fail ☐ Not Tested
+- Other device: ☒ Pass ☐ Fail ☐ Not Tested
+
+## Third round: refinements
+
+**Status: not done.** For [UI-9 to UI-12](requirements.md#approved-decisions-2026-12-28-second-round-of-manual-tests-and-refinements), build `6323500e50ed`, in the same Artifact. Reload any open page and check the build id at the bottom of the app. Stay online.
+
+### W-01 Legend and progress segments (UI-9, UI-10)
+
+**Expected:** My Decks: "New, Learning, Mastered", no "Mastery" title. In a session: thin segments of equal height in the rating colors, no letters; the counts match.
+
+- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+
+### W-02 Study with the iPhone sideways (UI-11)
+
+Study a few cards in Classic and in Multiple choice; turn the phone both ways, and back upright.
+
+**Expected:** question on top; four answers in one row (two for long answers); four ratings in one row; Previous, Skip or Next, End session and Finish session in one row; nothing under the notch or Claude's bars; scrolling only where the text needs it. Upright as before.
+
+- iPhone sideways: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone upright: ☐ Pass ☐ Fail ☐ Not Tested
+- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- Tablet: ☐ Pass ☐ Fail ☐ Not Tested
+
+### W-03 Appearance during a session (UI-12)
+
+In a running session, after rating a card, press the appearance button twice. Also look for it on the other pages and the results.
+
+**Expected:** at the top right everywhere; the same card, progress and ratings after switching.
+
+- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
 - Comment, screenshots:
 
 ## Before you start

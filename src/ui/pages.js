@@ -101,8 +101,8 @@
         // One legend for the bars of all decks (UI-6), where there is a bar to explain.
         {
           key: "mastery", model: metered,
-          draw: () => metered && h("div", { class: "mastery-key" }, h("span", { "aria-hidden": "true" }, "Mastery"),
-            h("ul", { class: "legend", "aria-label": "Mastery colors" }, STATES.map(([key, label]) => h("li", null, h("i", { class: `key ${key}`, "aria-hidden": "true" }), label)))),
+          draw: () => metered && h("div", { class: "mastery-key" },
+            h("ul", { class: "legend", "aria-label": "Mastery colors" }, [...STATES].reverse().map(([key, label]) => h("li", null, h("i", { class: `key ${key}`, "aria-hidden": "true" }), label)))),
         },
         {
           key: "own", model: [access, mine, own.length, found, !!search.trim()],

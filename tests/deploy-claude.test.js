@@ -170,6 +170,7 @@ test("the package in a browser, under the documented limits of an Artifact", { s
     await page.click("Start studying");
     await page.waitFor("document.body.classList.contains('studying')");
     await clear(".study-top", "top of a study session");
+    await clear("#appearance", "appearance button in a session");
     await page.shot("package-phone-study");
   });
 });

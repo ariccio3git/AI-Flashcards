@@ -80,7 +80,7 @@ Owner requirement UX-05. One icon button, at the right end of the brand header: 
 - The icon shows where a click goes: a sun while dark, a moon while light. Its accessible name and tooltip say "Switch to light appearance" or "Switch to dark appearance".
 - A click switches to the opposite appearance. The override is held in memory, so it lasts until the page is closed or reloaded, and a new launch follows the system again.
 - There is no control to return to "follow the system" within a launch; reloading does that.
-- Like navigation, it is hidden during an active study session.
+- It stays at the top right during a study session, where navigation is hidden ([UI-12](requirements.md#approved-decisions-2026-12-28-second-round-of-manual-tests-and-refinements)). Switching draws nothing again, so the session stays as it is; after a tap or a click the card has the focus again.
 - In a published Artifact the Claude viewer can set the theme itself. How that interacts with this button was part of V-08, which [passed](claude-app-validation.md#results) without details.
 
 ## Multiple-choice options
@@ -175,10 +175,10 @@ Approved 2026-12-28 ([improvements](requirements.md#approved-decisions-2026-12-2
 |---|---|
 | UI-1 | The inputs are emptied when the "Deck created" or "Cards added" page is left by navigation, or Generate is pressed on it. "Generate more" keeps them, for the next part of the same material. The source tab stays |
 | UI-2 | "Clear inputs" sits beside "Generate flashcards" and empties topic, notes, document and focus and resets the options. It asks first if there is text or a document. Cards under review are not touched |
-| UI-3 | A session fills the screen (up to 52rem high) and the card takes the free room, so the buttons at the bottom stay put. Ratings are one row on an upright phone. In multiple choice the space under the options stays reserved, so that they don't move. A tap within 350 ms of a reveal or rating is ignored (second tap of a double tap). On a low screen held sideways the card and the controls are side by side, and so are the two choices of the mode dialog |
+| UI-3 | A session fills the screen (up to 52rem high) and the card takes the free room, so the buttons at the bottom stay put. Ratings are one row on an upright phone. In multiple choice the space under the options stays reserved, so that they don't move. A tap within 350 ms of a reveal or rating is ignored (second tap of a double tap). On a low screen held sideways ([UI-11](requirements.md#approved-decisions-2026-12-28-second-round-of-manual-tests-and-refinements)) everything is one column: progress and rating counts share a row, the four answers share one (two columns if an answer is over 60 characters), and the two choices of the mode dialog sit side by side. A tablet (touch, at least 600 px wide and over 500 px high) gets up to 1100 px and the full height |
 | UI-5 | One row from about 340 px |
-| UI-6 | "Mastery: Mastered, Learning, New" above the decks, only when a deck of your own shows a bar |
-| UI-7 | One segment per card. Easy is the tallest bar, then Good, Hard and Again; the initial is written under it where the segment is wide enough. Counts by name are listed below under "Ratings". A screen reader gets each card's rating as text that is not seen. The current card is outlined. Skipped, unanswered and unrated cards are gray |
+| UI-6 | "New, Learning, Mastered" above the decks, without a title ([UI-9](requirements.md#approved-decisions-2026-12-28-second-round-of-manual-tests-and-refinements)), only when a deck of your own shows a bar. The bars still run mastered, learning, new from the left |
+| UI-7 | One thin segment per card, all the same height ([UI-10](requirements.md#approved-decisions-2026-12-28-second-round-of-manual-tests-and-refinements)). Counts by name are listed under "Ratings". A screen reader gets each card's rating as text that is not seen. The current card is outlined. Skipped, unanswered and unrated cards are gray |
 | UI-8 | The results page lists the ratings in the same order |
 
 ## Deleted decks

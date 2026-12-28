@@ -117,7 +117,8 @@ test("the application in a real browser", { skip: !EDGE && "Microsoft Edge not f
     const legends = "[...document.querySelectorAll('.mastery-key li')].map((e) => e.innerText).join()";
     assert.equal(await page.run(legends), "", "no bar, no legend");
     await page.run(`${seed()}; ${seed([PARIS], "d2", "Animals")}`);
-    await page.waitFor(`${legends} === "Mastered,Learning,New"`);
+    await page.waitFor(`${legends} === "New,Learning,Mastered"`);
+    assert.equal(await page.run("one('.mastery-key').innerText.includes('Mastery')"), false, "no title");
     assert.equal(await page.run("document.querySelectorAll('.mastery-key').length"), 1);
     assert.equal(await page.run("one('.mastery-key').getBoundingClientRect().bottom < one('.deck').getBoundingClientRect().top"), true, "above the decks");
     for (const width of [360, 390, 844, 1280]) {

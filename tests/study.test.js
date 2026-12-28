@@ -76,7 +76,7 @@ test("studying in a real browser", { skip: !EDGE && "Microsoft Edge not found", 
     await begin(page);
     assert.equal(await page.run(counter), "1 of 3 · 2 left");
     assert.equal(await page.run(active), "flashcard", "the card has the focus");
-    assert.equal(await page.run("getComputedStyle(one('.sidebar')).display"), "none", "no navigation during a session");
+    assert.equal(await page.run("getComputedStyle(one('#nav')).display"), "none", "no navigation during a session");
     assert.equal(await page.run("!!one('.ratings')"), false, "no rating before the answer is shown");
     const below = () => page.run("one('[data-key=next]').getBoundingClientRect().top");
     const place = await below();
@@ -360,7 +360,7 @@ test("studying in a real browser", { skip: !EDGE && "Microsoft Edge not found", 
     .filter((node) => !node.ignored && node.role?.value === "StaticText" && /^Card \d+: /.test(node.name?.value)).map((node) => node.name.value);
   const current = "[...document.querySelectorAll('.segment')].map((e) => e.getAttribute('aria-current') || '-').join('')";
 
-  await step("session progress: a segment per card in the colour, height and initial of its rating; skipped stay neutral (UI-7)", "memory", async (page) => {
+  await step("session progress: a thin segment per card in the colour of its rating, counted in words; skipped stay neutral (UI-7)", "memory", async (page) => {
     await page.run(seed(MORE));
     await page.click("Study deck Geography");
     await begin(page);
@@ -376,10 +376,10 @@ test("studying in a real browser", { skip: !EDGE && "Microsoft Edge not found", 
     assert.deepEqual(await spoken(page), ["Card 1: Easy", "Card 2: Good", "Card 3: Hard", "Card 4: Again", "Card 5: not answered"]);
     assert.equal(await page.run(current), "----step");
     assert.equal(await page.run("[...document.querySelectorAll('.segment .sr')].every((e) => e.getBoundingClientRect().width <= 1)"), true, "nothing more to see");
-    const seen = await page.run("[...document.querySelectorAll('.segment')].map((e) => ({ color: getComputedStyle(e.querySelector('i')).backgroundColor, height: e.querySelector('i').offsetHeight, letter: e.querySelector('b').textContent }))");
-    assert.deepEqual(seen.map((one) => one.letter), ["E", "G", "H", "A", ""]);
+    const seen = await page.run("[...document.querySelectorAll('.segment')].map((e) => ({ color: getComputedStyle(e.querySelector('i')).backgroundColor, height: e.querySelector('i').offsetHeight, text: e.innerText.replace(/Card .*/, '') }))");
     assert.equal(new Set(seen.map((one) => one.color)).size, 5, "four ratings and neutral");
-    assert.equal(new Set(seen.map((one) => one.height)).size, 5, "told apart without colour");
+    assert.deepEqual(seen.map((one) => one.height), [4, 4, 4, 4, 4], "all the same, and thin");
+    assert.deepEqual(seen.map((one) => one.text), ["", "", "", "", ""], "no letters");
     await press(page, " ");
     await page.waitFor("!!one('.ratings')");
     const tokens = await page.run("['easy', 'good', 'hard', 'again'].map((name) => getComputedStyle(one(`.rate.${name}`)).borderTopColor)");
@@ -445,14 +445,14 @@ test("studying in a real browser", { skip: !EDGE && "Microsoft Edge not found", 
     const fits = async (label) => {
       const found = await page.run(`(() => {
         const overflow = [document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight];
-        const boxes = [...document.querySelectorAll("main button, .segments, .rating-key, .study-foot, .quiz-status, div.flashcard, .study-top h1")].filter(seen).filter((e) => !e.closest("button.flashcard .flashcard")).map((e) => [e.className || e.tagName, e.getBoundingClientRect()]);
+        const boxes = [...document.querySelectorAll("main button, #appearance, .segments, .rating-key, .study-foot, .quiz-status, div.flashcard, .study-top h1")].filter(seen).filter((e) => !e.closest("button.flashcard .flashcard")).map((e) => [e.className || e.tagName, e.getBoundingClientRect()]);
         const over = [];
         boxes.forEach(([a, r], i) => boxes.slice(i + 1).forEach(([b, s]) => { if (Math.min(r.right, s.right) - Math.max(r.left, s.left) > 1 && Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top) > 1) over.push(a + " / " + b); }));
         return { overflow, over };
       })()`);
       assert.deepEqual(found, { overflow: [0, 0], over: [] }, label);
     };
-    for (const [width, height] of [[390, 750], [360, 700], [844, 390], [667, 375], [768, 1024], [1280, 800]]) {
+    for (const [width, height] of [[390, 750], [360, 700], [932, 430], [844, 390], [667, 375], [768, 1024], [1024, 768], [1280, 800]]) {
       await page.size(width, height);
       for (const mode of ["Classic", "Multiple choice"]) {
         const label = `${mode} at ${width}x${height}`;
@@ -473,6 +473,107 @@ test("studying in a real browser", { skip: !EDGE && "Microsoft Edge not found", 
         assert.equal(await options(), before, `${label}: the options don't move`);
       }
     }
+  });
+
+  // The top edge of each, rounded: one value means one row.
+  const rows = (page, selector) => page.run(`[...new Set([...document.querySelectorAll(${JSON.stringify(selector)})].map((e) => Math.round(e.getBoundingClientRect().top)))]`);
+  const NAV = "[data-part=nav] button";
+
+  await step("phone landscape: one column, with answers, ratings and buttons each in one row (UI-3)", "memory", async (page) => {
+    await page.run(seed(MORE));
+    await page.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+    const insets = { top: 0, bottom: 21, left: 47, right: 47 };
+    for (const [width, height, safe] of [[844, 390, false], [932, 430, true], [667, 375, false], [568, 320, false], [844, 340, true]]) {
+      await page.size(width, height);
+      await page.send("Emulation.setSafeAreaInsetsOverride", { insets: safe ? insets : {} });
+      for (const mode of ["Classic", "Multiple choice"]) {
+        const label = `${mode} at ${width}x${height}`;
+        await page.go("#study");
+        await page.click("Study deck Geography");
+        await begin(page, mode, null, await page.run(`${session()} ? "End it and start" : "Start studying"`));
+        if (mode === "Classic") await page.run("one('.flashcard').click()");
+        else await choose(page, MORE);
+        await page.waitFor("!!one('.ratings')");
+        const top = (selector) => page.run(`Math.round(one(${JSON.stringify(selector)}).getBoundingClientRect().top)`);
+        const order = [await top(".flashcard"), ...mode === "Classic" ? [] : [await top(".quiz")], await top(".ratings"), await top("[data-part=nav]")];
+        assert.deepEqual(order, [...order].sort((a, b) => a - b), `${label}: question, answers, ratings, buttons`);
+        assert.equal(await page.run("one('.flashcard').getBoundingClientRect().width > 0.85 * one('main').getBoundingClientRect().width"), true, `${label}: the question takes the width`);
+        if (mode !== "Classic") assert.equal((await rows(page, ".quiz-option")).length, 1, `${label}: four answers in one row`);
+        assert.equal((await rows(page, ".rate")).length, 1, `${label}: ratings in one row`);
+        // The narrowest, oldest size may wrap the buttons.
+        if (width >= 667) assert.equal((await rows(page, NAV)).length, 1, `${label}: buttons in one row`);
+        assert.equal(await page.run("document.documentElement.scrollWidth <= innerWidth"), true, `${label}: sideways scroll`);
+        const outside = await page.run(`[...document.querySelectorAll("main button, #appearance, .flashcard, .segments")].filter(seen).filter((e) => !e.closest("button.flashcard .flashcard")).map((e) => e.getBoundingClientRect()).filter((r) => r.left < ${safe ? insets.left : 0} - 0.5 || r.right > innerWidth - ${safe ? insets.right : 0} + 0.5).length`);
+        assert.equal(outside, 0, `${label}: inside the safe area`);
+        assert.equal(await page.run("[...document.querySelectorAll('main button, #appearance')].filter(seen).every((e) => e.getBoundingClientRect().height >= 43.5)"), true, `${label}: 44 px`);
+        // Short cards fit the whole screen wherever it is about as tall as an iPhone's.
+        if (height >= 375) assert.ok(await page.run("document.documentElement.scrollHeight - innerHeight") <= 0, `${label}: nothing to scroll`);
+        await page.shot(`land-${mode[0]}-${width}x${height}`);
+      }
+    }
+    // Long answers: two columns, so that they stay readable.
+    await page.run(seed([card("c1", "Which?", "A long right answer ".repeat(4), "A long wrong answer ".repeat(4), "Another long wrong answer ".repeat(3), "One more long wrong answer ".repeat(3))], "d2", "Long"));
+    await page.size(844, 390);
+    await page.go("#study");
+    await page.click("Study deck Long");
+    await begin(page, "Multiple choice");
+    assert.equal((await rows(page, ".quiz-option")).length, 2);
+    await page.shot("land-long-844x390");
+  });
+
+  await step("a tablet gives a session its screen; a desktop window of the same size does not (UI-3)", "memory", async (page) => {
+    await page.run(seed(MORE));
+    const room = () => page.run("[Math.round(one('main').getBoundingClientRect().width), Math.round(one('main').getBoundingClientRect().height)].join('x')");
+    await page.size(1180, 1000);
+    await page.click("Study deck Geography");
+    await begin(page, "Multiple choice");
+    assert.equal(await room(), "820x832", "the desktop layout is as it was");
+    await page.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+    assert.equal(await page.run("matchMedia('(pointer: coarse)').matches"), true);
+    assert.equal(await room(), "1100x1000", "a tablet uses its screen");
+    await page.shot("tablet-1180x1000");
+    for (const [width, height, expected] of [[1024, 1366, "1024x1366"], [768, 1024, "768x1024"], [1180, 820, "1100x820"], [390, 750, "390x750"]]) {
+      await page.size(width, height);
+      assert.equal(await room(), expected, `${width}x${height}`);
+      assert.equal(await page.run("document.documentElement.scrollWidth <= innerWidth"), true);
+    }
+    await page.size(1024, 768);
+    await page.shot("tablet-1024x768");
+  });
+
+  await step("the appearance button is at the top during a session, and switching it changes nothing else (UX-05)", "memory", async (page) => {
+    await page.scheme("light");
+    await page.run(seed());
+    for (const [width, height] of [[1280, 900], [390, 750], [844, 390]]) {
+      await page.size(width, height);
+      await page.go("#study");
+      await page.click("Study deck Geography");
+      await begin(page, "Classic", null, await page.run(`${session()} ? "End it and start" : "Start studying"`));
+      const at = await page.run("(() => { const b = one('#appearance').getBoundingClientRect(), m = one('main').getBoundingClientRect(); return { top: b.top, seen: b.width >= 44 && b.height >= 44, inside: b.right <= m.right && b.left > m.left + m.width / 2 }; })()");
+      assert.ok(at.seen && at.inside && at.top <= 16, `${width}: ${JSON.stringify(at)}`);
+      await press(page, " ");
+      await page.waitFor("!!one('.ratings')");
+      await press(page, "1");
+      await page.waitFor(`${counter}.startsWith("2 of 3")`);
+      await press(page, " ");
+      const state = () => page.run(`[${session()}.id, ${session()}.answered, ${counter}, ${text}, document.querySelectorAll('.segment.easy').length].join('|')`);
+      const before = await state();
+      const card = await page.run("window.card = one('.flashcard'); true");
+      assert.ok(card);
+      const dark = width === 1280 ? "dark" : null;
+      await page.run("one('#appearance').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))");
+      await page.waitFor(`document.documentElement.dataset.theme !== undefined && ${active} === "flashcard"`);
+      assert.equal(await state(), before, "the session is as it was");
+      assert.equal(await page.run("window.card === one('.flashcard')"), true, "and was not drawn again");
+      await press(page, "2");
+      await page.waitFor(`${counter}.startsWith("3 of 3")`);
+      assert.equal(await page.run(`${session()}.answered`), 2, "the keys go on working");
+      if (dark) assert.equal(await page.run("document.documentElement.dataset.theme"), dark);
+    }
+    await page.click("Finish session");
+    await page.click("Finish session");
+    await page.has("Session complete");
+    assert.equal(await page.run("!!one('#appearance').offsetWidth"), true, "on the results too");
   });
 
   await step("layout: no sideways scroll, 44 px controls with names, in both appearances (UX-01, UX-02)", "memory", async (page) => {

@@ -741,6 +741,25 @@ It shows that generation, upload, saving online, synchronization and resuming wo
 | Capabilities, read back | Pass: exactly `sample`, `db` and `user`, without options; contract 0.2.113 |
 | Stored data | 116 documents, 110,124 bytes, before and after. Counts only: no document was read or written |
 
+## Second-round results and refinements (UI-9 to UI-12)
+
+2026-12-28. **Owner-reported, build `05385de0102d`** ([tests](claude-app-validation.md#second-round-ux-improvements)): U-01, U-02, U-03, U-05 and U-06 passed on desktop and iPhone, U-04 on desktop and iPhone upright, and U-07 passed. **U-04 failed on the iPhone held sideways**; what was seen was not recorded, so the new layout follows the owner's [specification](requirements.md#approved-decisions-2026-12-28-second-round-of-manual-tests-and-refinements), not a diagnosis.
+
+Automated, run by Claude on build `6323500e50ed`, headless Microsoft Edge, memory and simulated platform. No phone or tablet was used.
+
+| Checked | Result |
+|---|---|
+| Study, app, Claude package, Generate (both suites), study model, interface model, platform boundary and hook suites | 98 passed, 0 failed |
+| UI-9, UI-10 | Legend order without a title; five segments of 4 px without letters, four rating colors and gray; counts and screen-reader text as before |
+| UI-11 | With emulated touch at 844×390, 932×430, 667×375, 568×320 and 844×340, two of them with safe-area insets: one column; answers and ratings each in one row; buttons in one row from 667 px; nothing outside the safe area or under 44 px; nothing to scroll with short cards from 375 px high; long answers in two columns |
+| Tablet | With emulated touch at 1180×1000, 1180×820, 1024×1366 and 768×1024 the session takes the width up to 1100 px and the full height; without touch, 1180×1000 keeps the desktop's 820×832 |
+| UI-12 | At 1280, 390 and 844 px the button is at the top of a running session; switching keeps the session, the card on screen and the keys; also on the results |
+| Rendered layouts | Screenshots of phone landscape, tablet, upright, desktop, My Decks and results were looked at by Claude and not kept |
+
+**Found and corrected while testing:** the Exit button reached past the narrower edge of a phone held sideways.
+
+**Limits:** emulation is not an iPhone or a tablet, and the Claude app's own bars take height that was only approximated. Long cards, long answers, large text or a notice can need scrolling. A tablet used with a trackpad counts as a desktop. The [manual tests](claude-app-validation.md#third-round-refinements) are open.
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed.** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).

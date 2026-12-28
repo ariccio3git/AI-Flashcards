@@ -352,7 +352,12 @@
       button.setAttribute("aria-label", label);
       button.title = label;
     }
-    $("appearance").addEventListener("click", () => { page.dataset.theme = dark() ? "light" : "dark"; });
+    // Nothing is drawn again, so a session stays as it is. After a tap or a click its card
+    // has the focus again, so that the keys go on working on it.
+    $("appearance").addEventListener("click", (event) => {
+      page.dataset.theme = dark() ? "light" : "dark";
+      if (event.detail > 0) study.focus();
+    });
     system.addEventListener("change", showAppearance);
     new MutationObserver(showAppearance).observe(page, { attributeFilter: ["data-theme"] });
     showAppearance();

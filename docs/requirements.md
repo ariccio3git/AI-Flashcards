@@ -92,7 +92,7 @@ Approved 2026-12-22. A smooth and reliable user experience is the priority. Back
 | UX-02 | Modern, minimalist, accessible | WCAG 2.2 AA: automated check with no violations, full keyboard operation, visible focus, contrast ≥ 4.5:1. |
 | UX-03 | Four sections: Generate, My Decks, Study, Progress | All four reachable from persistent navigation. |
 | UX-04 | Preloaded sample decks for first-time visitors | At least 3 decks usable with no sign-in, no AI and no storage. |
-| UX-05 | Appearance follows the system by default; one icon button switches between light and dark for the current launch (added by the owner, 2026-12-21) | System changes are followed until the button is used; sun shown while dark, moon while light; accessible action label; a new launch follows the system; same header position on desktop and mobile. |
+| UX-05 | Appearance follows the system by default; one icon button switches between light and dark for the current launch (added by the owner, 2026-12-21) | System changes are followed until the button is used; sun shown while dark, moon while light; accessible action label; a new launch follows the system; same header position on desktop and mobile; at the top of every page, study sessions included (added 2026-12-28, [UI-12](#approved-decisions-2026-12-28-second-round-of-manual-tests-and-refinements)), and switching changes nothing else. |
 | UX-06 | English application interface; flashcard content in any supported language (approved 2026-12-21) | All interface text is English; non-Latin card text is entered, displayed, searched, saved and exported intact. |
 
 ## Approved clarifications (2026-12-21)
@@ -453,6 +453,19 @@ Given with the assignment to build UI-1 to UI-3 and UI-5 to UI-8. It settles the
 | Unchanged | Learning rules, rating meanings, stored data, saving, platform independence. UI-4 is not included: the development notice stays. TD-11 stays suspended, maintenance locked |
 
 Publishing or updating the Artifact was **not** authorized by this. The owner approved it separately on the same day, for checkpoint `2604544` and build `05385de0102d`, as a new version of the same private Artifact ([evidence](validation.md#private-update)). Public sharing, other Artifacts, maintenance and TD-11 were excluded. The [rollback reference](../deploy/claude/README.md#rollback-reference) stays.
+
+## Approved decisions (2026-12-28, second round of manual tests and refinements)
+
+The owner reported the [second round](claude-app-validation.md#second-round-ux-improvements) on build `05385de0102d`: all passed, except U-04 on the iPhone held sideways. Four refinements, built the same day. The numbers are given here.
+
+| ID | Requirement |
+|---|---|
+| UI-9 | The mastery legend has no "Mastery" title and reads New, Learning, Mastered. Changes UI-6 |
+| UI-10 | The session progress segments are uniform and thin again. Rating colors, written counts and each card's rating for screen readers stay. Changes UI-7: a single card's rating is no longer told apart on screen without color |
+| UI-11 | A phone held sideways gets one compact column: the question at the top, then the four answers, the ratings, and the session's buttons, each on one row where practical. Wrapping and scrolling are allowed for readability and touch targets; safe areas are respected. Upright and desktop layouts stay; a tablet may use its screen; rotation is not restricted. Changes UI-3 |
+| UI-12 | The appearance button is at the top of every page, running sessions included. Switching must not interrupt a session or lose progress (UX-05) |
+
+Unchanged: learning rules, rating meanings, stored data, platform independence. UI-4 stays deferred, TD-11 suspended and maintenance locked. The owner authorized a routine update of the existing private Artifact once automated validation and the prerequisite checks passed, not public sharing.
 
 ## Future requirements
 
