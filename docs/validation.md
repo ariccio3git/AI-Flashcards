@@ -833,6 +833,25 @@ The [rollback reference](../deploy/claude/README.md#rollback-reference) is uncha
 - Study history follows the range, so sessions older than 90 days are kept but shown on no screen. Whether PRG-05 needs more is for the owner.
 - Not checked: screen readers, a touch screen, Safari, the real platform, a very large history on a phone.
 
+### Private update with the Progress dashboard
+
+2026-12-28, 22:11 UTC, authorized with the assignment: build `4cd18b6ac1ef` from the pushed commit `1ace86c`, a routine update of the [same Artifact](#private-publication). Service checks by Claude through the Artifact server. **They say what is stored, not that the application works:** nobody has opened the new version yet, and no PV item is closed.
+
+| Item | Value |
+|---|---|
+| Version | `1798493546-f428` (before) → `1798495903-e589` (live) |
+| Sent | The 8 files that differ: `index.html`, `start.js`, `core/resolve.js`, `ui/app.js`, `ui/pages.js`, `ui/styles.css` and the new `ui/progress.js` and `ui/progress-model.js`. The other 30 were kept |
+
+| Check | Result |
+|---|---|
+| Before: pushed checkpoint, live version, read value `owner`, capabilities, live files against the build | Pass: only those 8 differed or were new, none to remove |
+| After: SHA-256 of the files against the build | Pass: 38 of 38, none missing or extra |
+| Visibility and capabilities, read back | Pass: `read: owner`; exactly `sample`, `db` and `user`; contract 0.2.113 |
+| Stored data | 236 documents, 184,040 bytes, before and after. Counts only: no document was read or written |
+| Approval | No prompt: a [routine update](../deploy/claude/README.md#a-new-version-of-the-artifact) |
+
+The [rollback reference](../deploy/claude/README.md#rollback-reference), build `3ae6bc3e9044`, is unchanged, and its version is in the Artifact's history.
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed.** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).

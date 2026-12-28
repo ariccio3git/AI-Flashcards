@@ -21,7 +21,7 @@ As of 2026-12-28, after the Progress dashboard was built. A summary for whoever 
 ## Where we stand
 
 - **Built:** scheduling engine, storage and synchronization, platform foundation, application shell and My Decks, study screens, Generate with study guides, UI-1 to UI-14 except UI-4, and the [Progress dashboard](validation.md#progress-dashboard-step-166).
-- **Private Artifact** for the owner only: see the [package](../deploy/claude/README.md). Rollback reference: build `3ae6bc3e9044`.
+- **Private Artifact** for the owner only: build `4cd18b6ac1ef`, from commit `1ace86c`, not yet tried by anyone ([package](../deploy/claude/README.md)). Rollback reference: build `3ae6bc3e9044`.
 - **Not Tested:** a tablet; sleep, a real clock change, offline study overnight with Restore (H4 to H6); screen readers; other accounts.
 - **Not shown:** saving when something fails, offline work, measured card quality.
 
