@@ -937,6 +937,24 @@ The learning rules, stored data format and storage code are unchanged: the study
 
 The [rollback reference](../deploy/claude/README.md#rollback-reference) is unchanged.
 
+### Private update with save status, and the test Artifact
+
+2026-12-29, 03:58 to 04:00 UTC, authorized by the owner ([decision](requirements.md#approved-decisions-2026-12-28-compaction-validation-and-publication)), both from the pushed commit `a941a51`. Service checks by Claude; **nobody has opened either version yet**.
+
+| Item | Private Artifact | Test Artifact (new) |
+|---|---|---|
+| Link | <https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn> | <https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW> |
+| Build | `ab18ec7654b4` | `dd69c67cc2f7` (TEST) |
+| Version | `1798502805-7f13` → `1798516706-74bd` (capability only) → `1798516717-d998` (live) | `1798516802-2403` (live) |
+| Sent | 12 changed or new files; the other 28 were kept | All 41 files |
+| SHA-256 of every file against the build | Pass, 40 files | Pass, 41 files |
+| Capabilities | `sample`, `db`, `user`, `downloads` | The same |
+| Read value | `owner` | `owner` |
+| Contract | 0.2.113 | 0.2.113, set to match (it was given 0.2.114 when first declared) |
+| Stored data (counts only) | 461 documents, 337,524 bytes, before and after | None |
+
+`storage/maintenance.js` is the same in both as before: compaction and permanent deletion are locked. The [rollback reference](../deploy/claude/README.md#rollback-reference) is unchanged.
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed.** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).
@@ -973,7 +991,9 @@ Setup: a new private Artifact with made-up data only, on a laptop and a physical
 | 3. Interruption | and `slowDeletes` | After a force-close partway, nothing is lost; the next run finishes (PV-12) |
 | 4. Two devices | as 2 | Both compact while the other studies; nothing is lost or counted twice. Record start and end times: E18 stays partial unless two runs really overlapped |
 | 5. Permanent deletion | `purge` | Restore works. Permanent deletion removes the content, keeps history, survives a force-close, and an offline device's late card is hidden and then swept. An unseen change asks again. The four checks of [restore against permanent deletion](#restore-against-permanent-deletion) pass |
-| 6. Automatic | `compaction`, `purge`, `automatic` | Stage 2 to 5 results hold over several days of ordinary study, with an accurate save status |
+| 6. Automatic | `compaction`, `automatic` | Stage 2 to 4 results hold with automatic compaction, in one focused session, with an accurate save status |
+
+Stage 6 was changed by the owner on 2026-12-28 ([decision](requirements.md#approved-decisions-2026-12-28-compaction-validation-and-publication)): it had been "over several days of ordinary study", with `purge` too. Extended-duration testing is deferred, not passed. Automatic sweeping is not covered, as permanent deletion stays locked.
 
 A pass shows what happened in these trials, not a platform guarantee, and unlocks nothing by itself. After the final results in Step 1.6.7 the owner decides on compaction and permanent deletion separately ([activation](storage.md#activation-q-49)).
 

@@ -529,6 +529,18 @@ The owner closed Milestone 17, Public Beta Release Gates and Progress Dashboard.
 
 - **Next:** 18 — Reliable Online Saving & Recovery ([handoff](handoff-public-beta.md)). Not begun.
 
+## Approved decisions (2026-12-28, compaction validation and publication)
+
+Given after the [QA corrections](validation.md#qa-corrections-to-cfd5768) of Milestone 18. **Decided, not validated:** these decisions pass no test and unlock nothing.
+
+| Area | Decision |
+|---|---|
+| Compaction validation | [Stage 6](validation.md#private-maintenance-test) is run **accelerated and evidence-based, in a single focused session, for compaction only**, instead of over several days |
+| Extended-duration testing | **Explicitly deferred.** It is not a pass: behaviour over several days of use with compaction stays untested |
+| Private Artifact | Update it, adding the `downloads` [capability](../deploy/claude/README.md#capabilities) |
+| Test Artifact | A **separate, private, disposable** one with made-up data, for interrupted saves (R-06) and, later, automatic compaction |
+| Unchanged | User data and the [rollback reference](../deploy/claude/README.md#rollback-reference) are preserved. Compaction and permanent deletion stay locked, and the [activation gate](storage.md#activation-q-49) applies. Nothing is shared publicly. Compaction work is not begun. The [proposed release gates](roadmap.md#proposed-release-gates-p) stay proposals |
+
 ## Future requirements
 
 Approved, not built. Step 1.6.3 ([roadmap](roadmap.md#163-core-application--artifact-integration)).

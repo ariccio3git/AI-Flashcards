@@ -261,19 +261,38 @@ Press Study deck on a deck without a paused session, then on one with a paused s
 
 ## Seventh round: save status, Retry and Export
 
-**Status: prepared, Not Tested.** Needs a new build in the same private Artifact, which needs the owner's approval, including one new [capability](../deploy/claude/README.md#capabilities), `downloads`. Check the build id first.
+**Status: ready, Not Tested.** Build `ab18ec7654b4` is in the [same private Artifact](https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn), with the new [capability](../deploy/claude/README.md#capabilities) `downloads` ([evidence](validation.md#private-update-with-save-status-and-the-test-artifact)). R-06 runs in the [test Artifact](https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW), build `dd69c67cc2f7`. Check the build id at the bottom of the app first.
 
 **Data:** only a new deck `Save test` with made-up cards `Test 1` to `Test 6`. Make it, and wait for "All changes saved", before going offline. Don't touch other decks. **Failures** are made by cutting the connection: Airplane mode on the iPhone, Wi-Fi or cable off on the desktop. Note the time, what the app showed, and screenshots. A loss that the app announced beforehand is recorded, not hidden: note exactly what was lost.
 
 ### R-01 Normal saving
 
-**Steps:** make the deck, add a card, edit one, rate 3 cards, press Exit, resume, End session. Watch the status each time. Open the other device.
+**Before:** desktop and iPhone on the same Claude account, both online. Open <https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn> on the desktop; on the iPhone, open it in the Claude app. The bottom of the app shows build `ab18ec7654b4`. There is no deck called `Save test`.
 
-**Expected:** "Saving…" may show briefly, then "All changes saved"; studying is not slowed; the other device shows the same cards, session and counts.
+**Watch** the status line above the page, and in a session the word after the card count. Stop if anything stored disappears.
+
+**Part A, desktop to iPhone**
+
+1. Desktop: My Decks → New deck → `Save test` → Create deck.
+2. Add card: question `Test 1`, answer `One`. The same up to `Test 6`, `Six`.
+3. On `Test 1`: card options → Edit → answer `One edited` → Save changes.
+4. Study deck → Classic → Start studying. For 3 cards: select the card, then Good.
+5. Press Exit.
+6. iPhone: open the app, My Decks → `Save test`. Compare the cards, the paused session and the numbers with the desktop.
+
+**Part B, iPhone to desktop** (leave the desktop open on the `Save test` page)
+
+7. iPhone: on the paused session, End session → End session.
+8. iPhone: on `Test 2`, card options → Edit → answer `Two edited` → Save changes.
+9. Study deck → Start studying, rate 3 cards Good, press Exit.
+10. Desktop, without reloading: wait up to a minute and compare. Then on the paused session, End session → End session.
+
+**Expected:** "Saving…" may show briefly, then "All changes saved" ("Saved" in a session), with no warning that stays; studying is not slowed. The other device shows the same 6 cards with the edited answer, a session paused at card 4 of 6, and the same numbers.
 
 - Desktop to iPhone: ☐ Pass ☐ Fail ☐ Not Tested
 - iPhone to desktop: ☐ Pass ☐ Fail ☐ Not Tested
 - Comment:
+- Screenshots (the deck page on both devices):
 
 ### R-02 Interrupted save, then Retry
 
@@ -317,7 +336,7 @@ Press Study deck on a deck without a paused session, then on one with a paused s
 
 ### R-06 Online interruption with delayed saves
 
-TD-11 also occurred **online**, with saves held back (L2). This repeats that in the app. It needs the [test build](../deploy/claude/README.md#test-build) in a **separate, disposable Artifact**, which needs the owner's approval; the later compaction test can use the same one. Its bar reads "TEST BUILD". Made-up data only. Stay online throughout.
+TD-11 also occurred **online**, with saves held back (L2). This repeats that in the app. It runs in the [test build](../deploy/claude/README.md#test-build), in the **separate, disposable [test Artifact](https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW)**, build `dd69c67cc2f7`; the later compaction test can use the same one. Its bar reads "TEST BUILD". Made-up data only. Stay online throughout.
 
 **Prepare:** make the deck `Save test` with 6 cards and wait for "All changes saved".
 

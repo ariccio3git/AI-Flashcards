@@ -1,6 +1,6 @@
 # Claude Artifact package
 
-Makes the application ready for a private Artifact. **Status: build `21aba68bab0d`, with the [Progress dashboard](../../docs/validation.md#progress-dashboard-step-166), is in a [private Artifact](https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn)** that only the owner can open: version `1798502805-7f13`, since 2026-12-29 UTC ([evidence](../../docs/validation.md#private-update-with-card-order-and-explanations)). Its [manual tests](../../docs/claude-app-validation.md#sixth-round-card-order-and-mastery-explanations) passed, reported by the owner, and it is the [rollback reference](#rollback-reference). The first build was published on 2026-12-27 ([evidence](../../docs/validation.md#private-publication)). What was checked before that: [validation](../../docs/validation.md#claude-package-private-development-build). Manual tests of the first build: [passed](../../docs/claude-app-validation.md#results), reported by the owner on 2026-12-28.
+Makes the application ready for a private Artifact. **Status: build `ab18ec7654b4`, with the [save status](../../docs/validation.md#save-status-retry-and-export-milestone-18), is in a [private Artifact](https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn)** that only the owner can open: version `1798516717-d998`, since 2026-12-29 UTC ([evidence](../../docs/validation.md#private-update-with-save-status-and-the-test-artifact)). Its [manual tests](../../docs/claude-app-validation.md#seventh-round-save-status-retry-and-export) are Not Tested. The [rollback reference](#rollback-reference) stays the build before it, `21aba68bab0d`. The first build was published on 2026-12-27 ([evidence](../../docs/validation.md#private-publication)). What was checked before that: [validation](../../docs/validation.md#claude-package-private-development-build). Manual tests of the first build: [passed](../../docs/claude-app-validation.md#results), reported by the owner on 2026-12-28.
 
 | File | Purpose |
 |---|---|
@@ -14,8 +14,9 @@ Makes the application ready for a private Artifact. **Status: build `21aba68bab0
 
 `node deploy/claude/build.js --test` writes `dist/claude-test/` and `dist/claude-test.json`: the same app files, plus [test-build/hold.js](test-build/hold.js), a bar with a **Hold saves** switch. Held saves are not handed to the platform until released and are lost if the page closes first; reading goes on. Its copies of unsaved work are kept apart from the app's. The title says TEST, and the production build refuses the file.
 
+- **In a [test Artifact](https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW) since 2026-12-29 UTC**, owner-only: build `dd69c67cc2f7`, slug `fde0eeee-c698-4637-9abc-0d44ce5a4f87`, version `1798516802-2403`, contract 0.2.113. It is disposable, but is deleted only after its evidence is preserved ([checklist](../../docs/roadmap.md#final-release-checklist)).
 - For [R-06](../../docs/claude-app-validation.md#r-06-online-interruption-with-delayed-saves). The stage 6 compaction test can reuse it; test area and maintenance switches are [not built](../../docs/roadmap.md#compaction-readiness).
-- Only in a **new, separate Artifact** with made-up data, never in the private Artifact of the app. Publishing it needs the owner's approval, with the same capabilities.
+- Only in a **new, separate Artifact** with made-up data, never in the private Artifact of the app. Publishing it, or a new version of it, needs the owner's approval, with the same capabilities.
 
 ## Contents
 
@@ -26,7 +27,7 @@ Makes the application ready for a private Artifact. **Status: build `21aba68bab0
 
 ## Capabilities
 
-`{"sample": {}, "db": {}, "user": {}, "downloads": true}` since 2026-12-28. **The private Artifact still declares the first three** (contract 0.2.113): the next version needs `declare_capabilities` with all four **before** publishing, with the owner's approval. Without `downloads` the app offers the export as text only.
+`{"sample": {}, "db": {}, "user": {}, "downloads": true}` declared in both Artifacts (contract 0.2.113). Without `downloads` the app offers the export as text only. A further capability needs the owner's approval and `declare_capabilities` **before** the code that uses it is published.
 
 | Capability | For |
 |---|---|
