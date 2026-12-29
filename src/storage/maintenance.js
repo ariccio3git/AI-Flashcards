@@ -15,9 +15,6 @@
   const A = node ? require("../core/archive.js") : root.Flashcards.archive;
   const R = node ? require("../core/resolve.js") : root.Flashcards.resolve;
 
-  // [A] Q-49. Neither may touch real data until it is validated on the platform and
-  // accepted by the owner. Until then both also need a store marked as disposable.
-  const ACCEPTED = Object.freeze({ compaction: false, purge: false });
   const ENOUGH = 20; // small documents of one deck before they are worth merging
   const BATCH = 50; // most documents replaced in one go
   // Decks whose restoration or permanent deletion is not settled. Compaction loses no
@@ -30,7 +27,11 @@
   }) {
     let working = null;
     let planned = false;
-    const allowed = (name) => enabled[name] === true && (ACCEPTED[name] || adapter.disposable === true);
+    // [A] Q-49, TD-08. Neither may touch real data until it is validated on that platform
+    // and accepted by the owner. Each platform's own adapter holds its approvals, one for
+    // compaction and one for purge. Whatever is not exactly `true` there is locked, so a
+    // platform that states nothing is too. There is no setting for all platforms.
+    const allowed = (name) => enabled[name] === true && (adapter.maintenanceApproval?.[name] === true || adapter.disposable === true);
 
     // One at a time and only on a view just read from storage. `refuses` says why the
     // work may not be done on that view.
@@ -318,7 +319,7 @@
     return { compact, restore, finishRestores, erase, sweep, later, allowed };
   }
 
-  const api = { createMaintenance, ACCEPTED };
+  const api = { createMaintenance };
   if (node) module.exports = api;
   else (root.Flashcards = root.Flashcards || {}).maintenance = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

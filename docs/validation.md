@@ -971,6 +971,19 @@ The [rollback reference](../deploy/claude/README.md#rollback-reference) is uncha
 
 No PV item is closed by this; PV-05, PV-13 and PV-15 gain evidence within this scope.
 
+## Maintenance locks per platform (TD-08)
+
+2026-12-29, run by Claude on Windows. **Simulated; no platform was used, nothing was published or unlocked, and no PV item is closed.** The [lock](storage.md#activation-q-49) moved from one setting for all platforms into each platform's adapter.
+
+| Check | Result |
+|---|---|
+| Whole suite | 583 tests: 569 passed, 0 failed, 14 not applicable |
+| [maintenance-locks.test.js](../tests/maintenance-locks.test.js), new | 10 passed. Every combination of approval and switch; platforms side by side; missing, unknown and malformed approvals; approvals passed in by the application; automatic upkeep; disposable storage |
+| [Package check](../tests/deploy-claude.test.js) | 13 ways to open the lock are refused by the production build and the test build, and one more in the test build's own file |
+| Harness logic tests | 134 of 134 passed; all three recorded pages still match their sources |
+
+The harness tests in Node get the Claude lock under its old name ([lock.js](../feasibility/lock.js)), because the recorded pages must not change. Their builders look for the old lock, so no new page can be built from this source or later. The package check reads text: it catches mistakes and unapproved changes, not deliberate disguise. Both [published builds](#private-update-with-save-status-and-the-test-artifact) still hold the earlier lock, also closed.
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed.** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).

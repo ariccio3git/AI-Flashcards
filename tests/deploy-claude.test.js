@@ -40,10 +40,41 @@ test("the build id follows the content, and an unsafe package is refused", () =>
   const changed = (file, from, to) => (name) => (name === file ? read(name).replace(from, () => to) : read(name));
   assert.equal(build().id, build((name) => read(name).replaceAll("\n", "\r\n")).id, "the same on every computer");
   assert.notEqual(build().id, build(changed("src/ui/styles.css", "16px", "17px")).id);
-  assert.throws(() => build(changed("src/storage/maintenance.js", "compaction: false, purge", "compaction: true, purge")), /lock/);
   assert.throws(() => build(changed("deploy/claude/start.js", "openPlatform() {", "ai: Flashcards.simulatedAi, openPlatform() {")), /development only/);
   assert.throws(() => build(changed("src/index.html", '<script src="start.js">', '<script src="https://example.org/x.js"></script>\n<script src="start.js">')), /not a file of the app/);
   assert.throws(() => build(changed("src/index.html", '<script src="platform/memory.js"></script>', "")), /exactly once/);
+});
+
+test("neither the production build nor the test build accepts an open maintenance lock, however it is opened", () => {
+  const [adapter, upkeep] = ["src/storage/artifact-adapter.js", "src/storage/maintenance.js"];
+  const added = (file, line) => [file, /$/, `\n${line}\n`];
+  const attempts = {
+    "compaction approved": [adapter, "compaction: false, purge: false", "compaction: true, purge: false"],
+    "permanent deletion approved": [adapter, "compaction: false, purge: false", "compaction: false, purge: true"],
+    "a lock that can be changed later": [adapter, "Object.freeze({ compaction: false, purge: false })", "{ compaction: false, purge: false }"],
+    "another approval handed out": [adapter, "maintenanceApproval: MAINTENANCE_APPROVAL,", "maintenanceApproval: { compaction: true, purge: true },"],
+    "a second approval": [adapter, "maintenanceApproval: MAINTENANCE_APPROVAL,", "maintenanceApproval: MAINTENANCE_APPROVAL, maintenanceApproval: OPEN,"],
+    "user data called disposable": [adapter, "disposable: testArea !== null,", "disposable: true,"],
+    "no lock at all": [adapter, "const MAINTENANCE_APPROVAL = Object.freeze({ compaction: false, purge: false });", ""],
+    "the gate removed": [upkeep, "enabled[name] === true && (adapter.maintenanceApproval?.[name] === true || adapter.disposable === true)", "enabled[name] === true"],
+    "the gate loosened": [upkeep, "adapter.maintenanceApproval?.[name] === true", "adapter.maintenanceApproval?.[name] !== false"],
+    "an approval for all platforms again": [upkeep, "adapter.disposable === true);", "adapter.disposable === true || ACCEPTED[name]);"],
+    "an approval in a shared file": added("src/storage/workspace.js", "const open = { maintenanceApproval: { compaction: true } };"),
+    "an approval on the platform": added("src/platform/claude.js", "MAINTENANCE_APPROVAL.compaction = true;"),
+    "an approval in the start file": added("deploy/claude/start.js", "Flashcards.artifactAdapter.MAINTENANCE_APPROVAL = {};"),
+  };
+  for (const [what, [file, from, to]] of Object.entries(attempts)) {
+    const planted = (name) => {
+      if (name !== file) return read(name);
+      const text = read(name).replaceAll("\r\n", "\n");
+      const other = text.replace(from, () => to);
+      assert.notEqual(other, text, `${what}: nothing was planted`);
+      return other;
+    };
+    for (const options of [{}, { test: true }]) assert.throws(() => build(planted, options), /maintenance lock/, `${what} ${JSON.stringify(options)}`);
+  }
+  const inTestFile = (name) => (name.endsWith("/hold.js") ? `${read(name)}\nconst x = { maintenanceApproval: { purge: true } };` : read(name));
+  assert.throws(() => build(inTestFile, { test: true }), /maintenance lock/);
 });
 
 test("the test build adds the hold switch to the same app, and the production build refuses it", () => {

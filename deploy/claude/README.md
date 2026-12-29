@@ -8,7 +8,7 @@ Makes the application ready for a private Artifact. **Status: build `ab18ec7654b
 | [start.js](start.js) | The Claude start file. Replaces `src/start.js` in the package |
 | [test-files/](test-files/) | Three made-up study guides for the manual tests, also used by the automated ones |
 
-`node deploy/claude/build.js` works only from committed files, and refuses a package with an open maintenance lock or with anything meant for development only. The footer of the app shows the build id.
+`node deploy/claude/build.js` works only from committed files, and refuses a package, the test build included, with an open or changed [maintenance lock](../../docs/storage.md#activation-q-49) or with anything meant for development only. The footer of the app shows the build id.
 
 ## Test build
 

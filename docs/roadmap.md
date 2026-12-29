@@ -46,7 +46,7 @@ Proposed 2026-12-28; **the owner has accepted none of it.** A "candidate" is not
 **Also proposed as blockers, outside PV:**
 
 - The save status with Retry and Export, and the notice for unsaved work of unknown origin (Q-52): without it such work stays unsent and unseen.
-- Automatic compaction switched on in the application, after TD-08 (a lock per platform).
+- Automatic compaction switched on in the application. TD-08 (a lock per platform) is built.
 - A release build: no development flag, title or notice (UI-4).
 - The owner's acceptance of the sample decks (Q-55), a check of which Claude plans and devices offer storage (R-12), and a duplication retest (R-05).
 - The owner's decision on REL-01 (second paid account).
@@ -57,12 +57,12 @@ Proposed 2026-12-28; **the owner has accepted none of it.** A "candidate" is not
 
 ## Compaction readiness
 
-As of 2026-12-28. **Nothing was unlocked.** Needed before the mandatory automatic compaction can be activated, in order:
+As of 2026-12-29. **Nothing was unlocked.** Needed before the mandatory automatic compaction can be activated, in order:
 
 | # | Prerequisite | State |
 |---|---|---|
 | 1 | An accurate save status, validated on desktop and iPhone | **[Accepted](requirements.md#approved-decisions-2026-12-29-milestone-18-closed) 2026-12-29** |
-| 2 | TD-08: a maintenance lock per platform | Not built. `ACCEPTED` is one setting |
+| 2 | TD-08: a maintenance lock per platform | **[Built](validation.md#maintenance-locks-per-platform-td-08) 2026-12-29**, all locks closed |
 | 3 | A way to run stage 6: the application itself, on a private test area, with automatic maintenance on | **Partly.** A [test build](../deploy/claude/README.md#test-build) of the app is in a disposable private Artifact; it has no test area and no maintenance switches. The app passes no `maintenance` setting. Needs those, and a new version of that Artifact (approval) |
 | 4 | Owner decisions on how stage 6 is run | **[Decided](requirements.md#approved-decisions-2026-12-28-compaction-validation-and-publication) 2026-12-28:** one focused session, compaction only; extended-duration testing deferred |
 | 5 | [Stage 6](validation.md#private-maintenance-test), one session, including PV-12 in the app | Open |
@@ -128,7 +128,7 @@ No other refactoring, and no ChatGPT adapter in this step.
 
 **Differs from the proposal:** it said that a document without `k` is left out of the Claude adapter's lists. That holds only for collections longer than one page ([details](storage.md#sort-key)).
 
-**Not included, still open:** a maintenance lock per platform (TD-08), the transfer file (TD-07), the data-layer additions TD-01 to TD-06, and `private-test.js`, which opens only the Claude adapter (rest of TD-09).
+**Not included, still open:** the transfer file (TD-07), the data-layer additions TD-01 to TD-06, and `private-test.js`, which opens only the Claude adapter (rest of TD-09). A maintenance lock per platform (TD-08) was added on 2026-12-29.
 
 #### Stage C checks
 

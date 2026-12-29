@@ -10,6 +10,10 @@
   const CODES = ["invalid_argument", "resource_exhausted", "quota_exceeded", "unavailable", "revoked",
     "not_granted", "capability_disabled", "capability_removed", "transform_error"];
 
+  // [A] Q-49, TD-08: the maintenance lock of this platform, and of no other. Opening one
+  // needs validation on it and the owner's approval (docs/storage.md "Activation").
+  const MAINTENANCE_APPROVAL = Object.freeze({ compaction: false, purge: false });
+
   const failure = (code, message) => Object.assign(new Error(message || `Storage error: ${code}`), { code });
   // Unknown codes count as "unavailable", as the contract asks. A bad path throws a
   // TypeError, which repeating cannot help.
@@ -48,6 +52,7 @@
     return {
       scope: scopeOf(uid + area),
       disposable: testArea !== null,
+      maintenanceApproval: MAINTENANCE_APPROVAL,
 
       get: (path) => attempt(async () => {
         const found = answered(await db.doc(`${base}/${path}`).get());
@@ -93,7 +98,7 @@
     };
   }
 
-  const api = { createArtifactAdapter };
+  const api = { createArtifactAdapter, MAINTENANCE_APPROVAL };
   if (node) module.exports = api;
   else (root.Flashcards = root.Flashcards || {}).artifactAdapter = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

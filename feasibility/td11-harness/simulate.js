@@ -1,6 +1,7 @@
 // A pretended platform, browser and person, with one possible cause of TD-11 at a time.
 // It shows that the diagnosis tells the causes apart, and nothing about the real platform.
 "use strict";
+require("../lock.js");
 const { createPlatform } = require("../../tests/support/platform.js");
 const { openPrivateTest } = require("../../src/storage/private-test.js");
 const { look, markIn } = require("./browser.js");

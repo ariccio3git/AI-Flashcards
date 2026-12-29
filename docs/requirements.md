@@ -373,7 +373,7 @@ Approved product requirements. What the code does not support yet is listed [sep
 
 ### Technical dependencies
 
-Found by reading the code, and TD-10 and TD-11 in Stage C. Only TD-10 is built. They are work for the step named, not open product questions.
+Found by reading the code, and TD-10 and TD-11 in Stage C. What is built says so. They are work for the step named, not open product questions.
 
 | ID | For | Dependency | Step |
 |---|---|---|---|
@@ -384,7 +384,7 @@ Found by reading the code, and TD-10 and TD-11 in Stage C. Only TD-10 is built. 
 | TD-05 | Q-50 | `list()` gives the number of unseen changes, but not the card count. **Built 2026-12-27:** the screen reads it from each deleted deck with `get()` | 1.6.3 |
 | TD-06 | Rule 3 | **Built 2026-12-27** (`choiceProblem` in [cards.js](../src/core/cards.js)): ignored are spacing, a final full stop, curly apostrophes, and the capital that starts an ordinary word of three letters or more; everything else counts as different. Limit: a capital that does carry meaning in such a word ("String", "string") is ignored too, which leaves that card out of multiple choice | 1.6.3 |
 | TD-07 | PLT-11 | `importUnsaved()` rightly refuses another workspace's data. Transfer needs its own function and file format | 1.6.5 [P] |
-| TD-08 | PLT-10 | The lock that keeps maintenance off (`ACCEPTED`) is one setting for all platforms. It must become separate per platform before it is opened on any | Before activation |
+| TD-08 | PLT-10 | The lock that kept maintenance off (`ACCEPTED`) was one setting for all platforms. **Built 2026-12-29:** each platform's adapter holds [its own](storage.md#activation-q-49), closed | Before activation |
 | TD-09 | PLT-10 | Detecting return to the app and telling users apart were general browser code inside the Claude adapter: **moved out in Stage B** (accepted 2026-12-23). Open: `private-test.js` opens only that adapter | 1.6.3 |
 
 | TD-10 | PLT-06 | A device clock set back could hold up all saving for as long as the change. **Corrected; implementation [accepted](#td-10-acceptance-2026-12-24)** 2026-12-24 ([rules](storage.md#device-clock-in-the-outbox)). Repeats passed [on the platform](validation.md#early-maintenance-validation-step-163) (A8); sleep and a real clock change are Not Tested | 1.6.3 |

@@ -12,6 +12,8 @@
 //   onResume(callback)      optional; the app is visible or online again
 //   disposable              true only if everything stored is test data. Compaction and
 //                           permanent deletion refuse to run elsewhere (maintenance.js)
+//   its maintenance lock    optional; what the owner approved for this platform's real data
+//                           (docs/storage.md "Activation"). Missing: locked
 //   scope                   optional; tells users of one browser apart
 // get and list answer from storage, not from a cache, or fail. A confirmed write is in
 // every read that starts later, on every device; restoring and permanently deleting a

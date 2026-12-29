@@ -169,8 +169,7 @@ test("Q-49 no platform opens the maintenance lock for stored user data", async (
   for (const result of [await ws.compact(), await ws.sweep(), await ws.deleteForever("d1", { confirmed: true })]) assert.equal(result.code, "disabled");
   assert.equal(backend.docs.size, count);
   assert.ok(![...backend.calls].some((call) => call.startsWith("delete")));
-  assert.match(fs.readFileSync(path.join(__dirname, "../src/storage/maintenance.js"), "utf8"),
-    /const ACCEPTED = Object\.freeze\(\{ compaction: false, purge: false \}\);/);
+  assert.deepEqual({ ...platform.storage.maintenanceApproval }, { compaction: false, purge: false });
 });
 
 test("the shared helper reports the return to the app, and nothing where there is no page", () => {

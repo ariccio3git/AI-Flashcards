@@ -6,7 +6,7 @@
 const { describe, test } = require("node:test");
 const assert = require("node:assert/strict");
 const { createPlatform } = require("../../tests/support/platform.js");
-const { ACCEPTED } = require("../../src/storage/maintenance.js");
+const { ACCEPTED } = require("../lock.js");
 const { createGuard, newBudget } = require("./guard.js");
 const { createEvidence, gaps } = require("./evidence.js");
 const { TESTS, OUTSIDE, judge, label } = require("./judge.js");

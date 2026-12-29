@@ -23,7 +23,20 @@ const CAPABILITIES = { sample: {}, db: {}, user: {}, downloads: true };
 // index.html names every other file. These two are loaded by files/pdf.js when a PDF is
 // chosen, and the license has to go with them.
 const PDF_READER = { "vendor/pdfjs/pdf.min.js": "vendor/pdfjs/pdf.min.js", "vendor/pdfjs/pdf.worker.min.js": "vendor/pdfjs/pdf.worker.min.js", "vendor/pdfjs/LICENSE.txt": "vendor/pdfjs/LICENSE" };
-const LOCKED = "const ACCEPTED = Object.freeze({ compaction: false, purge: false });";
+// The maintenance lock of this platform, closed, and every place that has a say in it. Each
+// must be there exactly so, and nothing else in the package may mention an approval.
+const LOCK = {
+  "storage/artifact-adapter.js": [
+    "const MAINTENANCE_APPROVAL = Object.freeze({ compaction: false, purge: false });",
+    "maintenanceApproval: MAINTENANCE_APPROVAL,",
+    "disposable: testArea !== null,",
+    "const api = { createArtifactAdapter, MAINTENANCE_APPROVAL };",
+  ],
+  "storage/maintenance.js": [
+    "const allowed = (name) => enabled[name] === true && (adapter.maintenanceApproval?.[name] === true || adapter.disposable === true);",
+  ],
+};
+const APPROVAL = /maintenance_?approval/gi;
 const DEVELOPMENT = /simulatedAi|createSimulatedAi|memoryPlatform|openMemoryPlatform|privateTest|openPrivateTest|holdSaves/;
 const TEST_TITLE = "AI Flashcards TEST (made-up data only)";
 
@@ -34,6 +47,17 @@ const need = (condition, reason) => { if (!condition) throw new Error(`No packag
 function replaceOnce(text, from, to) {
   need(text.split(from).length === 2, `index.html must hold this exactly once: ${from}`);
   return text.replace(from, () => to);
+}
+
+function checkLock(files) {
+  const refused = "a maintenance lock is not closed (docs/storage.md, Activation)";
+  for (const [name, lines] of Object.entries(LOCK)) {
+    for (const line of lines) need(files.get(name)?.split(line).length === 2, `${refused}: ${name} must hold this exactly once: ${line}`);
+  }
+  for (const [name, text] of files) {
+    const known = (LOCK[name] || []).join("\n").match(APPROVAL)?.length || 0;
+    need((text.match(APPROVAL)?.length || 0) === known, `${refused}: ${name} mentions an approval of its own.`);
+  }
 }
 
 // read: returns the text of a file, named from the project folder.
@@ -52,13 +76,13 @@ function build(read = (name) => fs.readFileSync(path.join(ROOT, name), "utf8"), 
   }
   for (const [name, source] of Object.entries(PDF_READER)) files.set(name, lf(read(`src/${source}`)));
 
-  need(files.get("storage/maintenance.js")?.split(LOCKED).length === 2, "a maintenance lock is not closed (docs/storage.md, Activation).");
   for (const [name, text] of files) need(name.startsWith("vendor/") || !DEVELOPMENT.test(text), `${name} holds something for development only.`);
   // Added after that check, and only on request: the app's own files stay the same.
   if (test) {
     files.set("index.html", replaceOnce(files.get("index.html"), script("start.js"), [script("test/hold.js"), script("start.js")].join("\n")));
     files.set("test/hold.js", lf(read("deploy/claude/test-build/hold.js")));
   }
+  checkLock(files); // last, so that it holds for the test build too
 
   const id = sha(JSON.stringify([...files])).slice(0, 12);
   files.set("start.js", replaceOnce(files.get("start.js"), "BUILD-ID", id));

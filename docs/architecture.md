@@ -103,6 +103,7 @@ Built in Stage B, tested in simulation only ([results](validation.md#platform-fo
 | Calling a platform (`claude.`, `openai.`) | [artifact-adapter.js](../src/storage/artifact-adapter.js) and, for AI, [platform/claude.js](../src/platform/claude.js) |
 | Naming a platform | Also [private-test.js](../src/storage/private-test.js) |
 | Opening a platform's adapter directly | The same three files |
+| Holding a [maintenance lock](storage.md#activation-q-49) | [artifact-adapter.js](../src/storage/artifact-adapter.js), for Claude. [maintenance.js](../src/storage/maintenance.js) only reads it |
 | Browser storage | Nowhere; it is passed in by the deployment's start page |
 | Network requests, loading code | [files/pdf.js](../src/files/pdf.js), which loads the PDF reader from the app's own files and nothing else |
 | Using the page, in `core/`, `storage/` and `platform/` | [platform/browser.js](../src/platform/browser.js). Future screens may use the page |

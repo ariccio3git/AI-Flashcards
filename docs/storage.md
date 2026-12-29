@@ -212,7 +212,7 @@ Decided 2026-12-28: validated, automatic compaction is [mandatory before the pub
 
 | Lock | Effect |
 |---|---|
-| `ACCEPTED` in [maintenance.js](../src/storage/maintenance.js) | `false` for both. While it is, they refuse to run on any storage not marked `disposable`, whatever the settings. Changing it needs the [private maintenance test](validation.md#private-maintenance-test), final production validation ([Step 1.6.7](roadmap.md#167-production-validation)) and the owner's explicit approval, **for each platform separately** ([below](#other-platforms)) |
+| The platform's own lock: `maintenanceApproval` of its [adapter](#adapter-contract), for Claude `MAINTENANCE_APPROVAL` in [artifact-adapter.js](../src/storage/artifact-adapter.js) | One approval each for `compaction` and `purge`, **both `false`**. Anything but exactly `true` is locked, so a platform that states nothing is too; no setting covers all platforms (TD-08). While locked, they refuse to run on any storage not marked `disposable`, whatever the settings. The [package check](../deploy/claude/README.md) refuses an open lock. Changing one needs the [private maintenance test](validation.md#private-maintenance-test), final production validation ([Step 1.6.7](roadmap.md#167-production-validation)) and the owner's explicit approval, **for each platform separately** ([below](#other-platforms)) |
 | `maintenance: { compaction, purge }` | Off by default, one switch each. `purge` covers `deleteForever`, `removeHistory` and `sweep` |
 | `maintenance: { automatic }` | Off by default. Without it, compaction and sweeping run only when called. A deck is never permanently deleted automatically |
 
@@ -353,6 +353,7 @@ Calculated from these:
 | `subscribe(collection, onChange, onEnd)` | Optional. `undefined` for a removed document |
 | `onResume(callback)` | Optional. Visible or online again |
 | `disposable` | `true` only if everything stored is test data ([activation](#activation-q-49)) |
+| `maintenanceApproval` | Optional: `{ compaction, purge }`, what the owner approved for this platform's real data. Missing means [locked](#activation-q-49) |
 | `scope` | Optional. Tells users of one browser apart |
 
 **A confirmed write is visible to every read that starts later**, on every device: once `set` has resolved, each `get` and `list` started afterwards contains the document. A read already under way may miss it. [Restoring and permanent deletion](#restore-against-permanent-deletion) rely on this. Each platform has to show it in its own validation before maintenance is opened there; where it does not hold, permanent deletion stays locked.
@@ -380,7 +381,7 @@ Approved 2026-12-23 ([D-11](architecture.md#platform-independence-d-11)). All ru
 
 - Every adapter passes the same [contract tests](#contract-tests).
 - Saving, reading, synchronization, conflicts, recovery, capacity and maintenance are validated on each platform itself. Results from Claude, including E01 to E18, say nothing about another one.
-- **Maintenance is approved per platform.** Today `ACCEPTED` is a single setting for all of them, so it must be made separate before it is opened on any (TD-08).
+- **Maintenance is approved per platform** (TD-08, built 2026-12-29). Each adapter holds its own [lock](#activation-q-49); shared code only reads it and names no platform. Opening one changes nothing on another.
 - Capacity limits are passed to the workspace and can differ. The defaults are those of Artifact storage.
 - Platforms do not synchronize with each other. Moving a workspace is a deliberate [transfer](requirements.md#audience-and-platform) (PLT-11), not built (TD-07).
 
@@ -394,7 +395,7 @@ Approved 2026-12-23 ([D-11](architecture.md#platform-independence-d-11)). All ru
 
 1. Write the adapter with the members above. Use `scopeOf` and `onResume` from [browser.js](../src/platform/browser.js) where they fit.
 2. Write its environment, and a test file with one line: `testContract("name", () => env())`. Do not copy or change cases for one platform.
-3. Set `disposable` to `false` for user data. Maintenance stays locked.
+3. Set `disposable` to `false` for user data and leave `maintenanceApproval` out. Maintenance stays locked.
 4. Add the adapter to the [platform boundaries](architecture.md#platform-boundaries) and describe the platform's capabilities.
 5. Validate on the real platform. Passing the contract tests in simulation shows only that the code does what we believe the platform needs.
 
@@ -477,6 +478,7 @@ The 2026-12-23 architecture review found six more in the first writer-isolated v
 | Restore against permanent deletion: late, lost, repeated and interrupted steps, unresolved decks, recovery | [deletion-conflict.test.js](../tests/deletion-conflict.test.js), [deletion-race.test.js](../tests/deletion-race.test.js) (every order, random histories) |
 | Retry, backoff, unsaved work, isolation, capacity, the six review defects | [saving.test.js](../tests/saving.test.js) |
 | When unsaved work is repeated: clocks, sleep, return to the app, rate limits, late answers | [outbox-clock.test.js](../tests/outbox-clock.test.js) |
+| Maintenance locks per platform | [maintenance-locks.test.js](../tests/maintenance-locks.test.js) |
 | Paging, caching, errors, subscriptions, activation locks, private test area | [artifact-adapter.test.js](../tests/artifact-adapter.test.js) |
 | Adapter contract, sort key | [memory](../tests/adapter-contract-memory.test.js), [Claude](../tests/adapter-contract-claude.test.js), [broken adapters](../tests/adapter-contract-broken.test.js) |
 | Unchanged user identifiers, earlier unsaved work, locks through the platform interface | [platform.test.js](../tests/platform.test.js) |

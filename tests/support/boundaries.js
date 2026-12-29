@@ -17,6 +17,9 @@ const RULES = [
   { id: "platform-file", why: "shared code gets its storage through the platform interface",
     find: /artifact-adapter|\bartifactAdapter\b|\bcreateArtifactAdapter\b|\bopenClaudePlatform\b|platform\/claude|\bclaudePlatform\b/,
     allowed: [CLAUDE_ADAPTER, PRIVATE_TEST, "platform/claude.js"] },
+  // maintenance.js only reads it. Another platform's adapter is added here with its lock.
+  { id: "maintenance-approval", why: "only a platform's own adapter holds its maintenance lock",
+    find: /maintenance_?approval/i, allowed: [CLAUDE_ADAPTER, "storage/maintenance.js"] },
   { id: "browser-storage", why: "it is passed in, because a platform may forbid it",
     find: /\b(?:localStorage|sessionStorage|indexedDB|caches|cookieStore)\b|\bdocument\s*\.\s*cookie\b/, allowed: [] },
   // files/pdf.js loads the PDF reader from the app's own files, nothing else.

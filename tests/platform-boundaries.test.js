@@ -29,6 +29,7 @@ test("platform calls planted in shared code are found, with file and line", () =
     ["platform-call", 'await claude.use("db");'], ["platform-call", "window.claude?.complete(text);"], ["platform-call", 'claude["use"]("db")'],
     ["platform-call", "openai.callTool()"], ["platform-name", 'if (platform.name === "claude") {}'], ["platform-name", "const { claude: host } = globalThis;"],
     ["platform-file", 'require("./artifact-adapter.js")'], ["platform-file", "Flashcards.claudePlatform"],
+    ["maintenance-approval", "adapter = { ...adapter, maintenanceApproval: { compaction: true } }"],
     ["browser-storage", "localStorage.setItem(a, b)"], ["browser-storage", "indexedDB.open(a)"],
     ["network", 'fetch("https://example.org")'], ["network", "new WebSocket(url)"], ["network", 'import("./x.js")'],
     ["page", "document.body"], ["page", 'page.addEventListener("online", f)'], ["page", "navigator.onLine"],

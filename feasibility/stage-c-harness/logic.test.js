@@ -13,7 +13,7 @@ const { createPv10, REQUIRED, GAPS } = require("./pv10.js");
 const { build, RECORDED, PRODUCTION, HARNESS, OUT, read, sha } = require("./build.js");
 const { createPlatform } = require("../../tests/support/platform.js");
 const contract = require("../../tests/support/adapter-contract.js");
-const { ACCEPTED } = require("../../src/storage/maintenance.js");
+const { ACCEPTED } = require("../lock.js");
 
 const MINUTE = 60000;
 const flush = async () => { for (let i = 0; i < 20; i++) await new Promise((resolve) => setImmediate(resolve)); };
