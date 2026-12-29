@@ -216,7 +216,7 @@ Decided 2026-12-28: validated, automatic compaction is [mandatory before the pub
 | `maintenance: { compaction, purge }` | Off by default, one switch each. `purge` covers `deleteForever`, `removeHistory` and `sweep` |
 | `maintenance: { automatic }` | Off by default. Without it, compaction and sweeping run only when called. A deck is never permanently deleted automatically |
 
-Only test storage is disposable: the memory adapter, and the Artifact adapter when given a `testArea`. `openPrivateTest` uses such an area, `private-test/<run>/`, beside the app's data and never on it. Its options are `compaction`, `purge`, `automatic`, `eager` (compact from 2 documents) and `slowDeletes` (time to force-close the app).
+Only test storage is disposable: the memory adapter, and the Artifact adapter when given a `testArea`. `openPrivateTest` uses such an area, `private-test/<run>/`, beside the app's data and never on it. Its options are `compaction`, `purge`, `automatic`, `eager` (compact from 2 documents) and `slowDeletes` (time to force-close the app). The [stage 6 test build](validation.md#stage-6-test-build) runs the application itself on such an area.
 
 ### Compaction
 

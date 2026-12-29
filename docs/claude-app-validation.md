@@ -372,6 +372,22 @@ Reported by the owner on 2026-12-29, with the closing of Milestone 18. Claude di
 
 What it covers, and what it does not: [scope](validation.md#save-status-checks-on-the-platform-milestone-18).
 
+## Eighth round: automatic compaction (stage 6)
+
+**Proposed, not run. Needs QA and the owner's approval to publish the [stage 6 build](../deploy/claude/README.md#stage-6-build) to the test Artifact.** Made-up data only; [what it shows](validation.md#stage-6-test-build). Both devices with the same account, online, screens on, and nothing else open in that Artifact.
+
+| # | Device | Do |
+|---|---|---|
+| 1 | Desktop | Open the test Artifact, compare the build id, press **Start (this is the first device)** |
+| 2 | Desktop | At the red sheet "Force-close the app now": close the tab, open the Artifact again |
+| 3 | iPhone | Open the test Artifact, press **This is the second device**. Leave both open |
+| 4 | iPhone | At the red sheet: swipe the Claude app away, open the Artifact again |
+| 5 | Either | At "Finished", press **Copy the report** and send it, with how each app was closed |
+
+- If a device asks which one it is after reopening, choose the same as before.
+- **At "STOPPED", or if anything looks lost:** do nothing more, copy the report, and keep the Artifact as it is.
+- Result: Pass only if every step of both devices passed. A step left out makes it Incomplete.
+
 ## Before you start
 
 | Need | Details |

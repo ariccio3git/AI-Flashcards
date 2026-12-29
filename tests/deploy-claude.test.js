@@ -9,7 +9,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { build, write } = require("../deploy/claude/build.js");
+const { build, write, TEST_FILES } = require("../deploy/claude/build.js");
 const { EDGE, STAND_IN, serve, launch } = require("./support/edge.js");
 
 const ROOT = path.join(__dirname, "..");
@@ -45,7 +45,7 @@ test("the build id follows the content, and an unsafe package is refused", () =>
   assert.throws(() => build(changed("src/index.html", '<script src="platform/memory.js"></script>', "")), /exactly once/);
 });
 
-test("neither the production build nor the test build accepts an open maintenance lock, however it is opened", () => {
+test("neither the production build nor a test build accepts an open maintenance lock, however it is opened", () => {
   const [adapter, upkeep] = ["src/storage/artifact-adapter.js", "src/storage/maintenance.js"];
   const added = (file, line) => [file, /$/, `\n${line}\n`];
   const attempts = {
@@ -71,14 +71,14 @@ test("neither the production build nor the test build accepts an open maintenanc
       assert.notEqual(other, text, `${what}: nothing was planted`);
       return other;
     };
-    for (const options of [{}, { test: true }]) assert.throws(() => build(planted, options), /maintenance lock/, `${what} ${JSON.stringify(options)}`);
+    for (const options of [{}, { test: "hold" }, { test: "stage6" }]) assert.throws(() => build(planted, options), /maintenance lock/, `${what} ${JSON.stringify(options)}`);
   }
-  const inTestFile = (name) => (name.endsWith("/hold.js") ? `${read(name)}\nconst x = { maintenanceApproval: { purge: true } };` : read(name));
-  assert.throws(() => build(inTestFile, { test: true }), /maintenance lock/);
+  const inTestFile = (name) => (name.endsWith("/hold.js") ? `${read(name)}\nconst x = { maintenanceApproval: { compaction: true } };` : read(name));
+  assert.throws(() => build(inTestFile, { test: "hold" }), /maintenance lock/);
 });
 
 test("the test build adds the hold switch to the same app, and the production build refuses it", () => {
-  const [app, trial] = [build(), build(undefined, { test: true })];
+  const [app, trial] = [build(), build(undefined, { test: "hold" })];
   assert.equal(app.files.has("test/hold.js"), false);
   assert.ok(!app.files.get("index.html").includes("test/hold.js"));
   for (const [name, text] of app.files) if (name !== "index.html" && name !== "start.js") assert.equal(trial.files.get(name), text, name);
@@ -87,6 +87,34 @@ test("the test build adds the hold switch to the same app, and the production bu
   assert.ok(trial.files.get("index.html").indexOf("test/hold.js") < trial.files.get("index.html").indexOf('src="start.js"'));
   const leaked = (name) => (name === "deploy/claude/start.js" ? `${read(name)}\nlet holdSaves = true;` : read(name));
   assert.throws(() => build(leaked), /development only/);
+});
+
+test("the stage 6 build is the same app with the test beside it, and the production build refuses every part of it", () => {
+  const [app, trial] = [build(), build(undefined, { test: "stage6" })];
+  const added = TEST_FILES.stage6.map((name) => `test/${name}`);
+  assert.deepEqual([...trial.files.keys()].filter((name) => !app.files.has(name)), added);
+  for (const [name, text] of app.files) if (name !== "index.html" && name !== "start.js") assert.equal(trial.files.get(name), text, name);
+  assert.equal(new Set([app.id, trial.id, build(undefined, { test: "hold" }).id]).size, 3);
+  assert.equal(trial.title, "AI Flashcards TEST (made-up data only)");
+  const page = trial.files.get("index.html");
+  const at = [...added, "start.js"].map((name) => page.indexOf(`src="${name}"`));
+  assert.ok(at[0] > page.indexOf('src="ui/app.js"') && at.every((one, i) => !i || one > at[i - 1]), "after the app, before its start");
+  for (const text of app.files.values()) assert.ok(!/stage-?6|createStage6/i.test(text));
+
+  const planted = (file, line) => (name) => (name === file ? `${read(name)}\n${line}\n` : read(name));
+  for (const [file, line] of [
+    ["deploy/claude/start.js", "Stage6.engine.createStage6({});"], ["src/ui/app.js", "const area = 's6'; window.Stage6 = {};"],
+    ["deploy/claude/start.js", "const options = { maintenance: { compaction: true, automatic: true } };"], ["src/ui/app.js", "const maintenance = { compaction: true };"],
+    ["src/platform/claude.js", 'createArtifactAdapter({ claude, testArea: "x" });'], ["src/platform/claude.js", "storage.disposable = true;"],
+  ]) for (const test of [null, "hold", "stage6"]) assert.throws(() => build(planted(file, line), { test }), /development only|maintenance or a test area/, `${file}: ${line}`);
+  for (const name of TEST_FILES.stage6) {
+    // A test file that got into the app's own list, or that asks for more than compaction.
+    const file = `deploy/claude/test-build/${name}`;
+    assert.throws(() => build((one) => (one === "deploy/claude/start.js" ? read(one) + read(file) : read(one))), /No package/, name);
+    for (const line of ["switches.purge = true;", "const x = { purge: true };", "ws.deleteForever('d');"]) assert.throws(() => build(planted(file, line), { test: "stage6" }), /permanent deletion/, `${name}: ${line}`);
+  }
+  assert.throws(() => build(undefined, { test: "other" }), /no test build/);
+  assert.throws(() => build(undefined, { test: true }), /no test build/);
 });
 
 // As documented (page guide, runtime contract 0.2.113): own scripts, modules and workers,
@@ -196,7 +224,7 @@ test("the package in a browser, under the documented limits of an Artifact", { s
   }, { at: "opaque", allowed: ["CORS", "ERR_FAILED"] });
 
   const trial = path.join(folder, "claude-test");
-  write(build(undefined, { test: true }), trial);
+  write(build(undefined, { test: "hold" }), trial);
   const held = await serve({ artifact: { root: trial, headers: policy("allow-scripts allow-same-origin allow-forms") } });
   t.after(() => held.close());
   await t.test("the test build holds saves back with the connection up, says so, and sends them when released", async () => {

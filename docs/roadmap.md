@@ -63,7 +63,7 @@ As of 2026-12-29. **Nothing was unlocked.** Needed before the mandatory automati
 |---|---|---|
 | 1 | An accurate save status, validated on desktop and iPhone | **[Accepted](requirements.md#approved-decisions-2026-12-29-milestone-18-closed) 2026-12-29** |
 | 2 | TD-08: a maintenance lock per platform | **[Built](validation.md#maintenance-locks-per-platform-td-08) 2026-12-29**, all locks closed |
-| 3 | A way to run stage 6: the application itself, on a private test area, with automatic maintenance on | **Partly.** A [test build](../deploy/claude/README.md#test-build) of the app is in a disposable private Artifact; it has no test area and no maintenance switches. The app passes no `maintenance` setting. Needs those, and a new version of that Artifact (approval) |
+| 3 | A way to run stage 6: the application itself, on a private test area, with automatic maintenance on | **[Built](validation.md#stage-6-test-build) 2026-12-29, tested in simulation only.** A new version of the test Artifact needs approval |
 | 4 | Owner decisions on how stage 6 is run | **[Decided](requirements.md#approved-decisions-2026-12-28-compaction-validation-and-publication) 2026-12-28:** one focused session, compaction only; extended-duration testing deferred |
 | 5 | [Stage 6](validation.md#private-maintenance-test), one session, including PV-12 in the app | Open |
 | 6 | Final validation (1.6.7) and the owner's [activation approval](storage.md#activation-q-49) | Open |

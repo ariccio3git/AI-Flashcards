@@ -984,6 +984,44 @@ No PV item is closed by this; PV-05, PV-13 and PV-15 gain evidence within this s
 
 The harness tests in Node get the Claude lock under its old name ([lock.js](../feasibility/lock.js)), because the recorded pages must not change. Their builders look for the old lock, so no new page can be built from this source or later. The package check reads text: it catches mistakes and unapproved changes, not deliberate disguise. Both [published builds](#private-update-with-save-status-and-the-test-artifact) still hold the earlier lock, also closed.
 
+## Stage 6 test build
+
+2026-12-29, assignment 19.2. **Built and tested in simulation only. Not published, not run on the platform, nothing unlocked, no PV item closed.** It runs [stage 6](#private-maintenance-test) on the application itself ([package](../deploy/claude/README.md#stage-6-build), [manual sequence](claude-app-validation.md#eighth-round-automatic-compaction-stage-6)).
+
+**How it works.** The app's files are unchanged. [Test files](../deploy/claude/test-build/) beside them give the app a disposable [test area](storage.md#activation-q-49) instead of the user's storage.
+
+| Part | What it does |
+|---|---|
+| Areas | `private-test/s6-<run>` for the app, `…-originals` with an untouched copy of every document the app wrote, `…-evidence` for what happened, `s6-runs` for the list of runs. A new run never touches an earlier one |
+| Isolation | Every path outside `private-test/s6-` is refused before the platform is asked. If the area cannot be opened, the app gets no storage at all. Copies of unsaved work have their own scope. AI is not passed on |
+| Switches | `compaction` and `automatic`, off except while a step needs them. `purge` is fixed at `false` |
+| Workload | The app's own workspace and scheduler, with fixed answers and dates: 5 decks, 3 modes, edits, notes, a deleted and a restored deck, and a session that stays open; about 150 documents at first and 228 answers at the end |
+| Compaction | Started by the app itself, with its real threshold (20 documents) and wait (30 to 90 s). The test only tells the app that it came back to the foreground |
+| Comparison | What is stored against (1) the originals, fact by fact and as a user sees it, (2) the same work done in memory, (3) the open app, (4) the other device. Covers decks, cards, schedules, mastery, history, analytics and open sessions |
+| Force-close | Compaction stops after exactly 3 removals until the app is closed. After reopening, the test compares at once, then lets the next automatic run finish |
+| Overlap | Each device stops before its first removal and goes on only after it read the other's note. That both compacted at once is shown by this order, not by clocks |
+| Stop | A lost or changed fact stops both devices for good: nothing more is removed, and all data stays |
+
+A document is removed only when its copy is in the originals. This makes removals slower than in the released app.
+
+**Results (simulated)**
+
+| Check | Result |
+|---|---|
+| Whole suite | 605 tests: 591 passed, 0 failed, 14 not applicable |
+| [stage6.test.js](../tests/stage6.test.js), new | 20 passed, three further repeats too. Whole runs on two devices; six planted losses and changes, all stopped; no test area; a page closed at many points; a false "saved" |
+| [stage6-app.test.js](../tests/stage6-app.test.js), new | Passed. The package in Edge under the documented policy, both devices, both force-closes, the report |
+| [Package check](../tests/deploy-claude.test.js) | All three builds keep the lock closed. The production build refuses every test file, maintenance switches and test areas; no test build may ask for permanent deletion |
+| Harness logic tests | 134 of 134 passed |
+
+**Limits**
+
+- Time on the platform is unknown. 15 to 25 minutes is calculated from earlier save times, not measured.
+- The report cannot tell a force-close from another way of closing: the tester has to say so.
+- Not covered: several days of use, offline work, a very large library (PV-11), documents about deletion in numbers that would be compacted, permanent deletion.
+
+**Found on the way, not changed:** decks last studied on the same day appear in the order in which they were read, so their order can differ between devices and after compaction. No fact changes; the comparison ignores this order.
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed.** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).

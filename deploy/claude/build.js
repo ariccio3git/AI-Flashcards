@@ -1,8 +1,11 @@
 // Makes the package for the Claude Artifact: the production files unchanged, with the
 // Claude platform and start file instead of the local ones. It publishes nothing.
 //   node deploy/claude/build.js   writes dist/claude/ and its description, dist/claude.json
-//   node deploy/claude/build.js --test   the same app with the test controls of
-//     test-build/, in dist/claude-test/. For a separate, disposable Artifact only
+//   node deploy/claude/build.js --test   the same app with a switch that holds saves back
+//     (test-build/hold.js), in dist/claude-test/
+//   node deploy/claude/build.js --stage6   the same app in a disposable test area, with the
+//     automatic compaction test (test-build/), in dist/claude-stage6/
+// The last two are for a separate, disposable Artifact only.
 // The build id is a fingerprint of the content. The app shows it, so that a test result
 // can be traced to the files. Publishing: README.md.
 "use strict";
@@ -37,8 +40,13 @@ const LOCK = {
   ],
 };
 const APPROVAL = /maintenance_?approval/gi;
-const DEVELOPMENT = /simulatedAi|createSimulatedAi|memoryPlatform|openMemoryPlatform|privateTest|openPrivateTest|holdSaves/;
+const DEVELOPMENT = /simulatedAi|createSimulatedAi|memoryPlatform|openMemoryPlatform|privateTest|openPrivateTest|holdSaves|stage-?6/i;
+// The app itself asks for no maintenance and no test area. Only these files know them.
+const MAINTENANCE = /\bmaintenance\b(?!\.js")|\btestArea\b|\bdisposable\b/;
+const KNOWS_MAINTENANCE = ["storage/artifact-adapter.js", "storage/maintenance.js", "storage/memory-adapter.js", "storage/outbox.js", "storage/workspace.js"];
 const TEST_TITLE = "AI Flashcards TEST (made-up data only)";
+// The test files, in load order, just before start.js. Served as test/<name>.
+const TEST_FILES = { hold: ["hold.js"], stage6: ["workload.js", "integrity.js", "report.js", "stage6.js", "page.js"] };
 
 const lf = (text) => text.replaceAll("\r\n", "\n");
 const sha = (data) => crypto.createHash("sha256").update(data).digest("hex");
@@ -61,8 +69,10 @@ function checkLock(files) {
 }
 
 // read: returns the text of a file, named from the project folder.
+// test: none for the app, or "hold" or "stage6" (TEST_FILES).
 // Returns { id, title, capabilities, files: Map of served path -> text }.
-function build(read = (name) => fs.readFileSync(path.join(ROOT, name), "utf8"), { test = false } = {}) {
+function build(read = (name) => fs.readFileSync(path.join(ROOT, name), "utf8"), { test = null } = {}) {
+  need(test === null || Object.hasOwn(TEST_FILES, test), `there is no test build called ${test}.`);
   const title = test ? TEST_TITLE : TITLE;
   const script = (name) => `<script src="${name}"></script>`;
   let page = lf(read("src/index.html"));
@@ -77,10 +87,16 @@ function build(read = (name) => fs.readFileSync(path.join(ROOT, name), "utf8"), 
   for (const [name, source] of Object.entries(PDF_READER)) files.set(name, lf(read(`src/${source}`)));
 
   for (const [name, text] of files) need(name.startsWith("vendor/") || !DEVELOPMENT.test(text), `${name} holds something for development only.`);
+  for (const [name, text] of files) need(name.startsWith("vendor/") || KNOWS_MAINTENANCE.includes(name) || !MAINTENANCE.test(text), `${name} asks for maintenance or a test area.`);
   // Added after that check, and only on request: the app's own files stay the same.
   if (test) {
-    files.set("index.html", replaceOnce(files.get("index.html"), script("start.js"), [script("test/hold.js"), script("start.js")].join("\n")));
-    files.set("test/hold.js", lf(read("deploy/claude/test-build/hold.js")));
+    const names = TEST_FILES[test];
+    files.set("index.html", replaceOnce(files.get("index.html"), script("start.js"), [...names.map((name) => script(`test/${name}`)), script("start.js")].join("\n")));
+    for (const name of names) {
+      const text = lf(read(`deploy/claude/test-build/${name}`));
+      need(!/\bpurge\s*[:=]\s*true\b|\bdeleteForever\b|\bremoveHistory\b/.test(text), `${name} asks for permanent deletion.`);
+      files.set(`test/${name}`, text);
+    }
   }
   checkLock(files); // last, so that it holds for the test build too
 
@@ -106,10 +122,11 @@ if (require.main === module) {
   const git = (...args) => execFileSync("git", args, { cwd: ROOT, encoding: "utf8" }).trim();
   // Only committed files, so that the package can be made again.
   need(git("status", "--porcelain", "--", "src", "deploy") === "", "src/ or deploy/ has changes that are not committed.");
-  const test = process.argv.includes("--test");
-  const out = test ? `${OUT}-test` : OUT;
+  const test = { "--test": "hold", "--stage6": "stage6" }[process.argv[2]] || null;
+  need(process.argv.length === (test ? 3 : 2), "the only options are --test and --stage6, one at a time.");
+  const out = test ? `${OUT}-${test === "hold" ? "test" : test}` : OUT;
   const { build: id, commit, capabilities, files } = write(build(undefined, { test }), out, git("rev-parse", "HEAD"));
-  console.log(`${test ? "TEST build" : "Build"} ${id} from commit ${commit.slice(0, 7)}: ${files.length} files, ${files.reduce((sum, file) => sum + file.bytes, 0)} bytes, in dist/${path.basename(out)}/\nCapabilities to declare: ${JSON.stringify(capabilities)}\nNothing was published.`);
+  console.log(`${test ? `TEST build (${test})` : "Build"} ${id} from commit ${commit.slice(0, 7)}: ${files.length} files, ${files.reduce((sum, file) => sum + file.bytes, 0)} bytes, in dist/${path.basename(out)}/\nCapabilities to declare: ${JSON.stringify(capabilities)}\nNothing was published.`);
 }
 
-module.exports = { build, write };
+module.exports = { build, write, TEST_FILES };

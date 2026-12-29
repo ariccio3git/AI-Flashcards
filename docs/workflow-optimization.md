@@ -119,7 +119,7 @@ Not Tested:
 
 Known gaps:
 
-- **Safeguard files:** the rules for `.claude/settings.json` and the hook cover the file tools. A shell command that changes them is not reliably held. `.claude/settings.local.json` has no rule; it cannot undo an `ask` rule, but we did not check whether it can switch off hooks.
+- **Safeguard files:** the rules for `.claude/settings.json` and the hook cover the file tools. A shell command that changes them is not reliably held. This happened with `build.js` on 2026-12-29: Claude changed it by script in 19.1 and at first in 19.2, so the prompt was skipped. Safeguard files are to be changed with the file tools only. `.claude/settings.local.json` has no rule; it cannot undo an `ask` rule, but we did not check whether it can switch off hooks.
 - **Hooks switched off:** publishing would then be left to the permission mode, in auto mode to its classifier. We did not test what switches them off. A change of how Claude Code sends server calls should make the exceptions ask again.
 - **Bypasses:** `bash -c "git commit"` and `cmd /c "git commit"` were not held. Scripts and full paths to git can also get past the rules.
 - **Push script:** its `ask` rule covers the file tools. A shell command that changes the file is not reliably held.

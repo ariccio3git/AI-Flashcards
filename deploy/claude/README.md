@@ -15,8 +15,12 @@ Makes the application ready for a private Artifact. **Status: build `ab18ec7654b
 `node deploy/claude/build.js --test` writes `dist/claude-test/` and `dist/claude-test.json`: the same app files, plus [test-build/hold.js](test-build/hold.js), a bar with a **Hold saves** switch. Held saves are not handed to the platform until released and are lost if the page closes first; reading goes on. Its copies of unsaved work are kept apart from the app's. The title says TEST, and the production build refuses the file.
 
 - **In a [test Artifact](https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW) since 2026-12-29 UTC**, owner-only: build `dd69c67cc2f7`, slug `fde0eeee-c698-4637-9abc-0d44ce5a4f87`, version `1798516802-2403`, contract 0.2.113. It is disposable, but is deleted only after its evidence is preserved ([checklist](../../docs/roadmap.md#final-release-checklist)).
-- For [R-06](../../docs/claude-app-validation.md#r-06-online-interruption-with-delayed-saves). The stage 6 compaction test can reuse it; test area and maintenance switches are [not built](../../docs/roadmap.md#compaction-readiness).
+- For [R-06](../../docs/claude-app-validation.md#r-06-online-interruption-with-delayed-saves). The [stage 6 build](#stage-6-build) is a separate one for the same Artifact.
 - Only in a **new, separate Artifact** with made-up data, never in the private Artifact of the app. Publishing it, or a new version of it, needs the owner's approval, with the same capabilities.
+
+## Stage 6 build
+
+`node deploy/claude/build.js --stage6` writes `dist/claude-stage6/`: the same app files, plus five files of [test-build/](test-build/) that run the [automatic compaction test](../../docs/validation.md#stage-6-test-build) in a disposable test area. **Not published yet.** For the test Artifact only, as a new version with the owner's approval; the made-up data of R-06 there is not touched. The production build refuses these files, and also any maintenance switch or test area in the app.
 
 ## Contents
 
