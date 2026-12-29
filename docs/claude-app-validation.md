@@ -261,7 +261,7 @@ Press Study deck on a deck without a paused session, then on one with a paused s
 
 ## Seventh round: save status, Retry and Export
 
-**Status: ready, Not Tested.** Build `ab18ec7654b4` is in the [same private Artifact](https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn), with the new [capability](../deploy/claude/README.md#capabilities) `downloads` ([evidence](validation.md#private-update-with-save-status-and-the-test-artifact)). R-06 runs in the [test Artifact](https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW), build `dd69c67cc2f7`. Check the build id at the bottom of the app first.
+**Status: done. All 14 checks Pass, reported by the owner on 2026-12-29** ([results](#seventh-round-results)). Build `ab18ec7654b4` is in the [same private Artifact](https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn), with the new [capability](../deploy/claude/README.md#capabilities) `downloads` ([evidence](validation.md#private-update-with-save-status-and-the-test-artifact)). R-06 runs in the [test Artifact](https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW), build `dd69c67cc2f7`. Check the build id at the bottom of the app first.
 
 **Data:** only a new deck `Save test` with made-up cards `Test 1` to `Test 6`. Make it, and wait for "All changes saved", before going offline. Don't touch other decks. **Failures** are made by cutting the connection: Airplane mode on the iPhone, Wi-Fi or cable off on the desktop. Note the time, what the app showed, and screenshots. A loss that the app announced beforehand is recorded, not hidden: note exactly what was lost.
 
@@ -289,8 +289,8 @@ Press Study deck on a deck without a paused session, then on one with a paused s
 
 **Expected:** "Saving…" may show briefly, then "All changes saved" ("Saved" in a session), with no warning that stays; studying is not slowed. The other device shows the same 6 cards with the edited answer, a session paused at card 4 of 6, and the same numbers.
 
-- Desktop to iPhone: ☐ Pass ☐ Fail ☐ Not Tested
-- iPhone to desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- Desktop to iPhone: ☒ Pass ☐ Fail ☐ Not Tested
+- iPhone to desktop: ☒ Pass ☐ Fail ☐ Not Tested
 - Comment:
 - Screenshots (the deck page on both devices):
 
@@ -300,8 +300,8 @@ Press Study deck on a deck without a paused session, then on one with a paused s
 
 **Expected:** never "All changes saved" while offline; a warning within about 10 seconds; rating goes on. After reconnecting, "All changes saved", and the other device shows **exactly 3** ratings.
 
-- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
-- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- Desktop: ☒ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☒ Pass ☐ Fail ☐ Not Tested
 - Seconds from reconnecting to confirmed, comment:
 
 ### R-03 A real file, and recovery from it
@@ -310,8 +310,8 @@ Press Study deck on a deck without a paused session, then on one with a paused s
 
 **Expected:** the file exists and holds `Test export`. After adding it, the card and both ratings are there once, and "Nothing to add" the second time. If no file can be saved offline, or the app offers text instead, note it; that is what this test is to find out.
 
-- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
-- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- Desktop: ☒ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☒ Pass ☐ Fail ☐ Not Tested
 - Comment:
 
 ### R-04 Export as text
@@ -320,8 +320,8 @@ Press Study deck on a deck without a paused session, then on one with a paused s
 
 **Expected:** the whole text is copied (it ends with `}`), and adding it changes nothing that is already there.
 
-- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
-- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- Desktop: ☒ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☒ Pass ☐ Fail ☐ Not Tested
 - Comment:
 
 ### R-05 Closing with unconfirmed work
@@ -330,8 +330,8 @@ Press Study deck on a deck without a paused session, then on one with a paused s
 
 **Expected:** **no expectation that the ratings survive.** Pass if the app claimed nothing that is not there: whatever is missing was warned about before closing. Note: whether closing asked first; whether the ratings came back by themselves; whether "Unsent work was found" appeared.
 
-- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
-- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- Desktop: ☒ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☒ Pass ☐ Fail ☐ Not Tested
 - Comment:
 
 ### R-06 Online interruption with delayed saves
@@ -346,15 +346,31 @@ TD-11 also occurred **online**, with saves held back (L2). This repeats that in 
 
 **Expected:** while held, never "All changes saved", a warning to keep the app open at once, and "Not confirmed" within about 10 seconds; studying goes on. After reopening, **no expectation that the ratings survive by themselves**: whatever is missing was warned about. After adding the file all 3 are there, counted once. In part B, "All changes saved" and 5 ratings.
 
-- Desktop, part A: ☐ Pass ☐ Fail ☐ Not Tested
-- Desktop, part B: ☐ Pass ☐ Fail ☐ Not Tested
-- iPhone, part A: ☐ Pass ☐ Fail ☐ Not Tested
-- iPhone, part B: ☐ Pass ☐ Fail ☐ Not Tested
+- Desktop, part A: ☒ Pass ☐ Fail ☐ Not Tested
+- Desktop, part B: ☒ Pass ☐ Fail ☐ Not Tested
+- iPhone, part A: ☒ Pass ☐ Fail ☐ Not Tested
+- iPhone, part B: ☒ Pass ☐ Fail ☐ Not Tested
 - Ratings that came back without the file, comment, screenshot:
 
 **Limit:** a held save is never handed to the platform, so it cannot arrive later, as a save on a very slow network still could.
 
 **Cannot be made by hand, so simulated only:** refused or full storage, lost access, a read-only workspace, and unsent work of unknown origin (it needs a workspace that never stored anything). A pass here shows these devices on these days; it closes no offline question.
+
+### Seventh round results
+
+Reported by the owner on 2026-12-29, with the closing of Milestone 18. Claude did not observe the runs. Screenshots, times and comments: none recorded here beyond the table.
+
+| Check | Desktop | iPhone | Reported also |
+|---|---|---|---|
+| R-01 Normal saving | Pass | Pass | |
+| R-02 Interrupted save, then Retry | Pass | Pass | Seconds from reconnecting to confirmed not reported |
+| R-03 A real file, and recovery | Pass | Pass | File export, recovery and duplicate prevention passed |
+| R-04 Export as text | Pass | Pass | Text export, recovery and duplicate prevention passed |
+| R-05 Closing with unconfirmed work | Pass | Pass | 2 of 2 assessments recovered on both; on the desktop a closing confirmation appeared (not reported for the iPhone) |
+| R-06 A, close while held (test build) | Pass | Pass | 3 of 3 recovered **before** the file was added |
+| R-06 B, release (test build) | Pass | Pass | |
+
+What it covers, and what it does not: [scope](validation.md#save-status-checks-on-the-platform-milestone-18).
 
 ## Before you start
 

@@ -163,7 +163,7 @@ If nothing is ever answered while reads still work, four documents make 8 reques
 
 ## Save status on screen
 
-Built 2026-12-28 ([save-model.js](../src/ui/save-model.js), [saving.js](../src/ui/saving.js)); simulation only, [not validated on the platform](claude-app-validation.md#seventh-round-save-status-retry-and-export). Wording and placement are **[P]**.
+Built 2026-12-28 ([save-model.js](../src/ui/save-model.js), [saving.js](../src/ui/saving.js)); [passed on the platform within limits](validation.md#save-status-checks-on-the-platform-milestone-18) (2026-12-29, owner-reported). Wording and placement are **[P]**.
 
 | Level | When | Shown |
 |---|---|---|

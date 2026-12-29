@@ -133,7 +133,7 @@ Built on 2026-12-27 (Step 1.6.3). Plain scripts under `src/`, loaded by [index.h
 - **Local trial:** `npm start` serves the app with a [simulated AI](../dev/simulated-ai.js) that also plays the failures. It is outside `src/` and never part of a deployment.
 - Sample decks are studied in a **second workspace in memory**, created by `startApp` without recovery: the same session rules as personal decks, nothing stored and nothing in personal Progress (D-02). It is gone when the app closes.
 - The screens tell loading, unreachable, no personal storage, too old a version and lost access apart. A workspace is called empty only after it was read completely.
-- Only the [save status](storage.md#save-status-on-screen) calls work saved. A notice says that it is not validated yet (UI-4 deferred).
+- Only the [save status](storage.md#save-status-on-screen) calls work saved. The development notice still says that it is not validated, though it was [accepted within limits](validation.md#save-status-checks-on-the-platform-milestone-18) on 2026-12-29 (UI-4 not yet built).
 
 ### Claude package
 

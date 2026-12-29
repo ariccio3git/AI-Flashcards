@@ -541,6 +541,19 @@ Given after the [QA corrections](validation.md#qa-corrections-to-cfd5768) of Mil
 | Test Artifact | A **separate, private, disposable** one with made-up data, for interrupted saves (R-06) and, later, automatic compaction |
 | Unchanged | User data and the [rollback reference](../deploy/claude/README.md#rollback-reference) are preserved. Compaction and permanent deletion stay locked, and the [activation gate](storage.md#activation-q-49) applies. Nothing is shared publicly. Compaction work is not begun. The [proposed release gates](roadmap.md#proposed-release-gates-p) stay proposals |
 
+## Approved decisions (2026-12-29, Milestone 18 closed)
+
+The owner approved acceptance and closed Milestone 18, Reliable Online Saving & Recovery.
+
+| Area | Decision |
+|---|---|
+| Results | All [14 checks](claude-app-validation.md#seventh-round-results) Pass, **owner-reported**, within the [accepted scope](validation.md#save-status-checks-on-the-platform-milestone-18) |
+| Limitations | TD-11's underlying cause stays unresolved. Guaranteed persistent offline recovery is **not** claimed |
+| Rollback reference | Build `ab18ec7654b4` ([details](../deploy/claude/README.md#rollback-reference)) |
+| Test Artifact | The disposable one, build `dd69c67cc2f7`, is preserved for compaction validation |
+| Next | 19 — Automatic Compaction & Validation ([handoff](handoff-public-beta.md)). Not begun |
+| For 19 | TD-08 maintenance locks per platform; one accelerated session, compaction only; **automated synthetic workloads** to keep manual work to a minimum; extended-duration testing deferred with the owner's approval; permanent deletion stays locked; public beta January 8, 2027, subject to readiness |
+
 ## Future requirements
 
 Approved, not built. Step 1.6.3 ([roadmap](roadmap.md#163-core-application--artifact-integration)).

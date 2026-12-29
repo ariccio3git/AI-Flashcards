@@ -15,7 +15,7 @@ Requirement IDs: [requirements.md](requirements.md). Validation IDs (PV, T, E): 
 | Private Artifact | [Exists](#private-claude-integration) since 2026-12-27, for the owner only. [Manual validation passed](claude-app-validation.md#results) |
 | AI generation ([1.6.4](#164-ai-flashcard-generation)) and study guide upload ([1.6.5](#165-document-upload--importexport)), **mandatory** | Both [worked in the private Artifact](claude-app-validation.md#results), online, for the owner. [Accepted within the tested online scope](requirements.md#ux-refinements-and-study-experience-closed-2026-12-28) (2026-12-28) |
 | Progress ([1.6.6](#166-progress--learning-analytics)), **mandatory** | [Built 2026-12-28](validation.md#progress-dashboard-step-166); [owner's checks passed](claude-app-validation.md#fifth-round-progress-dashboard) on a desktop and an iPhone, online. Milestone 17 [closed](requirements.md#approved-decisions-2026-12-28-milestone-17-closed) |
-| Reliable online saving, **mandatory** | Passed [on test pages](validation.md#early-maintenance-validation-step-163) and, online, [in the application](claude-app-validation.md#results). Not shown under failures. **The app has no save status, Retry or Export screen** |
+| Reliable online saving, **mandatory** | Save status, Retry and Export built; [owner's checks passed](claude-app-validation.md#seventh-round-results) on a desktop and an iPhone. Milestone 18 [closed](requirements.md#approved-decisions-2026-12-29-milestone-18-closed), [with limits](validation.md#save-status-checks-on-the-platform-milestone-18) |
 | Automatic compaction, **mandatory** | Built for testing and [locked](storage.md#activation-q-49) |
 | Release build | The app starts only as a private development build (Q-53) |
 | Link access and duplication (PV-06) | Needs link sharing, with its own approval |
@@ -31,7 +31,7 @@ Proposed 2026-12-28; **the owner has accepted none of it.** A "candidate" is not
 | PV-02 Card count and distractors | Requested count met or the shortfall stated | Measured card and distractor quality | One deck's count unconfirmed |
 | PV-03 Capacity and persistence | Work persists with compaction on; near a limit the app refuses clearly (simulated) | Filling the real store (PV10-G2) | Reopening and next day (V-07) |
 | PV-04 Scheduling and analytics | Progress figures checked on desktop and iPhone | PRG-08 | Scheduling and analytics tested in simulation |
-| PV-05 Recovery with real files | Export of unsaved work, and its return, on desktop and iPhone | Deck import and export (DCK-04, not built) | Simulation only |
+| PV-05 Recovery with real files | Export of unsaved work, and its return, on desktop and iPhone | Deck import and export (DCK-04, not built) | [Passed for the owner](claude-app-validation.md#seventh-round-results) (R-03, R-04) |
 | PV-06 Publication and duplication | Link access, signed-out study, a duplicate with an empty private area, separation of users (PV10-G1) | None | Not tested with the application |
 | PV-07 Devices and accessibility | All screens usable on desktop and a physical iPhone, also by keyboard | Full audit, screen readers, tablet, other browsers | V-08 passed, before Progress |
 | PV-08 and PV-14 Several devices | Two devices study one deck with several saves in flight, in the app | Provoking rate limits (PV10-G3) | Test page (A2); live sync online (V-07) |
@@ -39,8 +39,8 @@ Proposed 2026-12-28; **the owner has accepted none of it.** A "candidate" is not
 | PV-10 Storage adapter | Failed and unconfirmed saves shown truthfully, for the errors a test can cause | PV10-G2 to G6 (only simulated) | Basic checks passed |
 | PV-11 Large library | A large, compacted library opens in the app on the iPhone | Loading near the storage limit | Test page (A7) |
 | PV-12 Force-close in maintenance | Force-close during automatic compaction, in the app | During permanent deletion (stays locked) | Test page (H1) |
-| PV-13 Interrupted saves | **Online:** closing or force-closing with unconfirmed work leaves nothing claimed as saved. TD-11 as far as that needs | Offline runs and long break (H4 to H6), with offline recovery | **Fail** on the iPhone: offline, and [online with saves held back](validation.md#td-11-interim-results-2026-12-27) (L2, 0 of 5) |
-| PV-15 Save status | The status is accurate and a confirmed save shows on the other device | None | [Built](validation.md#save-status-retry-and-export-milestone-18); [manual round](claude-app-validation.md#seventh-round-save-status-retry-and-export) Not Tested |
+| PV-13 Interrupted saves | **Online:** closing or force-closing with unconfirmed work leaves nothing claimed as saved. TD-11 as far as that needs | Offline runs and long break (H4 to H6), with offline recovery | **Fail** on the iPhone: offline, and [online with saves held back](validation.md#td-11-interim-results-2026-12-27) (L2, 0 of 5). Later, online, [passed for the owner](validation.md#save-status-checks-on-the-platform-milestone-18) (R-05, R-06); cause unresolved |
+| PV-15 Save status | The status is accurate and a confirmed save shows on the other device | None | [Passed for the owner](claude-app-validation.md#seventh-round-results), online and with short interruptions |
 | PV-16 Compaction activation | Stage 6 of the [maintenance test](validation.md#private-maintenance-test), in one session and for compaction only, final results for compaction, the owner's approval | Permanent deletion | Stages 1 to 5 passed |
 
 **Also proposed as blockers, outside PV:**
@@ -53,7 +53,7 @@ Proposed 2026-12-28; **the owner has accepted none of it.** A "candidate" is not
 
 **Candidates for deferral, outside PV:** choosing between conflicting cards (Q-51), Flag incorrect card (Q-54), reset of unreadable progress, REL-02.
 
-**Order matters for the date [P]:** stage 6 needs an accurate save status, so the save status is first on the path to January 8.
+**Order matters for the date [P]:** the save status that stage 6 needs was accepted on 2026-12-29; compaction is next on the path to January 8.
 
 ## Compaction readiness
 
@@ -61,7 +61,7 @@ As of 2026-12-28. **Nothing was unlocked.** Needed before the mandatory automati
 
 | # | Prerequisite | State |
 |---|---|---|
-| 1 | An accurate save status, validated on desktop and iPhone | Built; Not Tested |
+| 1 | An accurate save status, validated on desktop and iPhone | **[Accepted](requirements.md#approved-decisions-2026-12-29-milestone-18-closed) 2026-12-29** |
 | 2 | TD-08: a maintenance lock per platform | Not built. `ACCEPTED` is one setting |
 | 3 | A way to run stage 6: the application itself, on a private test area, with automatic maintenance on | **Partly.** A [test build](../deploy/claude/README.md#test-build) of the app is in a disposable private Artifact; it has no test area and no maintenance switches. The app passes no `maintenance` setting. Needs those, and a new version of that Artifact (approval) |
 | 4 | Owner decisions on how stage 6 is run | **[Decided](requirements.md#approved-decisions-2026-12-28-compaction-validation-and-publication) 2026-12-28:** one focused session, compaction only; extended-duration testing deferred |
@@ -69,7 +69,7 @@ As of 2026-12-28. **Nothing was unlocked.** Needed before the mandatory automati
 | 6 | Final validation (1.6.7) and the owner's [activation approval](storage.md#activation-q-49) | Open |
 | 7 | Release build: lock opened for Claude only, compaction and automatic upkeep switched on in the app, the package check adjusted; validated again, PV-11 included | Not built |
 
-**Calendar to January 8 [P], not an estimate of effort:** status round and fixes December 29–30; items 2 and 3 December 30–31; stage 6 in one session, January 1; items 6 and 7 January 2–4; January 5–7 spare for a failure and its retest.
+**Calendar to January 8 [P], not an estimate of effort:** items 2 and 3 December 30–31; stage 6 in one session, January 1; items 6 and 7 January 2–4; January 5–7 spare for a failure and its retest.
 
 ## Sequence
 

@@ -955,6 +955,22 @@ The [rollback reference](../deploy/claude/README.md#rollback-reference) is uncha
 
 `storage/maintenance.js` is the same in both as before: compaction and permanent deletion are locked. The [rollback reference](../deploy/claude/README.md#rollback-reference) is unchanged.
 
+### Save status checks on the platform (Milestone 18)
+
+2026-12-29, **owner-reported**: all [14 checks](claude-app-validation.md#seventh-round-results) Pass. R-01 to R-05 on build `ab18ec7654b4`, R-06 A and B on the test build `dd69c67cc2f7`, each on a desktop and an iPhone.
+
+**Accepted scope:** the owner's account, these two devices, made-up data, short interruptions on one day. The save status, Retry, export as a file and as text, adding it back without duplicates, and normal saving behaved as expected.
+
+**Limitations:**
+
+- **TD-11's cause is unresolved.** All unconfirmed ratings came back in these runs (R-05: 2 of 2; R-06 A: 3 of 3), where the [earlier run](#td-11-interim-results-2026-12-27) with saves held back had 0 of 5. A loss that does not repeat is not a fix.
+- **No guaranteed persistent offline recovery.** Unconfirmed work may still be lost when the app closes, and the app goes on saying so.
+- A save held in the test build never reaches the platform, so a save arriving late was not tested.
+- Simulated only: refused or full storage, lost access, a read-only workspace, unsent work of unknown origin.
+- Not tested: a long break, a clock change, a tablet, screen readers, other accounts or browsers.
+
+No PV item is closed by this; PV-05, PV-13 and PV-15 gain evidence within this scope.
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed.** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).
