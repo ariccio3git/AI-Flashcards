@@ -374,7 +374,7 @@ What it covers, and what it does not: [scope](validation.md#save-status-checks-o
 
 ## Eighth round: automatic compaction (stage 6)
 
-**Ready, not run.** The [stage 6 build](../deploy/claude/README.md#stage-6-build) `28b5a5c60cf9` is in the [test Artifact](https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW) ([evidence](validation.md#stage-6-build-in-the-test-artifact)). Made-up data only; [what it shows](validation.md#stage-6-test-build). Both devices with the same account, online, screens on, and nothing else open in that Artifact.
+**Run once, 2026-12-29: Incomplete.** 12 Pass, 2 Not Tested, 0 Fail ([results](#eighth-round-results)). The [stage 6 build](../deploy/claude/README.md#stage-6-build) `28b5a5c60cf9` is in the [test Artifact](https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW) ([evidence](validation.md#stage-6-build-in-the-test-artifact)). Made-up data only; [what it shows](validation.md#stage-6-test-build). Both devices with the same account, online, screens on, and nothing else open in that Artifact.
 
 | # | Device | Do |
 |---|---|---|
@@ -388,6 +388,23 @@ What it covers, and what it does not: [scope](validation.md#save-status-checks-o
 - **At "STOPPED", or if anything looks lost:** do nothing more, copy the report, and keep the Artifact as it is.
 - **Keep the page in view on both devices.** The save status is judged only from what was on screen; seen too rarely, that step is Not Tested.
 - Result: Pass only if every step of both devices passed. A step left out or Not Tested makes it Incomplete. A failed comparison, or anything wrongly called saved, is a Fail.
+
+### Eighth round: results
+
+Run 1, reported by the owner and confirmed from the [stored evidence](evidence/stage-6-run-1.md). What it shows, and its limits: [validation](validation.md#stage-6-run-1-on-the-platform).
+
+| Step | Desktop (first) | iPhone (second) |
+|---|---|---|
+| Making up decks and study | Pass | |
+| Automatic compaction | Pass | |
+| Closing during compaction | Pass | Pass |
+| Both devices see the same | Pass | Pass |
+| Both devices compact at once | **Not Tested** (save status) | Pass |
+| Studying while the first device compacts | **Not Tested** (save status) | Pass |
+| Studying while the second device compacts | Pass | Pass |
+| Last comparison | Pass | Pass |
+
+Order differed from the plan: the desktop page was closed after the iPhone app had been opened. The iPhone app was force-closed as instructed.
 
 ## Before you start
 

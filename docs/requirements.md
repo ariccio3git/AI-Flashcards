@@ -554,6 +554,18 @@ The owner approved acceptance and closed Milestone 18, Reliable Online Saving & 
 | Next | 19 — Automatic Compaction & Validation ([handoff](handoff-public-beta.md)). Not begun |
 | For 19 | TD-08 maintenance locks per platform; one accelerated session, compaction only; **automated synthetic workloads** to keep manual work to a minimum; extended-duration testing deferred with the owner's approval; permanent deletion stays locked; public beta January 8, 2027, subject to readiness |
 
+## Approved decisions (2026-12-29, Milestone 19 closed)
+
+The owner closed Milestone 19, Automatic Compaction & Validation, after [run 1 of stage 6](validation.md#stage-6-run-1-on-the-platform).
+
+| Area | Decision |
+|---|---|
+| Results | Build `28b5a5c60cf9`: 12 Pass, 2 Not Tested, 0 Fail; verdict **Incomplete**. The compaction evidence is **accepted within the tested scope**. Stage 6 is not repeated in full |
+| The two Not Tested steps | Kept as they are: the desktop's save status during two compaction steps. They are not a pass |
+| Remaining release-critical validation | Addressed during Milestone 20 |
+| Maintenance locks | Compaction stays locked in production until final validation and the owner's [activation approval](storage.md#activation-q-49). Permanent deletion stays locked |
+| Next | 20 — Release Readiness ([handoff](handoff-public-beta.md)). Not begun |
+
 ## Future requirements
 
 Approved, not built. Step 1.6.3 ([roadmap](roadmap.md#163-core-application--artifact-integration)).

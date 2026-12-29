@@ -986,7 +986,7 @@ The harness tests in Node get the Claude lock under its old name ([lock.js](../f
 
 ## Stage 6 test build
 
-2026-12-29, assignment 19.2, corrected after independent QA the same day ([findings](#corrections-after-qa)). **Accepted by the owner, and [in the test Artifact](#stage-6-build-in-the-test-artifact). Tested in simulation only: not run on the platform, nothing unlocked, no PV item closed.** It runs [stage 6](#private-maintenance-test) on the application itself ([package](../deploy/claude/README.md#stage-6-build), [manual sequence](claude-app-validation.md#eighth-round-automatic-compaction-stage-6)).
+2026-12-29, assignment 19.2, corrected after independent QA the same day ([findings](#corrections-after-qa)). **Accepted by the owner, and [run once on the platform](#stage-6-run-1-on-the-platform). Nothing unlocked, no PV item closed.** It runs [stage 6](#private-maintenance-test) on the application itself ([package](../deploy/claude/README.md#stage-6-build), [manual sequence](claude-app-validation.md#eighth-round-automatic-compaction-stage-6)).
 
 **How it works.** The app's files are unchanged. [Test files](../deploy/claude/test-build/) beside them give the app a disposable [test area](storage.md#activation-q-49) instead of the user's storage.
 
@@ -1009,7 +1009,7 @@ A document is removed only when its copy is in the originals. This makes removal
 
 ### Stage 6 build in the test Artifact
 
-2026-12-29, 22:18 UTC, authorized by the owner for this build and this Artifact only. Service checks by Claude; **nobody has opened this version yet**.
+2026-12-29, 22:18 UTC, authorized by the owner for this build and this Artifact only. Service checks by Claude, before anybody had opened this version.
 
 | Item | Before | After |
 |---|---|---|
@@ -1023,6 +1023,37 @@ A document is removed only when its copy is in the originals. This makes removal
 | Stored data (counts only) | 27 documents, 16,851 bytes | The same |
 
 The package was equal to a fresh build of the commit, with both maintenance locks closed. The main Artifact was not touched: still version `1798516717-d998`, the [rollback reference](../deploy/claude/README.md#rollback-reference) `ab18ec7654b4`.
+
+### Stage 6, run 1 on the platform
+
+2026-12-29, 22:21 to 22:47 UTC, build `28b5a5c60cf9`, made-up data, a Windows desktop and a physical iPhone, online. Run and reported by the owner; Claude read the stored evidence and [made the report again](evidence/stage-6-run-1.md), with the same result.
+
+**Verdict of the test: Incomplete.** 14 steps: 12 Pass, **2 Not Tested**, 0 Fail. The owner [accepted the compaction evidence](requirements.md#approved-decisions-2026-12-29-milestone-19-closed) within the tested scope, without a full repeat. This does not turn the verdict or the two steps into a Pass.
+
+| What | Result |
+|---|---|
+| First automatic compaction | 154 → 44 documents |
+| Learning facts | All 23 comparisons equal. At the end 228 answers, 30 ratings and 258 schedule entries, the same on both devices and in the untouched originals |
+| Both devices compacting at once | Pass. Both had verified checkpoints and had removed nothing yet; 57 documents replaced by both; 100 → 45 |
+| One device studying while the other compacts | In both directions, no fact lost, both devices the same |
+| Closing during compaction | After 3 removals on each device. Nothing lost on reopening, and the next automatic run finished: 70 → 44 on the desktop, 97 → 57 on the iPhone |
+| Permanent deletion | Locked throughout |
+| Save status | Never seen to say "saved" wrongly. **Not judged in two steps** (below) |
+
+**Not Tested, both on the desktop, both for the save status only.** The data comparisons of these steps held.
+
+| Step | Seen while saving | During saves | Seen when all was saved | Needed |
+|---|---|---|---|---|
+| Both devices compact at once | 21 | 18 | 2 | 5 of each |
+| Studying while the first device compacts | 0 | 0 | 454 | 5 of each |
+
+Likely reason, inferred from the counts: the desktop page was mostly not in view from about 22:28 to 22:34. The test looks four times a second, but from 22:28 to 22:31 it looked only 39 times in 221 seconds, with nothing on screen each time, and then 13 times in 138 seconds. So what the desktop shows about saving during these two moments is unknown.
+
+**Limits**
+
+- One session of 25 minutes, one account, two devices, online, about 350 documents in all. Not covered: several days of use, offline work, a very large library (PV-11), a full store, permanent deletion.
+- The test build, not a release build: removals are slower, because each is checked first, and AI is off.
+- The desktop page was closed, not its process ended by force. The iPhone app was force-closed.
 
 ### Results (simulated)
 
@@ -1049,7 +1080,7 @@ Found with them: a page closed after the finishing compaction, but before its re
 
 - **A stop does not call back what is under way.** A request sent before the mark was stored, or between reading it and sending, can still complete: on each device at most one removal or checkpoint, and up to four saves. No fact is lost by it: a removed document has its copy in the originals.
 - If the page is closed at another moment than asked for, what it saw since its last note is unknown. A false "saved" is stored at once, but that note can be cut off too.
-- Time on the platform is unknown. 20 to 30 minutes is calculated from earlier save times, not measured.
+- 20 to 30 minutes on the platform was calculated from earlier save times. Run 1 took 25.
 - The report cannot tell a force-close from another way of closing: the tester has to say so.
 - Not covered: several days of use, offline work, a very large library (PV-11), documents about deletion in numbers that would be compacted, permanent deletion.
 
@@ -1072,15 +1103,15 @@ None of this is established by the design milestone: the design prototype simula
 | PV-09 | Production synchronization and resumption on the platform: made up of PV-10 to PV-16 | PLT-09, STU-06, Q-41 |
 | PV-10 | The real Artifact adapter: reading, paging, saving, subscriptions, error codes. **Basic checks passed** on 2026-12-24 ([results](#pv-10-results)); PV10-G1 to G6 are Not Tested | PLT-06 |
 | PV-11 | Loading a large library (about 10 MB) on a physical iPhone. **Passed on the test page** (A7); open in the app | T-13 |
-| PV-12 | Force-closing the app during compaction and during permanent deletion. **Passed on the test page** (H1) | Q-44, Q-49 |
+| PV-12 | Force-closing the app during compaction and during permanent deletion. **Passed on the test page** (H1). In the app, during automatic compaction: [passed in run 1](#stage-6-run-1-on-the-platform), test build | Q-44, Q-49 |
 | PV-13 | Offline study, force-close, reopen: with and without choosing Restore, after a short and a long break ([evidence rules](#lost-evidence)). On the iPhone, short break: **Fail** without Restore (0 of 5, twice) and with Restore (4 of 5) ([TD-11 interim results](#td-11-interim-results-2026-12-27)). Long break: pending | STU-06, TD-11 |
 | PV-14 | Two devices studying one deck with several saves in flight. **Passed on the test page** (A2). In the app, live synchronization and resuming [passed online](claude-app-validation.md#results); several saves in flight is open | PLT-09, Q-47 |
-| PV-15 | A confirmed save is visible on the other device, and the save status shown is accurate. **Passed on the test page** (A2, A4, A8), but after H3 the status showed no sign of the lost answers. In the app, changes [reached the other device online](claude-app-validation.md#results); its [save status](#save-status-retry-and-export-milestone-18) is built and Not Tested on the platform | PLT-09 |
-| PV-16 | Safe activation of compaction and permanent deletion: the [private maintenance test](#private-maintenance-test). Stages 1 to 5 passed; stage 6 and activation are open | Q-44, Q-49 |
+| PV-15 | A confirmed save is visible on the other device, and the save status shown is accurate. **Passed on the test page** (A2, A4, A8), but after H3 the status showed no sign of the lost answers. In the app, changes [reached the other device online](claude-app-validation.md#results); its save status [passed for the owner](#save-status-checks-on-the-platform-milestone-18), online and with short interruptions. During compaction it was [Not Tested in two desktop steps](#stage-6-run-1-on-the-platform) | PLT-09 |
+| PV-16 | Safe activation of compaction and permanent deletion: the [private maintenance test](#private-maintenance-test). Stages 1 to 5 passed. Stage 6: [run once](#stage-6-run-1-on-the-platform), Incomplete, compaction evidence accepted by the owner. Final validation and activation are open | Q-44, Q-49 |
 
 ### Private maintenance test
 
-**Stages 1 to 5 passed on 2026-12-24 ([results](#early-maintenance-validation-step-163)), after a first run that [failed in A4](../feasibility/maintenance-harness/README.md#run-1). Stage 6 is open.** Required before compaction or permanent deletion is unlocked, and before public release (Q-49). It was run [early in Step 1.6.3](roadmap.md#early-maintenance-validation), so that a failure is found while the design can still change. Every further run needs its own approval.
+**Stages 1 to 5 passed on 2026-12-24 ([results](#early-maintenance-validation-step-163)), after a first run that [failed in A4](../feasibility/maintenance-harness/README.md#run-1). Stage 6 was [run once](#stage-6-run-1-on-the-platform) on 2026-12-29: Incomplete (12 Pass, 2 Not Tested, 0 Fail), its compaction evidence accepted by the owner.** Required before compaction or permanent deletion is unlocked, and before public release (Q-49). It was run [early in Step 1.6.3](roadmap.md#early-maintenance-validation), so that a failure is found while the design can still change. Every further run needs its own approval.
 
 Setup: a new private Artifact with made-up data only, on a laptop and a physical iPhone. The [maintenance test harness](../feasibility/maintenance-harness/README.md) opens the workspace with `openPrivateTest` ([configuration](storage.md#activation-q-49)). It covers stages 1 to 5, PV-11, PV-12, the storage part of PV-13 to PV-15, and the open TD-10 and TD-11 checks. Instead of `slowDeletes` it stops at an exact point for the force-close. Go on to the next stage only if the last one passed; at any lost fact, stop and keep the data.
 

@@ -16,7 +16,7 @@ Requirement IDs: [requirements.md](requirements.md). Validation IDs (PV, T, E): 
 | AI generation ([1.6.4](#164-ai-flashcard-generation)) and study guide upload ([1.6.5](#165-document-upload--importexport)), **mandatory** | Both [worked in the private Artifact](claude-app-validation.md#results), online, for the owner. [Accepted within the tested online scope](requirements.md#ux-refinements-and-study-experience-closed-2026-12-28) (2026-12-28) |
 | Progress ([1.6.6](#166-progress--learning-analytics)), **mandatory** | [Built 2026-12-28](validation.md#progress-dashboard-step-166); [owner's checks passed](claude-app-validation.md#fifth-round-progress-dashboard) on a desktop and an iPhone, online. Milestone 17 [closed](requirements.md#approved-decisions-2026-12-28-milestone-17-closed) |
 | Reliable online saving, **mandatory** | Save status, Retry and Export built; [owner's checks passed](claude-app-validation.md#seventh-round-results) on a desktop and an iPhone. Milestone 18 [closed](requirements.md#approved-decisions-2026-12-29-milestone-18-closed), [with limits](validation.md#save-status-checks-on-the-platform-milestone-18) |
-| Automatic compaction, **mandatory** | Built for testing and [locked](storage.md#activation-q-49) |
+| Automatic compaction, **mandatory** | [Run once on the platform](validation.md#stage-6-run-1-on-the-platform) in a test build, evidence accepted within its scope; Milestone 19 [closed](requirements.md#approved-decisions-2026-12-29-milestone-19-closed). Still [locked](storage.md#activation-q-49), and not switched on in the app |
 | Release build | The app starts only as a private development build (Q-53) |
 | Link access and duplication (PV-06) | Needs link sharing, with its own approval |
 | Offline study and offline recovery | **Deferred** (2026-12-28) |
@@ -38,10 +38,10 @@ Proposed 2026-12-28; **the owner has accepted none of it.** A "candidate" is not
 | PV-09 Synchronization | Follows PV-10 to PV-16 | None of its own | |
 | PV-10 Storage adapter | Failed and unconfirmed saves shown truthfully, for the errors a test can cause | PV10-G2 to G6 (only simulated) | Basic checks passed |
 | PV-11 Large library | A large, compacted library opens in the app on the iPhone | Loading near the storage limit | Test page (A7) |
-| PV-12 Force-close in maintenance | Force-close during automatic compaction, in the app | During permanent deletion (stays locked) | Test page (H1) |
+| PV-12 Force-close in maintenance | Force-close during automatic compaction, in the app | During permanent deletion (stays locked) | Test page (H1); in the app, test build ([run 1](validation.md#stage-6-run-1-on-the-platform)) |
 | PV-13 Interrupted saves | **Online:** closing or force-closing with unconfirmed work leaves nothing claimed as saved. TD-11 as far as that needs | Offline runs and long break (H4 to H6), with offline recovery | **Fail** on the iPhone: offline, and [online with saves held back](validation.md#td-11-interim-results-2026-12-27) (L2, 0 of 5). Later, online, [passed for the owner](validation.md#save-status-checks-on-the-platform-milestone-18) (R-05, R-06); cause unresolved |
-| PV-15 Save status | The status is accurate and a confirmed save shows on the other device | None | [Passed for the owner](claude-app-validation.md#seventh-round-results), online and with short interruptions |
-| PV-16 Compaction activation | Stage 6 of the [maintenance test](validation.md#private-maintenance-test), in one session and for compaction only, final results for compaction, the owner's approval | Permanent deletion | Stages 1 to 5 passed |
+| PV-15 Save status | The status is accurate and a confirmed save shows on the other device | None | [Passed for the owner](claude-app-validation.md#seventh-round-results), online and with short interruptions. During compaction: [2 desktop steps Not Tested](validation.md#stage-6-run-1-on-the-platform) |
+| PV-16 Compaction activation | Stage 6 of the [maintenance test](validation.md#private-maintenance-test), in one session and for compaction only, final results for compaction, the owner's approval | Permanent deletion | Stages 1 to 5 passed; stage 6 [run once](validation.md#stage-6-run-1-on-the-platform), Incomplete, compaction evidence accepted |
 
 **Also proposed as blockers, outside PV:**
 
@@ -53,7 +53,7 @@ Proposed 2026-12-28; **the owner has accepted none of it.** A "candidate" is not
 
 **Candidates for deferral, outside PV:** choosing between conflicting cards (Q-51), Flag incorrect card (Q-54), reset of unreadable progress, REL-02.
 
-**Order matters for the date [P]:** the save status that stage 6 needs was accepted on 2026-12-29; compaction is next on the path to January 8.
+**Order matters for the date [P]:** the save status that stage 6 needs and the compaction evidence were accepted on 2026-12-29; [release readiness](handoff-public-beta.md) is next on the path to January 8.
 
 ## Compaction readiness
 
@@ -63,13 +63,13 @@ As of 2026-12-29. **Nothing was unlocked.** Needed before the mandatory automati
 |---|---|---|
 | 1 | An accurate save status, validated on desktop and iPhone | **[Accepted](requirements.md#approved-decisions-2026-12-29-milestone-18-closed) 2026-12-29** |
 | 2 | TD-08: a maintenance lock per platform | **[Built](validation.md#maintenance-locks-per-platform-td-08) 2026-12-29**, all locks closed |
-| 3 | A way to run stage 6: the application itself, on a private test area, with automatic maintenance on | **[Built](validation.md#stage-6-test-build) 2026-12-29, tested in simulation only.** Accepted, and [in the test Artifact](validation.md#stage-6-build-in-the-test-artifact) |
+| 3 | A way to run stage 6: the application itself, on a private test area, with automatic maintenance on | **[Built](validation.md#stage-6-test-build) and accepted 2026-12-29**, [in the test Artifact](validation.md#stage-6-build-in-the-test-artifact) |
 | 4 | Owner decisions on how stage 6 is run | **[Decided](requirements.md#approved-decisions-2026-12-28-compaction-validation-and-publication) 2026-12-28:** one focused session, compaction only; extended-duration testing deferred |
-| 5 | [Stage 6](validation.md#private-maintenance-test), one session, including PV-12 in the app | Open |
+| 5 | [Stage 6](validation.md#private-maintenance-test), one session, including PV-12 in the app | **[Run](validation.md#stage-6-run-1-on-the-platform) 2026-12-29: Incomplete** (12 Pass, 2 Not Tested, 0 Fail). [Accepted](requirements.md#approved-decisions-2026-12-29-milestone-19-closed) within its scope, no full repeat |
 | 6 | Final validation (1.6.7) and the owner's [activation approval](storage.md#activation-q-49) | Open |
 | 7 | Release build: lock opened for Claude only, compaction and automatic upkeep switched on in the app, the package check adjusted; validated again, PV-11 included | Not built |
 
-**Calendar to January 8 [P], not an estimate of effort:** items 2 and 3 December 30–31; stage 6 in one session, January 1; items 6 and 7 January 2–4; January 5–7 spare for a failure and its retest.
+**Calendar to January 8 [P], not an estimate of effort:** items 6 and 7 by January 4; January 5–7 spare for a failure and its retest. Items 1 to 5 were done by December 29, ahead of this plan.
 
 ## Sequence
 
@@ -242,7 +242,7 @@ Before release also: PV10-G1 with PV-06, and an owner decision on how the other 
 Storage and maintenance carry the highest risk, so they are tested as early as practical, not left to 1.6.7. **Synthetic data only.**
 
 1. **Stages 1 to 5 of the [private maintenance test](validation.md#private-maintenance-test), PV-11 and PV-12 passed on 2026-12-24** on a [test page](../feasibility/maintenance-harness/README.md) ([results](validation.md#early-maintenance-validation-step-163)). A first run had [failed in A4](../feasibility/maintenance-harness/README.md#run-1). In the same run, offline recovery on the iPhone failed ([TD-11](validation.md#offline-recovery-failure-on-the-iphone-td-11)).
-2. Stage 6 was planned over several days of ordinary study. Since 2026-12-28 it is [one focused session, compaction only](requirements.md#approved-decisions-2026-12-28-compaction-validation-and-publication).
+2. Stage 6 was planned over several days of ordinary study. Since 2026-12-28 it is [one focused session, compaction only](requirements.md#approved-decisions-2026-12-28-compaction-validation-and-publication), [run on 2026-12-29](validation.md#stage-6-run-1-on-the-platform).
 3. If a stage fails, stop and resolve it before building more on the affected behaviour.
 
 **A pass here unlocks nothing.** Compaction and permanent deletion stay locked on real data until the [activation gate](storage.md#activation-q-49) in 1.6.7.

@@ -20,7 +20,7 @@ Makes the application ready for a private Artifact. **Status: build `ab18ec7654b
 
 ## Stage 6 build
 
-`node deploy/claude/build.js --stage6` writes `dist/claude-stage6/`: the same app files, plus five files of [test-build/](test-build/) that run the [automatic compaction test](../../docs/validation.md#stage-6-test-build) in a disposable test area. **In the [test Artifact](https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW) since 2026-12-29 UTC**: build `28b5a5c60cf9` from commit `2d63b89`, version `1798582712-7479` ([evidence](../../docs/validation.md#stage-6-build-in-the-test-artifact)). For that Artifact only; another version needs the owner's approval. The made-up data of R-06 there is not touched. The production build refuses these files, and also any maintenance switch or test area in the app.
+`node deploy/claude/build.js --stage6` writes `dist/claude-stage6/`: the same app files, plus five files of [test-build/](test-build/) that run the [automatic compaction test](../../docs/validation.md#stage-6-test-build) in a disposable test area. **In the [test Artifact](https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW) since 2026-12-29 UTC**: build `28b5a5c60cf9` from commit `2d63b89`, version `1798582712-7479` ([evidence](../../docs/validation.md#stage-6-build-in-the-test-artifact)); [run once](../../docs/validation.md#stage-6-run-1-on-the-platform) the same day. For that Artifact only; another version needs the owner's approval. The made-up data of R-06 there is not touched. The production build refuses these files, and also any maintenance switch or test area in the app.
 
 ## Contents
 
