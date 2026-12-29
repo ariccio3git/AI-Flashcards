@@ -515,6 +515,20 @@ The owner reported the [Progress checks](claude-app-validation.md#fifth-round-pr
 
 TD-11, the save status and compaction were not part of this. The owner authorized a routine update of the private Artifact after successful validation.
 
+## Approved decisions (2026-12-28, Milestone 17 closed)
+
+The owner closed Milestone 17, Public Beta Release Gates and Progress Dashboard.
+
+| Area | Decision |
+|---|---|
+| Results | Progress checks [P-01 to P-06](claude-app-validation.md#fifth-round-progress-dashboard): Pass on desktop and iPhone, build `0b0a0c560470`. Card order and explanations [S-01 to S-05](claude-app-validation.md#sixth-round-card-order-and-mastery-explanations): all 8 applicable checks passed, build `21aba68bab0d`. **All owner-reported, within the tested online scope** |
+| Rollback reference | Build `21aba68bab0d` is accepted as the new one ([details](../deploy/claude/README.md#rollback-reference)) |
+| Study history (PRG-05) | Showing at most the last 90 days is **accepted for the public beta**. Older history stays stored |
+| Release checklist | Cleaning up test Artifacts belongs in the [final release checklist](roadmap.md#final-release-checklist), after the evidence needed from them has been preserved |
+| Unchanged | Untested production validation stays open, the [release gates](roadmap.md#proposed-release-gates-p) and their deferrals stay proposals, maintenance stays locked |
+
+- **Next:** 18 — Reliable Online Saving & Recovery ([handoff](handoff-public-beta.md)). Not begun.
+
 ## Future requirements
 
 Approved, not built. Step 1.6.3 ([roadmap](roadmap.md#163-core-application--artifact-integration)).

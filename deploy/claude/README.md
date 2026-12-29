@@ -1,6 +1,6 @@
 # Claude Artifact package
 
-Makes the application ready for a private Artifact. **Status: build `21aba68bab0d`, with the [Progress dashboard](../../docs/validation.md#progress-dashboard-step-166), is in a [private Artifact](https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn)** that only the owner can open: version `1798502805-7f13`, since 2026-12-29 UTC ([evidence](../../docs/validation.md#private-update-with-card-order-and-explanations)). Its [manual tests](../../docs/claude-app-validation.md#fifth-round-progress-dashboard) are not run. The build before it is the [rollback reference](#rollback-reference). The first build was published on 2026-12-27 ([evidence](../../docs/validation.md#private-publication)). What was checked before that: [validation](../../docs/validation.md#claude-package-private-development-build). Manual tests of the first build: [passed](../../docs/claude-app-validation.md#results), reported by the owner on 2026-12-28.
+Makes the application ready for a private Artifact. **Status: build `21aba68bab0d`, with the [Progress dashboard](../../docs/validation.md#progress-dashboard-step-166), is in a [private Artifact](https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn)** that only the owner can open: version `1798502805-7f13`, since 2026-12-29 UTC ([evidence](../../docs/validation.md#private-update-with-card-order-and-explanations)). Its [manual tests](../../docs/claude-app-validation.md#sixth-round-card-order-and-mastery-explanations) passed, reported by the owner, and it is the [rollback reference](#rollback-reference). The first build was published on 2026-12-27 ([evidence](../../docs/validation.md#private-publication)). What was checked before that: [validation](../../docs/validation.md#claude-package-private-development-build). Manual tests of the first build: [passed](../../docs/claude-app-validation.md#results), reported by the owner on 2026-12-28.
 
 | File | Purpose |
 |---|---|
@@ -58,19 +58,21 @@ Claude Code does not ask at step 3 when the call is a **routine update**: this s
 
 ## Rollback reference
 
-**Build `3ae6bc3e9044`, from commit `160b4b0`**, Artifact version `1798493546-f428`: the latest the owner [validated](../../docs/claude-app-validation.md#fourth-round-final-refinements) (2026-12-28). Keep the commit in the history.
+**Build `21aba68bab0d`, from commit `79a903a`**, Artifact version `1798502805-7f13`: accepted by the owner as the reference on 2026-12-28, after its [checks](../../docs/claude-app-validation.md#sixth-round-card-order-and-mastery-explanations). Keep the commit in the history.
 
-To go back to it from a later build, check out `160b4b0` in a separate clone, build, compare the id, and publish it as a new version of the same Artifact, with the owner's approval. Going back has not been tried. Decks stay with the Artifact, so check first that the old build can read what newer ones have stored.
+To go back to it from a later build, check out `79a903a` in a separate clone, build, compare the id, and publish it as a new version of the same Artifact, with the owner's approval. Going back has not been tried. Decks stay with the Artifact, so check first that the old build can read what newer ones have stored.
 
 Earlier history:
 
 | Build | Commit, version | Owner's result |
 |---|---|---|
+| `0b0a0c560470` | `65aa13d`, `1798496267-dd0c` | P-01 to P-06 [passed](../../docs/claude-app-validation.md#fifth-round-progress-dashboard) |
+| `3ae6bc3e9044` | `160b4b0`, `1798493546-f428` | X-01 and X-02 [passed](../../docs/claude-app-validation.md#fourth-round-final-refinements). The reference until Milestone 17 closed |
 | `a5eaffd90f1a` | `350a969`, `1798423225-5e16` | V-01 to V-08 [passed](../../docs/claude-app-validation.md#results). The reference until 2026-12-28 |
 | `05385de0102d` | `2604544`, `1798488338-2eef` | U-04 [failed](../../docs/claude-app-validation.md#second-round-ux-improvements) with the iPhone sideways; the rest passed |
 | `6323500e50ed` | `d2910e4`, `1798492056-d837` | W-01 to W-03 [passed](../../docs/claude-app-validation.md#third-round-refinements); tablet not tested |
 
-The builds after `a5eaffd90f1a` changed screens only, not what is stored.
+The builds after `a5eaffd90f1a` changed screens and the order in which a new session takes its cards, not the shape of what is stored.
 
 ## Later versions
 

@@ -832,7 +832,7 @@ The [rollback reference](../deploy/claude/README.md#rollback-reference) is uncha
 **Limits**
 
 - A session dated after today (a wrong device date, or travel) counts in no period and is not listed until that date. PRG-08 is not built.
-- Study history follows the range, so sessions older than 90 days are kept but shown on no screen. Whether PRG-05 needs more is for the owner.
+- Study history follows the range, so sessions older than 90 days are kept but shown on no screen. The owner [accepted this limit](requirements.md#approved-decisions-2026-12-28-milestone-17-closed) for the public beta (2026-12-28).
 - Not checked: screen readers, a touch screen, Safari, the real platform, a very large history on a phone.
 
 ### Private update with the Progress dashboard
@@ -879,6 +879,8 @@ The [rollback reference](../deploy/claude/README.md#rollback-reference) is uncha
 | UI-15 in Edge ([legend.test.js](../tests/legend.test.js)): all three legends; descriptions in the accessibility tree; hover, click, Tab, Enter, Escape, emulated taps at 390, 360 and 844 px; 44 px controls; each text is its own item's where the legend wraps; nothing moves | Pass |
 | Regression: every test file except the unaffected [progress.test.js](../tests/progress.test.js) | 529 tests: 515 passed, 14 skipped, 0 failed. One earlier run failed once in the generation test, which these changes don't touch, on a message shown only briefly; it then passed three times alone and in the final run |
 | Screenshots of the explanations, phone widths and desktop, both appearances | Looked at by Claude |
+
+**Owner-reported afterwards:** S-01 to S-05 [passed](claude-app-validation.md#sixth-round-card-order-and-mastery-explanations), all 8 applicable checks, build `21aba68bab0d`, online.
 
 The learning rules, stored data format and storage code are unchanged: the study screens choose the order, which a session already stored. Not checked: screen readers, a real touch screen, Safari.
 

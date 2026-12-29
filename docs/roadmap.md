@@ -14,7 +14,7 @@ Requirement IDs: [requirements.md](requirements.md). Validation IDs (PV, T, E): 
 |---|---|
 | Private Artifact | [Exists](#private-claude-integration) since 2026-12-27, for the owner only. [Manual validation passed](claude-app-validation.md#results) |
 | AI generation ([1.6.4](#164-ai-flashcard-generation)) and study guide upload ([1.6.5](#165-document-upload--importexport)), **mandatory** | Both [worked in the private Artifact](claude-app-validation.md#results), online, for the owner. [Accepted within the tested online scope](requirements.md#ux-refinements-and-study-experience-closed-2026-12-28) (2026-12-28) |
-| Progress ([1.6.6](#166-progress--learning-analytics)), **mandatory** | [Built 2026-12-28](validation.md#progress-dashboard-step-166); [owner's checks passed](claude-app-validation.md#fifth-round-progress-dashboard) on a desktop and an iPhone, online. Milestone not yet closed |
+| Progress ([1.6.6](#166-progress--learning-analytics)), **mandatory** | [Built 2026-12-28](validation.md#progress-dashboard-step-166); [owner's checks passed](claude-app-validation.md#fifth-round-progress-dashboard) on a desktop and an iPhone, online. Milestone 17 [closed](requirements.md#approved-decisions-2026-12-28-milestone-17-closed) |
 | Reliable online saving, **mandatory** | Passed [on test pages](validation.md#early-maintenance-validation-step-163) and, online, [in the application](claude-app-validation.md#results). Not shown under failures. **The app has no save status, Retry or Export screen** |
 | Automatic compaction, **mandatory** | Built for testing and [locked](storage.md#activation-q-49) |
 | Release build | The app starts only as a private development build (Q-53) |
@@ -74,7 +74,7 @@ FT-1 passed on 2026-12-23. Stage B was [accepted](requirements.md#stage-b-accept
 | [1.6.3 Core Application & Artifact Integration](#163-core-application--artifact-integration) | Platform foundation (Stage B) [complete and accepted](#stage-b-result) (2026-12-23), tested in simulation only. TD-03 and PV-10 [checked on the platform](#stage-c-checks) (2026-12-24), with limits. Early maintenance validation [ran](#early-maintenance-validation) the same day: stages 1 to 5 passed, offline recovery on the iPhone failed (TD-11). The [application shell, sample decks and My Decks](#application-shell-and-my-decks) are built and passed the owner's local acceptance test (2026-12-27). [Study screens](#study-screens) are built and tested locally the same day, and provisionally accepted by the owner. Design decisions approved, [technical dependencies](requirements.md#technical-dependencies) open |
 | [1.6.4 AI Flashcard Generation](#164-ai-flashcard-generation) | [Generate and review](#generate-and-study-guides) built 2026-12-27, [worked with the real Claude](claude-app-validation.md#results) and provisionally accepted on 2026-12-28. Regenerating stored cards, flagging and measuring card quality are open |
 | [1.6.5 Document Upload & Import/Export](#165-document-upload--importexport) | [Document upload](#generate-and-study-guides) built 2026-12-27; [worked on desktop and iPhone](claude-app-validation.md#results). Import, export and transfer not started |
-| [1.6.6 Progress & Learning Analytics](#166-progress--learning-analytics) | [Dashboard built](validation.md#progress-dashboard-step-166) 2026-12-28; [owner's checks passed](claude-app-validation.md#fifth-round-progress-dashboard), milestone not yet closed. PRG-08 and removing a permanently deleted deck's history are open |
+| [1.6.6 Progress & Learning Analytics](#166-progress--learning-analytics) | [Dashboard built](validation.md#progress-dashboard-step-166) 2026-12-28; [owner's checks passed](claude-app-validation.md#fifth-round-progress-dashboard), Milestone 17 [closed](requirements.md#approved-decisions-2026-12-28-milestone-17-closed). PRG-08 and removing a permanently deleted deck's history are open |
 | [1.6.7 Production Validation](#167-production-validation) | Not started |
 | [1.6.8 Public Release](#168-public-release) (Claude) | Not started |
 | [1.7 ChatGPT Deployment](#17-chatgpt-deployment) | Not started |
@@ -278,6 +278,12 @@ Final validation of the complete application **on Claude**. Its results do not c
 
 - **Scope:** publish the application (PLT-02, PLT-04) and make the repository public (PLT-03), each with its own approval.
 - **Depends on:** 1.6.7; study guide upload (GEN-04) working on the platform, on desktop and iPhone; no placeholder left; the owner's acceptance of the sample decks (Q-55); a check of which Claude plans and devices offer storage ([R-12](validation.md#risks)); compaction accepted and active, because [the document limit is otherwise reached in months](storage.md#measured-cost); permanent deletion accepted (Q-49); the owner's decision on REL-01 (T-05, Q-26); a duplication retest (R-05).
+
+### Final release checklist
+
+Also for the public beta. More items may be added when the release is prepared.
+
+- [ ] **Clean up test Artifacts** (owner, 2026-12-28), such as those of the feasibility, platform and maintenance tests. First preserve the evidence still needed from each, outside the Artifact and its browser storage. Deleting is permanent: list them, and the owner approves which. **Never the application's Artifact**, which holds the decks (R-07).
 
 ## 1.7 ChatGPT Deployment
 

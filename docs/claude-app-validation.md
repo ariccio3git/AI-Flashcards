@@ -1,6 +1,6 @@
 # Manual validation: the application on Claude
 
-For the owner. **Status: V-01 to V-08 passed**, reported by the owner on 2026-12-28 ([results](#results)); the later rounds for the UX improvements ([second](#second-round-ux-improvements), [third](#third-round-refinements), [fourth](#fourth-round-final-refinements)) are done, with one [failure](#second-round-ux-improvements) since resolved. The [fifth round](#fifth-round-progress-dashboard), for Progress, passed. The [sixth](#sixth-round-card-order-and-mastery-explanations), for the card order and the mastery explanations, is not run. The private Artifact exists since 2026-12-27 ([evidence](validation.md#private-publication)).
+For the owner. **Status: V-01 to V-08 passed**, reported by the owner on 2026-12-28 ([results](#results)); the later rounds for the UX improvements ([second](#second-round-ux-improvements), [third](#third-round-refinements), [fourth](#fourth-round-final-refinements)) are done, with one [failure](#second-round-ux-improvements) since resolved. The [fifth round](#fifth-round-progress-dashboard), for Progress, passed. So did the [sixth](#sixth-round-card-order-and-mastery-explanations), for the card order and the mastery explanations. The private Artifact exists since 2026-12-27 ([evidence](validation.md#private-publication)).
 
 It covers what cannot be tested without a real account and real devices. Not repeated, because [automated tests](validation.md#claude-package-private-development-build) cover it: form checks, error messages, unusable files, study rules, layout at fixed widths. **Not part of it:** offline work and force-closing (TD-11 is suspended), compaction, permanent deletion, sharing, duplicates and other accounts.
 
@@ -209,7 +209,7 @@ Press Study deck on a deck without a paused session, then on one with a paused s
 
 ## Sixth round: card order and mastery explanations
 
-**Status: not run.** For [STU-07 and UI-15](requirements.md#approved-decisions-2026-12-28-card-order-and-mastery-explanations), build `21aba68bab0d`, in the same Artifact since 2026-12-29 UTC ([evidence](validation.md#private-update-with-card-order-and-explanations)). Reload any open page and check the build id at the bottom of the app. Stay online, and leave the app open about 30 seconds after studying. Nothing here uses your Claude plan. Use a deck of your own with at least 6 cards. Mark one box per device.
+**Status: done, reported by the owner on 2026-12-28:** S-01 to S-05, all 8 applicable checks passed. **User-reported:** not witnessed by Claude; the boxes are the empty form. Online only. For [STU-07 and UI-15](requirements.md#approved-decisions-2026-12-28-card-order-and-mastery-explanations), build `21aba68bab0d`, in the same Artifact since 2026-12-29 UTC ([evidence](validation.md#private-update-with-card-order-and-explanations)). Reload any open page and check the build id at the bottom of the app. Stay online, and leave the app open about 30 seconds after studying. Nothing here uses your Claude plan. Use a deck of your own with at least 6 cards. Mark one box per device.
 
 ### S-01 New sessions are shuffled
 
