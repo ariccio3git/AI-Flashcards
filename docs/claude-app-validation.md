@@ -315,6 +315,26 @@ Press Study deck on a deck without a paused session, then on one with a paused s
 - iPhone: ☐ Pass ☐ Fail ☐ Not Tested
 - Comment:
 
+### R-06 Online interruption with delayed saves
+
+TD-11 also occurred **online**, with saves held back (L2). This repeats that in the app. It needs the [test build](../deploy/claude/README.md#test-build) in a **separate, disposable Artifact**, which needs the owner's approval; the later compaction test can use the same one. Its bar reads "TEST BUILD". Made-up data only. Stay online throughout.
+
+**Prepare:** make the deck `Save test` with 6 cards and wait for "All changes saved".
+
+**Part A, close while held:** press Hold saves. Start a session and rate 3 cards; note the status. Press Exit and wait 30 seconds. Save status → Export as a file, and check that the file exists. Force-close: close the tab on the desktop, swipe the app away on the iPhone. Open it again, wait 60 seconds, and note how many of the 3 ratings are there, and whether "Unsent work was found" appears. Then add the file and check the count again, also on the other device.
+
+**Part B, release:** press Hold saves, rate 2 more cards, wait 20 seconds, press Release saves.
+
+**Expected:** while held, never "All changes saved", a warning to keep the app open at once, and "Not confirmed" within about 10 seconds; studying goes on. After reopening, **no expectation that the ratings survive by themselves**: whatever is missing was warned about. After adding the file all 3 are there, counted once. In part B, "All changes saved" and 5 ratings.
+
+- Desktop, part A: ☐ Pass ☐ Fail ☐ Not Tested
+- Desktop, part B: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone, part A: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone, part B: ☐ Pass ☐ Fail ☐ Not Tested
+- Ratings that came back without the file, comment, screenshot:
+
+**Limit:** a held save is never handed to the platform, so it cannot arrive later, as a save on a very slow network still could.
+
 **Cannot be made by hand, so simulated only:** refused or full storage, lost access, a read-only workspace, and unsent work of unknown origin (it needs a workspace that never stored anything). A pass here shows these devices on these days; it closes no offline question.
 
 ## Before you start

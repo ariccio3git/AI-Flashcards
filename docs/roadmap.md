@@ -63,7 +63,7 @@ As of 2026-12-28. **Nothing was unlocked.** Needed before the mandatory automati
 |---|---|---|
 | 1 | An accurate save status, validated on desktop and iPhone | Built; Not Tested |
 | 2 | TD-08: a maintenance lock per platform | Not built. `ACCEPTED` is one setting |
-| 3 | A way to run stage 6: the application itself, on a private test area, with automatic maintenance on | **Does not exist.** The app passes no `maintenance` setting; `private-test.js` is used by the harness only; `build.js` refuses it. Needs a separate test build and a new private Artifact (approval) |
+| 3 | A way to run stage 6: the application itself, on a private test area, with automatic maintenance on | **Partly.** A [test build](../deploy/claude/README.md#test-build) of the app exists; it has no test area and no maintenance switches. The app passes no `maintenance` setting. Needs those and a new private Artifact (approval) |
 | 4 | Owner decisions: how many days "several" means; whether stage 6 may run with compaction only, as permanent deletion may stay locked (the plan lists `purge` too) | Open |
 | 5 | [Stage 6](validation.md#private-maintenance-test), including PV-12 in the app | Open |
 | 6 | Final validation (1.6.7) and the owner's [activation approval](storage.md#activation-q-49) | Open |

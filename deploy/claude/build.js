@@ -1,6 +1,8 @@
 // Makes the package for the Claude Artifact: the production files unchanged, with the
 // Claude platform and start file instead of the local ones. It publishes nothing.
 //   node deploy/claude/build.js   writes dist/claude/ and its description, dist/claude.json
+//   node deploy/claude/build.js --test   the same app with the test controls of
+//     test-build/, in dist/claude-test/. For a separate, disposable Artifact only
 // The build id is a fingerprint of the content. The app shows it, so that a test result
 // can be traced to the files. Publishing: README.md.
 "use strict";
@@ -22,7 +24,8 @@ const CAPABILITIES = { sample: {}, db: {}, user: {}, downloads: true };
 // chosen, and the license has to go with them.
 const PDF_READER = { "vendor/pdfjs/pdf.min.js": "vendor/pdfjs/pdf.min.js", "vendor/pdfjs/pdf.worker.min.js": "vendor/pdfjs/pdf.worker.min.js", "vendor/pdfjs/LICENSE.txt": "vendor/pdfjs/LICENSE" };
 const LOCKED = "const ACCEPTED = Object.freeze({ compaction: false, purge: false });";
-const DEVELOPMENT = /simulatedAi|createSimulatedAi|memoryPlatform|openMemoryPlatform|privateTest|openPrivateTest/;
+const DEVELOPMENT = /simulatedAi|createSimulatedAi|memoryPlatform|openMemoryPlatform|privateTest|openPrivateTest|holdSaves/;
+const TEST_TITLE = "AI Flashcards TEST (made-up data only)";
 
 const lf = (text) => text.replaceAll("\r\n", "\n");
 const sha = (data) => crypto.createHash("sha256").update(data).digest("hex");
@@ -35,11 +38,12 @@ function replaceOnce(text, from, to) {
 
 // read: returns the text of a file, named from the project folder.
 // Returns { id, title, capabilities, files: Map of served path -> text }.
-function build(read = (name) => fs.readFileSync(path.join(ROOT, name), "utf8")) {
+function build(read = (name) => fs.readFileSync(path.join(ROOT, name), "utf8"), { test = false } = {}) {
+  const title = test ? TEST_TITLE : TITLE;
   const script = (name) => `<script src="${name}"></script>`;
   let page = lf(read("src/index.html"));
   page = replaceOnce(page, script("platform/memory.js"), [script("storage/artifact-adapter.js"), script("platform/claude.js")].join("\n"));
-  page = replaceOnce(page, "<title>AI Flashcards</title>", `<title>${TITLE}</title>\n<meta name="claude:search" content="${ABOUT}">`);
+  page = replaceOnce(page, "<title>AI Flashcards</title>", `<title>${title}</title>\n<meta name="claude:search" content="${ABOUT}">`);
 
   const files = new Map([["index.html", page]]);
   for (const [, name] of page.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^"]*)"/g)) {
@@ -50,10 +54,15 @@ function build(read = (name) => fs.readFileSync(path.join(ROOT, name), "utf8")) 
 
   need(files.get("storage/maintenance.js")?.split(LOCKED).length === 2, "a maintenance lock is not closed (docs/storage.md, Activation).");
   for (const [name, text] of files) need(name.startsWith("vendor/") || !DEVELOPMENT.test(text), `${name} holds something for development only.`);
+  // Added after that check, and only on request: the app's own files stay the same.
+  if (test) {
+    files.set("index.html", replaceOnce(files.get("index.html"), script("start.js"), [script("test/hold.js"), script("start.js")].join("\n")));
+    files.set("test/hold.js", lf(read("deploy/claude/test-build/hold.js")));
+  }
 
   const id = sha(JSON.stringify([...files])).slice(0, 12);
   files.set("start.js", replaceOnce(files.get("start.js"), "BUILD-ID", id));
-  return { id, title: TITLE, capabilities: CAPABILITIES, files };
+  return { id, title, capabilities: CAPABILITIES, files };
 }
 
 function write({ id, title, capabilities, files }, folder, commit = null) {
@@ -73,8 +82,10 @@ if (require.main === module) {
   const git = (...args) => execFileSync("git", args, { cwd: ROOT, encoding: "utf8" }).trim();
   // Only committed files, so that the package can be made again.
   need(git("status", "--porcelain", "--", "src", "deploy") === "", "src/ or deploy/ has changes that are not committed.");
-  const { build: id, commit, capabilities, files } = write(build(), OUT, git("rev-parse", "HEAD"));
-  console.log(`Build ${id} from commit ${commit.slice(0, 7)}: ${files.length} files, ${files.reduce((sum, file) => sum + file.bytes, 0)} bytes, in dist/claude/\nCapabilities to declare: ${JSON.stringify(capabilities)}\nNothing was published.`);
+  const test = process.argv.includes("--test");
+  const out = test ? `${OUT}-test` : OUT;
+  const { build: id, commit, capabilities, files } = write(build(undefined, { test }), out, git("rev-parse", "HEAD"));
+  console.log(`${test ? "TEST build" : "Build"} ${id} from commit ${commit.slice(0, 7)}: ${files.length} files, ${files.reduce((sum, file) => sum + file.bytes, 0)} bytes, in dist/${path.basename(out)}/\nCapabilities to declare: ${JSON.stringify(capabilities)}\nNothing was published.`);
 }
 
 module.exports = { build, write };

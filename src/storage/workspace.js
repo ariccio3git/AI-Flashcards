@@ -142,11 +142,11 @@
         try {
           let changed = false;
           for (const kind of KINDS) if (await read(kind)) changed = true;
+          const regained = !lastSync;
+          lastSync = true; // before anyone is told
           if (state === "new" || state === "load_failed") state = "ready";
           adoptUnsaved();
           dropPurged();
-          const regained = !lastSync;
-          lastSync = true;
           // Also when nothing is stored yet, and when storage answers again.
           if (changed || regained || state !== "ready" || state !== before) emit();
           if (state === "ready") outbox.retry({ automatic: true });
@@ -320,11 +320,16 @@
 
     const waitingHere = (path) => outbox.items().some((item) => item.path === path || item.parts?.some((part) => part.path === path));
 
+    const ownWork = (workspace) => !!workspace && (workspaces.has(workspace) || workspace === marked);
+    const heldNow = () => JSON.stringify([held.map((found) => [found.path, found.usable]), broken.map((found) => found.path)]);
+
     // Work a previous launch on this device could not confirm. What cannot be shown to
-    // belong here, or cannot be used, is held. confirmed: the user chose to recover.
-    function adoptUnsaved(confirmed = false) {
+    // belong here, or cannot be used, is held. reviewed: the paths the user chose to
+    // recover; nothing else of unknown origin is taken.
+    function adoptUnsaved(reviewed = null) {
       if (!recovery || (state !== "ready" && state !== "read_only")) return [];
       const adopted = [];
+      const before = heldNow();
       held = [];
       broken = (recovery.unreadable?.() || []).filter(({ path }) => !waitingHere(path));
       for (const found of recovery.entries()) {
@@ -334,17 +339,26 @@
           continue;
         }
         const known = usable(found.path, found.doc);
-        const own = workspaces.has(found.workspace) || found.workspace === marked;
-        if (!known || state !== "ready" || !(own || confirmed)) {
+        const own = ownWork(found.workspace);
+        if (!known || state !== "ready" || !(own || reviewed?.has(found.path))) {
           held.push({ ...found, usable: !!known });
           continue;
         }
         const { kind, deckId, id } = known;
+        if (!own) {
+          // The id of the workspace it came from stays behind: taking it over would let
+          // work that the user never saw pass as this workspace's later.
+          if (!deckId) {
+            recovery.remove(found.path);
+            continue;
+          }
+          markWorkspace();
+        }
         take(kind, id, found.doc);
         const item = outbox.adopt({ kind, deckId, path: found.path, body: D.copy(found.doc) });
         if (item) adopted.push(item);
       }
-      if (adopted.length) emit();
+      if (adopted.length || heldNow() !== before) emit();
       return adopted;
     }
 
@@ -479,6 +493,7 @@
         other: held.length - ready.length + broken.length,
         cards: count("content", (doc) => sizeOf(doc.cards)),
         answers: count("progress", (doc) => Object.values(doc.sessions || {}).reduce((sum, one) => sum + sizeOf(one?.answers), 0)),
+        eligible: ready.map((found) => found.path), // what keepHeld() may be given
         paths: [...held, ...broken].map((found) => found.path),
       };
     }
@@ -497,13 +512,17 @@
       for (const found of file.entries) {
         const known = usable(found && found.path, found && found.doc);
         if (!known) return no("invalid", ["The file is damaged."]);
-        if (!workspaces.has(found.workspace) && found.workspace !== marked) {
+        if (!ownWork(found.workspace)) {
           if (!unstored.has(found.workspace)) return no("other_workspace");
           unknown = true;
+          if (!known.deckId) continue; // that workspace's id stays behind, as for held work
         }
         if (!stored.has(found.path) && !waitingHere(found.path)) work.push({ ...known, path: found.path, body: D.copy(found.doc) });
       }
-      if (unknown && !confirmed) return no("unknown_origin");
+      if (unknown && work.length) {
+        if (!confirmed) return no("unknown_origin");
+        markWorkspace();
+      }
       return done(work.map((one) => {
         take(one.kind, one.id, one.body);
         return outbox.adopt(one);
@@ -513,8 +532,9 @@
     // Work on this device that cannot be shown to belong to this workspace, for
     // example from a first launch that never reached storage. Call only after the user
     // chose: keep it here, or remove it from the device.
-    // What cannot be used stays held.
-    const keepHeld = () => (closed() || done(adoptUnsaved(true)));
+    // paths: the entries the user reviewed and confirmed (heldWork().eligible). Work
+    // found since, and what cannot be used, stays held.
+    const keepHeld = (paths) => closed() || (Array.isArray(paths) ? done(adoptUnsaved(new Set(paths))) : no("not_confirmed"));
     // paths: what the user was shown (heldWork().paths), so that nothing found since
     // is removed unseen. All held work if omitted.
     function discardHeld(paths) {

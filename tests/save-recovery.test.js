@@ -51,6 +51,17 @@ test("what the app says follows what storage confirmed", () => {
   }
 });
 
+test("held work is never counted as saved, at any level", () => {
+  const status = (more) => ({ unsaved: 0, failures: [], retrying: 0, waitingMs: 0, reachable: true, held: 1, ...more });
+  const view = (more) => saveView({ access: "ready", persistent: true, status: status(more) });
+  assert.doesNotMatch(view({}).text, /all changes saved/i);
+  for (const more of [{}, { unsaved: 1 }, { unsaved: 1, retrying: 1 }, { unsaved: 1, failures: [{}] }, { reachable: false }]) {
+    assert.match(view(more).text, /Unsent work from earlier/);
+  }
+  assert.equal(view({}).short, "Saved; older work unsent");
+  assert.match(view({ unsaved: 1 }).short, /keep app open/);
+});
+
 test("a write stored although its answer was lost is not confirmed, and is repeated without counting twice", async () => {
   const env = await pair();
   const { a, server } = env;
@@ -167,7 +178,7 @@ test("held work stays apart: never sent by itself, exported whole, discarded onl
   assert.deepEqual([file.entries.length, file.other.length, file.unreadable.map((one) => one.raw)], [3, 1, ["{broken"]]);
   assert.equal(storage.map.size, 5, "exporting discards nothing");
 
-  await confirmed(b.ws.keepHeld());
+  await confirmed(b.ws.keepHeld(found.eligible));
   assert.equal(statusOf(await fresh(env)), "ready");
   assert.equal(b.ws.status().held, 2, "what cannot be used stays");
   const shown = b.ws.heldWork().paths;
@@ -175,6 +186,45 @@ test("held work stays apart: never sent by itself, exported whole, discarded onl
   await b.ws.sync();
   b.ws.discardHeld(shown);
   assert.deepEqual([b.ws.status().held, storage.map.size], [1, 1], "only what was shown is removed");
+});
+
+test("only the reviewed entries are recovered, also after a reload", async () => {
+  const storage = browser();
+  const env = world();
+  const a = await env.device(kept(storage));
+  a.link.offline();
+  a.ws.createDeck(deck()); // held at the next launch
+  const b = await env.device(kept(storage));
+  const reviewed = b.ws.heldWork();
+  assert.equal(b.ws.keepHeld().code, "not_confirmed", "nothing without saying what");
+
+  // The first launch is still open somewhere and leaves more, under the same workspace.
+  a.ws.createDeck(deck({ deckId: "d2", name: "Unseen" }));
+  await confirmed(b.ws.keepHeld(reviewed.eligible));
+  const unseen = () => [...storage.map.values()].filter((text) => text.includes("Unseen")).length;
+  for (const device of [b, await env.device(kept(storage))]) {
+    await device.ws.sync();
+    assert.ok(device.ws.status().held > 0, "still held");
+    assert.deepEqual(device.ws.list().map((one) => one.deckId), ["d1"]);
+  }
+  assert.ok(unseen() > 0);
+  assert.ok(!env.server.paths().some((path) => JSON.stringify(env.server.peek(path)).includes("Unseen")), "never sent");
+});
+
+test("listeners hear when held work changes, also if nothing stored did", async () => {
+  const storage = browser();
+  const env = await pair();
+  const a = await env.device(kept(storage));
+  let heard = 0;
+  a.ws.subscribe(() => { heard += 1; });
+  await a.ws.sync();
+  assert.equal(heard, 0);
+  storage.map.set(PREFIX + "app/content/d1~x-1", "{broken");
+  await a.ws.sync();
+  assert.deepEqual([heard, a.ws.status().held], [1, 1]);
+  storage.map.clear();
+  await a.ws.sync();
+  assert.deepEqual([heard, a.ws.status().held], [2, 0]);
 });
 
 test("held work from an export can be added again", async () => {
@@ -200,7 +250,7 @@ test("a workspace that only a newer app may change still offers its unsent work 
   const b = await env.device(kept(storage));
   assert.equal(b.ws.status().state, "read_only");
   assert.equal(b.ws.exportHeld().entries.length, 1);
-  assert.equal(b.ws.keepHeld().code, "read_only");
+  assert.equal(b.ws.keepHeld(b.ws.heldWork().eligible).code, "read_only");
   assert.equal(storage.map.size, 1);
 });
 

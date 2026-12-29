@@ -158,8 +158,12 @@ test("the save status in a real browser", { skip: !EDGE && "Microsoft Edge not f
     assert.equal(await page.run("sim.docs.size"), 0, "nothing is sent by itself");
     await page.shot("held-notice");
     await page.click("Decide later");
-    await page.waitFor(`!${bar}.includes("Unsent work")`);
+    await page.waitFor(`!${bar}.includes("Unsent work was found")`);
     assert.equal(await page.run("app.workspace().status().held > 0"), true);
+    // Put off is not saved: the line still says so.
+    assert.match(await page.run(bar), /Unsent work from earlier is still on this device/);
+    assert.doesNotMatch(await page.run("document.body.innerText"), /All changes saved/);
+    await page.shot("held-put-off");
     await reload(page);
     await page.click("Review");
     await page.has("It holds 2 cards that can be recovered.");
@@ -186,6 +190,50 @@ test("the save status in a real browser", { skip: !EDGE && "Microsoft Edge not f
     await page.click("Discard");
     await page.waitFor(`!${bar}.includes("Unsent work")`);
     assert.deepEqual(await page.run("[app.workspace().status().held, sim.docs.size]"), [0, 0]);
+  });
+
+  await step("work found while the review is open is announced, and Recover leaves it alone", "files", async (page) => {
+    await page.run(`window.reject = "unavailable"; ${seed}`);
+    await reload(page);
+    await page.click("Review");
+    await page.has("It holds 2 cards that can be recovered.");
+    // A copy that was not there at the review, under the same earlier workspace.
+    await page.run(`{ const key = Object.keys(localStorage).find((k) => k.startsWith("flashcards.unsaved.") && k.includes("app/content/"));
+      const entry = JSON.parse(localStorage.getItem(key));
+      entry.path = "app/content/d9~late-1"; entry.doc.deckId = "d9"; entry.doc.k = "late";
+      localStorage.setItem(key.slice(0, key.indexOf("app/content/")) + entry.path, JSON.stringify(entry)); }`);
+    await page.run("app.workspace().sync().then(() => true)");
+    await page.has("It isn't included: close this and review again.");
+    await page.click("Recover");
+    await page.run(flush);
+    await page.waitFor(`${bar}.includes("Unsent work was found")`);
+    assert.deepEqual(await page.run("app.workspace().list().map((d) => d.deckId)"), ["d1"]);
+    assert.equal(await page.run("[...sim.docs.keys()].some((key) => key.includes('d9~'))"), false, "never sent");
+  });
+
+  await step("in a session an unfinished save warns at once, and nothing moves (phone, upright and sideways)", "files", async (page) => {
+    await page.run(seed);
+    await page.run(flush);
+    for (const [width, height] of [[360, 740], [844, 390], [667, 375]]) {
+      await page.size(width, height);
+      await page.go("#study");
+      await page.click("Study deck Geography");
+      await page.click(await page.run("!!named('End it and start')") ? "End it and start" : "Start studying");
+      await page.waitFor("document.body.classList.contains('studying') && one('.save-short')?.innerText === 'Saved'");
+      const places = () => page.run("JSON.stringify(['.study-top', '.flashcard', '[data-key=prev]', '[data-key=finish]'].map((s) => { const r = one(s).getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height)]; }))");
+      const saved = await places();
+      await page.run("window.stall = true");
+      await page.key(" ", 32);
+      await page.key("2", 50);
+      await page.waitFor("one('.save-short').innerText === 'Saving… keep app open'");
+      assert.equal(await page.run("seen(one('.save-short')) && one('.save-short').classList.contains('warn-text')"), true);
+      assert.equal(await places(), saved, `nothing moved at ${width} by ${height}`);
+      assert.equal(await page.run("document.documentElement.scrollWidth <= innerWidth"), true);
+      await page.shot(`save-study-pending-${width}`);
+      await page.run("release()");
+      await page.waitFor("one('.save-short').innerText === 'Saved'");
+      await page.go("#decks");
+    }
   });
 
   await step("the status fits a phone, in both appearances", "files", async (page) => {

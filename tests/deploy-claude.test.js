@@ -46,6 +46,18 @@ test("the build id follows the content, and an unsafe package is refused", () =>
   assert.throws(() => build(changed("src/index.html", '<script src="platform/memory.js"></script>', "")), /exactly once/);
 });
 
+test("the test build adds the hold switch to the same app, and the production build refuses it", () => {
+  const [app, trial] = [build(), build(undefined, { test: true })];
+  assert.equal(app.files.has("test/hold.js"), false);
+  assert.ok(!app.files.get("index.html").includes("test/hold.js"));
+  for (const [name, text] of app.files) if (name !== "index.html" && name !== "start.js") assert.equal(trial.files.get(name), text, name);
+  assert.notEqual(trial.id, app.id);
+  assert.notEqual(trial.title, app.title);
+  assert.ok(trial.files.get("index.html").indexOf("test/hold.js") < trial.files.get("index.html").indexOf('src="start.js"'));
+  const leaked = (name) => (name === "deploy/claude/start.js" ? `${read(name)}\nlet holdSaves = true;` : read(name));
+  assert.throws(() => build(leaked), /development only/);
+});
+
 // As documented (page guide, runtime contract 0.2.113): own scripts, modules and workers,
 // inline styles, no requests elsewhere, and a sandboxed frame.
 const policy = (sandbox) => ({ "content-security-policy": `sandbox ${sandbox}; default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src data: blob:; connect-src 'none'` });
@@ -151,6 +163,32 @@ test("the package in a browser, under the documented limits of an Artifact", { s
     await page.has("This browser can't read this kind of file.");
     await choose(page, "salt-trade.txt");
   }, { at: "opaque", allowed: ["CORS", "ERR_FAILED"] });
+
+  const trial = path.join(folder, "claude-test");
+  write(build(undefined, { test: true }), trial);
+  const held = await serve({ artifact: { root: trial, headers: policy("allow-scripts allow-same-origin allow-forms") } });
+  t.after(() => held.close());
+  await t.test("the test build holds saves back with the connection up, says so, and sends them when released", async () => {
+    const page = await browser.open(`${held.address}/artifact/index.html`, { first: viewer("u_sim6") });
+    await page.waitFor("document.readyState === 'complete' && !!one('main h1, main .empty')");
+    await page.size(1280);
+    await page.has("saves are sent");
+    await page.click("My Decks");
+    await page.click("Hold saves");
+    await page.click("Create a deck");
+    await page.type("Deck name", "Held");
+    await page.click("Create deck");
+    await page.has("Saving… Keep the app open.");
+    await page.waitFor("/saves held: [1-9]/.test(document.body.innerText)");
+    assert.equal(await page.run("sim.docs.size"), 0, "nothing reached the platform");
+    assert.equal(await page.run("Object.keys(localStorage).some((key) => key.startsWith('flashcards.unsaved.') && key.includes('-test.'))"), true, "its own copies");
+    await page.click("Release saves");
+    await page.has("All changes saved");
+    assert.ok(await page.run("sim.docs.size") > 0);
+    assert.deepEqual(page.problems, []);
+    await page.run("localStorage.clear()");
+    page.close();
+  });
 
   await step("on a phone nothing lies under the bars that are drawn over the page", viewer("u_sim5"), async (page) => {
     const insets = { top: 59, bottom: 34, left: 0, right: 0 };

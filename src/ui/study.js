@@ -453,10 +453,13 @@
         layout: choice ? "choice" : "cards",
         parts: [
           {
-            key: "top", model: [name, status, save?.short],
+            key: "top", model: [name, status, save?.short, save?.level],
             draw: () => h("div", { class: "study-top" }, exitButton(),
               h("div", null, h("h1", { dir: "auto" }, name), h("p", { class: "small muted" },
-                h("span", { role: "status" }, status), save?.short && h("span", { class: "save-short" }, ` · ${save.short}`)))),
+                h("span", { role: "status" }, status), save?.short && [
+                  h("span", { class: "save-sep", "aria-hidden": "true" }, " · "),
+                  h("span", { class: `save-short ${save.level === "confirmed" ? "" : "warn-text"}` }, save.short),
+                ]))),
           },
           trackPart(list, position),
           notes,

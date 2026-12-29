@@ -11,7 +11,7 @@
   const MAX_FILE = 30 * 1024 * 1024;
 
   function createSaving({ app, dialog, say, changed, today }) {
-    let later = false; // the user put the held work off for this visit
+    const putOff = new Set(); // held work the user put off for this visit
     let timer = null;
     let live = null; // updates the open dialog
 
@@ -30,8 +30,10 @@
 
     function model() {
       const found = view();
-      const held = app.state().access !== "visitor" && workspace() ? workspace().status().held : 0;
-      return { view: found, held: later ? 0 : held };
+      // The notice returns for work found since it was put off.
+      const held = app.state().access !== "visitor" && workspace()?.status().held
+        ? workspace().heldWork().paths.some((path) => !putOff.has(path)) : false;
+      return { view: found, held };
     }
 
     function retry() {
@@ -56,7 +58,10 @@
         h("p", null, h("strong", null, "Unsent work was found on this device."), " It hasn't been sent."),
         h("div", { class: "row" },
           button("Review", "held-review", reviewHeld, "primary"),
-          button("Decide later", "held-later", () => { later = true; changed(); }, "quiet")))] : []),
+          button("Decide later", "held-later", () => {
+            for (const path of workspace().heldWork().paths) putOff.add(path);
+            changed();
+          }, "quiet")))] : []),
     ];
 
     /* ---------- files ---------- */
@@ -115,7 +120,7 @@
         }
         const result = workspace().importUnsaved(file, { confirmed });
         if (result.ok) {
-          return tell(message(result.added ? "The work was added. Keep the app open until the status says that all changes are saved."
+          return tell(message(result.added ? "The work was added. Keep the app open until the status says that it is saved."
             : "Nothing to add: this work is already here."));
         }
         if (result.code === "other_workspace") return tell(message("This file belongs to another workspace. Nothing was added."));
@@ -154,7 +159,7 @@
       const again = button("Retry", "status-retry", retry);
       const out = exporter(() => workspace().exportUnsaved(), "flashcards-unsaved");
       const about = h("p", { class: "small muted" }, "An export holds the changes that aren't confirmed, with their card text. Some of them may have been stored all the same; adding them twice changes nothing.");
-      const nothing = h("p", { class: "small muted" }, "There is nothing to export.");
+      const nothing = h("p", { class: "small muted" });
       const held = button("Review unsent work", "status-held", reviewHeld);
       const body = h("div", { class: "stack" }, state, h("div", { class: "row" }, again, held),
         h("div", { class: "stack tight" }, about, nothing, ...out.parts), importer());
@@ -165,6 +170,8 @@
         again.hidden = !found.retry;
         held.hidden = !status.held;
         nothing.hidden = status.unsaved > 0;
+        nothing.textContent = status.held ? "No unconfirmed changes to export here. Unsent work has its own export, under Review unsent work."
+          : "There is nothing to export.";
         for (const control of out.controls) control.disabled = !status.unsaved;
       };
       live.body = body;
@@ -181,22 +188,24 @@
       const holds = [found.answers && plural(found.answers, "answer"), found.cards && plural(found.cards, "card")].filter(Boolean).join(" and ");
       const out = exporter(() => workspace().exportHeld(), "flashcards-unsent");
       const ready = app.state().access === "ready";
-      dialog.open({
-        title: "Unsent work on this device", cancel: "Decide later",
-        body: h("div", { class: "stack" },
+      const more = h("p", { class: "warn-text", role: "status", hidden: true }, "More unsent work was found since you opened this. It isn't included: close this and review again.");
+      const body = h("div", { class: "stack" },
           h("p", null, "This work can't be shown to belong to this workspace, so it wasn't sent. It may be from a visit that never reached your workspace, or from another copy of this app."),
           found.recoverable > 0 && h("p", null, holds ? `It holds ${holds} that can be recovered.` : "It holds changes that can be recovered.", " Recover it only if it is yours."),
           found.other > 0 && h("p", { class: "warn-text" }, "Some of it can't be read by this version of the app. That part can only be exported."),
+          more,
           h("div", { class: "row" },
             found.recoverable > 0 && ready && button("Recover", "held-recover", () => {
-              const result = workspace().keepHeld();
+              const result = workspace().keepHeld(found.eligible); // only what was reviewed
               if (!result.ok) return say(refusal(result));
               dialog.close();
-              return say("Recovered. Keep the app open until the status says that all changes are saved.");
+              return say("Recovered. Keep the app open until the status says that it is saved.");
             }, "primary"),
             button("Discard…", "held-discard", () => confirmDiscard(found.paths), "danger")),
-          h("div", { class: "stack tight" }, ...out.parts)),
-      });
+          h("div", { class: "stack tight" }, ...out.parts));
+      live = () => { more.hidden = workspace().heldWork().paths.every((path) => found.paths.includes(path)); };
+      live.body = body;
+      dialog.open({ title: "Unsent work on this device", cancel: "Decide later", body });
       return null;
     }
 

@@ -591,12 +591,23 @@ Read from the code and the evidence above. **No diagnostic test was repeated, an
 
 | Suite | Result |
 |---|---|
-| Whole suite, `npm test` | 551 passed, 0 failed, 14 not applicable, twice in a row |
-| [save-recovery.test.js](../tests/save-recovery.test.js): levels, lost and late answers, Retry, import twice and after combining, interrupted deck creation, unknown origin, held work, the Claude file adapter | 12 of 12 |
-| [save-status.test.js](../tests/save-status.test.js): refused, unanswered and full storage, study meanwhile, export, decline, text fallback, recovery, held work, phone and both appearances | 7 of 7 |
+| Whole suite, `npm test` | 558 passed, 0 failed, 14 not applicable ([after the QA corrections](#qa-corrections-to-cfd5768)) |
+| [save-recovery.test.js](../tests/save-recovery.test.js): levels, lost and late answers, Retry, import twice and after combining, interrupted deck creation, unknown origin, held work, the Claude file adapter | Passed |
+| [save-status.test.js](../tests/save-status.test.js): refused, unanswered and full storage, study meanwhile, export, decline, text fallback, recovery, held work, phone and both appearances | Passed |
 
 - One run had one older browser test time out while loading a page; it passed alone and in both runs after. One Generate test failed in the baseline run of `e0c7ad4`, and a second one in a later run, because the simulated reply arrived before the test looked; both now hold the reply.
 - **Not covered:** real persistence and timing, a real file on a desktop or iPhone, closing the app, screen readers.
+
+#### QA corrections to cfd5768
+
+2026-12-28, after the independent QA. Same conditions: simulated, nothing published, no phone.
+
+| Finding | Correction | Regression |
+|---|---|---|
+| "All changes saved" while held work remained | Every level mentions held work, also after "Decide later" | Levels; screen |
+| A pending save in a session showed no warning | "Saving… keep app open" at once, in reserved room | Nothing moves at 360×740, 844×390 and 667×375 |
+| `keepHeld()` could recover entries the user never saw | It takes the reviewed paths only. The other workspace's id is no longer taken over, which would have let later entries pass as own; held entries without any id are no longer taken as own. Held-work changes now redraw the screen | Also after a reload; screen; listener |
+| The manual plan did not interrupt saving online | [R-06](claude-app-validation.md#r-06-online-interruption-with-delayed-saves) with a [test build](../deploy/claude/README.md#test-build) | Package and browser: hold, release, production build refuses the switch |
 
 ## Application shell and My Decks (Step 1.6.3)
 

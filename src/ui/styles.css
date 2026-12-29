@@ -108,7 +108,13 @@ footer { padding: 0 16px 24px; text-align: center; color: var(--muted); font-siz
 body:not(.studying) #savebar:not(:empty) + main { padding-top: 12px; }
 #savebar.attention { position: sticky; z-index: 1; top: env(safe-area-inset-top); padding-bottom: 8px; background: var(--bg); }
 .save-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 8px; }
-.save-short { white-space: nowrap; }
+/* In a session: room for the longest of these, so that nothing moves as they change. On an
+   upright phone it has a line of its own. */
+.save-short { display: inline-block; min-width: 13em; white-space: nowrap; }
+@media (max-width: 767px) and (orientation: portrait) {
+  .save-short { display: block; min-width: 0; }
+  .save-sep { display: none; }
+}
 body.studying #savebar { display: none; }
 
 /* ---------- pages ---------- */

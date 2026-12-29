@@ -311,7 +311,7 @@ test("a first deck that never reached storage waits for the user's choice", asyn
     assert.ok(b.ws.status().held > 0);
     assert.deepEqual(b.ws.list(), []);
     if (choice === "keep") {
-      await confirmed(b.ws.keepHeld());
+      await confirmed(b.ws.keepHeld(b.ws.heldWork().eligible));
       assert.equal(statusOf(await fresh(env)), "ready");
     } else {
       b.ws.discardHeld();

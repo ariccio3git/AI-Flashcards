@@ -10,6 +10,13 @@ Makes the application ready for a private Artifact. **Status: build `21aba68bab0
 
 `node deploy/claude/build.js` works only from committed files, and refuses a package with an open maintenance lock or with anything meant for development only. The footer of the app shows the build id.
 
+## Test build
+
+`node deploy/claude/build.js --test` writes `dist/claude-test/` and `dist/claude-test.json`: the same app files, plus [test-build/hold.js](test-build/hold.js), a bar with a **Hold saves** switch. Held saves are not handed to the platform until released and are lost if the page closes first; reading goes on. Its copies of unsaved work are kept apart from the app's. The title says TEST, and the production build refuses the file.
+
+- For [R-06](../../docs/claude-app-validation.md#r-06-online-interruption-with-delayed-saves). The stage 6 compaction test can reuse it; test area and maintenance switches are [not built](../../docs/roadmap.md#compaction-readiness).
+- Only in a **new, separate Artifact** with made-up data, never in the private Artifact of the app. Publishing it needs the owner's approval, with the same capabilities.
+
 ## Contents
 
 - Every file that `src/index.html` loads, unchanged, and the PDF reader with its license.

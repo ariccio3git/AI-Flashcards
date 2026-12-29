@@ -8,19 +8,19 @@ As of 2026-12-28, after **18 — Reliable Online Saving & Recovery** was impleme
 
 ## 18 — Reliable Online Saving & Recovery
 
-- **Built, waiting for independent QA:** [save status, Retry, Export and recovery](storage.md#save-status-on-screen), the Q-52 notice and TD-02. [Automated evidence](validation.md#save-status-retry-and-export-milestone-18), simulation only.
+- **Built; the findings of the first independent QA are [corrected](validation.md#qa-corrections-to-cfd5768):** [save status, Retry, Export and recovery](storage.md#save-status-on-screen), the Q-52 notice and TD-02. [Automated evidence](validation.md#save-status-retry-and-export-milestone-18), simulation only.
 - **TD-11:** [what it means online](validation.md#td-11-within-online-use-2026-12-28). Work unconfirmed at a close can still be lost; the app now says so. Still open.
 - **Not published.** The private Artifact holds the earlier build.
 
 ## Next
 
-1. Independent QA.
-2. The owner approves the new build and the added `downloads` [capability](../deploy/claude/README.md#capabilities); then the [seventh manual round](claude-app-validation.md#seventh-round-save-status-retry-and-export).
+1. QA of the corrections.
+2. The owner approves the new build and the added `downloads` [capability](../deploy/claude/README.md#capabilities), and a separate Artifact for the [test build](../deploy/claude/README.md#test-build); then the [seventh manual round](claude-app-validation.md#seventh-round-save-status-retry-and-export).
 3. [Compaction readiness](roadmap.md#compaction-readiness): mandatory before the beta, several days long, no spare day to January 8. Each step needs its own assignment.
 
 ## Waiting for the owner
 
-1. Publishing approval, with the new capability.
+1. Publishing approval: the new build with the new capability, and the test build.
 2. The [proposed release gates](roadmap.md#proposed-release-gates-p): which to accept as blockers, and each deferral by itself.
 3. The two [compaction decisions](roadmap.md#compaction-readiness) (item 4).
 4. The [P] choices: [save status wording and placement](design.md#screens-and-behaviour-added-after-the-prototype), [confirming a file of unknown origin](storage.md#unsaved-work), [Progress](design.md#progress-page).

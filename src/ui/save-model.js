@@ -10,7 +10,17 @@
 
   // access: as in app.js. persistent: saved work would outlive the app here; null if
   // the platform could not be opened. status: workspace.status(), or null.
-  function saveView({ access, persistent, status }) {
+  // Unsent work from an earlier visit (status.held) is never counted as saved: every
+  // level mentions it.
+  function saveView(input) {
+    const found = levelOf(input);
+    if (found.level === "none" || !input.status?.held) return found;
+    return found.level === "confirmed"
+      ? { ...found, short: "Saved; older work unsent", text: "Your other changes are saved. Unsent work from earlier is still on this device." }
+      : { ...found, text: `${found.text} Unsent work from earlier is also on this device.` };
+  }
+
+  function levelOf({ access, persistent, status }) {
     if (access === "unreachable") return view("unavailable", "Can't save", "Nothing can be saved until your workspace is reached.");
     if (!persistent || !status || access === "loading" || access === "visitor") return NONE;
     const { unsaved, failures, retrying, waitingMs, reachable } = status;
@@ -26,7 +36,7 @@
     if (unsaved && (retrying || !reachable || waitingMs >= SLOW)) {
       return view("delayed", "Not confirmed", "Some changes aren't confirmed as saved yet. Keep the app open: closing it can lose them.", { retry: true });
     }
-    if (unsaved) return view("pending", "Saving…", "Saving… Keep the app open.");
+    if (unsaved) return view("pending", "Saving… keep app open", "Saving… Keep the app open.");
     if (!reachable) return view("unavailable", "Storage unreachable", "Storage can't be reached right now. New changes may not be saved.", { retry: true });
     return view("confirmed", "Saved", "All changes saved");
   }
