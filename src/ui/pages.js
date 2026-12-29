@@ -90,7 +90,7 @@
       revoked: () => note("error", "Access to your workspace was lost.", "Changes can no longer be saved. Close the app and open it again."),
       ready: () => (temporary
         ? note("warn", "Nothing is saved here.", "Your decks are gone when this page is closed or reloaded.")
-        : note("warn", "Development version.", "It doesn't show yet whether your changes were saved. Use it only for decks you can do without.")),
+        : note("warn", "Development version.", "Its save status is new and not validated yet. Use it only for decks you can do without.")),
     };
     return { key: "notice", model: [access, slow, temporary], draw: () => notes[access]() };
   }
@@ -175,7 +175,7 @@
         {
           key: "unreadable", model: unreadable,
           draw: () => unreadable.map(({ name, status }) => note("warn", `${name || "A deck without a readable name"}:`,
-            status === "unfinished" ? "this deck hasn't arrived completely. It appears once the rest is there." : `its cards can't be read. ${LIMITED}`)),
+            status === "unfinished" ? "this deck hasn't arrived completely. It appears once the rest is there. If the app was closed before everything was saved, the rest may never arrive." : `its cards can't be read. ${LIMITED}`)),
         },
         {
           key: "samples", model: [visitor, samples],

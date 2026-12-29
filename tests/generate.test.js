@@ -84,8 +84,10 @@ test("generating cards in a real browser", { skip: !EDGE && "Microsoft Edge not 
     await radio(page, "difficulty", "Advanced");
     await radio(page, "detail", "Explained");
     await page.type("Subtopic focus (optional)", "organelles");
+    await page.run(HOLD); // or the reply can arrive before the page is looked at
     await page.click("Generate flashcards");
     await page.has("Writing 7 cards…");
+    await page.run("release()");
     await page.has("Review your cards");
     const [prompt] = await page.run("ai.asked");
     for (const part of ["exactly 7", "Advanced", "sentences that explain", '"organelles"', '"Cell biology <b>"']) assert.ok(prompt.includes(part), part);
@@ -200,8 +202,10 @@ test("generating cards in a real browser", { skip: !EDGE && "Microsoft Edge not 
     const others = await page.run("[...document.querySelectorAll('.draft textarea')].map((e) => e.value).filter((v, i) => i < 10 || i >= 15).join()");
     await page.click("Regenerate card 3");
     await page.type("What should change? (optional)", "The date is wrong");
+    await page.run(HOLD);
     await page.click("Regenerate");
     await page.has("Rewriting this card…");
+    await page.run("release()");
     await page.waitFor(`named("Question 3")?.value === ${JSON.stringify(`${before} (rewritten)`)}`);
     assert.match(await page.run("ai.asked.at(-1)"), /What the learner says about it: "The date is wrong"/);
     assert.equal(await page.run("[...document.querySelectorAll('.draft textarea')].map((e) => e.value).filter((v, i) => i < 10 || i >= 15).join()"), others, "only the chosen card changes");

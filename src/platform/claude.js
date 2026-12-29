@@ -30,15 +30,26 @@
     };
   }
 
+  // Offering a file ("downloads", runtime contract 0.2.114, as documented). The viewer
+  // usually confirms, and may decline.
+  const createSaveFile = (downloads) => async (filename, text) => {
+    try {
+      await downloads.save({ filename, data: text });
+    } catch (error) {
+      throw Object.assign(new Error(`The file was not saved: ${error?.code || "unknown"}`), { code: error?.code === "declined" ? "declined" : "failed" });
+    }
+  };
+
   // claude: the platform's object. page: the window. browserStorage: such as
   // localStorage, or null. Can take a minute, and fails if the platform does: a
   // failure does not mean that the user is signed out.
   async function openClaudePlatform({ claude, page = null, browserStorage = null }) {
     // Asked for together, because a view without them can take a minute to say so. AI
     // that can't be reached never keeps the user from their decks.
-    const [storage, sample] = await Promise.all([
+    const [storage, sample, downloads] = await Promise.all([
       createArtifactAdapter({ claude, page }),
       (async () => claude.use("sample"))().catch(() => null),
+      (async () => claude.use("downloads"))().catch(() => null),
     ]);
     // Without personal storage the platform does not say why: signed out, or refused.
     const personal = storage ? "available" : "unavailable";
@@ -46,10 +57,11 @@
       name: "claude",
       storage,
       ai: sample ? createAi(sample) : null,
+      saveFile: downloads ? createSaveFile(downloads) : null,
       recovery: storage && browserStorage ? createRecovery({ storage: browserStorage, scope: storage.scope }) : null,
       capabilities: {
         identity: personal, persistence: personal, sync: personal,
-        ai: sample ? "available" : "unavailable", readFiles: "available", saveFiles: "not_built",
+        ai: sample ? "available" : "unavailable", readFiles: "available", saveFiles: downloads ? "available" : "unavailable",
       },
     });
   }

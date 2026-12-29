@@ -51,7 +51,8 @@
     const workspaces = new Set(); // ids this workspace is known by, see adoptUnsaved()
     const listeners = new Set();
     let state = "new";
-    let held = []; // unsaved work found on this device that may belong elsewhere
+    let held = []; // unsaved work found on this device that waits for the user
+    let broken = []; // copies on this device that cannot be read: { path, raw }
     let marked = null; // this instance's own id for a workspace that has none
     let full = false; // the platform refused a write for lack of space
     let clock = 0; // counts reads and saves, to put them in order
@@ -144,17 +145,20 @@
           if (state === "new" || state === "load_failed") state = "ready";
           adoptUnsaved();
           dropPurged();
-          if (changed || state !== "ready" || state !== before) emit(); // also when nothing is stored yet
+          const regained = !lastSync;
+          lastSync = true;
+          // Also when nothing is stored yet, and when storage answers again.
+          if (changed || regained || state !== "ready" || state !== before) emit();
           if (state === "ready") outbox.retry({ automatic: true });
         } catch (error) {
           if (["revoked", "not_granted", "capability_disabled", "capability_removed"].includes(error && error.code)) state = "revoked";
           else if (state === "new") state = "load_failed";
+          lastSync = false;
           emit();
           throw error;
         }
-      })().then(() => true, () => false).then((ok) => {
+      })().then(() => {}, () => {}).then(() => {
         running = null;
-        lastSync = ok;
         return status();
       });
       return running;
@@ -300,24 +304,42 @@
       outbox.add({ kind: "control", deckId: "", facts: { workspaces: { [marked]: 1 } } });
     }
 
-    // Work a previous launch on this device could not confirm.
+    // The kind, deck and id of a document of unsaved work, or null if this version
+    // cannot use it: damaged, too large or from another version.
+    function usable(path, doc) {
+      const [app, kind, id, more] = String(path).split("/");
+      const deckId = String(id).split("~")[0];
+      if (app !== "app" || more !== undefined || !KINDS.includes(kind) || !/^[A-Za-z0-9_~-]+$/.test(id)) return null;
+      try {
+        if (D.versionOf(doc) !== "current" || doc.deckId !== deckId || D.byteSize(doc) > D.LIMITS.documentBytes) return null;
+        return D.sanitize(kind, A.open(doc), deckId).problems.length ? null : { kind, deckId, id };
+      } catch {
+        return null;
+      }
+    }
+
+    const waitingHere = (path) => outbox.items().some((item) => item.path === path || item.parts?.some((part) => part.path === path));
+
+    // Work a previous launch on this device could not confirm. What cannot be shown to
+    // belong here, or cannot be used, is held. confirmed: the user chose to recover.
     function adoptUnsaved(confirmed = false) {
-      if (!recovery || state !== "ready") return [];
+      if (!recovery || (state !== "ready" && state !== "read_only")) return [];
       const adopted = [];
       held = [];
+      broken = (recovery.unreadable?.() || []).filter(({ path }) => !waitingHere(path));
       for (const found of recovery.entries()) {
-        const [, kind, id] = found.path.split("/");
-        if (outbox.items().some((item) => item.path === found.path)) continue;
+        if (waitingHere(found.path)) continue;
         if (stored.has(found.path)) {
           recovery.remove(found.path);
           continue;
         }
-        const deckId = String(id).split("~")[0];
-        const known = KINDS.includes(kind) && D.versionOf(found.doc) === "current" && found.doc.deckId === deckId;
-        if (!known || !(workspaces.has(found.workspace) || found.workspace === marked || confirmed)) {
-          held.push(found);
+        const known = usable(found.path, found.doc);
+        const own = workspaces.has(found.workspace) || found.workspace === marked;
+        if (!known || state !== "ready" || !(own || confirmed)) {
+          held.push({ ...found, usable: !!known });
           continue;
         }
+        const { kind, deckId, id } = known;
         take(kind, id, found.doc);
         const item = outbox.adopt({ kind, deckId, path: found.path, body: D.copy(found.doc) });
         if (item) adopted.push(item);
@@ -371,7 +393,8 @@
         waitingMs: items.length ? elapsed() - Math.min(...items.map((item) => item.since)) : 0,
         failures: failed.map((item) => ({ deckId: item.deckId, code: item.code })),
         recoverable: items.filter((item) => item.safe).length,
-        held: held.length,
+        held: held.length + broken.length,
+        reachable: lastSync, // whether storage answered the last read
         usage: usage(),
         canDeleteForever: upkeep.allowed("purge"),
       };
@@ -424,45 +447,81 @@
 
     const RECOVERY_FORMAT = "ai-flashcards-unsaved";
 
-    // Everything unsaved, as a file the user can keep. Contains card text.
-    const exportUnsaved = () => D.copy({
+    const asFile = (more) => D.copy({
       format: RECOVERY_FORMAT,
       schemaVersion: D.SCHEMA_VERSION,
       workspaces: [...new Set([...workspaces, ...(marked ? [marked] : [])])],
-      entries: [
-        ...outbox.items().map(({ path, body }) => ({ path, doc: body, workspace: mark() })),
-        ...held,
-      ],
+      ...more,
+    });
+    const entryOf = ({ path, doc, workspace }) => ({ path, doc, workspace });
+
+    // This workspace's unsaved work, as a file the user can keep. Contains card text.
+    // Held work is exported on its own.
+    const exportUnsaved = () => asFile({
+      entries: outbox.items().map(({ path, body }) => ({ path, doc: body, workspace: mark() })),
     });
 
+    // Held work. `entries` can be imported again; what this version cannot use is kept
+    // as it was found, in `other` and `unreadable`.
+    const exportHeld = () => asFile({
+      entries: held.filter((found) => found.usable).map(entryOf),
+      other: held.filter((found) => !found.usable).map(entryOf),
+      unreadable: broken,
+    });
+
+    // What is held, in figures. paths: names what was shown, for discardHeld().
+    function heldWork() {
+      const ready = held.filter((found) => found.usable);
+      const count = (kind, read) => ready.filter(({ path }) => path.startsWith(`app/${kind}/`)).reduce((sum, { doc }) => sum + read(doc), 0);
+      const sizeOf = (value) => (D.isObject(value) ? Object.keys(value).length : 0);
+      return {
+        recoverable: ready.length,
+        other: held.length - ready.length + broken.length,
+        cards: count("content", (doc) => sizeOf(doc.cards)),
+        answers: count("progress", (doc) => Object.values(doc.sessions || {}).reduce((sum, one) => sum + sizeOf(one?.answers), 0)),
+        paths: [...held, ...broken].map((found) => found.path),
+      };
+    }
+
     // Adds the work in such a file to the same workspace. Doing it twice changes nothing.
-    function importUnsaved(file) {
+    // A workspace whose own id was never confirmed cannot be told apart from another:
+    // its file is added only if the user confirms, with `confirmed`.
+    function importUnsaved(file, { confirmed = false } = {}) {
       const refusal = closed();
       if (refusal) return refusal;
       if (!D.isObject(file) || file.format !== RECOVERY_FORMAT || !Array.isArray(file.entries)) return no("invalid", ["Not a file of unsaved work."]);
       const work = [];
+      // Ids of workspaces whose own id is part of the unsaved work in this file.
+      const unstored = new Set(file.entries.flatMap((found) => (String(found?.path).startsWith("app/control/~") ? Object.keys(found.doc?.workspaces || {}) : [])));
+      let unknown = false;
       for (const found of file.entries) {
-        const [app, kind, id, more] = String(found && found.path).split("/");
-        const deckId = String(id).split("~")[0];
-        if (app !== "app" || more !== undefined || !KINDS.includes(kind) || !/^[A-Za-z0-9_~-]+$/.test(id)
-          || D.versionOf(found.doc) !== "current" || found.doc.deckId !== deckId) return no("invalid", ["The file is damaged."]);
-        if (!workspaces.has(found.workspace) && found.workspace !== marked) return no("other_workspace");
-        if (D.byteSize(found.doc) > D.LIMITS.documentBytes || D.sanitize(kind, A.open(found.doc), deckId).problems.length) return no("invalid", ["The file is damaged."]);
-        if (!stored.has(found.path)) work.push({ kind, deckId, id, path: found.path, body: D.copy(found.doc) });
+        const known = usable(found && found.path, found && found.doc);
+        if (!known) return no("invalid", ["The file is damaged."]);
+        if (!workspaces.has(found.workspace) && found.workspace !== marked) {
+          if (!unstored.has(found.workspace)) return no("other_workspace");
+          unknown = true;
+        }
+        if (!stored.has(found.path) && !waitingHere(found.path)) work.push({ ...known, path: found.path, body: D.copy(found.doc) });
       }
+      if (unknown && !confirmed) return no("unknown_origin");
       return done(work.map((one) => {
         take(one.kind, one.id, one.body);
         return outbox.adopt(one);
-      }).filter(Boolean));
+      }).filter(Boolean), { added: work.length });
     }
 
     // Work on this device that cannot be shown to belong to this workspace, for
     // example from a first launch that never reached storage. Call only after the user
     // chose: keep it here, or remove it from the device.
+    // What cannot be used stays held.
     const keepHeld = () => (closed() || done(adoptUnsaved(true)));
-    function discardHeld() {
-      held.forEach(({ path }) => recovery.remove(path));
-      held = [];
+    // paths: what the user was shown (heldWork().paths), so that nothing found since
+    // is removed unseen. All held work if omitted.
+    function discardHeld(paths) {
+      const gone = (found) => !paths || paths.includes(found.path);
+      [...held, ...broken].filter(gone).forEach(({ path }) => recovery.remove(path));
+      held = held.filter((found) => !gone(found));
+      broken = broken.filter((found) => !gone(found));
       emit();
       return ok();
     }
@@ -1096,7 +1155,7 @@
     return {
       load: sync, sync, watch, status, flush, retry,
       compact: upkeep.compact, sweep: upkeep.sweep,
-      exportUnsaved, importUnsaved, keepHeld, discardHeld,
+      exportUnsaved, exportHeld, heldWork, importUnsaved, keepHeld, discardHeld,
       subscribe(listener) {
         listeners.add(listener);
         return () => listeners.delete(listener);

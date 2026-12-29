@@ -70,6 +70,7 @@ Built in Stage B, tested in simulation only ([results](validation.md#platform-fo
 | `storage` | A [storage adapter](storage.md#adapter-contract), or `null`: use the memory adapter and warn that nothing is saved |
 | `recovery` | Copies of unsaved work in this browser, or `null` |
 | `ai` | `{ name, ask(prompt, { signal, onText }) }`, or `null`. Resolves with the reply read as JSON; rejects with one of the platform-independent codes in `AI_ERRORS` and what was written until then |
+| `saveFile` | `saveFile(filename, text)`, or `null`: offers the user a file. Rejects with `declined` or `failed`. A resolved call does not show that the file was kept |
 | `capabilities` | One state for each of `identity`, `persistence`, `sync`, `ai`, `readFiles` and `saveFiles` |
 | `can(name)` | `true` only for `available`. An unknown name is an error, not "no" |
 | `name` | For diagnostics and wording, never for decisions |
@@ -87,7 +88,7 @@ Built in Stage B, tested in simulation only ([results](validation.md#platform-fo
 | Sign-in and identity | `identity`; users are kept apart by `storage.scope` | As storage | `unsupported` |
 | Synchronization | `sync`; `subscribe` and `onResume` of the adapter | As storage | `unsupported` |
 | AI generation | `ai` (Step 1.6.4) | `sample.json` on the user's own plan: `available` where Claude offers it, otherwise `unavailable` | `unsupported`; `available` with a simulated AI passed in |
-| Files | `readFiles`: the page reads what the user picks, so no function. `saveFiles`: function added when something uses it | `available`, `not_built` | `available`, `not_built` |
+| Files | `readFiles`: the page reads what the user picks, so no function. `saveFiles`: `saveFile` (`downloads` on Claude) | `available`, `available` or `unavailable` | `available`, `not_built` |
 
 - `openClaudePlatform({ claude, page, browserStorage })` and `openMemoryPlatform()` make them. The memory platform is for tests, local development and use where nothing can be saved.
 - Claude does not say why there is no personal area: signed out and access refused look the same. A failed opening is an error and must not be shown as signed out.
@@ -132,14 +133,14 @@ Built on 2026-12-27 (Step 1.6.3). Plain scripts under `src/`, loaded by [index.h
 - **Local trial:** `npm start` serves the app with a [simulated AI](../dev/simulated-ai.js) that also plays the failures. It is outside `src/` and never part of a deployment.
 - Sample decks are studied in a **second workspace in memory**, created by `startApp` without recovery: the same session rules as personal decks, nothing stored and nothing in personal Progress (D-02). It is gone when the app closes.
 - The screens tell loading, unreachable, no personal storage, too old a version and lost access apart. A workspace is called empty only after it was read completely.
-- Nothing is called saved while there is no save status (TD-11). A notice says so on the deck pages.
+- Only the [save status](storage.md#save-status-on-screen) calls work saved. A notice says that it is not validated yet (UI-4 deferred).
 
 ### Claude package
 
 [build.js](../deploy/claude/build.js) derives the package from `src/index.html`: production files unchanged, the Claude platform and start file instead of the local ones. This is copying, not bundling (D-03, D-05).
 
 - The start file is outside `src/`, like the local ones in `dev/`, so [the boundary rules](#platform-boundaries) need no exception. It passes in `window.claude` and `localStorage`; if the browser refuses the latter, the app runs without copies of unsaved work.
-- Capabilities: `sample`, `db` and `user`, each without options.
+- Capabilities: `sample`, `db`, `user` and, since 2026-12-28, `downloads` (export), each without options.
 - The build id is a fingerprint of the content. The app shows it in the footer, so that a result can be traced to its files.
 - Paths are relative, and the PDF reader finds its files from the address of its own script. So the page needs no fixed address; not yet observed on the platform.
 

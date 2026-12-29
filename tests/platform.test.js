@@ -63,7 +63,7 @@ test("not built, unsupported and unavailable are told apart, and only available 
 test("Claude with a personal area: storage, recovery, sync and files; no AI where Claude offers none", async () => {
   const platform = await openClaudePlatform({ claude: createPlatform().page("user-1").claude, browserStorage: fakeStorage() });
   assert.deepEqual(platform.capabilities, {
-    identity: "available", persistence: "available", sync: "available", ai: "unavailable", readFiles: "available", saveFiles: "not_built",
+    identity: "available", persistence: "available", sync: "available", ai: "unavailable", readFiles: "available", saveFiles: "unavailable",
   });
   assert.ok(platform.storage && platform.recovery);
   assert.equal(platform.storage.disposable, false);

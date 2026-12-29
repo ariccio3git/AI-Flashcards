@@ -1,6 +1,6 @@
 // The study screens (STU-01 to STU-06, PRG-01, PRG-02, Q-31, Q-39): choosing a deck and
 // mode, the session, and its results. Sessions and ratings are the workspace's; this file
-// only shows them and passes on what the user does. Nothing is called saved (TD-11).
+// only shows them and passes on what the user does. Only the save status calls work saved.
 (function (root) {
   "use strict";
 
@@ -11,7 +11,7 @@
   const M = F.studyModel;
 
   // practice: the in-memory workspace of the sample decks, and when it is ready.
-  // at(): the name of the current route.
+  // at(): the name of the current route. app.saving: the save status (saving.js).
   function createStudy({ app, dialog, say, changed, redraw, focusOn, at, practice }) {
     const { button, empty, head, link, note, notice, studyButton } = F.pages.parts;
     let current = null; // the open session: { deckId, sessionId, cardId, flipped, text }
@@ -303,11 +303,11 @@
 
     /* ---------- drawing ---------- */
 
-    // What happens to the answers. Never that they were saved (TD-11).
+    // What happens to the answers, besides what the save status says.
     function keeping(deckId) {
       if (isSample(deckId)) return "Sample deck: your answers are kept only until you close or reload the app.";
       if (app.state().temporary) return "Nothing is saved here: your answers are gone when this page is closed or reloaded.";
-      return "Development version: it doesn't show yet whether your answers were saved.";
+      return "Development version: its save status isn't validated yet.";
     }
 
     function cardPart(mode, item, flipped) {
@@ -446,17 +446,22 @@
       const { answered, correct } = session;
       const status = `${position + 1} of ${list.length} · ${list.length - position - 1} left${answered ? ` · ${M.percent(correct, answered)} recalled` : ""}`;
       const choice = session.mode === "choice";
+      // Sample answers are never saved, so there is no status to show for them.
+      const save = isSample(deckId) ? null : app.saving.view();
       return {
         title: name,
         layout: choice ? "choice" : "cards",
         parts: [
           {
-            key: "top", model: [name, status],
+            key: "top", model: [name, status, save?.short],
             draw: () => h("div", { class: "study-top" }, exitButton(),
-              h("div", null, h("h1", { dir: "auto" }, name), h("p", { class: "small muted", role: "status" }, status))),
+              h("div", null, h("h1", { dir: "auto" }, name), h("p", { class: "small muted" },
+                h("span", { role: "status" }, status), save?.short && h("span", { class: "save-short" }, ` · ${save.short}`)))),
           },
           trackPart(list, position),
           notes,
+          // Only when something needs attention, so that the card keeps its room.
+          { key: "save", model: save?.attention ? save : null, draw: () => (save?.attention ? app.saving.line(save, "-study") : null) },
           cardPart(session.mode, item, current.flipped),
           ratingPart(session.mode, item, current.flipped, last),
           {
@@ -484,9 +489,12 @@
       const studyable = deck?.progress && (isSample(deckId) || app.state().access === "ready");
       const again = studyable && how === "completed" ? M.missed(session, deck) : [];
       const title = how === "completed" ? "Session complete" : "Session ended";
+      const save = isSample(deckId) ? null : app.saving.view();
       return {
         title,
         parts: [{
+          key: "save", model: save, draw: () => (save ? app.saving.line(save, "-results") : null),
+        }, {
           key: "results", model: [deckId, title, answered, correct, skipped, unrated, ratings, again, !!studyable],
           draw: () => h("div", { class: "panel summary" },
             h("h1", null, title),

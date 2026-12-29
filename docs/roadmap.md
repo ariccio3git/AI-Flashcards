@@ -40,7 +40,7 @@ Proposed 2026-12-28; **the owner has accepted none of it.** A "candidate" is not
 | PV-11 Large library | A large, compacted library opens in the app on the iPhone | Loading near the storage limit | Test page (A7) |
 | PV-12 Force-close in maintenance | Force-close during automatic compaction, in the app | During permanent deletion (stays locked) | Test page (H1) |
 | PV-13 Interrupted saves | **Online:** closing or force-closing with unconfirmed work leaves nothing claimed as saved. TD-11 as far as that needs | Offline runs and long break (H4 to H6), with offline recovery | **Fail** on the iPhone: offline, and [online with saves held back](validation.md#td-11-interim-results-2026-12-27) (L2, 0 of 5) |
-| PV-15 Save status | The status is accurate and a confirmed save shows on the other device | None | No save status yet |
+| PV-15 Save status | The status is accurate and a confirmed save shows on the other device | None | [Built](validation.md#save-status-retry-and-export-milestone-18); [manual round](claude-app-validation.md#seventh-round-save-status-retry-and-export) Not Tested |
 | PV-16 Compaction activation | Stage 6 of the [maintenance test](validation.md#private-maintenance-test), final results for compaction, the owner's approval | Permanent deletion | Stages 1 to 5 passed |
 
 **Also proposed as blockers, outside PV:**
@@ -54,6 +54,22 @@ Proposed 2026-12-28; **the owner has accepted none of it.** A "candidate" is not
 **Candidates for deferral, outside PV:** choosing between conflicting cards (Q-51), Flag incorrect card (Q-54), reset of unreadable progress, REL-02.
 
 **Order matters for the date [P]:** stage 6 needs an accurate save status and then several days of ordinary study, so the save status is first on the path to January 8.
+
+## Compaction readiness
+
+As of 2026-12-28. **Nothing was unlocked.** Needed before the mandatory automatic compaction can be activated, in order:
+
+| # | Prerequisite | State |
+|---|---|---|
+| 1 | An accurate save status, validated on desktop and iPhone | Built; Not Tested |
+| 2 | TD-08: a maintenance lock per platform | Not built. `ACCEPTED` is one setting |
+| 3 | A way to run stage 6: the application itself, on a private test area, with automatic maintenance on | **Does not exist.** The app passes no `maintenance` setting; `private-test.js` is used by the harness only; `build.js` refuses it. Needs a separate test build and a new private Artifact (approval) |
+| 4 | Owner decisions: how many days "several" means; whether stage 6 may run with compaction only, as permanent deletion may stay locked (the plan lists `purge` too) | Open |
+| 5 | [Stage 6](validation.md#private-maintenance-test), including PV-12 in the app | Open |
+| 6 | Final validation (1.6.7) and the owner's [activation approval](storage.md#activation-q-49) | Open |
+| 7 | Release build: lock opened for Claude only, compaction and automatic upkeep switched on in the app, the package check adjusted; validated again, PV-11 included | Not built |
+
+**Calendar to January 8 [P], not an estimate of effort:** status round and fixes December 29–30; items 2 and 3 December 30–31; stage 6 January 1–4 (four days); items 6 and 7 January 5–7. **There is no spare day.** A failure in stage 6 restarts its days and misses the date.
 
 ## Sequence
 

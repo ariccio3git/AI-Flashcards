@@ -384,7 +384,7 @@ test("studying in a real browser", { skip: !EDGE && "Microsoft Edge not found", 
     await begin(page);
     await press(page, " ");
     await press(page, "2");
-    await page.has("Development version: it doesn't show yet whether your answers were saved.");
+    await page.has("Development version: its save status isn't validated yet.");
     await page.run("app.workspace().flush().then(() => true)");
     await page.reload();
     await sleep(200);
@@ -392,7 +392,7 @@ test("studying in a real browser", { skip: !EDGE && "Microsoft Edge not found", 
     assert.equal(await page.run("document.body.innerText.includes('Solar system · ')"), false, "a sample session ends with the page");
     await page.click("Resume");
     await page.waitFor(`${text} === "Capital of Italy?"`);
-    assert.equal(await page.run(counter), "2 of 3 · 1 left · 100% recalled");
+    assert.equal(await page.run(counter), "2 of 3 · 1 left · 100% recalled · Saved");
     assert.equal(await page.run("[...sim.docs.values()].some((v) => v.includes('sample-') || v.includes('Olympus'))"), false);
     // Offline, answers are still taken and never called saved.
     await page.run("window.off = 'unavailable'");

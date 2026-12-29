@@ -18,7 +18,7 @@ const guide = (name) => path.join(ROOT, "deploy", "claude", "test-files", name);
 
 test("the package: production files unchanged, the Claude platform, nothing for development", () => {
   const { id, title, capabilities, files } = build();
-  assert.deepEqual(capabilities, { sample: {}, db: {}, user: {} });
+  assert.deepEqual(capabilities, { sample: {}, db: {}, user: {}, downloads: true });
   assert.match(id, /^[0-9a-f]{12}$/);
   const own = new Set(["index.html", "start.js", "vendor/pdfjs/LICENSE.txt"]);
   for (const [name, text] of files) if (!own.has(name)) assert.equal(text, read(`src/${name}`), name);

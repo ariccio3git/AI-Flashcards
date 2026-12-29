@@ -24,6 +24,21 @@
         } catch { /* no storage */ }
         return out;
       },
+      // Copies that are there but cannot be read, as they were found.
+      unreadable() {
+        const out = [];
+        try {
+          const keys = Array.from({ length: storage.length }, (_, i) => storage.key(i)).filter((key) => key && key.startsWith(prefix));
+          for (const key of keys) {
+            const raw = storage.getItem(key);
+            const path = key.slice(prefix.length);
+            let entry = null;
+            try { entry = JSON.parse(raw); } catch { /* reported below */ }
+            if (raw !== null && !(entry && entry.doc && entry.path === path)) out.push({ path, raw });
+          }
+        } catch { /* no storage */ }
+        return out;
+      },
       // True only if the entry is there afterwards.
       save(entry) {
         try {

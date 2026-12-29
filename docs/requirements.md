@@ -378,7 +378,7 @@ Found by reading the code, and TD-10 and TD-11 in Stage C. Only TD-10 is built. 
 | ID | For | Dependency | Step |
 |---|---|---|---|
 | TD-01 | Q-51 | Stored card edits record neither time nor device, so there is nothing to show yet. It needs an added field, for display only: clocks never decide a conflict | 1.6.3 |
-| TD-02 | Q-52 | Local copies that cannot be read are skipped: neither counted nor exportable. `exportUnsaved()` also mixes this session's unsaved work with work of unknown origin, and `discardHeld()` removes all held work | 1.6.3 |
+| TD-02 | Q-52 | Local copies that cannot be read are skipped: neither counted nor exportable. `exportUnsaved()` also mixes this session's unsaved work with work of unknown origin, and `discardHeld()` removes all held work. **Built 2026-12-28** ([rules](storage.md#unsaved-work)) | 1.6.3 |
 | TD-03 | Q-56 | **Time reference: [feasible by observation](validation.md#td-03-results)** (2026-12-24), undocumented by the platform, not built. Still to design: what happens without a reference (offline, refused, slow); how often to ask, since each test reading wrote a document; its place in the adapter contract, and an equivalent on other platforms. **It does not date stored assessments:** they hold a date without a time, so five minutes still cannot be measured for them, and a traveller's date can rightly be one day ahead. Storing more is a data and owner decision, together with TD-04 | 1.6.3 |
 | TD-04 | Q-56 | A card's schedule is saved with each assessment and later ones build on it. Leaving one out means recalculating from the original records, including after compaction and with the [backward-clock rule](learning-model.md#dates-and-time-zones-a) (P4) | 1.6.3 |
 | TD-05 | Q-50 | `list()` gives the number of unseen changes, but not the card count. **Built 2026-12-27:** the screen reads it from each deleted deck with `get()` | 1.6.3 |
@@ -388,7 +388,7 @@ Found by reading the code, and TD-10 and TD-11 in Stage C. Only TD-10 is built. 
 | TD-09 | PLT-10 | Detecting return to the app and telling users apart were general browser code inside the Claude adapter: **moved out in Stage B** (accepted 2026-12-23). Open: `private-test.js` opens only that adapter | 1.6.3 |
 
 | TD-10 | PLT-06 | A device clock set back could hold up all saving for as long as the change. **Corrected; implementation [accepted](#td-10-acceptance-2026-12-24)** 2026-12-24 ([rules](storage.md#device-clock-in-the-outbox)). Repeats passed [on the platform](validation.md#early-maintenance-validation-step-163) (A8); sleep and a real clock change are Not Tested | 1.6.3 |
-| TD-11 | PLT-06, STU-06 | The local copy of unsaved work can disappear unnoticed. **Observed on the iPhone 2026-12-24:** 5 offline answers lost after a force-close with Restore declined ([analysis](validation.md#offline-recovery-failure-on-the-iphone-td-11)). Cause unresolved; not a confirmed code defect | 1.6.3, before the save status and recovery screens |
+| TD-11 | PLT-06, STU-06 | The local copy of unsaved work can disappear unnoticed. **Observed on the iPhone 2026-12-24:** 5 offline answers lost after a force-close with Restore declined ([analysis](validation.md#offline-recovery-failure-on-the-iphone-td-11)). Cause unresolved; not a confirmed code defect. [Within online use](validation.md#td-11-within-online-use-2026-12-28) the app now warns and offers Export; the loss itself is not fixed | 1.6.3, before the save status and recovery screens |
 
 ## Approved decisions (2026-12-27, release priority and study screens)
 

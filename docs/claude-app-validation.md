@@ -259,6 +259,64 @@ Press Study deck on a deck without a paused session, then on one with a paused s
 - iPhone: ☐ Pass ☐ Fail ☐ Not Tested
 - Comment, screenshot:
 
+## Seventh round: save status, Retry and Export
+
+**Status: prepared, Not Tested.** Needs a new build in the same private Artifact, which needs the owner's approval, including one new [capability](../deploy/claude/README.md#capabilities), `downloads`. Check the build id first.
+
+**Data:** only a new deck `Save test` with made-up cards `Test 1` to `Test 6`. Make it, and wait for "All changes saved", before going offline. Don't touch other decks. **Failures** are made by cutting the connection: Airplane mode on the iPhone, Wi-Fi or cable off on the desktop. Note the time, what the app showed, and screenshots. A loss that the app announced beforehand is recorded, not hidden: note exactly what was lost.
+
+### R-01 Normal saving
+
+**Steps:** make the deck, add a card, edit one, rate 3 cards, press Exit, resume, End session. Watch the status each time. Open the other device.
+
+**Expected:** "Saving…" may show briefly, then "All changes saved"; studying is not slowed; the other device shows the same cards, session and counts.
+
+- Desktop to iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone to desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- Comment:
+
+### R-02 Interrupted save, then Retry
+
+**Steps:** start a session, cut the connection, rate 3 cards, wait 20 seconds, press Retry. Keep the app open. Reconnect, press Retry, wait for the status. Check the other device.
+
+**Expected:** never "All changes saved" while offline; a warning within about 10 seconds; rating goes on. After reconnecting, "All changes saved", and the other device shows **exactly 3** ratings.
+
+- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- Seconds from reconnecting to confirmed, comment:
+
+### R-03 A real file, and recovery from it
+
+**Steps:** cut the connection, add a card `Test export` and rate 2 cards. Save status → Export as a file. Find the file (Downloads, or Files on the iPhone). Then force-close the app while still offline, reconnect, open it. Note what is there without the file. Save status → choose the file. Wait, and check the other device. Add the file a second time.
+
+**Expected:** the file exists and holds `Test export`. After adding it, the card and both ratings are there once, and "Nothing to add" the second time. If no file can be saved offline, or the app offers text instead, note it; that is what this test is to find out.
+
+- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- Comment:
+
+### R-04 Export as text
+
+**Steps:** offline, make a change, Save status → Show as text → Copy the text, paste it into a note outside the app. Reconnect, then paste it into "Or paste the exported text".
+
+**Expected:** the whole text is copied (it ends with `}`), and adding it changes nothing that is already there.
+
+- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- Comment:
+
+### R-05 Closing with unconfirmed work
+
+**Steps:** offline, rate 2 cards, then close normally: the tab on the desktop, swipe the app away on the iPhone. Reconnect and open. Wait 60 seconds.
+
+**Expected:** **no expectation that the ratings survive.** Pass if the app claimed nothing that is not there: whatever is missing was warned about before closing. Note: whether closing asked first; whether the ratings came back by themselves; whether "Unsent work was found" appeared.
+
+- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- Comment:
+
+**Cannot be made by hand, so simulated only:** refused or full storage, lost access, a read-only workspace, and unsent work of unknown origin (it needs a workspace that never stored anything). A pass here shows these devices on these days; it closes no offline question.
+
 ## Before you start
 
 | Need | Details |

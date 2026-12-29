@@ -19,20 +19,21 @@ Makes the application ready for a private Artifact. **Status: build `21aba68bab0
 
 ## Capabilities
 
-`{"sample": {}, "db": {}, "user": {}}`, runtime contract 0.2.113.
+`{"sample": {}, "db": {}, "user": {}, "downloads": true}` since 2026-12-28. **The private Artifact still declares the first three** (contract 0.2.113): the next version needs `declare_capabilities` with all four **before** publishing, with the owner's approval. Without `downloads` the app offers the export as text only.
 
 | Capability | For |
 |---|---|
 | `sample` | Cards by Claude on the user's own plan. No images, no web search |
 | `db` | Storage. Default rules; the app uses only the user's private area, `data/users/<id>/` |
 | `user` | The id that names this area. No name or address is asked for |
+| `downloads` | The export of unsaved work as a file. The viewer confirms each file |
 
 ## Publishing (needs the owner's approval)
 
 1. Build, and compare the id with the approved one.
 2. `publish_files` with every file in `dist/claude.json`, its title and an icon, without `slug`: a **new** Artifact, visible only to its owner. No existing Artifact is touched. The approval prompt can show a slug all the same ([below](#the-slug-in-the-approval-prompt)).
 3. Check that the read value is `owner`, before anything is declared.
-4. `declare_capabilities` with the three above. Until then the page shows only the sample decks and can store nothing.
+4. `declare_capabilities` with the four above. Until then the page shows only the sample decks and can store nothing.
 5. Check: `list_files` against the SHA-256 values, `read_declaration`, and the read value again.
 6. Record the link and build id in the [plan](../../docs/claude-app-validation.md).
 
@@ -51,7 +52,7 @@ Needs the owner's approval. The Artifact is the **same** one, so the decks stay.
 1. Build from a clean checkout, and compare the id with the approved one.
 2. `get_artifact` for slug `70848699-06d9-455f-9a24-b63c5328f635`: the live version should be the one in [artifact.json](artifact.json) and the read value `owner`. Stop if not.
 3. `publish_files` with that slug, that version as `base_version`, and the files of `dist/claude.json` that differ from the live ones (`list_files`). The others stay as they are; a file that the build no longer has goes in `remove`.
-4. Check: `list_files` against the SHA-256 value of **every** file, `read_declaration` (still exactly the three capabilities), and the read value.
+4. Check: `list_files` against the SHA-256 value of **every** file, `read_declaration` (exactly the capabilities above), and the read value.
 5. Put the new version id in [artifact.json](artifact.json) and above, commit and push, and run the manual tests for what changed.
 
 Claude Code does not ask at step 3 when the call is a **routine update**: this slug; the `base_version` of `artifact.json`; nothing but `files` and `label`; every file from `dist/claude/`, as the build of the committed code makes it; and `src/` and `deploy/` committed and pushed. Anything else asks, for example `remove`, a new title or `shared_live` ([hook](../../.claude/hooks/ask-artifact.js)). The missing prompt is not the approval: the owner gives that in the conversation.

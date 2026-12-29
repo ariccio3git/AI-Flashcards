@@ -103,6 +103,14 @@ main { max-width: 1360px; margin: 0 auto; padding: calc(32px + env(safe-area-ins
 .part:not(:empty) { margin-bottom: 24px; }
 footer { padding: 0 16px 24px; text-align: center; color: var(--muted); font-size: .8rem; }
 
+/* The save status, above every page. A warning stays in view while scrolling. */
+#savebar:not(:empty) { display: grid; gap: 8px; width: 100%; max-width: 1360px; margin: 0 auto; padding: calc(8px + env(safe-area-inset-top)) clamp(16px, 4vw, 56px) 0; }
+body:not(.studying) #savebar:not(:empty) + main { padding-top: 12px; }
+#savebar.attention { position: sticky; z-index: 1; top: env(safe-area-inset-top); padding-bottom: 8px; background: var(--bg); }
+.save-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 8px; }
+.save-short { white-space: nowrap; }
+body.studying #savebar { display: none; }
+
 /* ---------- pages ---------- */
 
 .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
@@ -362,6 +370,7 @@ dialog::backdrop { background: rgb(8 10 16 / .55); }
   nav a { flex-direction: column; justify-content: center; gap: 2px; min-height: 60px; padding: 0; border-radius: 0; font-size: .75rem; }
   nav a[aria-current] { box-shadow: inset 0 2px var(--accent); }
   main { padding: 16px; }
+  #savebar:not(:empty) { padding: 4px 16px 0; } /* the top bar keeps clear of the edge */
   .part:not(:empty) { margin-bottom: 16px; }
   footer { padding-bottom: calc(24px + var(--bottom-nav)); }
   .panel { padding: 4px 16px; }

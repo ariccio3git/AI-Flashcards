@@ -13,10 +13,14 @@
 //                     onText(text): everything written so far. Rejects with { code, text }:
 //                     a code of AI_ERRORS, and what was written before it failed, if any.
 //                     Call it only when the user asks for it, and never in a loop
+//   saveFile      saveFile(filename, text) offers the user a file, or null. Resolves once
+//                 the file was handed to the device, which does not show that it was
+//                 kept. Rejects with { code }: "declined" or "failed". Call it only when
+//                 the user asks for it
 //   capabilities  the state of each capability below
 //
 // Files the user picks are read by the page itself (files/extract.js), so "readFiles"
-// needs no function. None for saving files yet.
+// needs no function.
 (function (root) {
   "use strict";
 
@@ -49,7 +53,7 @@
   ]);
 
   // Every capability needs a state, so that none is forgotten when one is added.
-  function describePlatform({ name, storage = null, recovery = null, ai = null, capabilities }) {
+  function describePlatform({ name, storage = null, recovery = null, ai = null, saveFile = null, capabilities }) {
     if (!name) throw new TypeError("A platform needs a name.");
     for (const key of Object.keys(capabilities)) {
       if (!CAPABILITIES.includes(key)) throw new TypeError(`Unknown capability: ${key}`);
@@ -63,13 +67,16 @@
     if ((capabilities.ai === "available") !== (typeof ai?.ask === "function")) {
       throw new TypeError("AI is available exactly when the platform can be asked.");
     }
+    if ((capabilities.saveFiles === "available") !== (typeof saveFile === "function")) {
+      throw new TypeError("Files can be saved exactly when the platform offers a way to.");
+    }
     const states = Object.freeze({ ...capabilities });
     const stateOf = (capability) => {
       if (!CAPABILITIES.includes(capability)) throw new TypeError(`Unknown capability: ${capability}`);
       return states[capability];
     };
     return Object.freeze({
-      name, storage, recovery, ai, capabilities: states,
+      name, storage, recovery, ai, saveFile, capabilities: states,
       can: (capability) => stateOf(capability) === "available",
     });
   }

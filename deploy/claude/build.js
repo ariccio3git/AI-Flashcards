@@ -13,9 +13,10 @@ const ROOT = path.join(__dirname, "..", "..");
 const OUT = path.join(ROOT, "dist", "claude");
 const TITLE = "AI Flashcards (private development)";
 const ABOUT = "A flashcard app in development. Make flashcards from a topic, pasted notes or a PDF, Word or text study guide, review and edit them, and study decks with spaced repetition in classic, reverse or multiple-choice mode. Includes three sample decks. Plain, calm layout with light and dark appearance.";
-// What the page asks Claude for: AI on the user's own plan, storage, and the id that
-// names the user's private area. No names, addresses, images or web search.
-const CAPABILITIES = { sample: {}, db: {}, user: {} };
+// What the page asks Claude for: AI on the user's own plan, storage, the id that names
+// the user's private area, and offering the user a file (the export of unsaved work).
+// No names, addresses, images or web search.
+const CAPABILITIES = { sample: {}, db: {}, user: {}, downloads: true };
 
 // index.html names every other file. These two are loaded by files/pdf.js when a PDF is
 // chosen, and the license has to go with them.

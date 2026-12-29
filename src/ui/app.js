@@ -115,6 +115,7 @@
 
     // Only at the start, and only if nothing was done yet: nobody is moved while working.
     let landing = !location.hash;
+    let barShown = null;
     function land() {
       const { access } = state();
       if (!landing || (access === "loading" && !slow)) return;
@@ -154,11 +155,26 @@
         for (const one of opened) if (find(one)) find(one).parentElement.open = true;
         if (focused) focusOn(focused);
       }
+      drawSaveBar();
+      saving.refresh();
       document.title = `${page.title} · AI Flashcards`;
       for (const item of $("nav").querySelectorAll("a")) {
         if (item.hash === `#${at.section}`) item.setAttribute("aria-current", "page");
         else item.removeAttribute("aria-current");
       }
+    }
+
+    // The save status above the page, on every page but a session, which shows its own.
+    function drawSaveBar() {
+      const model = saving.model();
+      const text = JSON.stringify(model);
+      if (barShown === text) return;
+      barShown = text;
+      const bar = $("savebar");
+      const focused = bar.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+      bar.className = model.view.attention ? "attention" : "";
+      bar.replaceChildren(...saving.bar(model));
+      if (focused) focusOn(focused);
     }
 
     // The control with this key, or the page if it is gone.
@@ -168,8 +184,8 @@
     }
 
     let toastTimer = null;
-    // Says what changed on the screen. Never that something was saved: the save status
-    // is not shown yet (TD-11).
+    // Says what changed on the screen. Never that something was saved: only the save
+    // status says that.
     function say(text) {
       $("toast").textContent = text;
       clearTimeout(toastTimer);
@@ -196,6 +212,9 @@
       draw();
       $("live").textContent = `Showing the last ${days} days`;
     }
+
+    const saving = F.saving.createSaving({ app, dialog, say, changed, today });
+    app.saving = saving;
 
     /* ---------- study ---------- */
 

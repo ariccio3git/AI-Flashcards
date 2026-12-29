@@ -153,9 +153,29 @@ If nothing is ever answered while reads still work, four documents make 8 reques
 
 - The copy is separated by signed-in user and by workspace: a random id kept in the workspace itself. Work that cannot be shown to belong to this workspace is **held** (`status().held`) and never sent until the user chooses `keepHeld` or `discardHeld`. This includes a first launch that never reached storage.
 - The copy contains the text of cards not yet saved. Text of a permanently deleted deck is dropped from it.
+- Closing the app while something is unconfirmed can lose it. The page asks before closing where the browser and platform allow that; this is **not shown to work** in an Artifact and is not relied on.
 - `status().recoverable` counts items with such a copy. It is not protection to report to the user as "saved". The copy is read back when it is written, but not checked again, and nothing notices if it disappears later (TD-11). **On the iPhone it did not work in the one platform test:** after a force-close no copy was found and the work was lost ([TD-11](validation.md#offline-recovery-failure-on-the-iphone-td-11), cause unresolved).
-- `exportUnsaved()` gives a file; `importUnsaved(file)` puts it back into the same workspace, any number of times.
+- `exportUnsaved()` gives this workspace's unsaved work as a file; `importUnsaved(file)` puts it back into the same workspace, any number of times. Work keeps its document ids, so nothing is counted twice.
+- **Held work is separate** (TD-02, built 2026-12-28): `heldWork()` describes it, `exportHeld()` exports all of it, also what cannot be read or is from another version, `keepHeld()` recovers only what this version can use, and `discardHeld(paths)` removes only what the user was shown. Held work is also offered for export in a read-only workspace.
+- **A file from a workspace whose own id was never confirmed** (the id is then part of the file) cannot be told apart from another's: `importUnsaved` returns `unknown_origin` and adds it only with `{ confirmed: true }` [P]. Any other foreign file is refused. A file of held work from another workspace is therefore not accepted; recover it on the device instead.
 - Without browser storage everything works, but unsaved work is lost if the app closes.
+
+## Save status on screen
+
+Built 2026-12-28 ([save-model.js](../src/ui/save-model.js), [saving.js](../src/ui/saving.js)); simulation only, [not validated on the platform](claude-app-validation.md#seventh-round-save-status-retry-and-export). Wording and placement are **[P]**.
+
+| Level | When | Shown |
+|---|---|---|
+| confirmed | Nothing unsaved and storage answered the last read | "All changes saved" |
+| pending | Unsaved, under 10 s, no failed attempt | "Saving… Keep the app open." |
+| delayed | 10 s, a repeat scheduled, or storage not answering | Warning: not confirmed, closing can lose it. **Retry** |
+| failed | Repeating cannot help by itself (`quota_exceeded` and the others) | Warning with **Retry** |
+| unavailable | Unreachable, read-only or revoked; or storage not answering with nothing unsaved | Warning; export offered where work is unconfirmed |
+
+- **Save status** opens Export (as a file through `downloads`, and always as text to copy), Add work from an export (file or pasted text), Retry and the held work.
+- In a session the header shows the level in a word; a warning appears only when something needs attention. Nothing waits for a save.
+- Not shown where nothing can be saved (the other notices say so) and for sample decks.
+- Only "confirmed" calls work saved. A confirmed level rests on the [unverified dependency](#unverified-platform-dependencies) that a resolved `set` is stored.
 
 ## Loading and recovery
 
@@ -384,15 +404,15 @@ Approved 2026-12-23 ([D-11](architecture.md#platform-independence-d-11)). All ru
 |---|---|
 | Start and stay up to date | `watch()`, `subscribe(listener)`. Listeners also hear when the first read succeeded and found nothing (corrected 2026-12-27) |
 | Save status | `status()`: `state`, `unsaved`, `saving`, `retrying`, `waitingMs`, `failures`, `recoverable`, `held`, `usage`, `canDeleteForever` |
-| Retry and export | `retry()`, `exportUnsaved()`, `importUnsaved(file)` |
-| Work of unknown origin | `keepHeld()`, `discardHeld()` after the user chooses |
+| Retry and export | `retry()`, `exportUnsaved()`, `importUnsaved(file, { confirmed })`; `status().reachable` |
+| Work of unknown origin | `heldWork()`, `exportHeld()`, `keepHeld()`, `discardHeld(paths)` after the user chooses |
 | Conflicts | Card `conflict` → `resolveCard`; `deletion_conflict` → `keepDeck` or `deleteDeck`; `unresolved` → `deleteForever` or `recoverDeck` |
 | [Deleted decks](design.md#deleted-decks) | `list()` (`status`, `name`, `deleted`, `unseen`), `keepDeck`, `deleteForever`, `recoverDeck`, `removeHistory`. The first three are asynchronous and need a connection. A refusal's `code` is the deck's present status, or `not_ready` (nothing changed) or `interrupted` (not certain) |
 | Study | `startSession`, `activeSession`, `session`, `moveTo`, `recordAssessment`, `rateAnswer`, `completeSession`, `endSession` |
 | Session changed elsewhere | A rejected call with "The session is completed/ended/set_aside": show `activeSession` |
 | Storage nearly full | Codes `storage_restricted`, `storage_reserved` |
 
-Changes return `{ ok, saved }` or `{ ok: false, code, problems }`; assessments return the engine's `status`. Suggested wording for pending work: nothing under 2 s, then "Saving…", and after 10 s or offline "3 answers not saved yet. Keep the app open." Never "saved offline".
+Changes return `{ ok, saved }` or `{ ok: false, code, problems }`; assessments return the engine's `status`. What the screens say: [Save status on screen](#save-status-on-screen). Never "saved offline".
 
 ## Trade-offs and choices to confirm
 

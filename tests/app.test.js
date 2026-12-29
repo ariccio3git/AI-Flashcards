@@ -347,7 +347,7 @@ test("the application in a real browser", { skip: !EDGE && "Microsoft Edge not f
   await step("signed in: decks are kept over a reload, and never called saved (Q-53, TD-11)", "signedin", async (page) => {
     await page.run("localStorage.clear()");
     await page.has("My Decks");
-    await page.has("It doesn't show yet whether your changes were saved.");
+    await page.has("Its save status is new and not validated yet.");
     await page.click("Create a deck");
     await page.type("Deck name", "Kept");
     await page.click("Create deck");

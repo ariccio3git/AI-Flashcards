@@ -570,6 +570,34 @@ Build `1c7b5b47fb67`, production source `2d3d867`, SHA-256 `f96f42307d42e1f69a55
 - **L5 code:** 5 answers, 5 copies made and kept, 4 handed to the platform, none confirmed, all three marks present, no storage error. It describes the state before closing, not a result.
 - **Not established:** why the storage is emptied, whether it always happens, and other iPhones or iOS versions. Single trials on one iPhone. **TD-11 stays open** until the owner accepts a cause; nothing is fixed and maintenance stays locked.
 
+#### TD-11 within online use (2026-12-28)
+
+Read from the code and the evidence above. **No diagnostic test was repeated, and nothing new was observed on a platform.** TD-11 stays open.
+
+| Kind | Finding |
+|---|---|
+| Defect, confirmed and corrected | The app showed no save status: unconfirmed work looked like saved work |
+| Defect, confirmed and corrected | No Retry and no Export on screen |
+| Defect, confirmed and corrected | Held work was never sent and never shown; unreadable copies were skipped silently; export mixed held and current work; discard removed all of it (TD-02) |
+| Defect, confirmed and corrected | A half-arrived deck promised that the rest would arrive, also when it never could |
+| Platform limitation, observed once per case | On one iPhone, browser storage did not outlive a force-close, in the Claude app and in Safari (L2). The copy of unsaved work cannot be relied on there |
+| Unresolved | Why the storage is emptied; other devices and versions; L5 (overnight); whether a write still arrives after the app closed; whether the app is ended in the background while saving; whether an Artifact lets the page ask before closing |
+
+**What the app promises now:** it says when work is not confirmed and offers to keep a file. **It does not recover work lost at a close**, and full offline study stays deferred.
+
+### Save status, Retry and Export (Milestone 18)
+
+2026-12-28, Windows 11, headless Microsoft Edge, Node 26. Automated, run by Claude. **Simulated platform, storage, failures and downloads**: nothing was published, no phone was used, no PV item is closed.
+
+| Suite | Result |
+|---|---|
+| Whole suite, `npm test` | 551 passed, 0 failed, 14 not applicable, twice in a row |
+| [save-recovery.test.js](../tests/save-recovery.test.js): levels, lost and late answers, Retry, import twice and after combining, interrupted deck creation, unknown origin, held work, the Claude file adapter | 12 of 12 |
+| [save-status.test.js](../tests/save-status.test.js): refused, unanswered and full storage, study meanwhile, export, decline, text fallback, recovery, held work, phone and both appearances | 7 of 7 |
+
+- One run had one older browser test time out while loading a page; it passed alone and in both runs after. One Generate test failed in the baseline run of `e0c7ad4`, and a second one in a later run, because the simulated reply arrived before the test looked; both now hold the reply.
+- **Not covered:** real persistence and timing, a real file on a desktop or iPhone, closing the app, screen readers.
+
 ## Application shell and My Decks (Step 1.6.3)
 
 2026-12-27, Windows 11, headless Microsoft Edge, Node 26. Automated, run by Claude. **Local only:** the memory platform, and the Claude adapter on a simulated platform. Nothing was published, no real platform or phone was used, and no PV item is closed.
@@ -918,7 +946,7 @@ None of this is established by the design milestone: the design prototype simula
 | PV-12 | Force-closing the app during compaction and during permanent deletion. **Passed on the test page** (H1) | Q-44, Q-49 |
 | PV-13 | Offline study, force-close, reopen: with and without choosing Restore, after a short and a long break ([evidence rules](#lost-evidence)). On the iPhone, short break: **Fail** without Restore (0 of 5, twice) and with Restore (4 of 5) ([TD-11 interim results](#td-11-interim-results-2026-12-27)). Long break: pending | STU-06, TD-11 |
 | PV-14 | Two devices studying one deck with several saves in flight. **Passed on the test page** (A2). In the app, live synchronization and resuming [passed online](claude-app-validation.md#results); several saves in flight is open | PLT-09, Q-47 |
-| PV-15 | A confirmed save is visible on the other device, and the save status shown is accurate. **Passed on the test page** (A2, A4, A8), but after H3 the status showed no sign of the lost answers. In the app, changes [reached the other device online](claude-app-validation.md#results); it has no save status yet | PLT-09 |
+| PV-15 | A confirmed save is visible on the other device, and the save status shown is accurate. **Passed on the test page** (A2, A4, A8), but after H3 the status showed no sign of the lost answers. In the app, changes [reached the other device online](claude-app-validation.md#results); its [save status](#save-status-retry-and-export-milestone-18) is built and Not Tested on the platform | PLT-09 |
 | PV-16 | Safe activation of compaction and permanent deletion: the [private maintenance test](#private-maintenance-test). Stages 1 to 5 passed; stage 6 and activation are open | Q-44, Q-49 |
 
 ### Private maintenance test
