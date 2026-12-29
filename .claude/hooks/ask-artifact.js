@@ -56,6 +56,26 @@ function routineUpdate(shown, sent) {
     && [...given.values()].includes(shown.file_path);
 }
 
+// The disposable test Artifact (made-up data only), and the two kinds of collection of the
+// stage 6 test that may be listed there: the index of runs, and the evidence of a run.
+const TEST_SLUG = "fde0eeee-c698-4637-9abc-0d44ce5a4f87";
+const TEST_PAGE = "https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW";
+const STAGE6 = /^data\/users\/u_[A-Za-z0-9]+\/private-test\/(?:s6-runs\/app\/runs|s6-[1-9][0-9]*-evidence\/app\/evidence)$/;
+
+// Listing one of them, with nothing but paging and saving the answer to a file. Claude Code
+// shows the paging as "query"; what it shows must be what is sent.
+function stage6Evidence(tool, shown, sent) {
+  const { query = {} } = shown;
+  return tool === "ArtifactData" && shown.action === "list" && shown.url === TEST_PAGE
+    && only(shown, ["action", "url", "collection", "query", "mcp_call"]) && shown.collection === sent.collection
+    && only(query, ["limit", "cursor"]) && Object.keys(query).every((key) => query[key] === sent[key])
+    && only(sent, ["slug", "collection", "limit", "cursor", "as_file"]) && sent.slug === TEST_SLUG
+    && typeof sent.collection === "string" && STAGE6.test(sent.collection)
+    && (sent.limit === undefined || Number.isInteger(sent.limit))
+    && (sent.cursor === undefined || typeof sent.cursor === "string")
+    && (sent.as_file === undefined || typeof sent.as_file === "boolean");
+}
+
 // "allow": runs. "none": left to the rules and the permission mode. "ask": the owner decides.
 function judge({ tool_name: tool, tool_input: shown }) {
   const call = shown.mcp_call;
@@ -63,6 +83,7 @@ function judge({ tool_name: tool, tool_input: shown }) {
     return (tool === "Artifact" ? READING.has(shown.action) : APPROVED.has(tool)) ? "none" : "ask";
   }
   const { tool_name: name, tool_input: sent } = call;
+  if (name === `${SERVER}db_list`) return stage6Evidence(tool, shown, sent) ? "allow" : "ask";
   if (name === `${SERVER}db_usage`) {
     return tool === "ArtifactData" && shown.action === "usage" && shown.url === PAGE
       && only(shown, ["action", "url", "mcp_call"]) && only(sent, ["slug"]) && sent.slug === SLUG ? "allow" : "ask";
@@ -89,7 +110,7 @@ process.stdin.on("end", () => {
       hookEventName: "PreToolUse",
       permissionDecision: decision,
       permissionDecisionReason: decision === "allow"
-        ? "Approved by the owner: reading guidance, the AI Flashcards database count, or a verified routine update."
+        ? "Approved by the owner: reading guidance, the AI Flashcards database count, stage 6 test evidence, or a verified routine update."
         : "Only the approved reading Artifact calls and verified routine updates run without the owner's approval.",
     },
   }));

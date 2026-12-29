@@ -56,6 +56,50 @@ test("the database count runs without a prompt for AI Flashcards only", () => {
   }
 });
 
+test("stage 6 evidence is listed without a prompt, in the test Artifact only", () => {
+  const slug = "fde0eeee-c698-4637-9abc-0d44ce5a4f87";
+  const url = "https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW";
+  const area = "data/users/u_Example123/private-test";
+  const runs = `${area}/s6-runs/app/runs`;
+  const evidence = `${area}/s6-1-evidence/app/evidence`;
+  const list = (sent = {}, shown = {}, tool = "ArtifactData", name = "db_list") => {
+    const real = { slug, collection: evidence, ...sent };
+    return server(tool, { action: "list", url, collection: real.collection, ...shown }, name, real);
+  };
+
+  for (const collection of [runs, evidence, `${area}/s6-12-evidence/app/evidence`]) assert.equal(list({ collection }), "allow", collection);
+  // Paging arrives as "query"; as_file is not shown.
+  assert.equal(list({ limit: 1000, cursor: "next", as_file: true }, { query: { limit: 1000, cursor: "next" } }), "allow");
+
+  // Any other place, also in the test Artifact.
+  for (const collection of [
+    undefined, "", [evidence], "data", "data/users", "data/users/u_Example123", area,
+    `${area}/s6-1/app/evidence`, `${area}/s6-1-originals/app/evidence`, `${area}/s6-1-evidence`, `${area}/s6-1-evidence/app`,
+    `${area}/s6-1-evidence/app/runs`, `${area}/s6-runs/app/evidence`, `${area}/s6-0-evidence/app/evidence`, `${area}/s6-x-evidence/app/evidence`,
+    `${area}/s6-1-evidence/../s6-1/app/evidence`, `${area}/other/app/evidence`, `${evidence}/more`, `${evidence}/`, `/${evidence}`, `${evidence}\n`, ` ${evidence}`,
+    "data/users/../private-test/s6-runs/app/runs", "data/users/u_a/b/private-test/s6-runs/app/runs", "data/users/u_Example123/app/decks",
+    evidence.toUpperCase(), evidence.replace("data/", "shared/"),
+  ]) assert.equal(list({ collection }), "ask", String(collection));
+
+  // The application's own Artifact, another one, and calls that are not what they look like.
+  assert.equal(list({ slug: SLUG }, { url: PAGE }), "ask");
+  assert.equal(list({ slug: SLUG }), "ask");
+  assert.equal(list({}, { url: PAGE }), "ask");
+  for (const other of [OTHER, undefined, url]) assert.equal(list({ slug: other }), "ask", String(other));
+  for (const shown of [{ url: `${url}x` }, { url: undefined }, { action: "get" }, { action: "set" }, { action: undefined }, { collection: runs }, { collection: undefined }, { brand_new: true }, { query: { limit: 5 } }, { query: { where: "x" } }, { query: null }]) {
+    assert.equal(list({}, shown), "ask", JSON.stringify(shown));
+  }
+  for (const sent of [{ asLevel: "admin" }, { out_dir: "C:/x" }, { brand_new: 1 }, { limit: "all" }, { cursor: 1 }, { as_file: "yes" }]) {
+    assert.equal(list(sent), "ask", JSON.stringify(sent));
+  }
+  for (const tool of ["Artifact", "ArtifactComments", "ArtifactNew"]) assert.equal(list({}, {}, tool), "ask", tool);
+  for (const name of ["db_get", "db_query", "db_usage", "db_whoami", "db_write", "db_write_files", "db_str_replace", "db_list_2"]) {
+    assert.equal(list({}, {}, "ArtifactData", name), "ask", name);
+  }
+  assert.equal(call(`${SERVER}db_list`, { slug, collection: evidence }), "ask", "without the real call inside");
+  assert.equal(call("ArtifactData", { action: "list", url, collection: evidence }), "ask", "Claude Code's own tool");
+});
+
 test("a server call that changes something asks, also when it looks like reading", () => {
   const held = settings.permissions.ask.filter((rule) => rule.startsWith(SERVER)).map((rule) => rule.slice(SERVER.length));
   assert.ok(held.includes("delete_artifact"));

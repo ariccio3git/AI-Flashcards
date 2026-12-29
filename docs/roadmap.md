@@ -299,7 +299,7 @@ Final validation of the complete application **on Claude**. Its results do not c
 
 Also for the public beta. More items may be added when the release is prepared.
 
-- [ ] **Clean up test Artifacts** (owner, 2026-12-28), such as those of the feasibility, platform and maintenance tests. First preserve the evidence still needed from each, outside the Artifact and its browser storage. Deleting is permanent: list them, and the owner approves which. **Never the application's Artifact**, which holds the decks (R-07).
+- [ ] **Clean up test Artifacts** (owner, 2026-12-28), such as those of the feasibility, platform and maintenance tests. First preserve the evidence still needed from each, outside the Artifact and its browser storage. Deleting is permanent: list them, and the owner approves which. **Never the application's Artifact**, which holds the decks (R-07). With the stage 6 test Artifact, also remove its [exception in the permission hook](workflow-optimization.md#configuration-changes).
 
 ## 1.7 ChatGPT Deployment
 
