@@ -145,13 +145,13 @@ test("restoring is never locked: it removes nothing", async () => {
   assert.equal(deletes(env), 0);
 });
 
-test("the real adapters: Claude is locked and cannot be changed while running; only a test area is disposable; memory states nothing", async () => {
+test("the real adapters: Claude is open for compaction only (owner, 2026-12-29) and cannot be changed while running; only a test area is disposable; memory states nothing", async () => {
   const { claude } = createPlatform().page("user-1");
   const [user, area] = [await createArtifactAdapter({ claude }), await createArtifactAdapter({ claude, testArea: "run-1" })];
   for (const adapter of [user, area]) {
     assert.equal(adapter.maintenanceApproval, MAINTENANCE_APPROVAL);
-    assert.deepEqual({ ...adapter.maintenanceApproval }, OFF);
-    assert.throws(() => { adapter.maintenanceApproval.compaction = true; }, TypeError);
+    assert.deepEqual({ ...adapter.maintenanceApproval }, { compaction: true, purge: false });
+    assert.throws(() => { adapter.maintenanceApproval.purge = true; }, TypeError);
   }
   assert.deepEqual([user.disposable, area.disposable], [false, true]);
   for (const adapter of [createMemoryAdapter(), createMemoryAdapter().device(), openMemoryPlatform().storage]) {
@@ -160,7 +160,7 @@ test("the real adapters: Claude is locked and cannot be changed while running; o
 });
 
 // No approval may be given anywhere without this test being changed on purpose.
-test("no lock is open in the source, and there is none for all platforms", () => {
+test("only Claude's own file holds a lock, and there is none for all platforms", () => {
   const src = path.join(__dirname, "..", "src");
   const read = (file) => fs.readFileSync(path.join(src, file), "utf8");
   const files = sourceFiles(src);

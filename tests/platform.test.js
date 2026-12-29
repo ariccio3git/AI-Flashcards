@@ -158,7 +158,7 @@ test("unsaved work already in the browser is found under its old name and saved"
   assert.equal((await launch(await open())).get("d1").name, "Capitals");
 });
 
-test("Q-49 no platform opens the maintenance lock for stored user data", async () => {
+test("Q-49 for stored user data the Claude platform never opens the lock for permanent deletion", async () => {
   const backend = createPlatform();
   const platform = await openClaudePlatform({ claude: backend.page("user-1").claude, testArea: "run-1", disposable: true });
   assert.equal(platform.storage.disposable, false, "a test area cannot be asked for here");
@@ -166,10 +166,10 @@ test("Q-49 no platform opens the maintenance lock for stored user data", async (
   await confirmed(ws.createDeck(deck()));
   await confirmed(ws.deleteDeck("d1"));
   const count = backend.docs.size;
-  for (const result of [await ws.compact(), await ws.sweep(), await ws.deleteForever("d1", { confirmed: true })]) assert.equal(result.code, "disabled");
+  for (const result of [await ws.sweep(), await ws.deleteForever("d1", { confirmed: true })]) assert.equal(result.code, "disabled");
   assert.equal(backend.docs.size, count);
   assert.ok(![...backend.calls].some((call) => call.startsWith("delete")));
-  assert.deepEqual({ ...platform.storage.maintenanceApproval }, { compaction: false, purge: false });
+  assert.deepEqual({ ...platform.storage.maintenanceApproval }, { compaction: true, purge: false }); // owner, 2026-12-29
 });
 
 test("the shared helper reports the return to the app, and nothing where there is no page", () => {

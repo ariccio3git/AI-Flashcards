@@ -41,7 +41,7 @@ Approved by the product owner on 2026-12-24. Measurements and configuration: [wo
 
 ## Storage maintenance
 
-- Compaction and permanent deletion of decks remove stored documents. Both are [locked](storage.md#activation-q-49). Unlocking either needs the [private maintenance test](validation.md#private-maintenance-test), final production validation and the owner's explicit approval, and is required before public release.
+- Compaction and permanent deletion of decks remove stored documents. Permanent deletion is [locked](storage.md#activation-q-49); compaction is open for Claude since 2026-12-29. Unlocking either on a platform needs the [private maintenance test](validation.md#private-maintenance-test), final production validation and the owner's explicit approval, and is required before public release.
 - Each deployment platform needs its own validation and its own approval; one never authorizes another ([rule](storage.md#other-platforms)).
 - Publishing the private test Artifact needs its own approval.
 - Never test them on real user data.

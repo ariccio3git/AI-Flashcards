@@ -174,23 +174,35 @@ test("the app hears when it is visible or online again", async () => {
   assert.equal(page.map.size + page.document.map.size, 0);
 });
 
-test("Q-49 on real data compaction and permanent deletion are refused even when switched on", async () => {
+test("Q-49 on real data only compaction runs, and only when switched on; permanent deletion is refused even when switched on", async () => {
   const platform = createPlatform();
   await studied(platform);
-  const timers = [];
-  const d = await open(platform, {
-    maintenance: { compaction: true, purge: true, automatic: true }, capacity: { warn: 0 }, delay: (work) => timers.push(work),
-  });
-  await d.ws.load();
-  d.ws.watch();
-  assert.equal(timers.length, 0, "nothing is planned");
+  const start = async (maintenance) => {
+    const timers = [];
+    const d = await open(platform, { maintenance, capacity: { warn: 0 }, delay: (work) => timers.push(work) });
+    await d.ws.load();
+    return { ...d, timers, stop: d.ws.watch() };
+  };
+  const refused = async (...results) => { for (const result of results) assert.equal((await result).code, "disabled"); };
+
+  const off = await start(undefined);
+  await refused(off.ws.compact());
+  const purge = await start({ purge: true, automatic: true });
+  assert.deepEqual([off.timers.length, purge.timers.length], [0, 0], "nothing is planned");
+  off.stop();
+  purge.stop();
+
+  const d = await start({ compaction: true, purge: true, automatic: true });
+  assert.equal(d.timers.length, 1);
   await confirmed(d.ws.deleteDeck("d1"));
   platform.calls.length = 0;
   assert.equal(d.ws.status().canDeleteForever, false);
-  for (const result of [await d.ws.compact(), await d.ws.sweep(), await d.ws.deleteForever("d1", { confirmed: true })]) {
-    assert.equal(result.code, "disabled");
-  }
+  await refused(d.ws.sweep(), d.ws.deleteForever("d1", { confirmed: true }));
   assert.deepEqual(platform.calls, []);
+  const count = platform.docs.size;
+  assert.ok((await d.ws.compact()).removed >= 2);
+  assert.ok(platform.docs.size < count);
+  assert.equal((await d.ws.keepDeck("d1")).ok, true, "the deleted deck is still there");
 });
 
 test("Q-49 the private test works in its own area, with every switch off at first", async () => {

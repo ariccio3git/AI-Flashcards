@@ -70,6 +70,8 @@
       if (platform.storage) {
         workspace = F.workspace.createWorkspace({
           adapter: platform.storage, recovery: platform.recovery, today, appVersion: VERSION, reservedDeckIds: SAMPLE_IDS,
+          // Runs only where the platform's own lock is open too (docs/storage.md "Activation").
+          maintenance: { compaction: true, automatic: true },
         });
         workspace.subscribe(changed);
         workspace.watch(); // for as long as the page is open

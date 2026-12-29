@@ -46,17 +46,17 @@ test("the build id follows the content, and an unsafe package is refused", () =>
   assert.throws(() => build(changed("src/index.html", '<script src="platform/memory.js"></script>', "")), /exactly once/);
 });
 
-test("neither the production build nor a test build accepts an open maintenance lock, however it is opened", () => {
+test("neither the production build nor a test build accepts a maintenance lock other than the approved one, however it is changed", () => {
   const [adapter, upkeep] = ["src/storage/artifact-adapter.js", "src/storage/maintenance.js"];
   const added = (file, line) => [file, /$/, `\n${line}\n`];
   const attempts = {
-    "compaction approved": [adapter, "compaction: false, purge: false", "compaction: true, purge: false"],
-    "permanent deletion approved": [adapter, "compaction: false, purge: false", "compaction: false, purge: true"],
-    "a lock that can be changed later": [adapter, "Object.freeze({ compaction: false, purge: false })", "{ compaction: false, purge: false }"],
+    "compaction locked, but the package expects it": [adapter, "compaction: true, purge: false", "compaction: false, purge: false"],
+    "permanent deletion approved": [adapter, "compaction: true, purge: false", "compaction: true, purge: true"],
+    "a lock that can be changed later": [adapter, "Object.freeze({ compaction: true, purge: false })", "{ compaction: true, purge: false }"],
     "another approval handed out": [adapter, "maintenanceApproval: MAINTENANCE_APPROVAL,", "maintenanceApproval: { compaction: true, purge: true },"],
     "a second approval": [adapter, "maintenanceApproval: MAINTENANCE_APPROVAL,", "maintenanceApproval: MAINTENANCE_APPROVAL, maintenanceApproval: OPEN,"],
     "user data called disposable": [adapter, "disposable: testArea !== null,", "disposable: true,"],
-    "no lock at all": [adapter, "const MAINTENANCE_APPROVAL = Object.freeze({ compaction: false, purge: false });", ""],
+    "no lock at all": [adapter, "const MAINTENANCE_APPROVAL = Object.freeze({ compaction: true, purge: false });", ""],
     "the gate removed": [upkeep, "enabled[name] === true && (adapter.maintenanceApproval?.[name] === true || adapter.disposable === true)", "enabled[name] === true"],
     "the gate loosened": [upkeep, "adapter.maintenanceApproval?.[name] === true", "adapter.maintenanceApproval?.[name] !== false"],
     "an approval for all platforms again": [upkeep, "adapter.disposable === true);", "adapter.disposable === true || ACCEPTED[name]);"],
@@ -76,6 +76,14 @@ test("neither the production build nor a test build accepts an open maintenance 
   }
   const inTestFile = (name) => (name.endsWith("/hold.js") ? `${read(name)}\nconst x = { maintenanceApproval: { compaction: true } };` : read(name));
   assert.throws(() => build(inTestFile, { test: "hold" }), /maintenance lock/);
+});
+
+test("the app switches on automatic compaction and nothing else", () => {
+  const switches = "maintenance: { compaction: true, automatic: true },";
+  for (const other of ["maintenance: { compaction: true, automatic: true, purge: true },", "maintenance: { purge: true },", "", `${switches} ${switches}`]) {
+    const planted = (name) => (name === "src/ui/app.js" ? read(name).replace(switches, () => other) : read(name));
+    for (const test of [null, "hold", "stage6"]) assert.throws(() => build(planted, { test }), /ui\/app\.js/, other);
+  }
 });
 
 test("the test build adds the hold switch to the same app, and the production build refuses it", () => {

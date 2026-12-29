@@ -566,6 +566,20 @@ The owner closed Milestone 19, Automatic Compaction & Validation, after [run 1 o
 | Maintenance locks | Compaction stays locked in production until final validation and the owner's [activation approval](storage.md#activation-q-49). Permanent deletion stays locked |
 | Next | 20 — Release Readiness ([handoff](handoff-public-beta.md)). Not begun |
 
+## Approved decisions (2026-12-29, public beta release)
+
+The owner approved all five decisions of the [acceptance plan](beta-acceptance.md).
+
+| # | Decision |
+|---|---|
+| 1 | The five checks of the plan are the only ones that block the beta. Deferrals D-a to D-j are accepted. None is a pass |
+| 2 | **Automatic compaction is activated for Claude**, for the new Artifact only. Permanent deletion stays locked. ChatGPT needs its own approval |
+| 3 | The build is published as a new, private Artifact with the same four capabilities; Claude may read its document count |
+| 4 | The sample decks are accepted (Q-55) |
+| 5 | REL-01, Q-26: published without a test on a second paid account, which stays untested |
+
+The existing private Artifact and its data are preserved: it is not updated. Sharing the link is decided after checks 1 to 3.
+
 ## Future requirements
 
 Approved, not built. Step 1.6.3 ([roadmap](roadmap.md#163-core-application--artifact-integration)).
@@ -578,7 +592,7 @@ Approved, not built. Step 1.6.3 ([roadmap](roadmap.md#163-core-application--arti
 
 | ID | Limitation | Required before publication |
 |---|---|---|
-| REL-01 | Duplication, generation and saving on a second **paid** account are **not tested** (T-05). No second paid account is available. This is not a pass | The product owner's explicit decision to publish with it untested, or a completed test |
+| REL-01 | Duplication, generation and saving on a second **paid** account are **not tested** (T-05). No second paid account is available. This is not a pass | **Decided 2026-12-29:** publish with it untested ([decision](#approved-decisions-2026-12-29-public-beta-release)) |
 | REL-02 | A single segment of the session progress shows its rating on screen by color alone ([UI-10](#approved-decisions-2026-12-28-second-round-of-manual-tests-and-refinements)). Totals in words and each card's rating for screen readers remain (UX-02) | A visual sign besides color, as a public release follow-up (owner, 2026-12-28) |
 
 ## Out of scope
@@ -589,7 +603,7 @@ Webpage URL ingestion, collaborative workspaces, a separate desktop application,
 
 | ID | Question | Status |
 |---|---|---|
-| Q-26 | REL-01: publish with paid-account duplication untested? | Deferred until publication; not needed for development |
+| Q-26 | REL-01: publish with paid-account duplication untested? | Closed 2026-12-29: yes ([decision](#approved-decisions-2026-12-29-public-beta-release)) |
 | Q-41 | Platform behaviour the storage design relies on | U1 to U6 [examined](sync-feasibility.md#results); remaining [assumptions](storage.md#unverified-platform-dependencies) move to production validation |
 | Q-57 | **ChatGPT route:** a plugin inside ChatGPT, a separate web app, or both. Includes how anonymous visitors study samples there | Open. FT-1 showed that a private plugin can generate and review cards; it did not test public distribution, study or storage |
 | Q-58 | **Hosting:** where the ChatGPT deployment and its data live, at what cost, and who pays | Open. No recurring expense is authorized |

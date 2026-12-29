@@ -12,7 +12,8 @@
 
   // [A] Q-49, TD-08: the maintenance lock of this platform, and of no other. Opening one
   // needs validation on it and the owner's approval (docs/storage.md "Activation").
-  const MAINTENANCE_APPROVAL = Object.freeze({ compaction: false, purge: false });
+  // Compaction: approved by the owner on 2026-12-29. Permanent deletion: locked.
+  const MAINTENANCE_APPROVAL = Object.freeze({ compaction: true, purge: false });
 
   const failure = (code, message) => Object.assign(new Error(message || `Storage error: ${code}`), { code });
   // Unknown codes count as "unavailable", as the contract asks. A bad path throws a

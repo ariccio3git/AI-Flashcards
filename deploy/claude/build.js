@@ -26,11 +26,12 @@ const CAPABILITIES = { sample: {}, db: {}, user: {}, downloads: true };
 // index.html names every other file. These two are loaded by files/pdf.js when a PDF is
 // chosen, and the license has to go with them.
 const PDF_READER = { "vendor/pdfjs/pdf.min.js": "vendor/pdfjs/pdf.min.js", "vendor/pdfjs/pdf.worker.min.js": "vendor/pdfjs/pdf.worker.min.js", "vendor/pdfjs/LICENSE.txt": "vendor/pdfjs/LICENSE" };
-// The maintenance lock of this platform, closed, and every place that has a say in it. Each
+// The maintenance lock of this platform as the owner approved it on 2026-12-29: open for
+// compaction, closed for permanent deletion. And every place that has a say in it. Each
 // must be there exactly so, and nothing else in the package may mention an approval.
 const LOCK = {
   "storage/artifact-adapter.js": [
-    "const MAINTENANCE_APPROVAL = Object.freeze({ compaction: false, purge: false });",
+    "const MAINTENANCE_APPROVAL = Object.freeze({ compaction: true, purge: false });",
     "maintenanceApproval: MAINTENANCE_APPROVAL,",
     "disposable: testArea !== null,",
     "const api = { createArtifactAdapter, MAINTENANCE_APPROVAL };",
@@ -41,7 +42,9 @@ const LOCK = {
 };
 const APPROVAL = /maintenance_?approval/gi;
 const DEVELOPMENT = /development: true|simulatedAi|createSimulatedAi|memoryPlatform|openMemoryPlatform|privateTest|openPrivateTest|holdSaves|stage-?6/i;
-// The app itself asks for no maintenance and no test area. Only these files know them.
+// The app itself asks for automatic compaction, in exactly these words, and for no other
+// maintenance and no test area. Only the files below know them.
+const SWITCHES = "maintenance: { compaction: true, automatic: true },";
 const MAINTENANCE = /\bmaintenance\b(?!\.js")|\btestArea\b|\bdisposable\b/;
 const KNOWS_MAINTENANCE = ["storage/artifact-adapter.js", "storage/maintenance.js", "storage/memory-adapter.js", "storage/outbox.js", "storage/workspace.js"];
 const TEST_TITLE = "AI Flashcards TEST (made-up data only)";
@@ -58,7 +61,7 @@ function replaceOnce(text, from, to) {
 }
 
 function checkLock(files) {
-  const refused = "a maintenance lock is not closed (docs/storage.md, Activation)";
+  const refused = "a maintenance lock is not as approved (docs/storage.md, Activation)";
   for (const [name, lines] of Object.entries(LOCK)) {
     for (const line of lines) need(files.get(name)?.split(line).length === 2, `${refused}: ${name} must hold this exactly once: ${line}`);
   }
@@ -87,7 +90,11 @@ function build(read = (name) => fs.readFileSync(path.join(ROOT, name), "utf8"), 
   for (const [name, source] of Object.entries(PDF_READER)) files.set(name, lf(read(`src/${source}`)));
 
   for (const [name, text] of files) need(name.startsWith("vendor/") || !DEVELOPMENT.test(text), `${name} holds something for development only.`);
-  for (const [name, text] of files) need(name.startsWith("vendor/") || KNOWS_MAINTENANCE.includes(name) || !MAINTENANCE.test(text), `${name} asks for maintenance or a test area.`);
+  need(files.get("ui/app.js")?.split(SWITCHES).length === 2, `ui/app.js must hold this exactly once: ${SWITCHES}`);
+  for (const [name, text] of files) {
+    const rest = name === "ui/app.js" ? text.replace(SWITCHES, "") : text;
+    need(name.startsWith("vendor/") || KNOWS_MAINTENANCE.includes(name) || !MAINTENANCE.test(rest), `${name} asks for maintenance or a test area.`);
+  }
   // Added after that check, and only on request: the app's own files stay the same.
   if (test) {
     const names = TEST_FILES[test];

@@ -8,9 +8,9 @@ As of 2026-12-29, with **19 — Automatic Compaction & Validation** [closed](req
 
 ## Now: 20 — Release Readiness
 
-Release candidate prepared on 2026-12-29: UI-4, sample decks, activation rehearsal ([evidence](validation.md#release-candidate-ui-4-and-activation-rehearsal)). Not published; compaction still off. **What remains, in order, is the [acceptance plan](beta-acceptance.md) [P]:** the owner's decisions 1 to 5, then Claude switches compaction on and publishes to a new private Artifact, then checks 1 to 3, sharing, and checks 4 and 5.
+Release candidate prepared on 2026-12-29: UI-4, sample decks, activation rehearsal ([evidence](validation.md#release-candidate-ui-4-and-activation-rehearsal)). The owner accepted the [acceptance plan](beta-acceptance.md) and approved [automatic compaction for Claude](validation.md#activation-of-automatic-compaction). **What remains:** checks 1 to 3 on the new private Artifact, the owner's decision to share, checks 4 and 5.
 
-**Settled for compaction:** one run on the platform, 12 Pass, 2 Not Tested, 0 Fail, verdict Incomplete; accepted within its scope ([evidence](evidence/stage-6-run-1.md)). Extended-duration testing is deferred, not passed. Production maintenance is locked, and **permanent deletion stays locked**. At any lost fact: stop and keep the data.
+**Settled for compaction:** one run on the platform, 12 Pass, 2 Not Tested, 0 Fail, verdict Incomplete; accepted within its scope ([evidence](evidence/stage-6-run-1.md)). Extended-duration testing is deferred, not passed. Compaction is on for Claude; **permanent deletion stays locked**. At any lost fact: stop and keep the data.
 
 ## Where we stand
 
@@ -23,13 +23,13 @@ Release candidate prepared on 2026-12-29: UI-4, sample decks, activation rehears
 
 ## Waiting for the owner
 
-1. The [decisions](beta-acceptance.md#decisions-for-the-owner) of the acceptance plan, deferrals included.
+1. The [checks](beta-acceptance.md#checks), and decision 6 (sharing the link) after check 3.
 2. Not needed for the beta, the [P] choices: [save status wording and placement](design.md#screens-and-behaviour-added-after-the-prototype), [confirming a file of unknown origin](storage.md#unsaved-work), [Progress](design.md#progress-page).
 
 ## What must still hold
 
 - Treat unconfirmed work as possibly lost when the app closes. Do not say that offline work is safe or that a copy is kept. Only confirmed work is called saved.
-- Compaction and permanent deletion stay locked until their gates are passed.
+- Permanent deletion stays locked. The older private Artifact is not updated without the owner's approval: an update would switch compaction on for the decks in it.
 - Every card change goes through the workspace ([interface contract](storage.md#integration-contract-for-the-interface)).
 - Topics and documents are untrusted ([rules](architecture.md#application-screens)). Requests to the AI only when the user asks, never in a loop.
 - Every step needs its own assignment, and publishing its own approval. A [routine update](../deploy/claude/README.md#a-new-version-of-the-artifact) of the private Artifact then runs without a second prompt.

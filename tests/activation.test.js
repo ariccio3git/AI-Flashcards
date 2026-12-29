@@ -1,7 +1,6 @@
-// What the package would do if the owner approved automatic compaction for Claude (Q-49,
-// docs/storage.md "Activation"). The change below is made only in a temporary copy, on
-// SIMULATED storage: the repository and every package that build.js makes stay locked, and
-// nothing here shows how the real platform behaves.
+// Automatic compaction in the package as built (Q-49, approved for Claude on 2026-12-29;
+// docs/storage.md "Activation"): the app itself, on ordinary user data. The storage is
+// SIMULATED: nothing here shows how the real platform behaves.
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -15,22 +14,6 @@ const { createPlatform } = require("./support/platform.js");
 const { EDGE, STAND_IN, serve, launch, sleep } = require("./support/edge.js");
 const { confirmed } = require("./support/world.js");
 
-// The whole change to the app's own files. Permanent deletion gets neither the approval
-// nor the switch.
-const ACTIVATION = {
-  "storage/artifact-adapter.js": ["{ compaction: false, purge: false }", "{ compaction: true, purge: false }"],
-  "ui/app.js": ["appVersion: VERSION, reservedDeckIds: SAMPLE_IDS,", "appVersion: VERSION, reservedDeckIds: SAMPLE_IDS, maintenance: { compaction: true, automatic: true },"],
-};
-function activated() {
-  const made = build();
-  for (const [name, [from, to]] of Object.entries(ACTIVATION)) {
-    const text = made.files.get(name);
-    assert.equal(text.split(from).length, 2, name);
-    made.files.set(name, text.replace(from, () => to));
-  }
-  return made;
-}
-
 const open = async (docs, uid, today) => {
   const sim = createPlatform();
   for (const [key, value] of docs) sim.docs.set(key, value);
@@ -38,16 +21,14 @@ const open = async (docs, uid, today) => {
   await ws.load();
   return { ws, docs: sim.docs };
 };
-// Everything a user can see, read by today's locked code.
+// Everything a user can see, read by a workspace that does no maintenance itself.
 const facts = async (docs, uid) => {
   const { ws } = await open(docs, uid, "2026-12-29");
   return JSON.parse(JSON.stringify(["tide", "salt", "gone"].map((id) => [ws.get(id), ws.history(id), ws.activeSession(id)])));
 };
 
-test("activation rehearsal: the app compacts ordinary user data by itself, loses nothing, and deletes no deck", { skip: !EDGE && "Microsoft Edge not found", timeout: 90000 }, async (t) => {
-  assert.throws(() => { const files = activated().files; build((name) => files.get(name.replace(/^src\//, "")) ?? fs.readFileSync(path.join(__dirname, "..", name), "utf8")); }, /No package/, "build.js still refuses this change");
-
-  // Two weeks of study, saved by the locked app: a finished and an open session, a deleted deck.
+test("the app compacts ordinary user data by itself, loses nothing, and deletes no deck", { skip: !EDGE && "Microsoft Edge not found", timeout: 90000 }, async (t) => {
+  // Two weeks of study, saved without compaction: a finished and an open session, a deleted deck.
   const uid = "u_sim";
   let { ws, docs } = await open([], uid, "2026-12-10");
   const cards = (deck) => Array.from({ length: 30 }, (_, i) => ({ id: `c${i + 1}`, front: `${deck} question ${i + 1}?`, back: `Answer ${i + 1}`, distractors: ["One", "Two", "Three"] }));
@@ -67,8 +48,8 @@ test("activation rehearsal: the app compacts ordinary user data by itself, loses
   const seeded = [...docs];
 
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), "flashcards-activation-"));
-  for (const [name, made] of [["locked", build()], ["open", activated()]]) write(made, path.join(folder, name));
-  const site = await serve({ locked: { root: path.join(folder, "locked") }, open: { root: path.join(folder, "open") } });
+  write(build(), path.join(folder, "claude"));
+  const site = await serve({ open: { root: path.join(folder, "claude") } });
   const browser = await launch();
   t.after(async () => { await browser.close(); site.close(); fs.rmSync(folder, { recursive: true, force: true }); });
 
@@ -85,12 +66,6 @@ test("activation rehearsal: the app compacts ordinary user data by itself, loses
     return page;
   };
 
-  const locked = await visit("locked");
-  await sleep(1500);
-  assert.equal(await locked.run("sim.docs.size"), seeded.length, "the package as it is compacts nothing");
-  assert.equal(await locked.run("sim.calls.some((call) => call.startsWith('delete'))"), false);
-  locked.close();
-
   const page = await visit("open");
   await page.waitFor(`sim.docs.size < ${seeded.length - 60}`);
   await page.waitFor("(() => { const n = sim.docs.size; const same = window.last === n; window.last = n; return same; })()");
@@ -98,7 +73,7 @@ test("activation rehearsal: the app compacts ordinary user data by itself, loses
   await page.has("All changes saved");
   assert.deepEqual(page.problems, []);
   const after = await page.run("[...sim.docs]");
-  assert.deepEqual(await facts(after, uid), before, "the same decks, schedules, history and open session, read by the locked app");
+  assert.deepEqual(await facts(after, uid), before, "the same decks, schedules, history and open session, read again");
   assert.ok(after.every(([key]) => key.startsWith(`data/users/${uid}/app/`)), "only the user's own area");
   const { ws: later } = await open(after, uid, "2026-12-29");
   assert.equal(later.status().canDeleteForever, false);

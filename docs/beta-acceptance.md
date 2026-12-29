@@ -1,12 +1,12 @@
 # Public beta: acceptance plan
 
-Proposed 2026-12-29 **[P]**. Replaces the [proposed release gates](roadmap.md#proposed-release-gates-p) once the owner accepts it. Until then nothing here is accepted, deferred, unlocked or published. Feature development is frozen.
+**Accepted by the owner on 2026-12-29**, decisions 1 to 5 and all deferrals ([record](requirements.md#approved-decisions-2026-12-29-public-beta-release)). Replaces the [proposed release gates](roadmap.md#proposed-release-gates-p). Feature development is frozen. **Results: none yet.**
 
 ## Release candidate
 
 - The application with UI-4 and the final sample decks ([evidence](validation.md#release-candidate-ui-4-and-activation-rehearsal)). Title "AI Flashcards", footer "Beta" and the build id, no development notice.
-- **Automatic compaction is still off in it.** Switching it on is decision 2.
-- **Proposed: a new public Artifact.** The private one, with the owner's decks, is neither shared nor updated. So the owner's data is not compacted, and there is none of it in the Artifact that strangers duplicate.
+- Automatic compaction is on, permanent deletion locked.
+- **A new Artifact.** The private one, with the owner's decks, is neither shared nor updated. So the owner's data is not compacted, and there is none of it in the Artifact that strangers duplicate.
 
 ## Decisions for the owner
 
@@ -33,10 +33,10 @@ In this order. The first Fail stops the release. Made-up or harmless content onl
 
 If the link shows a signed-in stranger an ordinary empty workspace instead of the visitor page, that is a Fail: [outside visitors can never save](validation.md#release-candidate-ui-4-and-activation-rehearsal). Stop sharing; the app then needs a check of who may write.
 
-## Compaction: what is still missing before activation
+## Compaction: what activation needed
 
-1. Decisions 1 and 2. They accept the [two Not Tested steps of stage 6](validation.md#stage-6-run-1-on-the-platform) (D-a) and a large library on the iPhone (D-b) without a further run.
-2. The change itself: `compaction: true` in [artifact-adapter.js](../src/storage/artifact-adapter.js), `maintenance: { compaction: true, automatic: true }` where [app.js](../src/ui/app.js) opens the workspace, and the package check and lock tests adjusted to exactly that. [Rehearsed](../tests/activation-rehearsal.test.js) in a temporary copy.
+1. Decisions 1 and 2, given. They accept the [two Not Tested steps of stage 6](validation.md#stage-6-run-1-on-the-platform) (D-a) and a large library on the iPhone (D-b) without a further run.
+2. The change itself: `compaction: true` in [artifact-adapter.js](../src/storage/artifact-adapter.js), `maintenance: { compaction: true, automatic: true }` where [app.js](../src/ui/app.js) opens the workspace, and the package check and lock tests adjusted to exactly that. Done and [tested](../tests/activation.test.js) on 2026-12-29.
 3. Checks 1 to 3 on that build, before anyone else can open it.
 
 Nothing else. Stage 6 is not repeated.
@@ -51,7 +51,7 @@ Nothing else. Stage 6 is not repeated.
 | Progress, card order, layout | [P-01 to P-06](claude-app-validation.md#fifth-round-progress-dashboard), [S-01 to S-05](claude-app-validation.md#sixth-round-card-order-and-mastery-explanations) |
 | Signed-out samples; a Free account's copy generates and saves | [V06, V17, V18](validation.md#manual-acceptance-user-reported), with the prototype: repeated in checks 4 and 5 |
 
-## Proposed deferrals
+## Deferrals
 
 None of these is a pass.
 
