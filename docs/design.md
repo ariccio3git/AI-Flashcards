@@ -171,7 +171,7 @@ Supported by the data layer, but with no screen: a workspace that is read-only b
 
 ## UX improvements (UI-1 to UI-8)
 
-Approved 2026-12-28 ([improvements](requirements.md#approved-decisions-2026-12-28-manual-validation-and-ux-improvements), [decisions](requirements.md#approved-decisions-2026-12-28-rating-colors-and-order)); built the same day, except UI-4. The details below were chosen while building and are **not yet approved [P]**.
+Approved 2026-12-28 ([improvements](requirements.md#approved-decisions-2026-12-28-manual-validation-and-ux-improvements), [decisions](requirements.md#approved-decisions-2026-12-28-rating-colors-and-order)); built the same day, UI-4 on 2026-12-29. The details below were chosen while building and are **not yet approved [P]**.
 
 | ID | As built |
 |---|---|

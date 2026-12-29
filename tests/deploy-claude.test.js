@@ -41,6 +41,7 @@ test("the build id follows the content, and an unsafe package is refused", () =>
   assert.equal(build().id, build((name) => read(name).replaceAll("\n", "\r\n")).id, "the same on every computer");
   assert.notEqual(build().id, build(changed("src/ui/styles.css", "16px", "17px")).id);
   assert.throws(() => build(changed("deploy/claude/start.js", "openPlatform() {", "ai: Flashcards.simulatedAi, openPlatform() {")), /development only/);
+  assert.throws(() => build(changed("deploy/claude/start.js", "openPlatform() {", "development: true, openPlatform() {")), /development only/);
   assert.throws(() => build(changed("src/index.html", '<script src="start.js">', '<script src="https://example.org/x.js"></script>\n<script src="start.js">')), /not a file of the app/);
   assert.throws(() => build(changed("src/index.html", '<script src="platform/memory.js"></script>', "")), /exactly once/);
 });
@@ -165,7 +166,7 @@ test("the package in a browser, under the documented limits of an Artifact", { s
 
   await step("signed in: starts on the Claude platform, says which build it is, and finds the work again", viewer("u_sim"), async (page) => {
     await page.waitFor("location.hash === '#generate'"); // Rule 1
-    assert.equal(await page.run("one('#version').innerText"), `Version 0.1.0 · Private development build ${id}`);
+    assert.equal(await page.run("one('#version').innerText"), `Version 0.1.0 · Beta · Build ${id}`);
     assert.deepEqual(await page.run("[typeof Flashcards.simulatedAi, typeof Flashcards.memoryPlatform, typeof Flashcards.privateTest]"), ["undefined", "undefined", "undefined"]);
     await page.click("Progress");
     await page.has("No study sessions yet");
@@ -205,6 +206,7 @@ test("the package in a browser, under the documented limits of an Artifact", { s
 
   await step("signed out, without AI: the sample decks, and why nothing else works", viewer(null, { ai: false }), async (page) => {
     await page.has("You're viewing the sample decks.");
+    await page.has("select “Duplicate”");
     await page.go("#generate");
     await page.has("Generating cards needs your own copy");
   });

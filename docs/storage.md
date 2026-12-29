@@ -208,7 +208,7 @@ Compaction and permanent deletion remove documents. **Both are built for testing
 
 ### Activation (Q-49)
 
-Decided 2026-12-28: validated, automatic compaction is [mandatory before the public beta](requirements.md#approved-decisions-2026-12-28-public-beta-q-65); permanent deletion may stay locked. Stage 6 of the maintenance test is run [in one focused session, compaction only](requirements.md#approved-decisions-2026-12-28-compaction-validation-and-publication). It was [run on 2026-12-29](validation.md#stage-6-run-1-on-the-platform), and the owner accepted its compaction evidence within the tested scope. **Both are still locked:** final validation and the activation approval are open.
+Decided 2026-12-28: validated, automatic compaction is [mandatory before the public beta](requirements.md#approved-decisions-2026-12-28-public-beta-q-65); permanent deletion may stay locked. Stage 6 of the maintenance test is run [in one focused session, compaction only](requirements.md#approved-decisions-2026-12-28-compaction-validation-and-publication). It was [run on 2026-12-29](validation.md#stage-6-run-1-on-the-platform), and the owner accepted its compaction evidence within the tested scope. **Both are still locked:** final validation and the activation approval are open. What is still missing for compaction, and the exact change: [acceptance plan](beta-acceptance.md#compaction-what-is-still-missing-before-activation) [P].
 
 | Lock | Effect |
 |---|---|

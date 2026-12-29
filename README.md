@@ -2,7 +2,7 @@
 
 A flashcard app for any subject: generate cards from a topic or your own study material, review them before saving, and study with spaced repetition.
 
-**Status: not published; decks and studying can be tried locally.** The UI/UX design milestone is complete, and the first production parts, the [scheduling and mastery engine](docs/engine.md) and the [storage layer](docs/storage.md) (with sync, session resumption and recovery of unsaved work; accepted as an implementation; tested in memory, and its basic platform access in one private test), are built. Navigation, three sample decks, managing your own decks and cards, studying in three modes, and generating cards from a topic, notes or a study guide are built and tested locally; the progress dashboard is not built. A private Claude build, not public, passed the owner's [manual tests](docs/claude-app-validation.md#results) on a desktop and an iPhone while online. Platform feasibility was tested with a throwaway [prototype](prototype/), and the design was validated with an [interactive design prototype](design-prototype/) that uses mock data and simulated behaviour. Production validation, including saving when something fails, and import/export are [still to be done](docs/validation.md#required-production-validation).
+**Status: public beta in preparation, not published yet; it can be tried locally.** The UI/UX design milestone is complete, and the first production parts, the [scheduling and mastery engine](docs/engine.md) and the [storage layer](docs/storage.md) (with sync, session resumption and recovery of unsaved work; accepted as an implementation; tested in memory, and its basic platform access in one private test), are built. Navigation, three sample decks, managing your own decks and cards, studying in three modes, and generating cards from a topic, notes or a study guide, and the progress dashboard, are built. A private Claude build, not public, passed the owner's [manual tests](docs/claude-app-validation.md#results) on a desktop and an iPhone while online. Platform feasibility was tested with a throwaway [prototype](prototype/), and the design was validated with an [interactive design prototype](design-prototype/) that uses mock data and simulated behaviour. Production validation, including saving when something fails, and import/export are [still to be done](docs/validation.md#required-production-validation).
 
 ## How it will work
 
@@ -18,7 +18,7 @@ Your copy is your workspace. AI generation uses your own Claude plan's usage.
 Good to know:
 
 - Without signing in, AI generation is not available.
-- A copy may not update when the app does. Export your decks to move them to a newer copy.
+- A copy may not update when the app does. Moving decks to a newer copy is not possible yet.
 
 ## Planned features
 

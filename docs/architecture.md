@@ -128,13 +128,13 @@ Built on 2026-12-27 (Step 1.6.3). Plain scripts under `src/`, loaded by [index.h
 | [start.js](../src/start.js) | Local development on the memory platform. **Each deployment replaces it** with a start file that opens its platform and passes in browser storage |
 | [deploy/claude/](../deploy/claude/README.md) | The Claude start file, and the script that makes the [package](#claude-package) |
 
-- `startApp` refuses to run without `development: true`, so placeholders cannot reach a release (Q-53).
+- `development: true` marks a local build in the footer. No placeholder is left (Q-53), so the app also starts without it, and the package check refuses it.
 - **Generation:** one request at a time, only when the user asks, never repeated by the code. A reply that breaks off still gives its complete cards. Generated cards stay in the open page until the user adds them; all of them enter a deck in one stored document (`addCards`).
 - **Untrusted text:** topics, notes, documents and existing cards go into a request as quoted JSON, marked as data, with our instruction last. The request offers no tools and no web search, and a reply is only read as card text, never as HTML. A document can still mislead the AI about its subject; that is what the review and the passage check are for.
 - **Local trial:** `npm start` serves the app with a [simulated AI](../dev/simulated-ai.js) that also plays the failures. It is outside `src/` and never part of a deployment.
 - Sample decks are studied in a **second workspace in memory**, created by `startApp` without recovery: the same session rules as personal decks, nothing stored and nothing in personal Progress (D-02). It is gone when the app closes.
 - The screens tell loading, unreachable, no personal storage, too old a version and lost access apart. A workspace is called empty only after it was read completely.
-- Only the [save status](storage.md#save-status-on-screen) calls work saved. The development notice still says that it is not validated, though it was [accepted within limits](validation.md#save-status-checks-on-the-platform-milestone-18) on 2026-12-29 (UI-4 not yet built).
+- Only the [save status](storage.md#save-status-on-screen) calls work saved. There is no standing development notice any more (UI-4).
 
 ### Claude package
 

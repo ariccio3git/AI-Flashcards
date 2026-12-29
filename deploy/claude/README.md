@@ -1,5 +1,7 @@
 # Claude Artifact package
 
+**Release candidate (2026-12-29):** the committed code makes a build without development title and notice (UI-4). It is not published; the [acceptance plan](../../docs/beta-acceptance.md) proposes a new Artifact for it.
+
 Makes the application ready for a private Artifact. **Status: build `ab18ec7654b4`, with the [save status](../../docs/validation.md#save-status-retry-and-export-milestone-18), is in a [private Artifact](https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn)** that only the owner can open: version `1798516717-d998`, since 2026-12-29 UTC ([evidence](../../docs/validation.md#private-update-with-save-status-and-the-test-artifact)). Its [manual tests](../../docs/claude-app-validation.md#seventh-round-save-status-retry-and-export) passed, reported by the owner, and it is the [rollback reference](#rollback-reference). The first build was published on 2026-12-27 ([evidence](../../docs/validation.md#private-publication)). What was checked before that: [validation](../../docs/validation.md#claude-package-private-development-build). Manual tests of the first build: [passed](../../docs/claude-app-validation.md#results), reported by the owner on 2026-12-28.
 
 | File | Purpose |

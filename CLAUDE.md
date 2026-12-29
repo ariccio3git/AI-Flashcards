@@ -18,6 +18,7 @@ Workflow ([playbook](docs/project-playbook.md#ai-assisted-workflow)): keep repor
 Read only what the task needs: search `docs/` for the ID or heading, then read that section and the sections it depends on. Read a whole document only when the task needs it, such as an architecture change or a full review. Never guess a rule to save reading. `validation.md`, `requirements.md` and `storage.md` are the largest.
 
 - [project-playbook](docs/project-playbook.md): roles, approvals, workflow, backup; read before any commit or maintenance
+- [beta-acceptance](docs/beta-acceptance.md): remaining checks, decisions and deferrals for the public beta [P]
 - [roadmap](docs/roadmap.md): scope, exclusions, validation per step
 - [requirements](docs/requirements.md): requirement IDs, open questions
 - [architecture](docs/architecture.md): approved architecture, implementation decisions, platform interface

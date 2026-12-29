@@ -16,8 +16,8 @@ const path = require("node:path");
 
 const ROOT = path.join(__dirname, "..", "..");
 const OUT = path.join(ROOT, "dist", "claude");
-const TITLE = "AI Flashcards (private development)";
-const ABOUT = "A flashcard app in development. Make flashcards from a topic, pasted notes or a PDF, Word or text study guide, review and edit them, and study decks with spaced repetition in classic, reverse or multiple-choice mode. Includes three sample decks. Plain, calm layout with light and dark appearance.";
+const TITLE = "AI Flashcards";
+const ABOUT = "A flashcard app, in public beta. Make flashcards from a topic, pasted notes or a PDF, Word or text study guide, review and edit them, and study decks with spaced repetition in classic, reverse or multiple-choice mode. Includes three sample decks. Plain, calm layout with light and dark appearance.";
 // What the page asks Claude for: AI on the user's own plan, storage, the id that names
 // the user's private area, and offering the user a file (the export of unsaved work).
 // No names, addresses, images or web search.
@@ -40,7 +40,7 @@ const LOCK = {
   ],
 };
 const APPROVAL = /maintenance_?approval/gi;
-const DEVELOPMENT = /simulatedAi|createSimulatedAi|memoryPlatform|openMemoryPlatform|privateTest|openPrivateTest|holdSaves|stage-?6/i;
+const DEVELOPMENT = /development: true|simulatedAi|createSimulatedAi|memoryPlatform|openMemoryPlatform|privateTest|openPrivateTest|holdSaves|stage-?6/i;
 // The app itself asks for no maintenance and no test area. Only these files know them.
 const MAINTENANCE = /\bmaintenance\b(?!\.js")|\btestArea\b|\bdisposable\b/;
 const KNOWS_MAINTENANCE = ["storage/artifact-adapter.js", "storage/maintenance.js", "storage/memory-adapter.js", "storage/outbox.js", "storage/workspace.js"];

@@ -604,7 +604,7 @@
         return {
           key: "copy", model: null, draw: () => h("div", { class: "panel box stack narrow" }, h("h2", null, "Generating cards needs your own copy"),
             h("p", null, "This page can't use an AI for you. Your own copy is your private workspace, and generating there uses your own plan."),
-            h("ol", null, h("li", null, "Open this app in your account and sign in."), h("li", null, "Make your own copy of the app."), h("li", null, "Open your copy, and allow it to write cards when you are asked.")),
+            h("ol", null, h("li", null, "Open this app in your account and sign in."), h("li", null, "Make your own copy: select “Duplicate” on this app's page."), h("li", null, "Open your copy, and allow it to write cards when you are asked.")),
             h("div", { class: "row" }, link("Open the sample decks", "#decks", "primary"))),
         };
       }

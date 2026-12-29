@@ -26,7 +26,7 @@ const SCENARIOS = {
   waiting: { start: 'Flashcards.app.startApp({ development: true, slowAfter: 300, openPlatform: () => new Promise((resolve) => { window.answer = () => resolve(Flashcards.memoryPlatform.openMemoryPlatform()); }) });' },
   failing: { start: 'let tries = 0; Flashcards.app.startApp({ development: true, openPlatform: async () => { if (!tries++) throw new Error("no"); return Flashcards.memoryPlatform.openMemoryPlatform(); } });' },
   unreadable: { start: `window.off = "unavailable"; ${claude("u_sim")}`, scripts: CLAUDE_FILES },
-  release: { start: 'try { Flashcards.app.startApp({ openPlatform: async () => null }); } catch (error) { window.refused = error.message; }' },
+  release: { start: claude("u_sim").replace("development: true", 'build: "abc"'), scripts: CLAUDE_FILES },
 };
 const PARIS = { front: "Capital of France?", back: "Paris", distractors: ["Lyon", "Nice", "Lille"] };
 const seed = (cards = [PARIS], id = "d1", name = "Geography") => `app.workspace().createDeck({ deckId: "${id}", name: "${name}", cards: ${JSON.stringify(cards.map((card, i) => ({ id: `c${i + 1}`, ...card })))} }).ok`;
@@ -40,7 +40,7 @@ test("the application in a real browser", { skip: !EDGE && "Microsoft Edge not f
   t.after(async () => { await browser.close(); site.close(); });
   const step = (name, scenario, body, allowed = []) => t.test(name, async () => {
     const page = await browser.open(`${site.address}/${scenario}/index.html`);
-    await page.waitFor("document.readyState === 'complete' && !!one('main h1, main .empty') || !!window.refused");
+    await page.waitFor("document.readyState === 'complete' && !!one('main h1, main .empty')");
     await page.size(1280);
     await body(page);
     assert.deepEqual(page.problems.filter((problem) => !allowed.some((ok) => problem.includes(ok))), []);
@@ -55,8 +55,10 @@ test("the application in a real browser", { skip: !EDGE && "Microsoft Edge not f
     assert.match(await page.run("one('#version').innerText"), /^Version \d+\.\d+\.\d+ · Private development build$/);
   });
 
-  await step("a build that is not marked as private development does not start (Q-53)", "release", async (page) => {
-    assert.match(await page.run("window.refused"), /private development build/);
+  await step("a release build says beta, and nothing about development (UI-4)", "release", async (page) => {
+    await page.has("My Decks");
+    assert.match(await page.run("one('#version').innerText"), /^Version \d+\.\d+\.\d+ · Beta · Build abc$/);
+    assert.doesNotMatch(await page.run("document.body.innerText"), /development/i);
   });
 
   await step("all four sections can be reached; the unfinished ones say so", "memory", async (page) => {
@@ -347,7 +349,8 @@ test("the application in a real browser", { skip: !EDGE && "Microsoft Edge not f
   await step("signed in: decks are kept over a reload, and never called saved (Q-53, TD-11)", "signedin", async (page) => {
     await page.run("localStorage.clear()");
     await page.has("My Decks");
-    await page.has("Its save status is new and not validated yet.");
+    await page.has("All changes saved");
+    assert.equal(await page.run("!!one('main .note')"), false, "no standing notice (UI-4)");
     await page.click("Create a deck");
     await page.type("Deck name", "Kept");
     await page.click("Create deck");

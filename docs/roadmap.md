@@ -17,13 +17,13 @@ Requirement IDs: [requirements.md](requirements.md). Validation IDs (PV, T, E): 
 | Progress ([1.6.6](#166-progress--learning-analytics)), **mandatory** | [Built 2026-12-28](validation.md#progress-dashboard-step-166); [owner's checks passed](claude-app-validation.md#fifth-round-progress-dashboard) on a desktop and an iPhone, online. Milestone 17 [closed](requirements.md#approved-decisions-2026-12-28-milestone-17-closed) |
 | Reliable online saving, **mandatory** | Save status, Retry and Export built; [owner's checks passed](claude-app-validation.md#seventh-round-results) on a desktop and an iPhone. Milestone 18 [closed](requirements.md#approved-decisions-2026-12-29-milestone-18-closed), [with limits](validation.md#save-status-checks-on-the-platform-milestone-18) |
 | Automatic compaction, **mandatory** | [Run once on the platform](validation.md#stage-6-run-1-on-the-platform) in a test build, evidence accepted within its scope; Milestone 19 [closed](requirements.md#approved-decisions-2026-12-29-milestone-19-closed). Still [locked](storage.md#activation-q-49), and not switched on in the app |
-| Release build | The app starts only as a private development build (Q-53) |
+| Release build | Release candidate with UI-4 [built](validation.md#release-candidate-ui-4-and-activation-rehearsal) 2026-12-29, compaction still off, not published |
 | Link access and duplication (PV-06) | Needs link sharing, with its own approval |
 | Offline study and offline recovery | **Deferred** (2026-12-28) |
 
 ### Proposed release gates [P]
 
-Proposed 2026-12-28; **the owner has accepted none of it.** A "candidate" is not a deferral until the owner accepts it, one by one. Nothing here is newly passed. [What each PV covers](validation.md#required-production-validation).
+**Condensed on 2026-12-29 into the [acceptance plan](beta-acceptance.md), which is also a proposal.** Proposed 2026-12-28; **the owner has accepted none of it.** A "candidate" is not a deferral until the owner accepts it, one by one. Nothing here is newly passed. [What each PV covers](validation.md#required-production-validation).
 
 | Gate | Proposed beta blocker | Candidate for deferral | Evidence today |
 |---|---|---|---|

@@ -10,7 +10,7 @@
   const SOLAR = [
     ["Which planet is closest to the Sun?", "Mercury", "Venus", "Mars", "Earth"],
     ["Which planet is the largest in the Solar System?", "Jupiter", "Saturn", "Neptune", "Uranus"],
-    ["Which planet is the smallest in the Solar System?", "Mercury", "Mars", "Venus", "Earth"],
+    ["Which planet has the largest and brightest rings?", "Saturn", "Jupiter", "Uranus", "Neptune"],
     ["Which planet has the highest average surface temperature?", "Venus", "Mercury", "Mars", "Earth"],
     ["Which planet is the farthest from the Sun?", "Neptune", "Uranus", "Saturn", "Jupiter"],
     ["Which planet spins almost on its side, with its axis tilted by about 98 degrees?", "Uranus", "Neptune", "Saturn", "Jupiter"],
@@ -57,7 +57,7 @@
     ["What does “hermana” mean?", "Sister", "Mother", "Daughter", "Aunt"],
     ["In a restaurant, what is “la cuenta”?", "The bill", "The menu", "The table", "The tip"],
     ["What is the Spanish word for the number 15?", "Quince", "Cinco", "Catorce", "Cincuenta"],
-    ["Which day comes after “lunes”?", "Martes", "Miércoles", "Jueves", "Domingo"],
+    ["Which day comes right after “lunes”?", "Martes", "Miércoles", "Jueves", "Domingo"],
     ["What is the opposite of “grande”?", "Pequeño", "Alto", "Largo", "Nuevo"],
   ];
 

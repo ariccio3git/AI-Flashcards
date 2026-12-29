@@ -430,7 +430,7 @@ The owner reported [V-01 to V-08 as passed](claude-app-validation.md#results) an
 | UI-1 | Once generation is completed, Generate in the navigation opens a clean input screen again | An unfinished review is not completed and must stay |
 | UI-2 | A "Clear inputs" button on Generate, which protects unfinished reviews | |
 | UI-3 | Study uses portrait and landscape well: as little scrolling and empty space as possible | Replaces the [proposed](design.md#screens-and-behaviour-added-after-the-prototype) space kept for the rating buttons, or needs another way to stop the buttons from moving |
-| UI-4 | Remove the permanent "Development version" notice once an accurate save status exists. Meaningful alerts stay | **Waits for the save status**, which TD-11 holds up. Until then the notice stays |
+| UI-4 | Remove the permanent "Development version" notice once an accurate save status exists. Meaningful alerts stay | **Built 2026-12-29**, after the save status was accepted ([evidence](validation.md#release-candidate-ui-4-and-activation-rehearsal)); not published |
 | UI-5 | Deck search and sorting on one row where there is space | |
 | UI-6 | One legend of the mastery colors near the top of My Decks, not in Study | |
 | UI-7 | The segments of the session progress take the color of each card's rating | Needs four rating colors that are not mistaken for the mastery colors. Color must not be the only sign (UX-02). Skipped cards have no rating |

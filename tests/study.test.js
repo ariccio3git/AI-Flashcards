@@ -384,7 +384,7 @@ test("studying in a real browser", { skip: !EDGE && "Microsoft Edge not found", 
     await begin(page);
     await press(page, " ");
     await press(page, "2");
-    await page.has("Development version: its save status isn't validated yet.");
+    assert.doesNotMatch(await page.run("document.body.innerText"), /Development version|Nothing is saved|kept only until/); // UI-4
     await page.run("app.workspace().flush().then(() => true)");
     await page.reload();
     await sleep(200);

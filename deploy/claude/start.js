@@ -3,7 +3,6 @@
 // offers nothing, the app says so.
 "use strict";
 Flashcards.app.startApp({
-  development: true, // Progress is a placeholder, so this is a private build only (Q-53)
   build: "BUILD-ID", // set by build.js
   openPlatform() {
     let browserStorage = null;

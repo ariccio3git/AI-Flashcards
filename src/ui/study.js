@@ -303,11 +303,11 @@
 
     /* ---------- drawing ---------- */
 
-    // What happens to the answers, besides what the save status says.
+    // What happens to the answers where they are not kept. Elsewhere the save status says it (UI-4).
     function keeping(deckId) {
       if (isSample(deckId)) return "Sample deck: your answers are kept only until you close or reload the app.";
       if (app.state().temporary) return "Nothing is saved here: your answers are gone when this page is closed or reloaded.";
-      return "Development version: its save status isn't validated yet.";
+      return null;
     }
 
     function cardPart(mode, item, flipped) {
@@ -480,7 +480,7 @@
             key: "foot", model: [choice, keeping(deckId)],
             draw: () => h("div", { class: "study-foot" },
               h("p", { class: "keys-hint" }, choice ? "Keys: 1–4 choose · E Easy, G Good, H Hard, A Again · ← → move · Esc exit" : "Keys: Space reveal · 1 Easy, 2 Good, 3 Hard, 4 Again · ← → move · Esc exit"),
-              h("p", null, keeping(deckId))),
+              keeping(deckId) && h("p", null, keeping(deckId))),
           },
         ],
       };
@@ -506,7 +506,7 @@
               h("p", null, [`successful recall · ${correct} of ${plural(answered, "answer")}`,
                 skipped && `${skipped} of ${plural(cards, "card")} skipped`, unrated && `${unrated} not rated`].filter(Boolean).join(" · "))),
             h("dl", null, M.RATINGS.map(([key, label]) => h("div", null, h("dt", { class: "small muted" }, label), h("dd", null, String(ratings[key]))))),
-            h("p", { class: "small muted" }, keeping(deckId)),
+            keeping(deckId) && h("p", { class: "small muted" }, keeping(deckId)),
             h("div", { class: "row" },
               again.length > 0 && button(`Study ${again.length} missed again`, "again-missed", () => {
                 const done = start(deckId, { mode: session.mode, scope: "missed", cardIds: again });

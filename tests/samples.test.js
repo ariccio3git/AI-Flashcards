@@ -12,7 +12,7 @@ const cards = SAMPLES.flatMap((deck) => deck.cards.map((card) => ({ ...card, dec
 test("three decks of 15 cards, with the approved names", () => {
   assert.deepEqual(SAMPLES.map((deck) => [deck.name, deck.cards.length]), [["Solar system", 15], ["World capitals", 15], ["Everyday Spanish", 15]]);
   assert.equal(new Set(cards.map((card) => card.id)).size, 45);
-  for (const deck of SAMPLES) assert.equal(new Set(deck.cards.map((card) => card.front)).size, 15, deck.name);
+  for (const deck of SAMPLES) for (const side of ["front", "back"]) assert.equal(new Set(deck.cards.map((card) => card[side])).size, 15, `${deck.name}: ${side}`); // Reverse asks from the answer
 });
 
 test("every card is valid and has three different wrong answers", () => {

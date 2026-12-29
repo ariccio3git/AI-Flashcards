@@ -1086,6 +1086,26 @@ Found with them: a page closed after the finishing compaction, but before its re
 
 **Found on the way, not changed:** decks last studied on the same day appear in the order in which they were read, so their order can differ between devices and after compaction. No fact changes; the comparison ignores this order.
 
+## Release candidate: UI-4 and activation rehearsal
+
+2026-12-29, run by Claude on Windows, headless Microsoft Edge. **Simulated: nothing was published or unlocked, and no PV item is closed.**
+
+| Check | Result |
+|---|---|
+| Whole suite, in four groups side by side | 617 tests: 603 passed, 0 failed, 14 not applicable |
+| UI-4 in the package | No development title, notice or footer. The notice for storage that keeps nothing stays, and so does the save status. The package check refuses a development flag |
+| Sample decks (Q-55) | All 45 cards read again for correctness. Two changed: the smallest planet gave way to Saturn's rings, because two cards had the answer Mercury, which Reverse cannot tell apart; "right after" lunes. Tested: no answer twice in a deck |
+| [Activation rehearsal](../tests/activation-rehearsal.test.js), new | Passed. The package with compaction switched on in a temporary copy only: 102 → 8 documents by itself; decks, schedules, history and the open session the same; the deleted deck restorable; permanent deletion locked. The package as built compacts nothing, and [build.js](../deploy/claude/build.js) refuses the change |
+| Going back | The storage code of the [rollback build](../deploy/claude/README.md#rollback-reference) read those 8 documents with the same result and went on studying. Run once, by a script that is not kept |
+| A save refused as documented for outside visitors | "Saving failed", never "saved" (same script) |
+| PDF.js 6.5.438 | The newest version on npm; `npm audit` lists nothing. Later than the fix for [CVE-2026-16633](https://osv.dev/vulnerability/CVE-2026-16633) (6.2.108) |
+
+**Read on the same day:**
+
+- Contract 0.2.114 (S5): a signed-in visitor from outside the owner's organization can read shared data but never save. Whether such a visitor gets an id, and so whether the app shows the visitor page, is not clearly stated. The prototype showed no personal storage there; to be seen on the link.
+- [S6](https://support.claude.com/en/articles/18944521-use-explore-to-find-and-make-your-own-artifacts): the button on an Artifact's page is "Duplicate", and "Saved data is copied only from your organization's artifacts". So a stranger's copy should start empty. The visitor texts now name the button. Whether it exists in the phone apps, and whether copies are updated, is not stated.
+- The Artifacts run contract 0.2.113.
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed.** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).

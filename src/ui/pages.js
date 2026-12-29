@@ -83,14 +83,13 @@
     const { access, slow, temporary } = app.state();
     const retry = () => button("Try again", "retry-open", app.reopen);
     const notes = {
-      visitor: () => note("", "You're viewing the sample decks.", "To create decks of your own, sign in and open your own copy of the app. Nothing is kept from this visit."),
+      visitor: () => note("", "You're viewing the sample decks.", "To create decks of your own, sign in to Claude and make your own copy: select “Duplicate” on this app's page. Nothing is kept from this visit."),
       loading: () => (slow ? note("warn", "Can't reach your workspace yet.", "Still trying. The sample decks work meanwhile.") : null),
       unreachable: () => note("error", "Your workspace can't be reached.", "This doesn't mean that your decks are gone. The sample decks work meanwhile.", retry()),
       read_only: () => note("warn", "This version of the app is too old for your workspace.", "A newer version has saved data here. You can look at your decks but not change them."),
       revoked: () => note("error", "Access to your workspace was lost.", "Changes can no longer be saved. Close the app and open it again."),
-      ready: () => (temporary
-        ? note("warn", "Nothing is saved here.", "Your decks are gone when this page is closed or reloaded.")
-        : note("warn", "Development version.", "Its save status is new and not validated yet. Use it only for decks you can do without.")),
+      // Where work is kept, the save status says how it stands (UI-4).
+      ready: () => (temporary ? note("warn", "Nothing is saved here.", "Your decks are gone when this page is closed or reloaded.") : null),
     };
     return { key: "notice", model: [access, slow, temporary], draw: () => notes[access]() };
   }

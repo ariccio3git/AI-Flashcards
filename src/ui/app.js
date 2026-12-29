@@ -13,11 +13,10 @@
   const SLOW = 10000; // then the app says that it is still trying
 
   // openPlatform: () => Promise of the platform interface (platform/platform.js).
-  // development: required until the app may be released. Unfinished parts may appear only
-  // in private development builds (Q-53), so anything else refuses to start.
+  // development: a local or private build, which the footer then says. Placeholders for
+  // unfinished parts may appear only there (Q-53); there are none now.
   // build: names a deployed package, so that a test result can be traced to its files.
   function startApp({ openPlatform, development = false, build = null, today = () => F.dates.toLocalDate(new Date()), slowAfter = SLOW, random = Math.random }) {
-    if (development !== true) throw new Error("This version is unfinished and runs only as a private development build.");
     const $ = (id) => document.getElementById(id);
     const main = $("main");
 
@@ -407,7 +406,7 @@
     // A new day changes what is due.
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") changed(); });
     $("skip").addEventListener("click", (event) => { event.preventDefault(); main.focus(); }); // the address names the page, not a place on it
-    $("version").textContent = `Version ${VERSION} · Private development build${build ? ` ${build}` : ""}`;
+    $("version").textContent = `Version ${VERSION} · ${development ? "Private development build" : "Beta"}${build ? ` · Build ${build}` : ""}`;
     draw();
     open();
     return { workspace: () => workspace };
