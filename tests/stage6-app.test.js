@@ -12,7 +12,9 @@ const { EDGE, STAND_IN, serve, launch } = require("./support/edge.js");
 
 const HEADERS = { "content-security-policy": "sandbox allow-scripts allow-same-origin allow-forms; default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src data: blob:; connect-src 'none'" };
 // Both pages share what is stored through the browser: this page's writes go to
-// localStorage, and every read looks there first. Waits of 100 ms or more are cut to 1/40.
+// localStorage, and every read looks there first. Waits of 100 ms or more are cut to 1/40,
+// also the 250 ms between two looks at the save status and the 575 ms that a save takes, as
+// measured on the platform (docs/sync-feasibility.md E24).
 const viewer = `
   ${STAND_IN}
   { const sim = window.sim = standIn.createPlatform();
@@ -22,10 +24,11 @@ const viewer = `
     const use = async (name) => {
       const found = await page.claude.use(name);
       if (name !== "db" || !found) return found;
-      return { collection: found.collection, doc: (path) => { const doc = found.doc(path); return { get: doc.get, set: async (data) => { await doc.set(data); localStorage.setItem(KEY + path, JSON.stringify(data)); }, delete: async () => { await doc.delete(); localStorage.removeItem(KEY + path); } }; } };
+      return { collection: found.collection, doc: (path) => { const doc = found.doc(path); return { get: doc.get, set: async (data) => { await new Promise((resolve) => { setTimeout(resolve, 575); }); await doc.set(data); localStorage.setItem(KEY + path, JSON.stringify(data)); }, delete: async () => { await doc.delete(); localStorage.removeItem(KEY + path); } }; } };
     };
     window.claude = Object.freeze({ use });
-    const real = window.setTimeout; window.setTimeout = (work, ms = 0, ...more) => real(work, ms >= 100 ? ms / 40 : ms, ...more); }`;
+    const real = window.setTimeout; window.setTimeout = (work, ms = 0, ...more) => real(work, ms >= 100 ? ms / 40 : ms, ...more);
+    const every = window.setInterval; window.setInterval = (work, ms = 0, ...more) => every(work, ms >= 100 ? ms / 40 : ms, ...more); }`;
 // Roles are kept by browser, and here both devices are one browser.
 const device = (name) => `${viewer}
   { const { getItem, setItem } = Storage.prototype; const own = (key) => (String(key).startsWith("flashcards") ? "${name} " + key : key);
@@ -72,6 +75,9 @@ test("the packaged stage 6 build in a browser", { skip: !EDGE && "Microsoft Edge
     assert.match(text, /^# Stage 6 report: Pass/, text);
     assert.ok(text.includes(`Build ${id}.`), text.slice(0, 400));
     assert.ok(/looks, status on screen in [1-9]/.test(text), "the real save status was watched");
+    assert.equal((text.match(/^(first|second) \| [a-z-]+ \| \d+ \| \d+ \| \d+ \| yes$/gm) || []).length, 9, `enough in every step that saves: ${text}`);
+    assert.equal((text.match(/closed during compaction: [1-9]\d* looks/g) || []).length, 2, "what the closed pages showed is in the report");
+    if (process.env.SHOW_REPORT) console.log(text);
     assert.equal(await page.run("window.aiAsked"), undefined);
     assert.ok(await page.run("[...sim.docs.keys()].every((path) => path.startsWith('data/users/u_sim/private-test/s6-'))"));
     assert.ok(await page.run("document.documentElement.scrollWidth <= innerWidth"), "fits the screen");

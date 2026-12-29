@@ -986,7 +986,7 @@ The harness tests in Node get the Claude lock under its old name ([lock.js](../f
 
 ## Stage 6 test build
 
-2026-12-29, assignment 19.2. **Built and tested in simulation only. Not published, not run on the platform, nothing unlocked, no PV item closed.** It runs [stage 6](#private-maintenance-test) on the application itself ([package](../deploy/claude/README.md#stage-6-build), [manual sequence](claude-app-validation.md#eighth-round-automatic-compaction-stage-6)).
+2026-12-29, assignment 19.2, corrected after independent QA the same day ([findings](#corrections-after-qa)). **Built and tested in simulation only. Not published, not run on the platform, nothing unlocked, no PV item closed.** It runs [stage 6](#private-maintenance-test) on the application itself ([package](../deploy/claude/README.md#stage-6-build), [manual sequence](claude-app-validation.md#eighth-round-automatic-compaction-stage-6)).
 
 **How it works.** The app's files are unchanged. [Test files](../deploy/claude/test-build/) beside them give the app a disposable [test area](storage.md#activation-q-49) instead of the user's storage.
 
@@ -1000,7 +1000,10 @@ The harness tests in Node get the Claude lock under its old name ([lock.js](../f
 | Comparison | What is stored against (1) the originals, fact by fact and as a user sees it, (2) the same work done in memory, (3) the open app, (4) the other device. Covers decks, cards, schedules, mastery, history, analytics and open sessions |
 | Force-close | Compaction stops after exactly 3 removals until the app is closed. After reopening, the test compares at once, then lets the next automatic run finish |
 | Overlap | Each device stops before its first removal and goes on only after it read the other's note. That both compacted at once is shown by this order, not by clocks |
-| Stop | A lost or changed fact stops both devices for good: nothing more is removed, and all data stays |
+| Save status | Looked at four times a second against the writes that have no answer yet. Each page stores its figures with every comparison and result, right before the force-close, and at once when something is wrongly called saved. The report counts all pages, closed ones too |
+| Enough to judge it | In each of the nine steps that save: at least 5 looks while saving, during at least 5 different saves, and 5 looks when all was saved. Less is Not Tested |
+| Stop | A lost or changed fact stops both devices for good, and all data stays. Before each removal, checkpoint and save the app's storage reads the shared mark; without an answer nothing is removed or written |
+| Verdict | Made from the stored evidence. A failed comparison, devices that differ, or a false "saved" on any page is a Fail, with or without the mark and also if the tester ended the run |
 
 A document is removed only when its copy is in the originals. This makes removals slower than in the released app.
 
@@ -1008,15 +1011,28 @@ A document is removed only when its copy is in the originals. This makes removal
 
 | Check | Result |
 |---|---|
-| Whole suite | 605 tests: 591 passed, 0 failed, 14 not applicable |
-| [stage6.test.js](../tests/stage6.test.js), new | 20 passed, three further repeats too. Whole runs on two devices; six planted losses and changes, all stopped; no test area; a page closed at many points; a false "saved" |
-| [stage6-app.test.js](../tests/stage6-app.test.js), new | Passed. The package in Edge under the documented policy, both devices, both force-closes, the report |
+| Whole suite | 615 tests: 601 passed, 0 failed, 14 not applicable |
+| [stage6.test.js](../tests/stage6.test.js), new | 30 passed (20 before the QA corrections), three further repeats too. Whole runs on two devices; six planted losses and changes, all stopped; no test area; a page closed at many points; the four findings below. With each correction undone, a test failed (seven variants) |
+| [stage6-app.test.js](../tests/stage6-app.test.js), new | Passed. The package in Edge under the documented policy, both devices, both force-closes, the report. With saves of the [measured length](sync-feasibility.md) (575 ms, scaled), the fewest in a step were 35 looks during 13 saves |
 | [Package check](../tests/deploy-claude.test.js) | All three builds keep the lock closed. The production build refuses every test file, maintenance switches and test areas; no test build may ask for permanent deletion |
 | Harness logic tests | 134 of 134 passed |
 
-**Limits**
+### Corrections after QA
 
-- Time on the platform is unknown. 15 to 25 minutes is calculated from earlier save times, not measured.
+| Finding | Correction |
+|---|---|
+| 1. What a page saw of the save status was lost at the force-close | Stored before the sheet asks for it, and counted in the step and the verdict. Without that note the step is Not Tested |
+| 2. A Pass was possible without having seen the status during a save. **This had happened:** the simulated runs of 19.2 passed with none | The minimum above, for each step |
+| 3. A stop by the other device was noticed only between steps and while waiting | The mark is read before each removal, checkpoint and save |
+| 4. A failed comparison without the stop mark could end in a Pass; after reopening it was even taken as passed | The mark is stored first, then the comparison. Either alone is a Fail, and stops the run when it is opened again |
+
+Found with them: a page closed after the finishing compaction, but before its result, made that step a wrong Fail. It now goes by the stored comparisons.
+
+### Limits of the stage 6 build
+
+- **A stop does not call back what is under way.** A request sent before the mark was stored, or between reading it and sending, can still complete: on each device at most one removal or checkpoint, and up to four saves. No fact is lost by it: a removed document has its copy in the originals.
+- If the page is closed at another moment than asked for, what it saw since its last note is unknown. A false "saved" is stored at once, but that note can be cut off too.
+- Time on the platform is unknown. 20 to 30 minutes is calculated from earlier save times, not measured.
 - The report cannot tell a force-close from another way of closing: the tester has to say so.
 - Not covered: several days of use, offline work, a very large library (PV-11), documents about deletion in numbers that would be compacted, permanent deletion.
 

@@ -24,7 +24,7 @@
   const { saveView } = node ? require("../../../src/ui/save-model.js") : F.saveModel;
   const I = node ? require("./integrity.js") : root.Stage6.integrity;
   const W = node ? require("./workload.js") : root.Stage6.workload;
-  const { report } = node ? require("./report.js") : root.Stage6.report;
+  const { report, failures, statusIn, tooLittle, LOOKS } = node ? require("./report.js") : root.Stage6.report;
 
   const ENOUGH = 20; // as in maintenance.js: fewer loose documents are left alone
   const STOP_AT = 3; // documents already removed when the app is to be force-closed
@@ -145,12 +145,21 @@
     }
     const alive = () => { if (halted) throw new Stop(halted.reason); };
     // A lost or changed fact: nothing is removed any more, on either device, and all data stays.
-    async function halt(reason, more = {}) {
+    // The mark for both devices goes first, then `record`, what was found. Each is stored
+    // even if the other can't be, and either alone makes the run a Fail (report.js).
+    async function halt(reason, more = {}, record = null) {
       freeze();
       halted = { reason, ...more };
-      halted = await put("halt", halted);
+      try {
+        halted = await put("halt", halted);
+      } finally {
+        await record?.();
+      }
       throw new Stop(reason);
     }
+    // A comparison that failed stops the run, also if the page that made it was closed
+    // before it could say so.
+    const failedBefore = (all) => { const [first] = failures(all); return first ? { reason: `A comparison failed earlier: ${first}.` } : null; };
     // Waits for something the other device writes. Null after `ms`; without it, for good.
     async function waitFor(id, ms = Infinity) {
       const from = now();
@@ -200,6 +209,18 @@
       if (lostCopy) throw lostCopy;
     }
 
+    // Asked right before each write and each removal, and never answered from memory while
+    // the run goes on: the other device may have stopped it. No answer means no. What was
+    // already sent when the mark was stored can still arrive (docs/validation.md).
+    async function mayRemove() {
+      if (await stopped() || frozen) throw Object.assign(new Error("The run is stopped. Nothing is removed."), { code: "unavailable" });
+    }
+    // The app repeats what got no answer, so this asks once each time. A stop is final.
+    async function mayWrite() {
+      if (!halted && await evidence.get("app/evidence/halt")) await stopped();
+      if (halted) throw Object.assign(new Error("The run is stopped. Nothing is written."), { code: "invalid_argument" });
+    }
+
     function instrument(real) {
       return {
         ...real,
@@ -214,7 +235,7 @@
         },
         async set(path, doc) {
           if (D.generationOf(doc) > 0) {
-            if (frozen) throw Object.assign(new Error("The run is stopped."), { code: "unavailable" });
+            await mayRemove();
             await real.set(path, doc);
             checkpoints.add(path);
             if (current) current.checkpoints.push(path);
@@ -224,14 +245,14 @@
           // Restoring a deck writes on its own, not as a queued change of the user, and the
           // app says that it is restoring instead.
           if (!doc.kept && !doc.restored && !unconfirmed.has(path)) unconfirmed.set(path, now());
+          await mayWrite();
           await real.set(path, doc);
           unconfirmed.delete(path);
           copy(path, doc);
         },
         // Only compaction removes documents.
         async delete(path) {
-          const refuse = () => { if (frozen) throw Object.assign(new Error("The run is stopped. Nothing is removed."), { code: "unavailable" }); };
-          refuse();
+          if (frozen) await mayRemove();
           if (!checkpoints.has(path) && !copied.has(path)) {
             if (await originals.get(path) === undefined) {
               if (!raws.has(path)) throw Object.assign(new Error("There is no copy of this document."), { code: "unavailable" });
@@ -240,7 +261,7 @@
             copied.add(path);
           }
           if (hook && current) await hook(current.removed.length, current);
-          refuse();
+          await mayRemove();
           await real.delete(path);
           if (current) current.removed.push(path);
         },
@@ -318,6 +339,9 @@
       const operations = await W.perform(ws, unit, run.base, clock, alive);
       await settled();
       await put(`work-${unit}`, { unit, operations });
+      // Up to 10 s to see that all is called saved now. If it isn't, the step says so.
+      const had = watched.saved;
+      for (let i = 0; i < 20 && watched.saved - had < LOOKS; i++) await sleep(500);
     }
     async function settled() {
       await ws.flush();
@@ -345,6 +369,7 @@
     async function verify(label) {
       alive();
       const earlier = await seen(mine(`check-${label}`));
+      if (earlier && !earlier.ok) await halt(`A learning fact is lost or changed (${label}).`, { differences: earlier.differences });
       if (earlier) return earlier;
       ui.status(`${TITLES[step]}: comparing`);
       await settled();
@@ -376,16 +401,18 @@
         label, ok: !found.length, documents: stored.length, checkpoints: stored.filter((doc) => doc.generation).length,
         bytes: stored.reduce((sum, doc) => sum + doc.bytes, 0), originals: kept.length + late.length, late: late.length, facts: b.count,
         prints: { facts: I.print(b.merged), ...Object.fromEntries(I.AREAS.map((name) => [name, I.print(after[name])])) },
-        differences: found.slice(0, 12), units: units.length,
+        differences: found.slice(0, 12), units: units.length, status: saveStatus(),
       };
       ui.status(`${TITLES[step]}: compared`, { documents: stored.length });
-      await put(mine(`check-${label}`), result);
-      if (found.length) await halt(`A learning fact is lost or changed (${label}).`, { differences: found.slice(0, 12) });
+      const record = () => put(mine(`check-${label}`), result);
+      if (found.length) await halt(`A learning fact is lost or changed (${label}).`, { differences: result.differences }, record);
+      await record();
       return result;
     }
     // The other device compared the same moment: it must have found the same.
     async function same(label, own) {
       const their = await waitFor(theirs(`check-${label}`));
+      if (!their.ok) await halt(`A learning fact is lost or changed on the other device (${label}).`, { differences: their.differences });
       if (I.text(their.prints) !== I.text(own.prints)) await halt(`The two devices do not see the same (${label}).`, { differences: I.differences(own.prints, their.prints) });
       return true;
     }
@@ -395,7 +422,14 @@
     // "All changes saved" must never stand on the screen while a write has no answer.
     // The page draws a moment after a change, so a claim counts if it stays for over a
     // second and is there at two looks in a row.
-    const watched = { looks: 0, shown: 0, pending: 0, wrong: 0, last: null };
+    // What counts as having watched it: `saving`, looks at which the screen said something
+    // else while a write had no answer, over how many different writes (`saves`), and
+    // `saved`, looks at which it called everything saved and that was so. By step, because
+    // each step that saves needs enough of them (report.js).
+    const none = () => ({ looks: 0, shown: 0, pending: 0, saving: 0, saves: 0, saved: 0, wrong: 0 });
+    const watched = { ...none(), last: null, steps: {} };
+    const watchedWrites = new Set();
+    let noted = null; // storing the first wrong claim of this page
     let previous = new Set();
     function lookAtStatus() {
       if (over || !ws) return;
@@ -403,18 +437,28 @@
       const view = saveView({ access: status.state, persistent: true, status }).text;
       const said = bar();
       const waiting = new Set([...unconfirmed].filter(([, since]) => now() - since > 1000).map(([path]) => path));
-      watched.looks += 1;
-      if (said) watched.shown += 1;
-      if (unconfirmed.size) watched.pending += 1;
+      const count = (name, by = 1) => { for (const one of [watched, watched.steps[step || "start"] ||= none()]) one[name] += by; };
       const claims = (said || "").includes(SAVED);
+      count("looks");
+      if (said) count("shown");
+      if (unconfirmed.size) count("pending");
+      if (claims && !unconfirmed.size && view === SAVED) count("saved");
+      if (said && !claims && unconfirmed.size) {
+        const fresh = [...unconfirmed.keys()].filter((path) => !watchedWrites.has(path));
+        fresh.forEach((path) => watchedWrites.add(path));
+        count("saving");
+        count("saves", fresh.length);
+      }
       const stays = claims && [...waiting].some((path) => previous.has(path));
       if (stays || (view === SAVED && unconfirmed.size)) {
-        watched.wrong += 1;
+        count("wrong");
         watched.last = { at: iso(), screen: said, model: view, unconfirmed: unconfirmed.size };
+        // At once: the page may be closed before its next result.
+        noted ||= put(mine(`wrong-${pageId}`), { step, status: saveStatus() }).catch(() => { noted = null; });
       }
       previous = claims ? waiting : new Set();
     }
-    const saveStatus = () => ({ ...watched, atEnd: bar() });
+    const saveStatus = () => JSON.parse(JSON.stringify({ ...watched, atEnd: bar() })); // as it is now
 
     /* ---------- the steps ---------- */
 
@@ -429,6 +473,8 @@
         let skipped = false;
         const runs = await compactAll(async (count, one) => {
           if (count !== STOP_AT) return;
+          // First what this page has seen so far: it is about to be closed.
+          await put(mine(`status-${pageId}`), { step, status: saveStatus() });
           await put(mine("reached"), { removed: one.removed, checkpoints: one.checkpoints, started: one.started, documents: before.documents });
           ui.status(`${TITLES[step]}: now`);
           await ui.ask({
@@ -455,7 +501,9 @@
         runs, checks: [
           check("closed in the middle of a compaction, and opened as a new page", partly, `${reached.removed.length} removed, ${found.documents} left; ${reached.at} to ${back.at}`),
           compared(found),
-          check("the next automatic run finished the work", removedIn(runs) > 0 && after.documents < found.documents, `${found.documents} → ${after.documents} documents`),
+          // By the stored comparisons: a page closed since may have made the run itself. Only
+          // compaction removes documents.
+          check("the next automatic run finished the work", after.documents < found.documents, `${found.documents} → ${after.documents} documents`),
           compared(after),
         ],
       };
@@ -612,25 +660,41 @@
     async function steps() {
       for (const name of STEPS[me]) {
         if (await stopped()) alive();
+        const failed = failedBefore(await everything());
+        if (failed) await halt(failed.reason);
         step = name;
         if (await seen(mine(`result-${name}`))) continue;
-        const before = watched.wrong;
-        let result;
+        let made;
         try {
-          const { checks, runs = [], rounds = [] } = await RUN[name]();
-          checks.push(check("never called saved without a confirmation", watched.wrong === before, watched.wrong === before ? "" : JSON.stringify(watched.last)));
-          result = { outcome: checks.every((one) => one.ok) ? "Pass" : "Fail", checks, runs: runs.map((one) => ({ ...one, checkpoints: one.checkpoints.length, removed: one.removed.length })), rounds };
+          made = await RUN[name]();
         } catch (error) {
           if (!(error instanceof NotTested)) throw error;
           await settled();
-          result = { outcome: "Not Tested", checks: [], runs: [], rounds: [], why: error.message };
+          made = { checks: [], why: error.message };
         }
-        await put(mine(`result-${name}`), { step: name, title: TITLES[name], ...result, status: saveStatus() });
+        const { checks, runs = [], rounds = [] } = made;
+        // The save status over all pages this step was done on, closed ones too.
+        const status = saveStatus();
+        const all = { ...(await everything()), now: { device: me, page: pageId, status } };
+        const { wrong, saving, saves, saved } = statusIn(all, me, name);
+        checks.push(check("never called saved without a confirmation", !wrong, wrong ? `${wrong} times` : `seen ${saving} times during ${saves} saves, and ${saved} times when all was saved`));
+        const why = made.why || tooLittle(all, me, name);
+        await put(mine(`result-${name}`), {
+          step: name, title: TITLES[name], outcome: checks.some((one) => !one.ok) ? "Fail" : why ? "Not Tested" : "Pass", why, checks,
+          runs: runs.map((one) => ({ ...one, checkpoints: one.checkpoints.length, removed: one.removed.length })), rounds, status,
+        });
       }
       await put(mine("done"));
     }
 
-    const text = async () => report({ run, evidence: await everything(), steps: STEPS, titles: TITLES, build, at: iso() });
+    // With what this page knows but could not store, or has not stored yet.
+    async function text() {
+      await noted;
+      const all = await everything();
+      if (halted && !all.halt) all.halt = { device: me, page: pageId, at: iso(), ...halted };
+      if (watched.looks) all.now = { device: me, page: pageId, at: iso(), status: saveStatus() };
+      return report({ run, evidence: all, steps: STEPS, titles: TITLES, build, at: iso() });
+    }
     async function finish() {
       over = true;
       freeze();
@@ -685,16 +749,19 @@
         remember(n, me);
       };
       const START = { id: "start", label: "Start (this is the first device)" };
-      const ABOUT = ["Made-up data only, in a separate test area. Your other data is not opened.", "Keep the screen on and this page in front. About 15 to 25 minutes, mostly by itself."];
+      const ABOUT = ["Made-up data only, in a separate test area. Your other data is not opened.", "Keep the screen on and this page in front. About 20 to 30 minutes, mostly by itself."];
       if (!latest) {
         await ui.ask({ title: "Automatic compaction test", lines: ABOUT, choices: [START] });
         return begin();
       }
       await use(latest);
-      halted = await seen("halt");
+      const failed = failedBefore(await everything());
+      halted = await seen("halt") || failed;
       const finished = halted || (await seen("done~first") && await seen("done~second"));
       if (finished || latest.build !== build) {
         me = recall(run.n) || "first";
+        // For the other device. Without it, what is recorded still makes the run a Fail.
+        if (failed) await put("halt", failed).catch(() => {});
         const choice = await ui.ask({
           title: `Run ${run.n} ${halted ? "was stopped" : finished ? "is finished" : "was made by another build"}`, lines: ["Its data and evidence stay as they are."],
           choices: [{ id: "view", label: "Show its report" }, { id: "start", label: "Start a new run (this is the first device)" }],

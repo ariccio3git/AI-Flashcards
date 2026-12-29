@@ -7,7 +7,7 @@ const assert = require("node:assert/strict");
 const { createStage6, fence, STEPS } = require("../deploy/claude/test-build/stage6.js");
 const W = require("../deploy/claude/test-build/workload.js");
 const I = require("../deploy/claude/test-build/integrity.js");
-const { judge } = require("../deploy/claude/test-build/report.js");
+const { judge, SAVES, LOOKS } = require("../deploy/claude/test-build/report.js");
 const A = require("../src/core/archive.js");
 const { openClaudePlatform } = require("../src/platform/claude.js");
 const { createWorkspace } = require("../src/storage/workspace.js");
@@ -18,6 +18,7 @@ const { fakeWindow } = require("./support/adapter-envs.js");
 
 const USER = "data/users/user-1/";
 const PACE = 0.002;
+const SAVING = 12;
 const nap = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 const until = async (ready, what, ms = 25000) => {
   for (const from = Date.now(); Date.now() - from < ms; await nap(5)) { const found = await ready(); if (found) return found; }
@@ -29,11 +30,12 @@ function browserStorage() {
 }
 
 // One open page of the app with the test in it. answers: the tester's choices, by the
-// start of the title. A strong sheet means force-close: it is left standing unless answered.
-function openPage(platform, { storage = browserStorage(), answers = {}, before = () => {}, build = "b1", bar = null, uid = "user-1", sample = null } = {}) {
+// start of the title. saving: ms the platform takes to store something in the app's area,
+// so that there is time to see the status meanwhile. A strong sheet means force-close: it is left standing unless answered.
+function openPage(platform, { storage = browserStorage(), answers = {}, before = () => {}, build = "b1", bar = null, uid = "user-1", sample = null, saving = 0 } = {}) {
   const page = { storage, asked: [], said: [], report: null, verdict: null, dead: false, force: null };
   const never = new Promise(() => {});
-  const { claude } = platform.page(uid, { sample, before: async (call) => { if (page.dead) await never; await before(call, page); if (page.dead) await never; } });
+  const { claude } = platform.page(uid, { sample, before: async (call) => { if (page.dead) await never; if (saving && call.name === "set" && call.path.includes("/s6-1/app/")) await nap(saving); await before(call, page); if (page.dead) await never; } });
   const ui = {
     status: (text) => page.said.push(text), dismiss() {},
     ask: (given) => {
@@ -65,6 +67,9 @@ function openPage(platform, { storage = browserStorage(), answers = {}, before =
 // Whatever happens in a test, no page goes on after it.
 const pages = new Set();
 test.after(() => pages.forEach((page) => page.close()));
+const HALT = `${USER}private-test/s6-1-evidence/app/evidence/halt`;
+const CHECK = `${USER}private-test/s6-1-evidence/app/evidence/check-prepared~first`;
+const OTHER = JSON.stringify({ k: "halt", device: "second", page: "x", at: "2026-12-29T00:00:00.000Z", reason: "planted" });
 const START = { "Automatic compaction test": "start" };
 const SECOND = { "is in progress": "second" };
 const halfway = (page) => until(() => page.force, () => `force-close, last: ${page.said.at(-1)} ${JSON.stringify(page.asked.at(-1))}`);
@@ -77,15 +82,15 @@ const withAnswer = (docs, deckId) => [...docs].find(([path, text]) => path.inclu
 
 // The whole test as the owner would do it: start, join, and one force-close on each.
 async function whole(platform, { first = {}, second = {} } = {}) {
-  const a = openPage(platform, { answers: START, ...first });
+  const a = openPage(platform, { answers: START, saving: SAVING, ...first });
   await halfway(a);
   a.close();
-  const a2 = openPage(platform, { storage: a.storage, ...first });
+  const a2 = openPage(platform, { storage: a.storage, saving: SAVING, ...first });
   await until(() => evidenceOf(platform)["reopened~first"], "opened again");
-  const b = openPage(platform, { answers: SECOND, ...second });
+  const b = openPage(platform, { answers: SECOND, saving: SAVING, ...second });
   await halfway(b);
   b.close();
-  const b2 = openPage(platform, { storage: b.storage, ...second });
+  const b2 = openPage(platform, { storage: b.storage, saving: SAVING, ...second });
   await Promise.all([finished(a2), finished(b2)]);
   [a2, b2].forEach((page) => page.close());
   return { a, a2, b, b2 };
@@ -300,6 +305,151 @@ describe("stage 6, simulated", { concurrency: 4 }, () => {
     page.close();
   });
 
+  // QA of 19.2, findings 1 and 2: what a page saw counts, also if it was closed since, and
+  // too little of it is never a Pass.
+  test("a false \"saved\" on a page that is then force-closed makes the run a Fail", async () => {
+    const platform = createPlatform();
+    let slow = 0;
+    const lying = openPage(platform, {
+      answers: START, bar: (real) => (lying.engine.state().step === "interrupt-first" ? "All changes saved" : real),
+      before: async ({ name, path }) => { if (name === "set" && path.includes("/s6-1/app/progress/s6-tide") && lying.engine.state().step === "interrupt-first" && !slow++) await nap(1300); },
+    });
+    await halfway(lying);
+    lying.close();
+    const closed = evidenceOf(platform);
+    const { page: id } = closed["reached~first"];
+    assert.ok(closed[`status-${id}~first`].status.wrong > 0 && closed[`wrong-${id}~first`], "stored before the sheet asks for the force-close");
+    assert.ok(closed[`status-${id}~first`].at <= closed["reached~first"].at);
+    assert.equal(closed["result-interrupt-first~first"], undefined, "the page had no result yet");
+    assert.equal(judge(closed, STEPS), "Fail", "from what is stored alone");
+    const honest = openPage(platform, { storage: lying.storage });
+    const result = await until(() => evidenceOf(platform)["result-interrupt-first~first"], "the step");
+    assert.equal(result.outcome, "Fail");
+    assert.deepEqual(result.checks.filter((one) => !one.ok).map((one) => one.name), ["never called saved without a confirmation"]);
+    assert.equal(honest.engine.state().watched.wrong, 0, "the page that is open now saw nothing wrong");
+    await honest.engine.abandon();
+    await finished(honest);
+    assert.equal(honest.verdict, "Fail", "also if the tester ends the run");
+    assert.match(honest.report, new RegExp(`first ${id}, closed during compaction: .*without a confirmation [1-9]`));
+    honest.close();
+  });
+
+  const BLIND = {
+    "nothing is ever shown": { saving: SAVING, bar: () => null },
+    "saves are answered too fast to be seen": {},
+    "it is shown only when all is saved": { saving: SAVING, bar: (real) => (real === "All changes saved" ? real : null) },
+    "it is never shown when all is saved": { saving: SAVING, bar: (real) => (real === "All changes saved" ? null : real) },
+  };
+  for (const [what, given] of Object.entries(BLIND)) {
+    test(`the save status is Not Tested, never a Pass, if ${what}`, async () => {
+      const platform = createPlatform();
+      const page = openPage(platform, { answers: START, ...given });
+      const { outcome, why, checks } = await until(() => evidenceOf(platform)["result-prepare~first"], "first step");
+      assert.equal(outcome, "Not Tested");
+      assert.match(why, /too rarely/);
+      assert.ok(checks.every((one) => one.ok), "nothing else was wrong");
+      assert.equal((await until(() => evidenceOf(platform)["result-automatic~first"], "second step")).outcome, "Pass", "a step that saves nothing can't show it");
+      page.close();
+    });
+  }
+
+  // QA of 19.2, finding 3.
+  test("a stop by the other device is seen before the next removal", async () => {
+    const platform = createPlatform();
+    let removed = 0;
+    let after = 0;
+    const page = openPage(platform, {
+      answers: START, before: ({ name, path }) => {
+        if (name !== "delete") return;
+        if (platform.docs.has(HALT)) after += 1;
+        // Stored while this removal is already on its way: that one still happens.
+        if (++removed === 5) platform.docs.set(HALT, OTHER);
+        assert.ok(path.includes("/s6-1/app/"));
+      },
+    });
+    await finished(page);
+    assert.deepEqual([removed, after], [5, 0]);
+    assert.equal(page.verdict, "Fail");
+    assert.match(page.report, /STOPPED[\s\S]*second device: planted/);
+    page.close();
+  });
+
+  test("a stop by the other device is seen before the next checkpoint and the next made-up save", async () => {
+    for (const [what, nth] of [["s6-1/app/progress/s6-tide~", 1], ["s6-1/app/content/s6-reef~", 6]]) {
+      const platform = createPlatform();
+      const checkpoints = nth === 1; // the first checkpoint, or the sixth save of a deck
+      let hits = 0;
+      let stopAt = null;
+      const page = openPage(platform, {
+        answers: START, saving: SAVING, before: ({ name, path }) => {
+          if (stopAt !== null) return;
+          // Just before the app asks: the answer it gets already holds the stop.
+          if (checkpoints ? !(name === "get" && path === HALT && page.engine.switches.compaction) : !(name === "set" && path.includes(what) && ++hits === nth)) return;
+          platform.docs.set(HALT, OTHER);
+          stopAt = platform.calls.length;
+        },
+      });
+      await finished(page);
+      await nap(100);
+      const later = platform.calls.slice(stopAt).filter((call) => /^(set|delete) .*\/s6-1\/app\//.test(call));
+      // Other decks are written at the same time: what was asked before the stop may be sent.
+      assert.ok(later.length <= (checkpoints ? 0 : 4), `${what}: ${later.length} later`);
+      assert.equal(page.verdict, "Fail");
+      assert.equal(evidenceOf(platform)["result-automatic~first"], undefined);
+      page.close();
+    }
+  });
+
+  test("nothing is removed while it can't be read whether the run was stopped", async () => {
+    const platform = createPlatform();
+    let deaf = false;
+    const page = openPage(platform, { answers: START, before: ({ name, path }) => {
+      if (name === "delete") deaf = true;
+      if (deaf && name === "get" && path === HALT) throw Object.assign(new Error("no answer"), { code: "unavailable" });
+    } });
+    await until(() => deaf, "the first removal");
+    await nap(400);
+    assert.equal(platform.calls.filter((call) => call.startsWith("delete ")).length, 1);
+    page.close();
+  });
+
+  // QA of 19.2, finding 4. The mark of the stop can't be stored, and then the page closes.
+  test("a failed comparison is a Fail even without the mark that stops the run", async () => {
+    const platform = createPlatform();
+    let planted = false;
+    const page = openPage(platform, { answers: START, before: async ({ name, path }, self) => {
+      if (name === "set" && path === HALT) throw Object.assign(new Error("no"), { code: "invalid_argument" });
+      if (!planted && name === "set" && path.endsWith("/work-base-r1")) { planted = true; platform.docs.delete(withAnswer(platform.docs, "s6-salt")); }
+      if (platform.docs.has(CHECK)) self.close();
+    } });
+    await until(() => platform.docs.has(CHECK), "the comparison");
+    await nap(50);
+    page.close();
+    const evidence = evidenceOf(platform);
+    assert.deepEqual([evidence["check-prepared~first"].ok, evidence.halt], [false, undefined]);
+    assert.equal(judge(evidence, STEPS), "Fail", "from the comparison alone");
+    const left = inRun(platform).length;
+
+    // Opened again it does not go on, and it tells the other device.
+    const again = openPage(platform, { storage: page.storage, answers: { "was stopped": "view" } });
+    await finished(again);
+    assert.equal(again.verdict, "Fail");
+    assert.match(again.report, /FAILED COMPARISONS: keep all data\n- prepared, first device/);
+    assert.match(evidenceOf(platform).halt.reason, /failed earlier: prepared, first device/);
+    again.close();
+    assert.equal(inRun(platform).length, left);
+    assert.ok(!platform.calls.some((call) => call.startsWith("delete ")));
+  });
+
+  test("the mark that stops both devices is stored before the failed comparison", async () => {
+    const platform = createPlatform();
+    const page = openPage(platform, { answers: START, before: ({ name, path }) => { if (name === "set" && path.endsWith("/work-base-r1")) platform.docs.delete(withAnswer(platform.docs, "s6-salt")); } });
+    await finished(page);
+    const written = platform.calls.filter((call) => call === `set ${HALT}` || call === `set ${CHECK}`);
+    assert.deepEqual(written, [`set ${HALT}`, `set ${CHECK}`]);
+    page.close();
+  });
+
   test("a skipped force-close and a missing second device are Incomplete, never a Pass", async () => {
     const platform = createPlatform();
     const page = openPage(platform, { answers: { ...START, "Force-close": "skip" } });
@@ -399,14 +549,35 @@ describe("the parts", () => {
   });
 
   test("the verdict is Pass only if every step of both devices passed", () => {
-    const all = Object.fromEntries(Object.entries(STEPS).flatMap(([device, names]) => names.map((name) => [`result-${name}~${device}`, { outcome: "Pass" }])));
+    const counts = { looks: 99, shown: 99, pending: LOOKS, saving: LOOKS, saves: LOOKS, saved: LOOKS, wrong: 0 };
+    const page = (device, id, given = {}) => ({ device, page: id, status: { ...counts, steps: Object.fromEntries(SAVES[device].map((name) => [name, { ...counts, ...given[name] }])), ...given.all } });
+    const all = {
+      ...Object.fromEntries(Object.entries(STEPS).flatMap(([device, names]) => names.map((name) => [`result-${name}~${device}`, { ...page(device, `${device}2`), outcome: "Pass" }]))),
+      ...Object.fromEntries(["first", "second"].flatMap((device) => [[`reached~${device}`, { device, page: `${device}1` }], [`status-${device}1~${device}`, page(device, `${device}1`)]])),
+      "check-meet~first": { label: "meet", device: "first", ok: true, prints: { facts: "a", decks: "b" } }, "check-meet~second": { label: "meet", device: "second", ok: true, prints: { decks: "b", facts: "a" } },
+    };
     assert.equal(judge(all, STEPS), "Pass");
-    for (const id of Object.keys(all)) {
+    for (const id of Object.keys(all).filter((one) => one.startsWith("result-"))) {
       assert.equal(judge({ ...all, [id]: { outcome: "Fail" } }, STEPS), "Fail");
       assert.equal(judge({ ...all, [id]: { outcome: "Not Tested" } }, STEPS), "Incomplete");
       assert.equal(judge({ ...all, [id]: undefined }, STEPS), "Incomplete");
     }
     assert.equal(judge({ ...all, halt: { reason: "x" } }, STEPS), "Fail");
-    assert.equal(judge({ halt: { reason: "x", kind: "abandoned" } }, STEPS), "Incomplete");
+    const abandoned = { reason: "x", kind: "abandoned" };
+    assert.equal(judge({ halt: abandoned }, STEPS), "Incomplete");
+
+    // A failed comparison, whatever else is stored: no mark, or only that the tester ended it.
+    for (const bad of [{ ok: false }, { ok: undefined }, { prints: { facts: "a", decks: "c" } }]) {
+      const failed = { "check-meet~second": { ...all["check-meet~second"], ...bad } };
+      for (const halt of [undefined, abandoned]) assert.equal(judge({ ...all, halt, ...failed }, STEPS), "Fail", JSON.stringify(bad));
+    }
+    assert.equal(judge({ ...all, "result-meet~first": { outcome: "Pass", checks: [{ ok: false }] } }, STEPS), "Fail");
+    // The closed page: a false "saved" counts, and so does knowing nothing about it.
+    assert.equal(judge({ ...all, "status-second1~second": page("second", "second1", { all: { wrong: 1 } }) }, STEPS), "Fail");
+    assert.equal(judge({ ...all, "status-second1~second": undefined }, STEPS), "Incomplete");
+    // Each step that saves needs enough of every kind, over all its pages.
+    const only = (given) => Object.fromEntries(Object.entries(all).map(([id, one]) => [id, id.startsWith("result-") && one.device === "first" ? { ...one, ...page("first", "first2", given) } : id === "status-first1~first" ? page("first", "first1", { ...given, "study-a": { saving: 0, saves: 0, saved: 0 } }) : one]));
+    assert.equal(judge(only({}), STEPS), "Pass");
+    for (const name of ["saving", "saves", "saved"]) assert.equal(judge(only({ "study-a": { [name]: LOOKS - 1 } }), STEPS), "Incomplete", name);
   });
 });

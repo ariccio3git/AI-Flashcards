@@ -386,7 +386,8 @@ What it covers, and what it does not: [scope](validation.md#save-status-checks-o
 
 - If a device asks which one it is after reopening, choose the same as before.
 - **At "STOPPED", or if anything looks lost:** do nothing more, copy the report, and keep the Artifact as it is.
-- Result: Pass only if every step of both devices passed. A step left out makes it Incomplete.
+- **Keep the page in view on both devices.** The save status is judged only from what was on screen; seen too rarely, that step is Not Tested.
+- Result: Pass only if every step of both devices passed. A step left out or Not Tested makes it Incomplete. A failed comparison, or anything wrongly called saved, is a Fail.
 
 ## Before you start
 

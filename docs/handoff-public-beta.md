@@ -1,6 +1,6 @@
 # Handoff: Public Beta
 
-As of 2026-12-29, after assignment 19.2 (stage 6 test build); **18 — Reliable Online Saving & Recovery** is [closed](requirements.md#approved-decisions-2026-12-29-milestone-18-closed). The linked documents decide. Replace or remove it when the beta is out.
+As of 2026-12-29, after the QA corrections to assignment 19.2 (stage 6 test build); **18 — Reliable Online Saving & Recovery** is [closed](requirements.md#approved-decisions-2026-12-29-milestone-18-closed). The linked documents decide. Replace or remove it when the beta is out.
 
 ## Decided
 
@@ -8,7 +8,7 @@ As of 2026-12-29, after assignment 19.2 (stage 6 test build); **18 — Reliable 
 
 ## Now: 19 — Automatic Compaction & Validation
 
-Begun. Items 1 to 3 are built and **wait for QA**. Item 4 is next: it needs the owner's approval to publish, and its own assignment.
+Begun. Items 1 to 3 are built. QA found four faults in the stage 6 build; they are [corrected](validation.md#corrections-after-qa) and **wait for QA again**. Item 4 is next: it needs the owner's approval to publish, and its own assignment.
 
 **Owner's terms** ([decision](requirements.md#approved-decisions-2026-12-29-milestone-18-closed), [earlier](requirements.md#approved-decisions-2026-12-28-compaction-validation-and-publication)): one accelerated, evidence-based session, **compaction only**; automated synthetic workloads, so that the owner does as little by hand as possible; extended-duration testing deferred (not passed); **permanent deletion stays locked**.
 
@@ -34,7 +34,7 @@ At any lost fact: stop and keep the data.
 
 ## Waiting for the owner
 
-1. QA of 19.2, then approval to publish the stage 6 build to the test Artifact.
+1. QA of the corrections to 19.2, then approval to publish the stage 6 build to the test Artifact.
 2. The [proposed release gates](roadmap.md#proposed-release-gates-p): which to accept as blockers, and each deferral by itself.
 3. The [P] choices: [save status wording and placement](design.md#screens-and-behaviour-added-after-the-prototype), [confirming a file of unknown origin](storage.md#unsaved-work), [Progress](design.md#progress-page).
 
