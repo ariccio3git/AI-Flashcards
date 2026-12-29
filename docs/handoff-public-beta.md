@@ -1,6 +1,6 @@
 # Handoff: Public Beta
 
-As of 2026-12-29, after the QA corrections to assignment 19.2 (stage 6 test build); **18 — Reliable Online Saving & Recovery** is [closed](requirements.md#approved-decisions-2026-12-29-milestone-18-closed). The linked documents decide. Replace or remove it when the beta is out.
+As of 2026-12-29, with the stage 6 build of assignment 19.2 accepted and in the test Artifact; **18 — Reliable Online Saving & Recovery** is [closed](requirements.md#approved-decisions-2026-12-29-milestone-18-closed). The linked documents decide. Replace or remove it when the beta is out.
 
 ## Decided
 
@@ -8,7 +8,7 @@ As of 2026-12-29, after the QA corrections to assignment 19.2 (stage 6 test buil
 
 ## Now: 19 — Automatic Compaction & Validation
 
-Begun. Items 1 to 3 are built. QA found four faults in the stage 6 build; they are [corrected](validation.md#corrections-after-qa) and **wait for QA again**. Item 4 is next: it needs the owner's approval to publish, and its own assignment.
+Begun. Items 1 to 3 are done and accepted, with the [corrections after QA](validation.md#corrections-after-qa). **Item 4 is next:** the build is [in place](validation.md#stage-6-build-in-the-test-artifact), and the owner runs the test.
 
 **Owner's terms** ([decision](requirements.md#approved-decisions-2026-12-29-milestone-18-closed), [earlier](requirements.md#approved-decisions-2026-12-28-compaction-validation-and-publication)): one accelerated, evidence-based session, **compaction only**; automated synthetic workloads, so that the owner does as little by hand as possible; extended-duration testing deferred (not passed); **permanent deletion stays locked**.
 
@@ -17,7 +17,7 @@ Begun. Items 1 to 3 are built. QA found four faults in the stage 6 build; they a
 1. **TD-08, built:** [a maintenance lock per platform](storage.md#activation-q-49), in its adapter, closed for compaction and permanent deletion ([tests](validation.md#maintenance-locks-per-platform-td-08)).
 2. **Test setup, built:** the [stage 6 build](../deploy/claude/README.md#stage-6-build) runs the app on a disposable test area, with the `compaction` and `automatic` switches, never `purge`. The production build refuses all of it.
 3. **Automated evidence, in simulation:** [passed](validation.md#stage-6-test-build), with comparisons before and after. Simulation is not platform evidence.
-4. **[Stage 6](validation.md#private-maintenance-test) on the platform:** the [proposed sequence](claude-app-validation.md#eighth-round-automatic-compaction-stage-6), on the test Artifact, in one session: one press and one force-close on each device, then copying the report (PV-12).
+4. **[Stage 6](validation.md#private-maintenance-test) on the platform:** the [sequence](claude-app-validation.md#eighth-round-automatic-compaction-stage-6), on the test Artifact, in one session: one press and one force-close on each device, then copying the report (PV-12).
 5. **Then, each with its own approval:** final validation (1.6.7), the [activation approval](storage.md#activation-q-49) for Claude, and a release build with automatic compaction on, validated again (PV-11 included).
 
 At any lost fact: stop and keep the data.
@@ -26,7 +26,7 @@ At any lost fact: stop and keep the data.
 
 - **Built:** scheduling engine, storage and synchronization, platform foundation, application shell and My Decks, study screens, Generate with study guides, UI-1 to UI-15 except UI-4, random card order (STU-07), the Progress dashboard, save status with Retry and Export. PRG-08 is not built.
 - **Private Artifact** (owner only): <https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn>, build `ab18ec7654b4` from commit `a941a51`, the accepted [rollback reference](../deploy/claude/README.md#rollback-reference).
-- **Test Artifact** (owner only, disposable): <https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW>, build `dd69c67cc2f7`. Preserve it for compaction validation. It still runs the earlier test build and holds made-up data from R-06, which the stage 6 build does not touch.
+- **Test Artifact** (owner only, disposable): <https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW>, the stage 6 build `28b5a5c60cf9`, version `1798582712-7479`. It also holds made-up data from R-06, which this build does not touch. Keep it until its evidence is preserved.
 - **Save status:** [accepted within limits](validation.md#save-status-checks-on-the-platform-milestone-18). **TD-11's cause is unresolved**; no guaranteed offline recovery.
 - **Out of date in the app:** the development notice still calls the save status not validated. UI-4 waited for the save status; building it is a later, separate step.
 - **Accepted limit:** study history shows at most 90 days; older history stays stored.
@@ -34,7 +34,7 @@ At any lost fact: stop and keep the data.
 
 ## Waiting for the owner
 
-1. QA of the corrections to 19.2, then approval to publish the stage 6 build to the test Artifact.
+1. The [manual run of stage 6](claude-app-validation.md#eighth-round-automatic-compaction-stage-6), and its report.
 2. The [proposed release gates](roadmap.md#proposed-release-gates-p): which to accept as blockers, and each deferral by itself.
 3. The [P] choices: [save status wording and placement](design.md#screens-and-behaviour-added-after-the-prototype), [confirming a file of unknown origin](storage.md#unsaved-work), [Progress](design.md#progress-page).
 

@@ -986,7 +986,7 @@ The harness tests in Node get the Claude lock under its old name ([lock.js](../f
 
 ## Stage 6 test build
 
-2026-12-29, assignment 19.2, corrected after independent QA the same day ([findings](#corrections-after-qa)). **Built and tested in simulation only. Not published, not run on the platform, nothing unlocked, no PV item closed.** It runs [stage 6](#private-maintenance-test) on the application itself ([package](../deploy/claude/README.md#stage-6-build), [manual sequence](claude-app-validation.md#eighth-round-automatic-compaction-stage-6)).
+2026-12-29, assignment 19.2, corrected after independent QA the same day ([findings](#corrections-after-qa)). **Accepted by the owner, and [in the test Artifact](#stage-6-build-in-the-test-artifact). Tested in simulation only: not run on the platform, nothing unlocked, no PV item closed.** It runs [stage 6](#private-maintenance-test) on the application itself ([package](../deploy/claude/README.md#stage-6-build), [manual sequence](claude-app-validation.md#eighth-round-automatic-compaction-stage-6)).
 
 **How it works.** The app's files are unchanged. [Test files](../deploy/claude/test-build/) beside them give the app a disposable [test area](storage.md#activation-q-49) instead of the user's storage.
 
@@ -1007,7 +1007,24 @@ The harness tests in Node get the Claude lock under its old name ([lock.js](../f
 
 A document is removed only when its copy is in the originals. This makes removals slower than in the released app.
 
-**Results (simulated)**
+### Stage 6 build in the test Artifact
+
+2026-12-29, 22:18 UTC, authorized by the owner for this build and this Artifact only. Service checks by Claude; **nobody has opened this version yet**.
+
+| Item | Before | After |
+|---|---|---|
+| Link | <https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW> | The same |
+| Build | `dd69c67cc2f7` | `28b5a5c60cf9`, from the pushed commit `2d63b89` |
+| Version | `1798516802-2403` | `1798582712-7479` (live) |
+| Files | 41 | 45: 5 changed, 5 new, `test/hold.js` removed, the other 35 kept |
+| SHA-256 of every file against the build | Not repeated: [checked when it was made](#private-update-with-save-status-and-the-test-artifact) | Pass, 45 files |
+| Capabilities, contract | `sample`, `db`, `user`, `downloads`; 0.2.113 | The same |
+| Read value | `owner` | `owner` |
+| Stored data (counts only) | 27 documents, 16,851 bytes | The same |
+
+The package was equal to a fresh build of the commit, with both maintenance locks closed. The main Artifact was not touched: still version `1798516717-d998`, the [rollback reference](../deploy/claude/README.md#rollback-reference) `ab18ec7654b4`.
+
+### Results (simulated)
 
 | Check | Result |
 |---|---|

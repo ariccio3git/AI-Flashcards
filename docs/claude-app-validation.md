@@ -336,7 +336,7 @@ Press Study deck on a deck without a paused session, then on one with a paused s
 
 ### R-06 Online interruption with delayed saves
 
-TD-11 also occurred **online**, with saves held back (L2). This repeats that in the app. It runs in the [test build](../deploy/claude/README.md#test-build), in the **separate, disposable [test Artifact](https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW)**, build `dd69c67cc2f7`; the later compaction test can use the same one. Its bar reads "TEST BUILD". Made-up data only. Stay online throughout.
+TD-11 also occurred **online**, with saves held back (L2). This repeats that in the app. It runs in the [test build](../deploy/claude/README.md#test-build), in the **separate, disposable [test Artifact](https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW)**, build `dd69c67cc2f7`, since replaced there by the [stage 6 build](#eighth-round-automatic-compaction-stage-6). Its bar reads "TEST BUILD". Made-up data only. Stay online throughout.
 
 **Prepare:** make the deck `Save test` with 6 cards and wait for "All changes saved".
 
@@ -374,11 +374,11 @@ What it covers, and what it does not: [scope](validation.md#save-status-checks-o
 
 ## Eighth round: automatic compaction (stage 6)
 
-**Proposed, not run. Needs QA and the owner's approval to publish the [stage 6 build](../deploy/claude/README.md#stage-6-build) to the test Artifact.** Made-up data only; [what it shows](validation.md#stage-6-test-build). Both devices with the same account, online, screens on, and nothing else open in that Artifact.
+**Ready, not run.** The [stage 6 build](../deploy/claude/README.md#stage-6-build) `28b5a5c60cf9` is in the [test Artifact](https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW) ([evidence](validation.md#stage-6-build-in-the-test-artifact)). Made-up data only; [what it shows](validation.md#stage-6-test-build). Both devices with the same account, online, screens on, and nothing else open in that Artifact.
 
 | # | Device | Do |
 |---|---|---|
-| 1 | Desktop | Open the test Artifact, compare the build id, press **Start (this is the first device)** |
+| 1 | Desktop | Open the test Artifact, compare the build id at the bottom (`28b5a5c60cf9`), press **Start (this is the first device)** |
 | 2 | Desktop | At the red sheet "Force-close the app now": close the tab, open the Artifact again |
 | 3 | iPhone | Open the test Artifact, press **This is the second device**. Leave both open |
 | 4 | iPhone | At the red sheet: swipe the Claude app away, open the Artifact again |
