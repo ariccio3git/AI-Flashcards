@@ -6,7 +6,7 @@
   const { h, plural, shortDate } = root.Flashcards.dom;
   const { RANGES, progress } = root.Flashcards.progressModel;
   const { percent, modeName } = root.Flashcards.studyModel;
-  const { button, empty, head, link, note, notice, meter, STATES } = root.Flashcards.pages.parts;
+  const { button, empty, head, link, note, notice, meter, legend } = root.Flashcards.pages.parts;
 
   const SPACE = "http://www.w3.org/2000/svg";
   const dayMonth = (date) => shortDate(date).replace(/ \d{4}$/, "");
@@ -135,7 +135,7 @@
         : !now.total ? h("p", { class: "muted" }, "No cards in your decks now.")
           : h("div", { class: "stack" },
             h("div", { class: "tall" }, meter(now)),
-            h("ul", { class: "legend" }, STATES.map(([key, label]) => h("li", null, h("i", { class: `key ${key}`, "aria-hidden": "true" }), `${label} `, h("b", null, String(now[key])), share(now[key], now.total)))),
+            legend({}, (key) => [" ", h("b", null, String(now[key])), share(now[key], now.total)]),
             h("p", null, h("strong", null, `${plural(now.due, "card")} due today.`), now.due > 0 && [" ", h("a", { href: "#study", "data-key": "study-now" }, "Study now")])));
   }
 

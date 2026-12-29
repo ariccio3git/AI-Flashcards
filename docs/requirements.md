@@ -49,6 +49,7 @@ Approved 2026-12-22. A smooth and reliable user experience is the priority. Back
 | STU-03 | Reverse flashcards | Back shown first; same controls as STU-01. |
 | STU-04 | Confidence ratings | Each reviewed card can be rated; the rating is stored and drives PRG-04. |
 | STU-06 ⚠ | An unfinished study session resumes on the same or another device from its last successfully saved state (approved 2026-12-22) | A session with 20 of 50 cards done on a laptop continues at card 21 on a phone, with the same cards, order, answer options and answers; no card can be assessed twice. |
+| STU-07 | Every new study session asks its cards in an unbiased random order (approved 2026-12-28, [details](#approved-decisions-2026-12-28-card-order-and-mastery-explanations)) | Classic, Reverse and Multiple choice, every study scope; the order is kept through pausing, resumption and synchronization |
 | STU-05 | Every multiple-choice question, including AI-generated ones, has meaningful, validated distractors written for that question (approved 2026-12-21) | Exactly one unambiguously correct answer and three plausible wrong ones; same kind of answer and format; none duplicated or equivalent; none borrowed from unrelated cards; correct answer in no predictable position and not given away by length or wording. A card that fails is left out of multiple choice and the user is told; unrelated answers are never substituted. Editing the question or answer text invalidates the card's distractors. |
 
 ## Deck management
@@ -121,7 +122,7 @@ Approved 2026-12-22. A smooth and reliable user experience is the priority. Back
 | | Design loading, storage-unavailable and failed-save states; save each assessment; keep card state and bounded history sufficient for the analytics | PLT-06, STU-04 |
 | | Exports include progress and distractors; imports create new decks and never silently overwrite | DCK-04 |
 | Q-09 | Deck search, sorting and dashboard date filters | DCK-05, PRG-07 |
-| Q-10 | Deck duplication and Classic card-sequence shuffling are **deferred**; answer-position shuffling is still required | STU-02 |
+| Q-10 | Deck duplication is **deferred**; ~~so is Classic card-sequence shuffling~~ (**superseded** by [STU-07](#approved-decisions-2026-12-28-card-order-and-mastery-explanations), 2026-12-28); answer-position shuffling is still required | STU-02 |
 | Q-06 | English interface; card content in any supported language | UX-06 |
 | Q-08 | No second paid account is available | REL-01 |
 
@@ -503,6 +504,17 @@ Given with the assignment to build the Progress dashboard. **Decided, not implem
 
 Which checks block the beta is [proposed](roadmap.md#proposed-release-gates-p), not decided.
 
+## Approved decisions (2026-12-28, card order and mastery explanations)
+
+The owner reported the [Progress checks](claude-app-validation.md#fifth-round-progress-dashboard) P-01 to P-06 as passed on a desktop and an iPhone, build `0b0a0c560470`, and approved two enhancements to add before the milestone closes. The numbers are given here.
+
+| ID | Requirement |
+|---|---|
+| STU-07 | Cards are shuffled without bias at the start of every new Classic, Reverse and Multiple choice session, in every study scope, due cards and Study missed again included. The session keeps that order, also when resumed and on another device. Existing and paused sessions are not reshuffled. Answer shuffling and the learning rules stay |
+| UI-15 | Each item of the mastery legend, wherever it appears, has an explanation, on mouse hover, click, tap and keyboard: **New:** "This card has not been assessed yet." **Learning:** "This card has been assessed but has not yet met the mastery criteria." **Mastered:** "Rated Good or Easy twice consecutively on different days. A Hard or Again rating returns it to Learning." Bars, counts, colors and layouts stay |
+
+TD-11, the save status and compaction were not part of this. The owner authorized a routine update of the private Artifact after successful validation.
+
 ## Future requirements
 
 Approved, not built. Step 1.6.3 ([roadmap](roadmap.md#163-core-application--artifact-integration)).
@@ -520,7 +532,7 @@ Approved, not built. Step 1.6.3 ([roadmap](roadmap.md#163-core-application--arti
 
 ## Out of scope
 
-Webpage URL ingestion, collaborative workspaces, a separate desktop application, live synchronization between AI platforms (2026-12-23). From uploaded documents (GEN-04): scanned PDFs, handwriting and image extraction. Deferred (2026-12-21): deck duplication, Classic card-sequence shuffling.
+Webpage URL ingestion, collaborative workspaces, a separate desktop application, live synchronization between AI platforms (2026-12-23). From uploaded documents (GEN-04): scanned PDFs, handwriting and image extraction. Deferred (2026-12-21): deck duplication.
 
 ## Open questions
 

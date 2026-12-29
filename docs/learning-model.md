@@ -98,6 +98,7 @@ Apply the first rule that matches. **[A]** (Q-17, Q-18)
 
 - **[A]** **Skipped:** no assessment, no state change, not in any count. Revealing a card without rating it is a skip.
 - **[A]** **Saving:** every assessment is saved as it happens.
+- **[A]** **Card order** (STU-07, 2026-12-28): a new session shuffles its cards without bias, in every mode and scope, and keeps that order. Resuming never reshuffles. The order does not enter scheduling, mastery or recall.
 - **[A]** **Pausing and ending** (2026-12-22): exit, reload and closing only pause. A session ends only by an intentional action: completing it, ending it, or confirming a new one. Each deck has at most one unfinished session.
 - **[A]** **Completion** needs an explicit Finish Session action; reaching the final card does not complete a session. If unanswered cards remain, the user confirms first; they count as skipped. **End Session** is separate and stops early. Neither kind can resume (Q-39).
 - **[A]** Ending or pausing loses nothing already assessed. A session enters study history after its first assessment. Without one it can still be saved and resumed, but is not in history (2026-12-23).

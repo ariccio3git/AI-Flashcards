@@ -7,7 +7,7 @@ const { choiceProblem } = require("../src/core/cards.js");
 const { SAMPLES } = require("../src/core/samples.js");
 const { deckView } = require("../src/ui/model.js");
 const M = require("../src/ui/study-model.js");
-const { pair, confirmed, card, start, rate, option, neverOverwritten } = require("./support/world.js");
+const { pair, confirmed, card, start, rate, sync, option, neverOverwritten } = require("./support/world.js");
 
 const TODAY = "2027-03-05";
 const asked = (back, ...distractors) => choiceProblem({ back, distractors });
@@ -109,4 +109,45 @@ test("Q-31: missed cards are those not recalled that can still be asked", async 
   await confirmed(a.ws.editCard("d1", "c3", { front: "Changed, still usable?", distractorsReviewed: true, distractors: ["Lyon", "Nice", "Lille"] }, "cosmetic"));
   assert.deepEqual(M.missed(session, deckView(a.ws, "d1", TODAY)), ["c3"]);
   neverOverwritten();
+});
+
+// Every answer the random source could give to a shuffle of this many cards, once each.
+function* draws(n) {
+  if (n < 2) { yield []; return; }
+  for (let j = 0; j < n; j++) for (const rest of draws(n - 1)) yield [(j + 0.5) / n, ...rest];
+}
+const fed = (values) => { let next = 0; return () => values[next++]; };
+
+test("STU-07 the card order is shuffled without bias: every order comes out equally often", () => {
+  for (const [ids, orders] of [[["a"], 1], [["a", "b"], 2], [["a", "b", "c"], 6], [["a", "b", "c", "d"], 24]]) {
+    const given = ids.slice();
+    const seen = [...draws(ids.length)].map((values) => M.sequence(given, fed(values)).join());
+    assert.deepEqual(given, ids, "the list given is not changed");
+    assert.equal(seen.length, orders);
+    assert.equal(new Set(seen).size, orders, "each order once");
+    assert.ok(seen.every((order) => order.split(",").sort().join() === ids.join()), "the same cards, each once");
+  }
+  assert.deepEqual(M.sequence([], () => 0), []);
+});
+
+test("STU-06 STU-07 a session keeps its order, also when it is resumed on another device", async () => {
+  for (const mode of ["classic", "reverse", "choice"]) {
+    const { a, b, device } = await pair();
+    const order = M.sequence(M.choose(deckView(a.ws, "d1", TODAY), mode), () => 0);
+    assert.deepEqual(order, ["c2", "c3", "c1"], "not the deck order");
+    await start(a, "s1", mode, { cardIds: order });
+    const options = () => a.ws.session("s1").cards.map((one) => one.options);
+    const first = options();
+    await confirmed(a.ws.recordAssessment("s1", "c2", mode === "choice" ? { selected: option(a, "s1", "c2") } : { rating: "good" }));
+    await sync(b);
+    assert.deepEqual(b.ws.session("s1").cards.map((one) => one.cardId), order, mode);
+    assert.deepEqual(b.ws.session("s1").cards.map((one) => one.options), first, "and the order of the answers");
+    assert.equal(M.resumeAt(b.ws.session("s1")).cardId, "c3", "goes on to the next card in that order");
+    await confirmed(b.ws.recordAssessment("s1", "c3", mode === "choice" ? { selected: option(b, "s1", "c3") } : { rating: "hard" }));
+    await sync(a);
+    assert.deepEqual(a.ws.session("s1").cards.map((one) => one.cardId), order, "no second shuffle");
+    assert.deepEqual(options(), first);
+    assert.equal(M.resumeAt(a.ws.session("s1")).cardId, "c1");
+    assert.deepEqual((await device()).ws.session("s1").cards.map((one) => one.cardId), order, "a new device reads the same");
+  }
 });

@@ -130,10 +130,11 @@
     function start(deckId, { mode, scope, cardIds, endCurrent = false }) {
       const workspace = wsOf(deckId);
       const sessionId = workspace.newId();
-      const done = workspace.startSession(deckId, { id: sessionId, mode, scope, cardIds, endCurrent });
+      const order = M.sequence(cardIds, app.random); // every new session, whatever its scope (STU-07)
+      const done = workspace.startSession(deckId, { id: sessionId, mode, scope, cardIds: order, endCurrent });
       if (!done.ok) return done;
       dialog.close();
-      show(deckId, sessionId, cardIds[0]);
+      show(deckId, sessionId, order[0]);
       return done;
     }
 

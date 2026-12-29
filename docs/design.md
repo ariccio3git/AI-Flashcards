@@ -178,6 +178,7 @@ Approved 2026-12-28 ([improvements](requirements.md#approved-decisions-2026-12-2
 | UI-3 | A session fills the screen (up to 52rem high) and the card takes the free room, so the buttons at the bottom stay put. Ratings are one row on an upright phone. In multiple choice the space under the options stays reserved, so that they don't move. A tap within 350 ms of a reveal or rating is ignored (second tap of a double tap). On a low screen held sideways ([UI-11](requirements.md#approved-decisions-2026-12-28-second-round-of-manual-tests-and-refinements)) everything is one column: progress and rating counts share a row, the four answers share one (two columns if an answer is over 60 characters). In the mode dialog each group's choices share a row, inside the safe areas ([UI-14](requirements.md#approved-decisions-2026-12-28-third-round-of-manual-tests-and-final-refinements)). A tablet (touch, at least 600 px wide and over 500 px high) gets up to 1100 px and the full height |
 | UI-5 | One row from about 340 px |
 | UI-6 | "New, Learning, Mastered" above the decks, without a title ([UI-9](requirements.md#approved-decisions-2026-12-28-second-round-of-manual-tests-and-refinements)), only when a deck of your own shows a bar. The bars run in the same order ([UI-13](requirements.md#approved-decisions-2026-12-28-third-round-of-manual-tests-and-final-refinements)) |
+| UI-15 | Each legend item is a button that looks like its text, 44 px high without taking more room. The explanation lies under the item's line of the legend, over the page. Only one is open. A click or tap keeps it open until the next one, Escape, or a press elsewhere. The status shown on single cards of a deck is not a legend and has none **[P]** |
 | UI-7 | One thin segment per card, all the same height ([UI-10](requirements.md#approved-decisions-2026-12-28-second-round-of-manual-tests-and-refinements)). Counts by name are listed under "Ratings". A screen reader gets each card's rating as text that is not seen. The current card is outlined. Skipped, unanswered and unrated cards are gray. A sign besides color per segment is owed before public release ([REL-02](requirements.md#release-limitations)) |
 | UI-8 | The results page lists the ratings in the same order |
 
@@ -246,7 +247,7 @@ Approved decisions and proposed rules are in [learning-model.md](learning-model.
 | Study modes, study history, recall over time, cards due, generate options | Added to the brief because requirements call for them |
 | 360 px width (UX-01) | Tested in addition to the briefed widths |
 | Search, sort, date filters, appearance toggle | Approved (DCK-05, PRG-07, UX-05). Search covers both groups |
-| Deck duplication, Classic card shuffle | Deferred |
+| Deck duplication | Deferred |
 | Spaced repetition (PRG-04) | Ladder and transitions approved; simulated in the prototype |
 | Sourced references (AIQ-04) | Platform support untested (T-09); no references shown |
 | Import and export (DCK-04) | Behaviour approved; simulated, no files are read or written |

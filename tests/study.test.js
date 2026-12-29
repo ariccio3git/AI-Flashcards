@@ -7,17 +7,22 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { EDGE, serve, launch, sleep } = require("./support/edge.js");
 
+// The source of the card order (STU-07). These values leave the deck order as it is, so
+// that the steps know which card comes next; a step that is about the order sets its own.
+const DECK_ORDER = `window.random = () => 0.999999;`;
 const MEMORY = `
+  ${DECK_ORDER}
   window.day = "2027-03-05";
   window.platform = Flashcards.memoryPlatform.openMemoryPlatform();
-  window.app = Flashcards.app.startApp({ development: true, openPlatform: async () => platform, today: () => window.day });`;
+  window.app = Flashcards.app.startApp({ development: true, openPlatform: async () => platform, today: () => window.day, random: () => window.random() });`;
 // The pretended platform's documents survive a reload.
 const SIGNED = (uid) => `
+  ${DECK_ORDER}
   const sim = window.sim = standIn.createPlatform();
   for (const [key, value] of JSON.parse(localStorage.getItem("sim" + location.pathname) || "[]")) sim.docs.set(key, value);
   addEventListener("pagehide", () => localStorage.setItem("sim" + location.pathname, JSON.stringify([...sim.docs])));
   const page = sim.page(${JSON.stringify(uid)}, { before: async () => { if (window.off) throw sim.fail(window.off); } });
-  window.app = Flashcards.app.startApp({ development: true, today: () => "2027-03-05", openPlatform: () => Flashcards.claudePlatform.openClaudePlatform({ claude: page.claude, page: window, browserStorage: localStorage }) });`;
+  window.app = Flashcards.app.startApp({ development: true, random: () => window.random(), today: () => "2027-03-05", openPlatform: () => Flashcards.claudePlatform.openClaudePlatform({ claude: page.claude, page: window, browserStorage: localStorage }) });`;
 const FILES = ["storage/artifact-adapter.js", "platform/claude.js", "stand-in.js"];
 const SCENARIOS = {
   memory: { start: MEMORY },
@@ -278,6 +283,55 @@ test("studying in a real browser", { skip: !EDGE && "Microsoft Edge not found", 
     await page.click("Study deck Geography");
     await begin(page, "Classic", "Due today");
     assert.equal(await page.run(`${counter} + ${text}`), "1 of 1 · 0 leftCapital of Italy?");
+  });
+
+  await step("every new session asks its cards in a shuffled order, in every mode and scope, and keeps it (STU-07, STU-06)", "memory", async (page) => {
+    // With this source three cards come second, third, first, and two come turned round.
+    const SHUFFLE = "window.random = () => 0";
+    const asked = () => page.run(`${session()}.cards.map((c) => c.cardId).join()`);
+    const front = () => page.run(text);
+    await page.run(seed());
+    await page.run(SHUFFLE);
+    for (const mode of ["Classic", "Reverse", "Multiple choice"]) {
+      await page.go("#study");
+      const paused = await page.run(`!!${session()}`);
+      await page.click("Study deck Geography");
+      await begin(page, mode, null, paused ? "End it and start" : "Start studying");
+      assert.equal(await asked(), "c2,c3,c1", mode);
+      assert.equal(await front(), mode === "Reverse" ? "Rome" : "Capital of Italy?", "the first card of that order is shown");
+    }
+
+    // Paused and resumed, with a source that would give another order now.
+    await page.click("Skip");
+    await page.waitFor(`${text} === "Capital of Spain?"`);
+    const options = () => page.run("[...document.querySelectorAll('.option-text')].map((e) => e.textContent).join()");
+    const answers = await options();
+    await page.run("window.random = () => 0.999999");
+    await press(page, "Escape");
+    await page.click("Resume");
+    await page.waitFor(`${text} === "Capital of Spain?"`);
+    assert.equal(await asked(), "c2,c3,c1");
+    assert.equal(await options(), answers);
+    await press(page, "ArrowLeft");
+    assert.equal(await front(), "Capital of Italy?");
+
+    // Due today, and then the missed cards.
+    await page.run(`{ const ws = app.workspace(); ws.endSession(${session()}.id); ws.startSession("d1", { id: "s1", mode: "classic", cardIds: ["c1", "c3"] }); ws.recordAssessment("s1", "c1", { rating: "good" }); ws.recordAssessment("s1", "c3", { rating: "good" }); ws.completeSession("s1"); window.day = "2027-03-06"; }`);
+    await page.run(SHUFFLE);
+    await page.go("#decks");
+    await page.click("Study deck Geography");
+    await begin(page, "Classic", "Due today");
+    assert.equal(await asked(), "c3,c1");
+    assert.equal(await front(), "Capital of Spain?");
+    for (const key of ["4", "4"]) {
+      await press(page, " ");
+      await press(page, key);
+    }
+    await page.click("Finish session");
+    await page.click("Study 2 missed again");
+    await page.waitFor("!!one('.study-top')");
+    assert.equal(await asked(), "c1,c3", "shuffled again from the order they were missed in");
+    assert.equal(await front(), "Capital of France?");
   });
 
   await step("changes made elsewhere reach an open session", "memory", async (page) => {

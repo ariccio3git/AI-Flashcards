@@ -868,6 +868,20 @@ The [rollback reference](../deploy/claude/README.md#rollback-reference), build `
 
 The [rollback reference](../deploy/claude/README.md#rollback-reference) is unchanged.
 
+## Card order and mastery explanations (STU-07, UI-15)
+
+2026-12-28. **Owner-reported:** the Progress checks P-01 to P-06 [passed](claude-app-validation.md#fifth-round-progress-dashboard) on a desktop and an iPhone, build `0b0a0c560470`, before these changes. **The rows below are automated, with simulated storage; nothing here ran on Claude or a phone.**
+
+| Check | Result |
+|---|---|
+| STU-07, without a browser ([study-model.test.js](../tests/study-model.test.js)): every possible draw for 1 to 4 cards gives each order exactly once; in all three modes a session keeps card and answer order when resumed by a second and a third device | Pass |
+| STU-07 in Edge ([study.test.js](../tests/study.test.js)): all modes, Due today and Study missed again take a shuffled order; resuming does not reshuffle | Pass |
+| UI-15 in Edge ([legend.test.js](../tests/legend.test.js)): all three legends; descriptions in the accessibility tree; hover, click, Tab, Enter, Escape, emulated taps at 390, 360 and 844 px; 44 px controls; each text is its own item's where the legend wraps; nothing moves | Pass |
+| Regression: every test file except the unaffected [progress.test.js](../tests/progress.test.js) | 529 tests: 515 passed, 14 skipped, 0 failed. One earlier run failed once in the generation test, which these changes don't touch, on a message shown only briefly; it then passed three times alone and in the final run |
+| Screenshots of the explanations, phone widths and desktop, both appearances | Looked at by Claude |
+
+The learning rules, stored data format and storage code are unchanged: the study screens choose the order, which a session already stored. Not checked: screen readers, a real touch screen, Safari.
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed.** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).

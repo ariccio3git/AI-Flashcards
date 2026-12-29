@@ -11,6 +11,59 @@
 
   // The order of the bars and their legends, from left to right (UI-13).
   const STATES = [["new", "New"], ["learning", "Learning"], ["mastered", "Mastered"]];
+  // What each state means, shown from its legend item (UI-15, the owner's wording). The
+  // rules themselves are the scheduler's.
+  const MEANINGS = Object.freeze({
+    new: "This card has not been assessed yet.",
+    learning: "This card has been assessed but has not yet met the mastery criteria.",
+    mastered: "Rated Good or Easy twice consecutively on different days. A Hard or Again rating returns it to Learning.",
+  });
+
+  /* ---------- the legend of the mastery colors ---------- */
+
+  let tips = 0;
+  let closeTip = null; // closes the explanation that is open; only one is at a time
+
+  // One item, which explains itself: under the mouse, on a click or tap, and when it has
+  // the keyboard focus. A click or tap keeps it open until the next one, Escape, or a
+  // press elsewhere.
+  function term(key, label, about) {
+    const id = `meaning-${++tips}`;
+    const tip = h("span", { id, class: "term-tip", role: "tooltip", hidden: true }, h("span", null, MEANINGS[key]));
+    const button = h("button", { type: "button", class: "term", "data-key": `legend-${key}`, "aria-describedby": id },
+      h("span", null, h("i", { class: `key ${key}`, "aria-hidden": "true" }), label, about));
+    const item = h("li", null, button, tip);
+    let pinned = false;
+    const hide = () => {
+      tip.hidden = true;
+      pinned = false;
+      if (closeTip === hide) closeTip = null;
+    };
+    const show = () => {
+      if (closeTip && closeTip !== hide) closeTip();
+      tip.hidden = false;
+      tip.style.top = `${item.offsetTop + item.offsetHeight}px`; // right under its row of the legend
+      closeTip = hide;
+    };
+    item.addEventListener("pointerenter", (event) => { if (event.pointerType === "mouse") show(); });
+    item.addEventListener("pointerleave", (event) => { if (event.pointerType === "mouse" && !pinned) hide(); });
+    button.addEventListener("focus", () => { if (button.matches(":focus-visible")) show(); });
+    button.addEventListener("blur", hide);
+    button.addEventListener("click", () => {
+      if (pinned) return hide();
+      show();
+      pinned = true;
+    });
+    return item;
+  }
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape" && closeTip) closeTip(); });
+  // Not every browser moves the focus on a tap, so a press elsewhere is watched for too.
+  document.addEventListener("pointerdown", (event) => {
+    if (closeTip && !event.target.closest(".legend li")) closeTip();
+  });
+
+  // about(key): what follows the name of a state, if anything.
+  const legend = (props, about = () => null) => h("ul", { ...props, class: "legend" }, STATES.map(([key, label]) => term(key, label, about(key))));
   const LIMITED = "In this version it can't be repaired yet. Nothing was changed or removed.";
 
   const button = (label, key, onclick, kind = "") => h("button", { type: "button", class: `btn ${kind}`, "data-key": key, onclick }, label);
@@ -103,7 +156,7 @@
         {
           key: "mastery", model: metered,
           draw: () => metered && h("div", { class: "mastery-key" },
-            h("ul", { class: "legend", "aria-label": "Mastery colors" }, STATES.map(([key, label]) => h("li", null, h("i", { class: `key ${key}`, "aria-hidden": "true" }), label)))),
+            legend({ "aria-label": "Mastery colors" })),
         },
         {
           key: "own", model: [access, mine, own.length, found, !!search.trim()],
@@ -207,7 +260,7 @@
           key: "progress", model: [progress, deck.status, cards.length, deck.totals],
           draw: () => (!progress ? note("warn", "The learning progress of this deck can't be read.", `Your cards are there and can be edited. ${LIMITED}`)
             : cards.length > 0 && h("div", { class: "deck-progress" }, meter(progress),
-              h("ul", { class: "legend" }, STATES.map(([key, label]) => h("li", null, h("i", { class: `key ${key}` }), `${label} `, h("b", null, String(progress[key]))))),
+              legend({}, (key) => [" ", h("b", null, String(progress[key]))]),
               deck.totals.answered > 0 && h("p", { class: "small" },
                 `Successful recall: ${percent(deck.totals.correct, deck.totals.answered)} (${deck.totals.correct} of ${plural(deck.totals.answered, "assessment")})`))),
         },
@@ -252,5 +305,5 @@
     };
   }
 
-  root.Flashcards.pages = { decksPage, deckPage, deletedPage, parts: { back, button, empty, head, link, note, notice, studyButton, meter, STATES } };
+  root.Flashcards.pages = { decksPage, deckPage, deletedPage, parts: { back, button, empty, head, link, note, notice, studyButton, meter, legend } };
 })(globalThis);

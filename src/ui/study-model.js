@@ -5,6 +5,7 @@
 
   const node = typeof module !== "undefined" && module.exports;
   const { recall } = node ? require("../core/session.js") : root.Flashcards.session;
+  const { shuffle } = node ? require("../core/cards.js") : root.Flashcards.cards;
 
   const MODES = Object.freeze([["classic", "Classic"], ["reverse", "Reverse"], ["choice", "Multiple choice"]]);
   // In the order of the buttons and of the keys 1 to 4 (UI-8). Screen order only: what a
@@ -22,9 +23,14 @@
   // back; multiple choice also needs three options that differ (STU-05, Rule 3).
   const usable = (card, mode) => card.conflict !== "text" && card.status !== "damaged" && (mode !== "choice" || !card.choice);
 
-  // scope: "all" or "due". In deck order: shuffling the cards is deferred (Q-10).
+  // scope: "all" or "due". In deck order: for counting and checking. A new session asks
+  // them in the order of `sequence`.
   const choose = (deck, mode, scope = "all") => deck.cards
     .filter((card) => usable(card, mode) && (scope !== "due" || card.isDue)).map((card) => card.id);
+
+  // STU-07. The order in which a new session asks its cards: every order equally likely.
+  // It is chosen once; the session stores it and keeps it, on every device.
+  const sequence = (cardIds, random) => shuffle(cardIds, random);
 
   // session: as workspace.session() gives it. The cards still in it, each with its place
   // in the stored order. An unanswered card that was deleted or can no longer be asked
@@ -59,7 +65,7 @@
     return session.cards.filter((item) => item.answer && !item.answer.success && still.has(item.cardId)).map((item) => item.cardId);
   }
 
-  const api = { MODES, RATINGS, modeName, percent, usable, choose, shown, resumeAt, results, missed };
+  const api = { MODES, RATINGS, modeName, percent, usable, choose, sequence, shown, resumeAt, results, missed };
   if (node) module.exports = api;
   else (root.Flashcards = root.Flashcards || {}).studyModel = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

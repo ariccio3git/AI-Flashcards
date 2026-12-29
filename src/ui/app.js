@@ -16,7 +16,7 @@
   // development: required until the app may be released. Unfinished parts may appear only
   // in private development builds (Q-53), so anything else refuses to start.
   // build: names a deployed package, so that a test result can be traced to its files.
-  function startApp({ openPlatform, development = false, build = null, today = () => F.dates.toLocalDate(new Date()), slowAfter = SLOW }) {
+  function startApp({ openPlatform, development = false, build = null, today = () => F.dates.toLocalDate(new Date()), slowAfter = SLOW, random = Math.random }) {
     if (development !== true) throw new Error("This version is unfinished and runs only as a private development build.");
     const $ = (id) => document.getElementById(id);
     const main = $("main");
@@ -91,7 +91,7 @@
     }
 
     const app = {
-      state, today, workspace: () => workspace, platform: () => platform, filter: { search: "", sort: "recent" }, range: 30, historyOpen: null, restoring: new Set(), found: 0,
+      state, today, random, workspace: () => workspace, platform: () => platform, filter: { search: "", sort: "recent" }, range: 30, historyOpen: null, restoring: new Set(), found: 0,
       reopen: () => (opening === "failed" ? open() : workspace.sync()),
       newDeck, deckMenu, deleteDeck, restoreDeck, cardMenu, editCard, setFilter, setRange,
       clearSearch() {

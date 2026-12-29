@@ -1,6 +1,6 @@
 # Manual validation: the application on Claude
 
-For the owner. **Status: V-01 to V-08 passed**, reported by the owner on 2026-12-28 ([results](#results)); the later rounds for the UX improvements ([second](#second-round-ux-improvements), [third](#third-round-refinements), [fourth](#fourth-round-final-refinements)) are done, with one [failure](#second-round-ux-improvements) since resolved. The [fifth round](#fifth-round-progress-dashboard), for Progress, is not run. The private Artifact exists since 2026-12-27 ([evidence](validation.md#private-publication)).
+For the owner. **Status: V-01 to V-08 passed**, reported by the owner on 2026-12-28 ([results](#results)); the later rounds for the UX improvements ([second](#second-round-ux-improvements), [third](#third-round-refinements), [fourth](#fourth-round-final-refinements)) are done, with one [failure](#second-round-ux-improvements) since resolved. The [fifth round](#fifth-round-progress-dashboard), for Progress, passed. The [sixth](#sixth-round-card-order-and-mastery-explanations), for the card order and the mastery explanations, is not run. The private Artifact exists since 2026-12-27 ([evidence](validation.md#private-publication)).
 
 It covers what cannot be tested without a real account and real devices. Not repeated, because [automated tests](validation.md#claude-package-private-development-build) cover it: form checks, error messages, unusable files, study rules, layout at fixed widths. **Not part of it:** offline work and force-closing (TD-11 is suspended), compaction, permanent deletion, sharing, duplicates and other accounts.
 
@@ -145,7 +145,7 @@ Press Study deck on a deck without a paused session, then on one with a paused s
 
 ## Fifth round: Progress dashboard
 
-**Status: not run.** For Step 1.6.6, build `0b0a0c560470`, in the same Artifact since 2026-12-28 ([evidence](validation.md#private-update-after-the-qa-correction)). Progress with decks that were never studied needs a new account, so only [automated tests](validation.md#progress-dashboard-step-166) cover it. Reload any open page and check the build id at the bottom of the app. Stay online, and leave the app open about 30 seconds after studying. Nothing here uses your Claude plan. Mark one box per device; keep screenshots outside the app.
+**Status: done, reported by the owner on 2026-12-28:** P-01 to P-06 all Pass, on a desktop and an iPhone. **User-reported:** not witnessed by Claude; the boxes are the empty form. For Step 1.6.6, build `0b0a0c560470`, in the same Artifact since 2026-12-28 ([evidence](validation.md#private-update-after-the-qa-correction)). Progress with decks that were never studied needs a new account, so only [automated tests](validation.md#progress-dashboard-step-166) cover it. Reload any open page and check the build id at the bottom of the app. Stay online, and leave the app open about 30 seconds after studying. Nothing here uses your Claude plan. Mark one box per device; keep screenshots outside the app.
 
 ### P-01 Figures of one session
 
@@ -206,6 +206,58 @@ Press Study deck on a deck without a paused session, then on one with a paused s
 - Desktop: ☐ Pass ☐ Fail ☐ Not Tested
 - iPhone: ☐ Pass ☐ Fail ☐ Not Tested
 - Comment, screenshots:
+
+## Sixth round: card order and mastery explanations
+
+**Status: not run.** For [STU-07 and UI-15](requirements.md#approved-decisions-2026-12-28-card-order-and-mastery-explanations). Reload any open page and check the build id at the bottom of the app. Stay online, and leave the app open about 30 seconds after studying. Nothing here uses your Claude plan. Use a deck of your own with at least 6 cards. Mark one box per device.
+
+### S-01 New sessions are shuffled
+
+**Steps:** start the deck in Classic and note the first three questions; exit, and start it again ("End it and start"). The same for Reverse and Multiple choice.
+
+**Expected:** the order differs from the deck's and changes from start to start (the same three can come up by chance, rarely). In Multiple choice the answers are still mixed.
+
+- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- Comment:
+
+### S-02 A paused session keeps its order
+
+**Steps:** start a session, rate 2 cards, note the question of the third, press Skip twice and note the fourth and fifth, then Previous twice. Exit, wait 30 seconds. Resume on the same device; exit again; resume on the other.
+
+**Expected:** every time the session goes on at the third card, and the next two follow in the noted order.
+
+- Desktop to iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone to desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- Comment:
+
+### S-03 Due today and Study missed again
+
+**Steps:** rate at least 4 cards Again in one session and finish it. Press "Study … missed again" and compare the order; finish and repeat once. If at least 3 cards are due, start "Due today" twice.
+
+**Expected:** only the missed or due cards, in an order that changes.
+
+- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- Comment:
+
+### S-04 Mastery explanations with mouse and keyboard
+
+**Steps:** on My Decks, a deck page and Progress: point at each legend item, click one and move away, click elsewhere. Then reach the items with Tab, press Escape, then Enter.
+
+**Expected:** the [three texts](requirements.md#approved-decisions-2026-12-28-card-order-and-mastery-explanations), one at a time; a click keeps one open; Escape and a click elsewhere close it; nothing else moves; bars, counts and colors look as before.
+
+- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- Comment:
+
+### S-05 Mastery explanations by tap
+
+**Steps:** iPhone, upright and sideways: tap each item on the three pages, tap it again, tap one and then elsewhere.
+
+**Expected:** the text opens and closes, stays inside the screen, and nothing moves. The items are easy enough to hit.
+
+- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- Comment, screenshot:
 
 ## Before you start
 
