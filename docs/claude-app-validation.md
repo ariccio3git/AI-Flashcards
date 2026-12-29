@@ -209,7 +209,7 @@ Press Study deck on a deck without a paused session, then on one with a paused s
 
 ## Sixth round: card order and mastery explanations
 
-**Status: not run.** For [STU-07 and UI-15](requirements.md#approved-decisions-2026-12-28-card-order-and-mastery-explanations). Reload any open page and check the build id at the bottom of the app. Stay online, and leave the app open about 30 seconds after studying. Nothing here uses your Claude plan. Use a deck of your own with at least 6 cards. Mark one box per device.
+**Status: not run.** For [STU-07 and UI-15](requirements.md#approved-decisions-2026-12-28-card-order-and-mastery-explanations), build `21aba68bab0d`, in the same Artifact since 2026-12-29 UTC ([evidence](validation.md#private-update-with-card-order-and-explanations)). Reload any open page and check the build id at the bottom of the app. Stay online, and leave the app open about 30 seconds after studying. Nothing here uses your Claude plan. Use a deck of your own with at least 6 cards. Mark one box per device.
 
 ### S-01 New sessions are shuffled
 

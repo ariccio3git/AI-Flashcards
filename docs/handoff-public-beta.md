@@ -21,7 +21,7 @@ As of 2026-12-28, after the random card order and the mastery explanations were 
 ## Where we stand
 
 - **Built:** scheduling engine, storage and synchronization, platform foundation, application shell and My Decks, study screens, Generate with study guides, UI-1 to UI-15 except UI-4, random card order (STU-07), and the [Progress dashboard](validation.md#progress-dashboard-step-166).
-- **Private Artifact** for the owner only: build `0b0a0c560470`, from commit `65aa13d`, not yet tried by anyone ([package](../deploy/claude/README.md)). Rollback reference: build `3ae6bc3e9044`.
+- **Private Artifact** for the owner only: build `21aba68bab0d`, from commit `79a903a`, not yet tried by anyone ([package](../deploy/claude/README.md)). Rollback reference: build `3ae6bc3e9044`.
 - **Not Tested:** a tablet; sleep, a real clock change, offline study overnight with Restore (H4 to H6); screen readers; other accounts.
 - **Not shown:** saving when something fails, offline work, measured card quality.
 
