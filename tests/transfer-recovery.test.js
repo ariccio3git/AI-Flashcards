@@ -196,7 +196,7 @@ test("interrupted imports in a real browser", { skip: !EDGE && "Microsoft Edge n
         await page.shot(`transfer-${name}-${width}-${scheme}`);
       }
     };
-    await page.click("My decks are in an older copy without export");
+    await page.click("Import from an older version of AI Flashcards");
     await sizes("start");
     await page.click("Export the whole library");
     await page.has("The export is ready");

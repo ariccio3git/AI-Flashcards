@@ -73,6 +73,14 @@ async function open(t) {
       },
       file: (text, name = "file.json") => { const at = path.join(folder, name); fs.writeFileSync(at, text); return at; },
       choose: async (file) => { await page.waitFor("!!one('[data-key=transfer-file]')"); await page.pick("[data-key=transfer-file]", file); },
+      // A real press at the middle of a control, which hits whatever lies on top there.
+      // click() of the shared helpers calls the control itself and can't notice a cover.
+      async press(name) {
+        await page.waitFor(`!!named(${JSON.stringify(name)})`);
+        const at = await page.run(`(() => { const e = named(${JSON.stringify(name)}); e.scrollIntoView({ block: "center" }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+        await page.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at });
+        for (const type of ["mousePressed", "mouseReleased"]) await page.send("Input.dispatchMouseEvent", { type, ...at, button: "left", clickCount: 1 });
+      },
       // The export dialog, up to the file it saves.
       async saved() {
         const before = await page.run("files.length");

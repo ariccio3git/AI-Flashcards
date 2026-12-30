@@ -235,7 +235,7 @@
       const { kind, lines, warnings } = M.deckLines(deck, { unfinished: waiting.has(deck.deckId), older });
       const words = [h("strong", { dir: "auto" }, nameOf(deck)), lines.map((line) => h("span", { class: "small muted" }, line)),
         warnings.map((line) => h("span", { class: "small warn-text" }, line))];
-      if (kind === "none") return h("li", null, h("div", { class: "lines" }, words));
+      if (kind === "none") return h("li", null, h("div", { class: "not-offered" }, words));
       const cards = h("div", { class: "table-wrap" });
       return h("li", null,
         h("label", { class: "choice" },
@@ -320,7 +320,7 @@
           said.textContent = "Copying isn't allowed here. The message is selected: copy it yourself.";
         }
       });
-      return h("details", { class: "reveal" }, h("summary", { "data-key": "older-copy" }, "My decks are in an older copy without export"),
+      return h("details", { class: "reveal" }, h("summary", { "data-key": "older-copy" }, "Import from an older version of AI Flashcards"),
         h("div", { class: "stack" },
           h("p", null, "An older copy can't export its decks, but their saved data can be read out in a chat. This is a rescue, not a promise: it may not work for every account."),
           h("ol", { class: "bullets" }, steps.map((one) => h("li", null, one))), box, h("div", { class: "row" }, copy), said,

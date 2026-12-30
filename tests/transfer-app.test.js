@@ -242,6 +242,72 @@ test("import and export in a real browser", { skip: !EDGE && "Microsoft Edge not
     assert.deepEqual(await page.run("app.workspace().get('d1').cards[0].conflict.choices.map((one) => one.back).sort()"), ["Mine", "Theirs"]);
   });
 
+  await step("decks that are not offered stay in their list, and cover nothing: every control answers a real press (E-03)", async (page) => {
+    await page.run(seed());
+    await page.flush();
+    await page.click("Export the whole library");
+    const { data: known } = await page.saved();
+    await page.click("Close");
+    // The other copy has the same deck and one more: one refused, one offered.
+    const other = await visit("source");
+    await other.clean();
+    await other.choose(other.file(known));
+    await other.confirm(1);
+    await other.has("The import is finished.");
+    await other.run(seed("d2", "Knots"));
+    await other.flush();
+    await other.click("Export the whole library");
+    const { data: more } = await other.saved();
+    other.close();
+
+    const inPlace = async (label) => {
+      assert.deepEqual(await page.run(`[...document.querySelectorAll(".transfer-list > li")].flatMap((row) => {
+        const [r, list] = [row, row.closest("section")].map((e) => e.getBoundingClientRect());
+        return [...row.querySelectorAll("*")].filter((e) => { const b = e.getBoundingClientRect(); return seen(e) && !e.matches(".sr") && (b.top < r.top - 1 || b.bottom > r.bottom + 1 || b.left < list.left || b.right > list.right); }).map((e) => e.className + ": " + e.innerText);
+      })`), [], `${label}: inside its own row`);
+      assert.deepEqual(await page.run(`[...document.querySelectorAll("a, button, input, summary")].filter((e) => seen(e) && !e.matches(".skip") && e.checkVisibility({ contentVisibilityAuto: true })).filter((e) => {
+        e.scrollIntoView({ block: "center" });
+        const r = e.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return !(top && (e.contains(top) || top.contains(e) && top.matches("label")));
+      }).map((e) => nameOf(e) || e.outerHTML)`), [], `${label}: covered controls`);
+      await page.run("scrollTo(0, 0)");
+    };
+    for (const width of [1280, 360]) {
+      await page.size(width);
+      await page.choose(page.file(known));
+      await page.has("There is nothing to import.");
+      await page.shot(`refused-${width}`);
+      // First what the owner did: away by the navigation, back, and away by the link above.
+      for (const [name, hash] of [["Progress", "#progress"], ["Study", "#study"], ["My Decks", "#decks"]]) {
+        await page.press(name);
+        await page.waitFor(`location.hash === "${hash}"`);
+        await page.go("#transfer");
+        await page.has("There is nothing to import.");
+      }
+      await inPlace(`nothing to import at ${width}`);
+      await page.press("Choose another file");
+      await page.has("Choose an export of decks");
+
+      await page.choose(page.file(more));
+      await page.has("Not offered");
+      await inPlace(`one deck refused at ${width}`);
+      const { x, y } = await page.run(`(() => { const e = ${box("d2")}; e.scrollIntoView({ block: "center" }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+      for (const type of ["mousePressed", "mouseReleased"]) await page.send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
+      await page.waitFor("!!named('Import…')"); // no longer chosen, and drawn: the button beside Cancel is narrower now
+      await page.press("Cancel");
+      await page.has("Choose an export of decks");
+    }
+    // After a reload the same file again gives the same page, and it still answers.
+    await page.choose(page.file(known));
+    await page.has("There is nothing to import.");
+    await page.reopen();
+    await page.has("Choose an export of decks");
+    await page.choose(page.file(known));
+    await page.has("There is nothing to import.");
+    await page.press("My Decks");
+    await page.waitFor('location.hash === "#decks"');
+  });
+
   await step("files that can't be used are refused with the reason, and change nothing (IE-06)", async (page) => {
     const text = fs.readFileSync(EXPORT, "utf8");
     const writes = await page.run("writes.length");
@@ -268,7 +334,7 @@ test("import and export in a real browser", { skip: !EDGE && "Microsoft Edge not
   });
 
   await step("an older copy: the instructions, then the user has to compare figures and cards before anything is written (IE-13)", async (page) => {
-    await page.click("My decks are in an older copy without export");
+    await page.click("Import from an older version of AI Flashcards");
     await page.has("Start a new chat with Claude in the account the old copy belongs to.");
     assert.match(await page.value("Message to send"), /^This is my own artifact: \[link\]\. Read its saved data without changing.*"counts": \{…\}\}.*say why and stop\.$/s);
     await page.shot("older-copy-instructions");
@@ -304,7 +370,7 @@ test("import and export in a real browser", { skip: !EDGE && "Microsoft Edge not
   await steps("memory")("without older copies on the platform, nobody is told about them; import and export still work", async (page) => {
     await page.go("#transfer");
     await page.has("Export the whole library");
-    assert.doesNotMatch(await page.run("document.body.innerText"), /older copy|Claude/);
+    assert.doesNotMatch(await page.run("document.body.innerText"), /older (copy|version)|Claude/);
     await page.run(seed());
     await page.click("Export the whole library");
     await page.click("Show as text");

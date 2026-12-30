@@ -194,6 +194,13 @@ test("the Progress page in a real browser", { skip: !EDGE && "Microsoft Edge not
     assert.equal(await page.run(tip("recall")), "5 Mar 2027: 75% recall (3 of 4)");
     await page.key("ArrowLeft", 37);
     assert.equal(await page.run(tip("recall")), "4 Mar 2027: 100% recall (2 of 2)", "days without study have no point");
+    // The line and its points lie over the plot, and only there.
+    assert.deepEqual(await page.run(`(() => {
+      const plot = one("[data-key=plot-recall]"), lines = plot.querySelector(".lines"), r = plot.getBoundingClientRect();
+      const same = (e) => { const b = e.getBoundingClientRect(); return Math.abs(b.left - r.left) <= 1 && Math.abs(b.top - r.top) <= 1 && Math.abs(b.width - r.width) <= 2 && Math.abs(b.height - r.height) <= 2; };
+      const dots = [...lines.querySelectorAll(".dot")].map((e) => { const b = e.getBoundingClientRect(); return b.left >= r.left - 8 && b.right <= r.right + 8 && b.top >= r.top - 8 && b.bottom <= r.bottom + 8 && getComputedStyle(e).display === "block"; });
+      return [document.querySelectorAll(".lines").length, getComputedStyle(lines).position, same(lines), same(lines.querySelector("svg")), dots.length > 0 && dots.every(Boolean)];
+    })()`), [1, "absolute", true, true, true]);
     const at = await page.run("(() => { const b = one('[data-key=plot-reviewed]').getBoundingClientRect(); return { x: b.left + 2, y: b.top + b.height / 2 }; })()");
     await page.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at });
     await page.waitFor(`${tip("reviewed")} === "27 Feb 2027: 0 cards reviewed"`);

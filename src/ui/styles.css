@@ -273,7 +273,7 @@ td a, .duo p a { color: var(--accent); }
 .transfer-list > li { padding: 8px 0; }
 .transfer-list > li + li { border-top: 1px solid var(--line); }
 .transfer-list .choice { align-items: flex-start; padding: 8px 0; }
-.transfer-list strong, .lines > span { display: block; }
+.transfer-list strong, .not-offered > span { display: block; }
 .choice.framed { border: 1px solid var(--line-strong); border-radius: var(--radius); }
 .bullets { padding-left: 20px; }
 ul.bullets { list-style: disc; }
