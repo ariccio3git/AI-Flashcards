@@ -30,7 +30,6 @@ Assumption to test: a duplicate starts with an empty private area. Observed plat
 | Field | Notes |
 |---|---|
 | `schemaVersion`, `deckId`, `name`, `created`, `updated` | |
-| `importedFrom` | Optional: source deck id and export time |
 | `cards[]` | `id`, `front`, `back` |
 | `cards[].distractors` | Optional, exactly 3 strings **[A]** |
 | `cards[].confidence`, `excerpt`, `flag`, `report` | Optional (AIQ-01, 03, 05, 06) |
@@ -50,7 +49,6 @@ Assumption to test: a duplicate starts with an empty private area. Observed plat
 | `totals` | Lifetime `sessions`, `answered`, `correct` |
 | `open` | Current session id and the card ids already assessed, to block duplicates |
 | `deleted` | Date, set when the deck is deleted |
-| `pendingImport` | Set while an import is being written, cleared when the content document exists |
 
 As built, every single assessment is kept, and the rows above are worked out from them ([why](storage.md#history-folding-stopped)).
 
@@ -120,38 +118,13 @@ Work from the merged facts the workspace holds in memory. Built in [progress-mod
 
 ## Export and import
 
-**[A]** One JSON file for a single deck or the whole library (Q-27). A library export also carries the history of deleted decks (**[P]**, `removedDecksHistory`). The prototype's export preview is illustrative: its progress field names differ from the schema below.
+Approved 2026-12-30, not built: [import-export.md](import-export.md). It replaces the format sketched here before and the rule that every import creates a new deck.
 
-```json
-{
-  "format": "ai-flashcards",
-  "schemaVersion": 1,
-  "appVersion": "1.0.0",
-  "exportedAt": "2027-01-15T10:00:00Z",
-  "decks": [{
-    "deckId": "d_a1", "name": "Cell biology", "created": "2027-01-02",
-    "cards": [{
-      "id": "c_1", "front": "…", "back": "…", "distractors": ["…", "…", "…"],
-      "progress": { "step": 2, "due": "2027-01-20", "last": "2027-01-13" }
-    }],
-    "history": { "sessions": [], "days": [], "totals": {} }
-  }]
-}
-```
-
-- **[A]** Progress and distractors are included. Imports always create new decks and never overwrite. Duplicates are warned about, and a historical session is never counted twice.
-- A new deck gets a new `deckId`. Card ids are kept, as they are only unique within a deck. A name already in use gets a number.
-- **Repeated import [A]:** warn that this file's deck was imported before. If the user continues, create another deck with its card progress, but skip sessions whose id already exists, so Progress totals are not doubled. Mastery counts do rise, because there really are two decks.
-- **Duplicate ids inside a file:** the file is rejected.
-- **Validation:** check the whole file (format, types, limits, ids) before writing anything. On any error, change nothing and say what was wrong.
-- **Versions:** every release reads all earlier schema versions (D-07). A file from a newer version is refused with that reason.
-- **Partial failure:** decks import one at a time; report which succeeded.
-- **[A]** An imported deck's labels distinguish inherited learning progress from new study activity in this workspace (2026-12-22).
-- An export contains study history, so users should treat the file as personal.
+Still valid from the earlier approvals **[A]**: progress and distractors are included, a session is never counted twice, a file is checked as a whole before anything is written, and labels distinguish inherited progress from new study.
 
 ## Moving to a newer copy
 
-Export the library in the old copy, make a copy of the new app, import. Nothing moves automatically (L-03). The feasibility prototype's decks use a different format and are not imported.
+Export the library in the old copy, make a copy of the new app, import. Nothing moves automatically (L-03). A copy made before export existed: [the rescue route](import-export.md#copies-made-before-this-feature). The feasibility prototype's decks use a different format and are not imported.
 
 ## Open trade-offs
 

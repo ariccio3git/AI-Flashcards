@@ -129,7 +129,7 @@ Found by reading build B's code after F01–F15. Both were **reproduced on uncha
 |---|---|---|
 | T-05 | Second paid account: duplicate, generate, save. No account available (REL-01) | PLT-07 |
 | T-07 | Clipboard export for a visitor and in a duplicate | DCK-04 fallback |
-| T-11 | Import a previous export, including into a newer copy | A-05; import is not built yet |
+| T-11 | Import a previous export, including into a newer copy | A-05; import is [designed](import-export.md), not built |
 | T-12 | Long pasted material, larger card counts, and a Free account's usage limit | GEN-02, GEN-03 |
 | T-13 | Real storage: document size limit with non-Latin text, write rate during study, loading and failure behaviour, the capacity estimates, inconsistent documents | [storage-analytics.md](storage-analytics.md) |
 | T-09 | Web search: source links, and whether declaring it affects public sharing or duplication | AIQ-04 |
@@ -1138,6 +1138,46 @@ Found with them: a page closed after the finishing compaction, but before its re
 
 **Holds for this one duplicate, this Free account and this one update only.** Not shown: paid accounts, copies inside an organization, later updates, or whether an update offers itself some other way. The data stayed in a copy that was *not* updated, so this says nothing about data in a copy that is.
 
+### Legacy export from an existing copy
+
+**Pass within the tested scope**, recorded by the owner on 2026-12-30. The question: can an ordinary Free user get decks out of a copy that has no export, without developer tools?
+
+The owner sent one message in a claude.ai chat, signed in as the Free account that owns the [duplicate](#existing-duplicate-after-the-update). Claude there read the saved documents and offered a file (8,347 bytes, SHA-256 `f0e2c7babf6df2c8…`). Reading the copy is **owner-reported**; the file was checked by Claude Code in a simulated workspace, with the application's own storage code. Made-up content. The file is not in the repository.
+
+| Check | Result |
+|---|---|
+| Documents | 1 control, 1 content, 1 progress, as reported |
+| Figures | "tide-clock", 10 cards, 5 due on 2026-12-30, 0 mastered, 1 session, 10 reviewed, 50% recall: as on the screen of the copy |
+| Card texts | All 10 match the original deck (**owner-confirmed**) |
+| Wrong answers | Three on every card, all usable |
+| Schedule and events | 10 answers and 5 ratings, each linked to its card, session and record; every due date follows from the rules |
+| Completeness | The app had compacted 23 progress documents into one; its facts encode to exactly the same text again. The unused record numbers match a replay of such a session |
+| Loading beside another deck, twice, then studying on | Nothing doubled, nothing lost |
+| The database's version numbers and times, missing in the file | Not needed: the app never reads them |
+| Personal data | No address or account id, only the random workspace id |
+
+**Limits:**
+
+- One small deck, one Free account, one reading. Not tested: several pages of documents, larger or uncompacted libraries, other accounts. **There is no import yet:** loading was simulated.
+- **Damage can go unnoticed.** With one value changed at a time, the checks noticed 478 of 554 changes in progress, but 27 of 117 in card content. In a simulated deck that was never compacted, 17 of 23 losses of a single document went unnoticed, 5 of them answers. So a user has to compare.
+- [S7](https://academy.claude.com/tutorials/build-custom-artifacts-with-claude) says that Claude can be asked about saved entries in a chat, but also, like [S3](https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them), that saving needs a paid plan (R-12). The route may stop working.
+
+### Design probes for import and export
+
+2026-12-30, by Claude, for the [design of DCK-04](import-export.md). Simulated storage, made-up data, scripts that are not kept. **They test ideas, not the feature,** which is not built.
+
+| Probe | Result |
+|---|---|
+| Adding a file's facts under the same deck id | 8 orders of repeated, separate and later exports all end like the source. Study on both sides in one session: a card answered twice counts once |
+| Older file after newer edits; edits on both sides | Nothing undone; a conflict with both versions |
+| Hidden import stopped after each write, for a new and an existing deck | Nothing visible; the same file completes it every time |
+| Export while another device saves | One read lacked a card; reading until two reads agree was complete |
+| Rollback to the present build with an import that is not settled | Other decks unchanged, the imported one not shown, complete in the newer build. Studied, then deleted in the old build: `deletion_conflict` with all cards |
+| [Settling](import-export.md#settling) stopped at each of 7 points; a part arriving late | Always identical; settled decks also show in the present build |
+| Reading the ordinary documents before the import area | **A deck was missed:** the import area has to be read first |
+| An edited file under the same export id | **Overwrote a document:** paths have to come from the content |
+| A file of 464 bytes with hostile packed data | Expanded to about a million values: unpacking needs a limit |
+
 ### Open defects of the public beta
 
 | ID | Defect | State |
@@ -1154,7 +1194,7 @@ None of this is established by the design milestone: the design prototype simula
 | PV-02 | Requested card count is met or the shortfall stated; distractor quality. Open: the count is [not confirmed](claude-app-validation.md#results) for one deck | GEN-03, STU-05, T-12 |
 | PV-03 | Actual storage capacity and persistence | PLT-06, T-13 |
 | PV-04 | Scheduling and analytics correctness in production code. Scheduling logic: [tested](#production-engine-step-161). Analytics: [tested in simulation](#progress-dashboard-step-166); on the platform: outstanding | PRG-02 to PRG-07 |
-| PV-05 | Import, export and data recovery with real files and storage | DCK-04, T-07, T-11 |
+| PV-05 | Import, export and data recovery with real files and storage. Manual checks for decks: [plan](import-export.md#validation) | DCK-04, T-07, T-11 |
 | PV-06 | Claude Artifact integration, including publication, signed-out access and duplication (a duplicate should start with an empty private area). **Passed for the public beta** (checks 4 and 5): signed out, and one Free account with its duplicate. A paid account is not tested (REL-01) | PLT-02, PLT-07 |
 | PV-07 | Accessibility audit, and testing on physical mobile devices | UX-01, UX-02 |
 | PV-08 | Concurrency (two tabs or devices) and rate limits: see PV-14 | T-13 |
@@ -1235,8 +1275,9 @@ R-01 (no AI by link) and R-02 (no storage by link) were observed and are handled
 | S4 | [Help Center: Artifacts admin guide (Team and Enterprise)](https://support.claude.com/en/articles/16994751-artifacts-admin-guide-for-team-and-enterprise-plans) |
 | S5 | Artifact platform capability specification, runtime contract 0.2.111, as served to the Claude Code session. No public URL. F-17 to F-22: contract 0.2.113 and page guide, read 2026-12-27. |
 | S6 | [Help Center: Use Explore to find and make your own artifacts](https://support.claude.com/en/articles/18944521-use-explore-to-find-and-make-your-own-artifacts) |
+| S7 | [Claude Academy: Build and share tools in Claude with custom artifacts](https://academy.claude.com/tutorials/build-custom-artifacts-with-claude), read 2026-12-30 |
 
-S1–S4 and S6 were read through an automated fetch and summary tool, so re-open the page before relying on exact wording.
+S1–S4, S6 and S7 were read through an automated fetch and summary tool, so re-open the page before relying on exact wording.
 
 ## Documentation findings
 

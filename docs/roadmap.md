@@ -270,7 +270,7 @@ Built on 2026-12-27 ([decision](requirements.md#approved-decisions-2026-12-27-ge
 
 ## 1.6.5 Document Upload & Import/Export
 
-- **Scope:** document upload (GEN-04), [built](#generate-and-study-guides) and mandatory for the public release; export and import of decks and the whole library (DCK-04, A-05). **Proposed [P]:** the whole-workspace transfer file (PLT-11, Q-64), checked here between two workspaces and across platforms in 1.7.
+- **Scope:** document upload (GEN-04), [built](#generate-and-study-guides) and mandatory for the public release; export and import of decks and the whole library (DCK-04, A-05), with the same file for the whole-workspace transfer (PLT-11): **[designed and approved](import-export.md) 2026-12-30, not built** ([sequence](import-export.md#implementation-sequence)). Checked here between two workspaces, and across platforms in 1.7. Includes the card conflict screen (Q-51, essentials).
 - **Excluded:** scanned PDFs, handwriting, image extraction.
 - **Depends on:** the generation workflow of 1.6.4, which the extracted text feeds; for upload on the platform: a private Artifact, to check file selection and the [PDF reader](architecture.md#study-guides-gen-04) there and on the iPhone.
 - **Validation:** PV-05, T-07, T-11, and GEN-04 with real files on desktop and iPhone.
@@ -319,7 +319,7 @@ Statements: [requirements.md](requirements.md#open-questions).
 |---|---|
 | Q-57 to Q-61, Q-63 | 1.7 design and hosting |
 | Q-62 | Any paid feature |
-| Q-64 | The transfer work, proposed in 1.6.5 |
+| ~~Q-64~~ | Closed 2026-12-30: the transfer uses the [import and export file](import-export.md) |
 | Q-26 | 1.6.8 |
 
 ## What is not repeated

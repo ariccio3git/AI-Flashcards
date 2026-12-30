@@ -59,7 +59,7 @@ Approved 2026-12-22. A smooth and reliable user experience is the priority. Back
 | DCK-01 | Save, reopen, rename, delete | Changes persist across reload; delete asks for confirmation in-page. |
 | DCK-02 | Edit and manually add cards | Edited and added cards persist and appear in every study mode they have the content for (multiple choice needs distractors, STU-05). |
 | DCK-03 | Regenerate individual cards | Only the chosen card changes; the old card is restorable until the new one is accepted. |
-| DCK-04 | Import and export, supporting data portability and upgrades to a newer version | A single deck or the whole library can be exported. Export then import reproduces the content exactly, including progress and distractors; duplicates are warned about and a historical session is never counted twice; an import creates new decks and never overwrites; an export from an older version imports into a newer one; malformed input is rejected without altering existing data. |
+| DCK-04 | Import and export, supporting data portability and upgrades to a newer version | A single deck or the whole library can be exported. Export then import reproduces the content exactly, including progress and distractors; no session or answer is ever counted twice; a deck that is not here is added, one that is here changes only after the user confirms, and nothing is replaced silently (amended 2026-12-30); an export from an older version imports into a newer one; malformed input is rejected without altering existing data. Design and criteria IE-01 to IE-14: [import-export.md](import-export.md#acceptance-criteria). |
 | DCK-05 | Deck search and sorting, searching both personal and sample decks (approved 2026-12-21) | Matches from both groups are shown; "no match" appears only when neither group has one; sorting works within each group. |
 
 ## Progress
@@ -120,7 +120,7 @@ Approved 2026-12-22. A smooth and reliable user experience is the priority. Back
 | | Unbiased shuffle for each new attempt; order kept through the attempt, feedback and resumption | STU-02 |
 | Q-14 | Sample-deck sessions are excluded from personal Progress | PRG-05, PRG-06 |
 | | Design loading, storage-unavailable and failed-save states; save each assessment; keep card state and bounded history sufficient for the analytics | PLT-06, STU-04 |
-| | Exports include progress and distractors; imports create new decks and never silently overwrite | DCK-04 |
+| | Exports include progress and distractors; imports create new decks and never silently overwrite (**amended** [2026-12-30](#approved-decisions-2026-12-30-deck-import-and-export-dck-04)) | DCK-04 |
 | Q-09 | Deck search, sorting and dashboard date filters | DCK-05, PRG-07 |
 | Q-10 | Deck duplication is **deferred**; ~~so is Classic card-sequence shuffling~~ (**superseded** by [STU-07](#approved-decisions-2026-12-28-card-order-and-mastery-explanations), 2026-12-28); answer-position shuffling is still required | STU-02 |
 | Q-06 | English interface; card content in any supported language | UX-06 |
@@ -141,7 +141,7 @@ The owner approved D-01 to D-08 including both amendments ([architecture.md](arc
 | Deck lifecycle | A deleted deck's past sessions stay in Progress | Q-23 |
 | Limits | 200 cards per deck, 200 decks, 200 KiB per deck, 200 detailed sessions per deck, 400 days of daily aggregates. 7-, 30- and 90-day figures stay exact. Capacity estimates are provisional until validated on the platform | Q-24 |
 | Sessions | ~~Resuming an unfinished session after a full reload is deferred~~ **Superseded** by STU-06 (2026-12-22, Step 1.6.2) | Q-25 |
-| Export and import | Single deck and whole library; progress and distractors preserved; imports create new decks; duplicates warned about; repeated sessions never inflate analytics | Q-27 |
+| Export and import | Single deck and whole library; progress and distractors preserved; imports create new decks; duplicates warned about; repeated sessions never inflate analytics (**amended** [2026-12-30](#approved-decisions-2026-12-30-deck-import-and-export-dck-04)) | Q-27 |
 | Storage recovery | D-06 includes recovery handling for inconsistent content and progress documents | |
 
 ## Approved decisions (2026-12-22, Step 1.5.11: design closure)
@@ -383,7 +383,7 @@ Found by reading the code, and TD-10 and TD-11 in Stage C. What is built says so
 | TD-04 | Q-56 | A card's schedule is saved with each assessment and later ones build on it. Leaving one out means recalculating from the original records, including after compaction and with the [backward-clock rule](learning-model.md#dates-and-time-zones-a) (P4) | 1.6.3 |
 | TD-05 | Q-50 | `list()` gives the number of unseen changes, but not the card count. **Built 2026-12-27:** the screen reads it from each deleted deck with `get()` | 1.6.3 |
 | TD-06 | Rule 3 | **Built 2026-12-27** (`choiceProblem` in [cards.js](../src/core/cards.js)): ignored are spacing, a final full stop, curly apostrophes, and the capital that starts an ordinary word of three letters or more; everything else counts as different. Limit: a capital that does carry meaning in such a word ("String", "string") is ignored too, which leaves that card out of multiple choice | 1.6.3 |
-| TD-07 | PLT-11 | `importUnsaved()` rightly refuses another workspace's data. Transfer needs its own function and file format | 1.6.5 [P] |
+| TD-07 | PLT-11 | `importUnsaved()` rightly refuses another workspace's data. Transfer needs its own function and file format: [designed](import-export.md) with DCK-04, not built | 1.6.5 |
 | TD-08 | PLT-10 | The lock that kept maintenance off (`ACCEPTED`) was one setting for all platforms. **Built 2026-12-29:** each platform's adapter holds [its own](storage.md#activation-q-49), closed | Before activation |
 | TD-09 | PLT-10 | Detecting return to the app and telling users apart were general browser code inside the Claude adapter: **moved out in Stage B** (accepted 2026-12-23). Open: `private-test.js` opens only that adapter | 1.6.3 |
 
@@ -596,6 +596,30 @@ The owner **approved the public beta release** and closed Milestone 20, Release 
 
 The owner reopened the milestone **solely to fix [DEF-04](validation.md#open-defects-of-the-public-beta)** and approved updating the public beta after validation. The link, sharing, stored data and maintenance settings stay as they are; the older private Artifact is not touched; the five release checks are not repeated. **Closed again on 2026-12-29:** the owner's visual check passed on the desktop, live build `7cfc8510d390`, and the owner accepted the fix. DEF-04 and Milestone 20 are closed; the deferrals D-a to D-j stay.
 
+## Approved decisions (2026-12-30, deck import and export, DCK-04)
+
+The owner recorded the [legacy export test](validation.md#legacy-export-from-an-existing-copy) as **Pass** within its tested scope and approved the design in [import-export.md](import-export.md). Nothing is built; each step needs its own assignment.
+
+| # | Decision |
+|---|---|
+| 1 | A file with the stored documents of an older copy is supported as a **rescue format**, with the six safeguards of the review: the same preview and hidden saving, strict check, no missing or damaged progress, comparison by the user, document counts, advice to keep the old copy |
+| 2 | **Amends "imports always create new decks" (Q-27, D-07):** a deck keeps its id. New here: added. Already here: updated only after the user confirms the preview. Never replaced silently |
+| 3 | A separate, hidden import area in storage (D-12) |
+| 4 | The card conflict screen (Q-51) is built with it, **limited to essential conflict resolution** ([scope](import-export.md#card-conflicts-q-51)) |
+| 5 | The file holds the stored facts. The same format serves PLT-11, which closes Q-64: importing into a workspace with data works like any import. Deleted decks are included and arrive as deleted |
+| 6 | Result and design are recorded without the exported data |
+
+Safeguards the owner required, and where they are met:
+
+| Safeguard | Design |
+|---|---|
+| Growth of the hidden area bounded, capacity accounted for | [Storage growth](import-export.md#storage-growth) |
+| Data preserved during rollback | [Rollback](import-export.md#rollback) |
+| Imported data, synchronization and compaction | [Reading](import-export.md#reading), [settling](import-export.md#settling) |
+| Permanent deletion stays locked | Import deletes nothing. Settling is a separate lock, closed, and needs its own approval |
+
+From the QA review, also approved: new study in a known session is added; interrupted imports stay hidden and recoverable; a partial export needs a confirmation; an export is one confirmed state of the workspace.
+
 ## Future requirements
 
 Approved, not built. Step 1.6.3 ([roadmap](roadmap.md#163-core-application--artifact-integration)).
@@ -628,8 +652,7 @@ Webpage URL ingestion, collaborative workspaces, a separate desktop application,
 | Q-61 | **Retention:** how long data is kept, backups, deleting an account, and what happens if hosting ends | Open. No retention period is approved; decks are never removed by time (D-10) |
 | Q-62 | **Monetization:** what could be charged for, and which platform rules limit it | Open; nothing planned. [G-04](chatgpt-feasibility.md#what-is-known) restricts sales inside plugins |
 | Q-63 | **Eligibility:** which plans, countries, ages and devices can use each route, and whether OpenAI accepts a free, open-source, hosted app | Open; FT-5. FT-1 covers one Plus account, on a computer and an iPhone |
-| Q-64 | **Whole-workspace transfer:** what happens when the target already has data, and in which step it is built | Open. Proposed: Step 1.6.5, into an empty workspace first |
 
-Closed on 2026-12-28: Q-65 ([public beta](#approved-decisions-2026-12-28-public-beta-q-65)). Closed on 2026-12-21: Q-01 and Q-02 (duplication workflow approved), Q-03 (MIT license), Q-04 (GitHub `noreply` address), Q-05 (Free account tested; paid account moved to Q-08), Q-07 (no longer needed), Q-06 and Q-08 to Q-16 (Step 1.5.7), Q-17 to Q-25 and Q-27 (Step 1.5.9). Closed on 2026-12-22: Q-28 to Q-31 (Step 1.6.1), Q-32 to Q-38 and Q-40 (Step 1.6.2), Q-42, Q-43, Q-45 and Q-46 (Step 1.6.2 QA). Closed on 2026-12-23: Q-44, Q-47, Q-48 and Q-49 (Step 1.6.2), Q-39 and Q-50 to Q-56 ([design and behaviour](#approved-decisions-2026-12-23-design-and-behaviour)).
+Closed on 2026-12-30: Q-64 ([import and export](#approved-decisions-2026-12-30-deck-import-and-export-dck-04)). Closed on 2026-12-28: Q-65 ([public beta](#approved-decisions-2026-12-28-public-beta-q-65)). Closed on 2026-12-21: Q-01 and Q-02 (duplication workflow approved), Q-03 (MIT license), Q-04 (GitHub `noreply` address), Q-05 (Free account tested; paid account moved to Q-08), Q-07 (no longer needed), Q-06 and Q-08 to Q-16 (Step 1.5.7), Q-17 to Q-25 and Q-27 (Step 1.5.9). Closed on 2026-12-22: Q-28 to Q-31 (Step 1.6.1), Q-32 to Q-38 and Q-40 (Step 1.6.2), Q-42, Q-43, Q-45 and Q-46 (Step 1.6.2 QA). Closed on 2026-12-23: Q-44, Q-47, Q-48 and Q-49 (Step 1.6.2), Q-39 and Q-50 to Q-56 ([design and behaviour](#approved-decisions-2026-12-23-design-and-behaviour)).
 
 Other proposed detail is marked **[P]** in [learning-model.md](learning-model.md), or not marked **[A]** in [storage-analytics.md](storage-analytics.md).

@@ -140,7 +140,7 @@ Approved 2026-12-23 ([decisions](requirements.md#approved-decisions-2026-12-23-d
 |---|---|---|
 | Q-39 Finishing a session | **Finish Session** completes it; the final card, a rating, Continue and the arrow keys never do. If cards are unanswered, say how many and ask first. **End Session** is a separate action for stopping early. Both keep every assessment, and neither kind of session can resume. Exit still only pauses | None |
 | Q-50 Deleted decks | [Below](#deleted-decks) | TD-05 |
-| Q-51 Card conflicts | A notice in the affected deck. The card is left out of study, and the rest of the deck stays available. The comparison shows both versions, each with its question and answer as one unit, or "deleted"; affected multiple-choice options are shown. Select one, then confirm. "Decide later" is always possible. Device and time are shown only where recorded. No merge, no "keep both" | TD-01 |
+| Q-51 Card conflicts | A notice in the affected deck. The card is left out of study, and the rest of the deck stays available. The comparison shows both versions, each with its question and answer as one unit, or "deleted"; affected multiple-choice options are shown. Select one, then confirm. "Decide later" is always possible. Device and time are shown only where recorded. No merge, no "keep both". **Limited 2026-12-30** to [essential resolution](import-export.md#card-conflicts-q-51), built with DCK-04: no time or device, no preview of options | None |
 | Q-52 Unsaved work of unknown origin | A notice that does not block the app, with four choices: recover the eligible changes (all together), export, discard (asks first), decide later. Nothing is sent until the user chooses to recover. Exporting discards nothing. Data that cannot be read or is from another version can still be exported | TD-02 |
 | Q-53 Sections not built yet | All four sections stay in the navigation. In Step 1.6.3 Generate and Progress say that they are not available yet. Placeholders appear only in private development builds | None |
 | Q-54 Missed and incorrect cards | The summary of a completed session offers **Study missed again**, a new session of the missed cards ([rules](learning-model.md#sessions-skips-and-repeats)). **Flag incorrect card** takes a reason and leads to editing by hand; "Regenerate" appears from Step 1.6.4 | None |
@@ -163,7 +163,7 @@ Choices made while building [Generate](roadmap.md#generate-and-study-guides), **
 
 **Safe areas, corrected 2026-12-27:** the Claude iOS app draws its top bar over pages like ours (documented). The header, study sessions and dialogs now keep clear of it, and of the sides when the phone is turned. The owner reported no problem with it on the iPhone ([V-01, V-08](claude-app-validation.md#results)).
 
-Still to be designed: whole-workspace transfer (PLT-11).
+Behaviour of import and export, also for the whole-workspace transfer (PLT-11): [import-export.md](import-export.md), approved 2026-12-30, not built. Wording and layout of its screens are still [P].
 
 The [save status](storage.md#save-status-on-screen) with Retry and Export, and the Q-52 notice and dialog, were built on 2026-12-28 and are **not yet approved [P]**: the status line above each page and as a word in a session header; "Decide later" hides the notice until the app is opened again; after discarding there is no undo.
 
@@ -252,7 +252,7 @@ Approved decisions and proposed rules are in [learning-model.md](learning-model.
 | Deck duplication | Deferred |
 | Spaced repetition (PRG-04) | Ladder and transitions approved; simulated in the prototype |
 | Sourced references (AIQ-04) | Platform support untested (T-09); no references shown |
-| Import and export (DCK-04) | Behaviour approved; simulated, no files are read or written |
+| Import and export (DCK-04) | Simulated in the prototype, no files are read or written. Its behaviour is replaced by [import-export.md](import-export.md) |
 
 The regenerate, confidence, excerpt and duplicate-flag controls show where AIQ features would sit. Their content is invented example text.
 

@@ -25,7 +25,8 @@ Read only what the task needs: search `docs/` for the ID or heading, then read t
 - [design](docs/design.md): design tokens, pages, metric definitions, approval status
 - [learning-model](docs/learning-model.md): scheduling, mastery, recall (approved and proposed rules)
 - [engine](docs/engine.md): core modules and integration expectations
-- [storage-analytics](docs/storage-analytics.md): data model, limits, export (approved and proposed)
+- [storage-analytics](docs/storage-analytics.md): data model, limits, analytics (approved and proposed)
+- [import-export](docs/import-export.md): deck import and export, transfer between platforms, copies without export (approved, not built)
 - [storage](docs/storage.md): storage and sync as built, maintenance, adapter and UI contracts, contract tests
 - [sync-feasibility](docs/sync-feasibility.md): findings behind the storage design (closed; `feasibility/` stays as it is)
 - [chatgpt-feasibility](docs/chatgpt-feasibility.md): ChatGPT findings, the FT-1 result and its limits
