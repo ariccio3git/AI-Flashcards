@@ -81,9 +81,12 @@
         const { kind, doc } = I.openPart(raw);
         add(I.deckOf(id), kind, doc);
       }
-      // Then any hidden deck may belong to it, and must not be missing without a word.
-      if (unsure) {
-        for (const id of imported.hiddenIds()) if (!found.has(I.deckOf(id))) add(I.deckOf(id), "content", null);
+      // Then any hidden part may belong to it, and must not be missing without a word.
+      if (unsure) for (const id of imported.hiddenIds()) add(I.deckOf(id), "content", null);
+      // Nor may a deck of an import that is not whole, also if the rest of it can be read.
+      for (const deckId of imported.incomplete()) {
+        if (!found.has(deckId)) add(deckId, "content", D.emptyDoc(deckId));
+        found.get(deckId).incomplete = true;
       }
       for (const deck of found.values()) for (const kind of ["content", "control"]) D.prune(deck[kind]);
       return found;
@@ -91,12 +94,13 @@
 
     const size = (map) => Object.keys(map || {}).length;
     // Nothing of it is left or was ever there: no name, no cards and no study.
-    const isEmpty = ({ content, progress, problems }) => !problems.length && !size(content.name) && !size(content.cards)
+    const isEmpty = ({ content, progress, problems, incomplete }) => !problems.length && !incomplete && !size(content.name) && !size(content.cards)
       && !size(progress.cards) && !size(progress.sessions);
 
     // Why this deck can't be part of a file, or null.
-    function obstacle({ content, progress, control, problems }) {
+    function obstacle({ content, progress, control, problems, incomplete }) {
       if (problems.length) return { reason: "damaged", problems };
+      if (incomplete) return { reason: "incomplete", problems: ["Part of an import of this deck is missing."] };
       const { deletion, cards } = R.deck(content, control);
       if (deletion?.state === "purged") return { reason: "deleted_for_good", problems: [] };
       if (deletion && deletion.state !== "deleted") return { reason: "undecided", problems: [] };
@@ -231,9 +235,9 @@
       const isNew = ({ id }) => !stored.has(PREFIX + id);
       const news = sum([...parts, record].filter(isNew).map(({ doc }) => D.byteSize(doc)));
       const others = sum(area.hiddenIds().filter((id) => !own.has(id)).map((id) => stored.get(PREFIX + id)?.bytes || 0));
-      const mine = sum(parts.filter(({ id }) => !area.isListed(id)).map(({ doc }) => D.byteSize(doc)));
+      const mine = sum(parts.filter(({ id }) => !area.isShown(id)).map(({ doc }) => D.byteSize(doc)));
       const all = sum([...stored.values()].filter(({ kind }) => kind === "import").map(({ bytes }) => bytes));
-      const begun = parts.some(({ id }) => stored.has(PREFIX + id) && !area.isListed(id));
+      const begun = parts.some(({ id }) => (stored.has(PREFIX + id) || area.isListed(id)) && !area.isShown(id));
       if (begun && !parts.some(isNew)) return null; // only the record is missing
       if (begun) Object.assign(others, { bytes: 0, documents: 0 });
       if (others.bytes + mine.bytes > limits.unfinishedBytes || others.documents + mine.documents > limits.unfinishedDocuments) return no("limit_unfinished_imports");
@@ -342,7 +346,8 @@
       emit();
     }
 
-    // For status(): the import under way here, and what unfinished ones left in storage.
+    // For status(): the import under way here, and what unfinished ones left in storage,
+    // also decks of a finished one that is not whole here.
     function progress() {
       const ids = area.hiddenIds().filter((id) => stored.has(PREFIX + id));
       const sent = running ? outbox.items().filter((item) => item.kind === "import") : [];
@@ -352,7 +357,7 @@
           retrying: sent.some((item) => item.state === "retrying"),
           waitingMs: sent.length ? elapsed() - Math.min(...sent.map((item) => item.since)) : 0,
         },
-        unfinished: { decks: [...new Set(ids.map(I.deckOf))], documents: ids.length, bytes: ids.reduce((sum, id) => sum + stored.get(PREFIX + id).bytes, 0) },
+        unfinished: { decks: [...new Set([...ids.map(I.deckOf), ...area.incomplete()])], documents: ids.length, bytes: ids.reduce((sum, id) => sum + stored.get(PREFIX + id).bytes, 0) },
       };
     }
 

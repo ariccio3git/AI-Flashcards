@@ -88,7 +88,7 @@
     }
 
     // Notes a document of the import area, as read from storage. Its facts count only once
-    // showImports() finds a completion record that lists it.
+    // showImports() finds a completion record of which every part is here.
     function takeImport(id, raw) {
       const path = pathOf("import", id);
       if (merged.has(path)) return false;
@@ -107,7 +107,7 @@
       return false;
     }
 
-    // Merges what finished imports list. Call only after a complete read of the area, so
+    // Merges what finished imports list, if all of it is here. Call only after a complete read of the area, so
     // that an import appears whole or not at all.
     function showImports() {
       const found = area.take();

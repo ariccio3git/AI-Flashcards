@@ -375,8 +375,9 @@ test("IE-10 an imported session that goes on is stored with its start, so an old
   assert.equal(totals(await fresh(env)).answered, 3);
 });
 
-test("IE-11 a finished import whose parts were moved to ordinary documents reads the same, also if a part arrives late", async () => {
-  // As settling will leave it (docs/import-export.md "Settling"). It is not built.
+test("IE-11 parts that are gone are not taken for moved: facts in ordinary documents are read as ever, but an export says that parts are missing", async () => {
+  // As settling would leave it without a mark of its own (docs/import-export.md
+  // "Settling"). It is not built, so nothing can know that these parts were moved.
   const { make, text, after } = await prepared();
   const env = await make();
   await added(env.a.ws, text);
@@ -411,7 +412,10 @@ test("IE-11 a finished import whose parts were moved to ordinary documents reads
     } };
     const { ws } = await env.device({ adapter });
     if (at < 4) assert.deepEqual(shown(ws), after, `list ${at}`);
-    else assert.deepEqual(T.readFile(await exported(ws)).decks.length, 4, `list ${at}, during an export`);
+    else {
+      const asked = await ws.exportDecks();
+      assert.deepEqual([asked.code, asked.leftOut.map(({ deckId, reason }) => `${deckId} ${reason}`)], ["partial", ["d1 incomplete", "d2 incomplete", "d3 incomplete"]], `list ${at}, during an export`);
+    }
   }
 });
 

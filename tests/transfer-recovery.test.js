@@ -96,6 +96,31 @@ test("interrupted imports in a real browser", { skip: !EDGE && "Microsoft Edge n
     await page.hasNot("An import was not finished.");
   });
 
+  await step("a finished import of which a part is missing: hidden, said, named by an export, and the same file completes it (IE-04, IE-07)", async (page) => {
+    await page.run(seed);
+    await page.choose(EXPORT);
+    await page.confirm(4);
+    await page.has("The import is finished.");
+    const whole = await page.shown();
+    const key = await page.run("[...sim.docs].find(([key, text]) => key.includes('app/import/harbour~') && JSON.parse(text).kind === 'progress')[0]");
+    await page.run(`sim.docs.delete(${JSON.stringify(key)})`);
+    await page.reopen();
+    await page.go("#decks");
+    await page.has("An import was not finished. What was stored of 4 decks is hidden");
+    assert.deepEqual(await page.decks(), [["Own", "ready"]]);
+    await page.click("Import or export");
+    await page.click("Export the whole library");
+    await page.has("This export would not be complete.");
+    await page.has("Export without these decks");
+    await page.click("Close");
+    await page.choose(EXPORT);
+    await page.confirm(4);
+    await page.has("The import is finished.");
+    assert.equal(await page.run(`sim.docs.has(${JSON.stringify(key)})`), true);
+    assert.deepEqual(await page.shown(), whole);
+    await page.hasNot("An import was not finished.");
+  });
+
   await step("a save that fails, a storage that doesn't answer, and a lost last answer are told apart (IE-04)", async (page) => {
     await page.choose(EXPORT);
     await page.has("Choose the decks to import");

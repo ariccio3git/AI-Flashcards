@@ -62,11 +62,16 @@
     return KINDS.includes(kind) ? { kind, doc } : { kind: "content", doc: null };
   }
 
-  // What is known of the area. It hands out parts only once a record lists them.
+  // What is known of the area. It hands out parts only once a record lists them and all the
+  // parts of that record are known. Nothing moves parts elsewhere: a listed part that was
+  // not found is missing, whatever the reason, and may still be found by a later read.
+  // Settling (docs/import-export.md) will need a mark of its own for parts it moved.
   function createImportArea() {
     const hidden = new Map(); // part id -> its document, as read
     const records = new Map(); // record id -> its document
     const listed = new Set(); // part ids
+    const shown = new Set(); // part ids that were handed out. They stay so: facts only add up
+    const isWhole = (record) => record.parts.every((id) => shown.has(id) || hidden.has(id));
 
     return {
       // From a read of storage that is complete, or confirmed: a record is only written
@@ -78,19 +83,25 @@
           raw.parts.forEach((part) => listed.add(part));
         }
       },
-      // The parts that became visible since the last call, as [id, document]. Listed parts
-      // that are not here are no fault: their facts were moved to ordinary documents.
+      // The parts that became visible since the last call, as [id, document].
       take() {
-        const found = [...hidden].filter(([id]) => listed.has(id));
-        for (const [id] of found) hidden.delete(id);
+        const visible = new Set([...records.values()].filter(isWhole).flatMap((record) => record.parts));
+        const found = [...hidden].filter(([id]) => visible.has(id));
+        for (const [id] of found) {
+          hidden.delete(id);
+          shown.add(id);
+        }
         return found;
       },
+      // The decks of which a record lists a part that is not visible, after take().
+      incomplete: () => [...new Set([...listed].filter((id) => !shown.has(id)).map(deckOf))],
       hidden: (id) => hidden.get(id),
       hiddenIds: () => [...hidden.keys()],
       isListed: (id) => listed.has(id),
+      isShown: (id) => shown.has(id),
       hasRecord: (id) => records.has(id),
       // When and from what the deck was imported, latest first.
-      importsOf: (deckId) => [...records.values()].filter((record) => record.parts.some((id) => deckOf(id) === deckId))
+      importsOf: (deckId) => [...records.values()].filter((record) => isWhole(record) && record.parts.some((id) => deckOf(id) === deckId))
         .map(({ imported, exported, source }) => ({ imported, exported, source }))
         .sort((a, b) => (a.imported === b.imported ? 0 : a.imported < b.imported ? 1 : -1)),
     };
