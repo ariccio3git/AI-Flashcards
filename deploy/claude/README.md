@@ -17,7 +17,7 @@ Makes the application ready for a private Artifact. **Status: build `ab18ec7654b
 
 ## Release candidate with import and export
 
-**Not published.** From commit `1281f79`; the next commits must not change `src/` or `deploy/*.js`, or the ids change.
+**In two private Artifacts for the manual checks** since 2026-12-30 ([evidence](../../docs/validation.md#the-candidate-in-two-private-artifacts)), not in the public beta. From commit `1281f79`; the next commits must not change `src/` or `deploy/*.js`, or the ids change.
 
 | Package | Command | Build | |
 |---|---|---|---|

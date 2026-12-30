@@ -408,11 +408,12 @@ Order differed from the plan: the desktop page was closed after the iPhone app h
 
 ## Ninth round: import and export (DCK-04)
 
-**Status: prepared, not run.** Candidate build `222df72ac46b` ([evidence so far](validation.md#release-candidate-with-import-and-export-dck-04-step-5)). Four checks and one approval; the first Fail stops the release. They run **before** the public beta is updated, because copies that others make of it can't be rolled back.
+**Status: ready, not run.** Candidate build `222df72ac46b` ([evidence so far](validation.md#release-candidate-with-import-and-export-dck-04-step-5)). Four checks and one approval; the first Fail stops the release. They run **before** the public beta is updated, because copies that others make of it can't be rolled back.
 
-**Before:** with the owner's approval, Claude publishes this build in two new **private** Artifacts, A and B, both empty. B plays the "new copy". No existing Artifact is touched. The figures below hold if the checks are done in this order, with made-up content only. Be online, and wait for "All changes saved" before changing device or Artifact.
+**Before:** this build is in two new **private** Artifacts, A and B, both empty, since 2026-12-30 ([evidence](validation.md#the-candidate-in-two-private-artifacts)). B plays the "new copy". No existing Artifact is touched. The figures below hold if the checks are done in this order, with made-up content only. Be online, and wait for "All changes saved" before changing device or Artifact.
 
-- A: link to be added. B: link to be added.
+- A: [AI Flashcards — Migration TEST A](https://claude.ai/artifact/XuJ7KkZ1nMREtzZKySkscQ)
+- B: [AI Flashcards — Migration TEST B](https://claude.ai/artifact/R9wUe5kCgEmSF2LiYaqfxF)
 
 ### E-01 A deck from an older copy (desktop, A)
 

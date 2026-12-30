@@ -1298,6 +1298,17 @@ Independent QA of `017ed1f` asked whether a fresh workspace shows part of an imp
 - **Full `npm test` at `1281f79`: 823 tests, 809 passed, 0 failed,** the same 14 skipped. The runs with the real packages, the real file of an older copy and the manual plan were repeated with the new builds: the same results.
 - Unchanged: maintenance locks, compaction, platform code, file format and what is stored.
 
+#### The candidate in two private Artifacts
+
+2026-12-30, with the owner's approval, for the [manual checks](claude-app-validation.md#ninth-round-import-and-export-dck-04): build `222df72ac46b`, contract 0.2.113 as in the public beta.
+
+| | [Migration TEST A](https://claude.ai/artifact/XuJ7KkZ1nMREtzZKySkscQ) | [Migration TEST B](https://claude.ai/artifact/R9wUe5kCgEmSF2LiYaqfxF) |
+|---|---|---|
+| Slug | `fa3f6130-b1bb-48c9-8330-730e92f9dad5` | `c39ad9b1-3b52-4a7d-bb53-d4e0534c1d8c` |
+| Version | `1798667852-3da5` | `1798667854-9578` |
+
+Checked by Claude for both: visible to the owner only; the four capabilities, default database rules; 0 documents; 45 of 46 files with the SHA-256 of the build. `index.html` differs only in its title, which the server replaces with the name of the Artifact (the expected hash was computed and matches). The locks are those of the build: compaction open, permanent deletion closed. The public beta, the older private Artifact and the test Artifact still have their earlier versions. **Not opened by Claude:** how the app runs there is for the manual checks.
+
 #### The real export of an older copy
 
 The [file of 2026-12-30](#legacy-export-from-an-existing-copy) (SHA-256 `f0e2c7ba…`), only read, with isolated simulated storage. The reference was the code of the build that the copy runs, `42fc459039bc`, rebuilt from its commit with the same build id, reading the same documents.
