@@ -24,6 +24,7 @@
     unfinishedDocuments: 1000,
     areaBytes: 20e6, // of the import area as a whole
     areaDocuments: 2000,
+    startShare: 0.8, // of the workspace, bytes or documents: a new import must leave it below this (owner, 2026-12-30)
   });
 
   // areas: the collections, in the order they are read. decks, stored, area, usage, sync
@@ -233,7 +234,7 @@
       if (!begun && (all.bytes + news.bytes > limits.areaBytes || all.documents + news.documents > limits.areaDocuments)) return no("limit_imports");
       const { bytes, documents, level } = usage();
       const share = Math.max((bytes + news.bytes) / capacity.bytes, (documents + news.documents) / capacity.documents);
-      return level === "full" || share >= (begun ? capacity.reserve : capacity.restrict) ? no("storage_restricted") : null;
+      return level === "full" || share >= (begun ? capacity.reserve : limits.startShare) ? no("storage_restricted") : null;
     }
 
     // Whether storage holds another document under the path of one of these parts. That

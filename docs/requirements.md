@@ -611,6 +611,7 @@ The owner recorded the [legacy export test](validation.md#legacy-export-from-an-
 | 7 | **Added later that day:** version 1 of the file carries a SHA-256 checksum over a deterministic form of its content, required and compared before anything is accepted. Files of older copies have none, stay separately identified and keep their documented limits |
 | 8 | Missing references that a lost save explains are told apart from damage, and known damage is never silently accepted ([rules](import-export.md#check)). Files made under earlier scheduling rules stay readable |
 | 9 | **With the assignment of step 2:** the size limits of the file stay, and so does the rejection of decks with answers to missing cards |
+| 10 | **With the assignment of step 3:** the storage limits shared by all devices are accepted as [best effort](import-export.md#hard-and-best-effort-limits). A new import must leave the workspace below 80% of its bytes and of its documents (before: 90%). Finishing an import that has begun stays as it was |
 
 Safeguards the owner required, and where they are met:
 

@@ -680,9 +680,12 @@
         created: view.created,
         cards: view.cards.map((c) => {
           const learned = R.learning(deck.progress, c.id, c.rev);
+          // Whether choosing this version gives up progress that is shown now.
+          const startsAgain = (choice) => c.conflict.kind === "text" && !choice.deleted && !!learned.state
+            && !R.version(deck.content.cards[c.id], choice.id).sameRevision;
           return {
             ...c.card,
-            conflict: c.conflict,
+            conflict: c.conflict && { ...c.conflict, choices: c.conflict.choices.map((choice) => (startsAgain(choice) ? { ...choice, startsAgain: true } : choice)) },
             otherNotes: c.otherNotes,
             version: c.version,
             revision: c.rev,
@@ -1013,13 +1016,18 @@
       return done(author("content", deckId, facts));
     }
 
-    // Settles a conflict with one of the offered choices; the others are replaced.
+    // Settles a conflict with one of the offered choices; the others are replaced. Call it
+    // only while the card's `version` is the one the user was shown: a version that arrived
+    // since would be replaced unseen.
+    // A chosen text brings its wrong answers. It keeps the learning progress only if that is
+    // known to belong to it (resolve.js); otherwise the card starts again as new.
     function resolveCard(deckId, cardId, choiceId) {
       const found = findCard(deckId, cardId);
       if (found.refusal) return found.refusal;
       const { current, facts } = found;
       const choice = current.conflict?.choices.find((c) => c.id === choiceId);
       if (!choice) return no("unknown_choice");
+      if (!choice.deleted && noRoom()) return noRoom(); // as for editCard and deleteCard
       let change;
       if (current.conflict.kind === "distractors") {
         change = { dist: replace(facts.dist, { list: choice.distractors, for: current.textIds[0] }) };
@@ -1027,8 +1035,13 @@
         const text = replace(facts.text, choice.deleted ? { deleted: true } : { front: choice.front, back: choice.back });
         change = { text };
         const textId = Object.keys(text.set)[0];
-        const kept = D.live(facts.dist).find(([, value]) => value.for === choiceId);
-        if (kept && !choice.deleted) change.dist = replace(facts.dist, { list: kept[1].list, for: textId });
+        const { lists, sameRevision } = R.version(facts, choiceId);
+        if (!choice.deleted && !sameRevision) change.rev = replace(facts.rev, 1); // right after the text, as R.version expects
+        if (!choice.deleted && lists.length) {
+          change.dist = replace(facts.dist, { list: lists[0], for: textId });
+          // Devices that agreed on the text but not on its wrong answers: still to be decided.
+          for (const list of lists.slice(1)) change.dist.set[newId()] = { list, for: textId };
+        }
       }
       return done(author("content", deckId, { cards: { [cardId]: change } }));
     }

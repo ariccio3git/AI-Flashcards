@@ -78,6 +78,28 @@
     };
   }
 
+  // What goes along with one version of a card in a text conflict, chosen by its id:
+  //   lists         the wrong answers written for it, usually one entry or none
+  //   sameRevision  whether the learning revision is known to be that of this version
+  // [A] Progress earned on one meaning never moves to another. The facts don't say which
+  // text a revision was given to, so it counts as this version's only if the card never had
+  // another one, or if both were made in one change: then their ids follow each other.
+  function version(facts, choiceId) {
+    const texts = live(facts.text);
+    const same = (a, b) => !!a.deleted === !!b.deleted && a.front === b.front && a.back === b.back;
+    const [, chosen] = texts.find(([id]) => id === choiceId);
+    const ids = texts.filter(([, value]) => same(value, chosen)).map(([id]) => id);
+    const lists = distinct(live(facts.dist).filter(([, value]) => ids.includes(value.for)), (v) => JSON.stringify(v.list)).map(([, value]) => value.list);
+    const revisions = live(facts.rev).map(([id]) => id);
+    const ever = new Set([...Object.keys(facts.rev?.set || {}), ...Object.keys(facts.rev?.gone || {})]);
+    const together = (textId, revId) => {
+      const [text, rev] = [D.madeId(textId), D.madeId(revId)];
+      return !!text && !!rev && text.app === rev.app && rev.number === text.number + 1;
+    };
+    const sameRevision = revisions.length === 1 && (ever.size === 1 || ids.some((id) => together(id, revisions[0])));
+    return { lists, sameRevision };
+  }
+
   // Ids of the card values that exist now. A deck deletion records them, so that
   // anything it has not seen can be recognised.
   function contentIds(content) {
@@ -333,7 +355,7 @@
     };
   }
 
-  const api = { card, contentIds, active, marksOn, removable, deletion, historyGone, deck, learning, answer, rating, sessionStatuses, unfinished, activeSession, position, history, started };
+  const api = { card, version, contentIds, active, marksOn, removable, deletion, historyGone, deck, learning, answer, rating, sessionStatuses, unfinished, activeSession, position, history, started };
   if (node) module.exports = api;
   else (root.Flashcards = root.Flashcards || {}).resolve = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

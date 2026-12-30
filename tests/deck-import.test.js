@@ -278,8 +278,11 @@ test("IE-09 an import that would pass a limit is refused before the first write,
       assert.equal(env.server.writes.length, less ? 0 : all.documents);
     }
   }
-  // The workspace itself: below 90% after the import, or not at all.
-  for (const [capacity, fits] of [[{ documents: Math.ceil(all.documents / 0.9) + 1 }, true], [{ documents: Math.floor(all.documents / 0.9) }, false], [{ bytes: Math.floor(all.bytes / 0.9) }, false]]) {
+  // The workspace itself: below 80% after the import, or not at all.
+  for (const [capacity, fits] of [
+    [{ documents: Math.floor(all.documents / 0.8) + 1 }, true], [{ documents: Math.floor(all.documents / 0.8) }, false],
+    [{ bytes: Math.floor(all.bytes / 0.8) + 1 }, true], [{ bytes: Math.floor(all.bytes / 0.8) }, false],
+  ]) {
     const env = world(900);
     const { ws } = await env.device({ capacity });
     const result = await add(ws, text);

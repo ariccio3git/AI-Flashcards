@@ -270,7 +270,7 @@ Built on 2026-12-27 ([decision](requirements.md#approved-decisions-2026-12-27-ge
 
 ## 1.6.5 Document Upload & Import/Export
 
-- **Scope:** document upload (GEN-04), [built](#generate-and-study-guides) and mandatory for the public release; export and import of decks and the whole library (DCK-04, A-05), with the same file for the whole-workspace transfer (PLT-11): **[designed and approved](import-export.md) 2026-12-30, steps 1 and 2 (file format, workspace) built** ([sequence](import-export.md#implementation-sequence)). Checked here between two workspaces, and across platforms in 1.7. Includes the card conflict screen (Q-51, essentials).
+- **Scope:** document upload (GEN-04), [built](#generate-and-study-guides) and mandatory for the public release; export and import of decks and the whole library (DCK-04, A-05), with the same file for the whole-workspace transfer (PLT-11): **[designed and approved](import-export.md) 2026-12-30, steps 1 to 3 (file format, workspace, card conflict screen of Q-51) built** ([sequence](import-export.md#implementation-sequence)). Checked here between two workspaces, and across platforms in 1.7.
 - **Excluded:** scanned PDFs, handwriting, image extraction.
 - **Depends on:** the generation workflow of 1.6.4, which the extracted text feeds; for upload on the platform: a private Artifact, to check file selection and the [PDF reader](architecture.md#study-guides-gen-04) there and on the iPhone.
 - **Validation:** PV-05, T-07, T-11, and GEN-04 with real files on desktop and iPhone.

@@ -38,6 +38,7 @@
     return {
       deckId, name: deck.name, status: deck.status, created: deck.created || "", cards,
       conflicts: cards.filter((card) => card.conflict).length,
+      undecided: cards.filter((card) => card.conflict === "text").map((card) => card.id), // held out of study (Q-51)
       // null when progress cannot be read: nothing may look like zero progress.
       progress: known ? {
         mastered: count("mastered"), learning: count("learning"), new: count("new"),
@@ -121,7 +122,8 @@
     storage_reserved: "Your storage is full, so nothing can be changed.",
     not_ready: "Your workspace can't be reached right now. Nothing was changed.",
     read_only: "A newer version of the app has saved data here, so this version can't change anything.",
-    conflict: "This card was changed differently on two devices, so it can't be edited yet.",
+    conflict: "This card was changed differently on two devices, so it can't be edited until you choose the version to keep.",
+    unknown_choice: "This version isn't there any more. Close this and look at the card again.",
     unknown_card: "This card was deleted, perhaps on another device.",
     unknown_deck: "This deck isn't there any more.",
     interrupted: "It isn't certain yet whether this worked. Check again when you are connected.",

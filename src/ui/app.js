@@ -94,7 +94,7 @@
     const app = {
       state, today, random, workspace: () => workspace, platform: () => platform, filter: { search: "", sort: "recent" }, range: 30, historyOpen: null, restoring: new Set(), found: 0,
       reopen: () => (opening === "failed" ? open() : workspace.sync()),
-      newDeck, deckMenu, deleteDeck, restoreDeck, cardMenu, editCard, setFilter, setRange,
+      newDeck, deckMenu, deleteDeck, restoreDeck, cardMenu, editCard, chooseVersion, setFilter, setRange,
       clearSearch() {
         setFilter({ search: "" });
         const field = find("search");
@@ -340,8 +340,49 @@
       const card = workspace.get(deckId)?.cards.find((one) => one.id === cardId);
       if (!card) return say(refusal({ code: "unknown_card" }));
       menu("Card options",
-        card.conflict?.kind !== "text" && item("Edit", () => editCard(deckId, cardId)),
+        card.conflict?.kind === "text" ? item("Compare versions", () => chooseVersion(deckId, cardId)) : item("Edit", () => editCard(deckId, cardId)),
         item("Delete card", () => deleteCard(deckId, card), "danger"));
+    }
+
+    // Q-51, the essentials: every version of a card that was changed differently on two
+    // devices, each as a whole; keep one, or close this and decide later.
+    function chooseVersion(deckId, cardId) {
+      const card = workspace.get(deckId)?.cards.find((one) => one.id === cardId);
+      if (!card) return say(refusal({ code: "unknown_card" }));
+      if (card.conflict?.kind !== "text") return say("This card has only one version now.");
+      const side = (label, text) => [h("span", { class: "small muted" }, label), h("span", { class: "quote", dir: "auto" }, text)];
+      const versions = h("fieldset", { class: "choices versions" }, h("legend", null, "Which version do you want to keep?"),
+        card.conflict.choices.map((choice, i) => h("label", { class: "choice" },
+          h("input", { type: "radio", name: "version", value: choice.id }),
+          h("span", null, h("strong", null, choice.deleted ? `Version ${i + 1}: deleted` : `Version ${i + 1}`),
+            choice.deleted ? h("span", { class: "small muted" }, "The card is removed from the deck. A deleted card can't be restored.")
+              : [side("Question", choice.front), side("Answer", choice.back)],
+            choice.startsAgain && h("span", { class: "small muted" }, "The card starts again as new.")))));
+      dialog.open({
+        title: "Compare versions",
+        body: [
+          h("p", null, "This card was changed differently on two devices. Its question and answer belong together, so you keep one version as a whole. The others are then gone."),
+          versions,
+          h("p", { class: "small muted" }, "Until you decide, every version is kept and the card is left out of study. Past sessions stay in Progress either way."),
+        ],
+        cancel: "Decide later",
+        focus: versions.querySelector("input"),
+        submit: {
+          label: "Keep this version",
+          run() {
+            const id = versions.querySelector("input:checked")?.value;
+            if (!id) return "Choose the version to keep.";
+            const now = workspace.get(deckId)?.cards.find((one) => one.id === cardId);
+            if (now && now.version !== card.version) return "This card was changed on another device. Close this and look at it again first.";
+            const result = workspace.resolveCard(deckId, cardId, id);
+            if (!result.ok) return refusal(result);
+            const { deleted, startsAgain } = card.conflict.choices.find((choice) => choice.id === id);
+            dialog.close();
+            say(deleted ? "Card deleted." : startsAgain ? "Version kept. The card starts again as new." : "Version kept.");
+            return null;
+          },
+        },
+      });
     }
 
     function deleteCard(deckId, card) {
@@ -349,7 +390,7 @@
         title: "Delete this card?",
         body: [
           h("p", { class: "quote", dir: "auto" }, card.front),
-          h("p", null, card.conflict?.kind === "text" ? "Both versions of this card are removed. A deleted card can't be restored." : "A deleted card can't be restored."),
+          h("p", null, card.conflict?.kind === "text" ? "All versions of this card are removed. A deleted card can't be restored." : "A deleted card can't be restored."),
         ],
         submit: {
           label: "Delete card", danger: true,

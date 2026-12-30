@@ -333,17 +333,116 @@ test("the application in a real browser", { skip: !EDGE && "Microsoft Edge not f
     assert.equal(await page.value("Question"), "One more");
   });
 
-  await step("a card changed on two devices says so and cannot be edited (Q-51 comes later)", "memory", async (page) => {
-    await page.run(seed());
-    await page.run(`(async () => { await app.workspace().flush(); const open = async (link) => { const ws = Flashcards.workspace.createWorkspace({ adapter: link, today: () => "2027-03-05" }); await ws.load(); return ws; };
-      const [a, b] = [await open(platform.storage.device()), await open(platform.storage.device())];
-      await Promise.all([a.editCard("d1", "c1", { front: "One" }).saved, b.editCard("d1", "c1", { front: "Two" }).saved]); })()`);
-    await page.has("1 card changed differently on two devices");
+  // Two other devices change cards of the seeded deck before they hear of each other.
+  const apart = (first, second) => `(async () => { await app.workspace().flush();
+    const open = async () => { const ws = Flashcards.workspace.createWorkspace({ adapter: platform.storage.device(), today: () => "2027-03-05" }); await ws.load(); return ws; };
+    const [a, b] = [await open(), await open()];
+    await Promise.all([...(${first})(a), ...(${second})(b)].map((result) => result.saved)); await app.workspace().sync(); })()`;
+  const conflictOf = (id = "c1") => `app.workspace().get("d1").cards.find((card) => card.id === "${id}")?.conflict`;
+
+  await step("a card changed on two devices: see both versions, decide later, then keep one (Q-51, IE-14)", "memory", async (page) => {
+    await page.run(seed([PARIS, { front: "Capital of Italy?", back: "Rome" }, { front: "Capital of Norway?", back: "Oslo" }]));
+    await page.run(apart('(ws) => [ws.editCard("d1", "c1", { front: "One", back: "First" }), ws.deleteCard("d1", "c2")]', '(ws) => [ws.editCard("d1", "c1", { front: "Two", back: "Second" }), ws.editCard("d1", "c2", { front: "Italy?" })]'));
+    await page.has("2 cards changed differently on two devices");
     await page.go("#deck-d1");
-    await page.has("Changed differently on two devices. One version is shown, both are kept.");
+    await page.has("Left out of study until you choose which version to keep. The rest of the deck isn't affected.");
+    await page.has("Changed differently on two devices. One version is shown, all are kept.");
+    // From the card's menu there is no Edit, but the comparison.
     await page.run("one('.actions button').click()");
     await page.has("Delete card");
     assert.equal(await page.run("!!named('Edit')"), false);
+    await page.click("Compare versions");
+    for (const text of ["Version 1", "Version 2", "One", "First", "Two", "Second"]) await page.has(text);
+    assert.equal(await page.run("document.querySelectorAll('dialog input:checked').length"), 0, "nothing is chosen beforehand");
+    await page.click("Keep this version");
+    await page.has("Choose the version to keep.");
+    // Deciding later changes nothing.
+    const before = await page.run(`JSON.stringify(${conflictOf()})`);
+    await page.run("one('dialog input').click()");
+    await page.click("Decide later");
+    await page.waitFor("!one('dialog').open");
+    assert.equal(await page.run(`JSON.stringify(${conflictOf()})`), before);
+    assert.equal(await page.run("app.workspace().status().unsaved"), 0);
+    // The deck can be studied, without these cards.
+    assert.equal(await page.run('Flashcards.studyModel.choose(Flashcards.model.deckView(app.workspace(), "d1", "2027-03-05"), "classic").join()'), "c3");
+
+    await page.click("Compare versions of " + await page.run("one('.card-list .side').innerText"));
+    await page.run("[...document.querySelectorAll('dialog .choice')].find((e) => e.innerText.includes('Second')).click()");
+    await page.click("Keep this version");
+    await page.has("Version kept.");
+    await page.waitFor(`${conflictOf()} === null`);
+    assert.deepEqual(await page.run('(({ front, back }) => [front, back])(app.workspace().get("d1").cards.find((card) => card.id === "c1"))'), ["Two", "Second"]);
+    await page.has("1 card changed differently on two devices");
+    // An edit against a deletion, from the notice.
+    await page.click("Compare versions");
+    await page.has("The card is removed from the deck. A deleted card can't be restored.");
+    await page.run("[...document.querySelectorAll('dialog .choice')].find((e) => /deleted/.test(e.innerText)).click()");
+    await page.click("Keep this version");
+    await page.waitFor(`${rows} === 2`);
+    await page.hasNot("changed differently on two devices");
+    assert.equal(await page.run("document.activeElement.id"), "main", "the focus is not lost with the notice");
+  });
+
+  await step("choosing a version: a change that arrives meanwhile is never replaced unseen, and a new start is said beforehand (Q-51)", "memory", async (page) => {
+    await page.run(seed());
+    await page.run(apart('(ws) => [ws.editCard("d1", "c1", { front: "New meaning" }, "substantive"), ws.startSession("d1", { id: "s1", mode: "classic" }), ws.recordAssessment("s1", "c1", { rating: "good" })]', '(ws) => [ws.editCard("d1", "c1", { front: "Small fix" }, "cosmetic")]'));
+    await page.go("#deck-d1");
+    await page.click("Compare versions");
+    const of = (text) => `[...document.querySelectorAll('dialog .choice')].find((e) => e.innerText.includes(${JSON.stringify(text)}))`;
+    assert.deepEqual(await page.run(`[${of("Small fix")}, ${of("New meaning")}].map((e) => e.innerText.includes("The card starts again as new."))`), [true, false]);
+    await page.run(`${of("Small fix")}.click()`);
+    // Another device decides first.
+    await page.run(`(async () => { const other = Flashcards.workspace.createWorkspace({ adapter: platform.storage.device(), today: () => "2027-03-05" }); await other.load(); await other.resolveCard("d1", "c1", other.get("d1").cards[0].conflict.choices.find((one) => one.front === "New meaning").id).saved; await app.workspace().sync(); })()`);
+    await page.click("Keep this version");
+    await page.has("This card was changed on another device. Close this and look at it again first.");
+    assert.equal(await page.run("app.workspace().get('d1').cards[0].front"), "New meaning");
+    await page.click("Decide later");
+    await page.hasNot("Compare versions");
+  });
+
+  await step("the comparison works by keyboard and touch, on phone and desktop, with the longest texts (IE-14, UX-01, UX-02)", "memory", async (page) => {
+    const long = (word, n) => word.repeat(Math.ceil(n / word.length)).slice(0, n);
+    await page.run(seed([PARIS, { front: "Capital of Italy?", back: "Rome" }]));
+    await page.run(apart(`(ws) => [ws.editCard("d1", "c1", { front: "${long("Donaudampfschifffahrt", 300)}", back: "${long("Wer weiss das schon? ", 500).trim()}" })]`, '(ws) => [ws.editCard("d1", "c1", { front: "Short", back: "Text" })]'));
+    await page.go("#deck-d1");
+    for (const scheme of ["light", "dark"]) for (const [width, height] of [[360, 740], [768, 900], [1280, 900]]) {
+      await page.scheme(scheme);
+      await page.size(width, height);
+      await page.has("Compare versions");
+      await page.shot(`conflict-deck-${width}-${scheme}`);
+      await page.click("Compare versions");
+      await page.has("Which version do you want to keep?");
+      const wrong = await page.run(`[one("dialog"), ...document.querySelectorAll("dialog button, dialog .choice, main button")].filter(seen)
+        .filter((e) => { const r = e.getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5 || r.left < -0.5 || r.right > innerWidth + 0.5; }).map((e) => nameOf(e).slice(0, 40))`);
+      assert.deepEqual(wrong, [], `${width}`);
+      assert.equal(await page.run("one('dialog').scrollWidth <= one('dialog').clientWidth && document.documentElement.scrollWidth <= innerWidth"), true, `${width}: sideways scroll`);
+      await page.shot(`conflict-${width}-${scheme}`);
+      await page.key("Escape", 27);
+      await page.waitFor("!one('dialog').open");
+      assert.equal(await page.run("nameOf(document.activeElement)"), "Compare versions", "the focus is back");
+    }
+    // Touch: a tap on the text of a version selects it.
+    await page.size(360, 740);
+    await page.click("Compare versions");
+    await page.run("[...document.querySelectorAll('dialog .choice')].find((e) => e.innerText.includes('Short')).scrollIntoView({ block: 'center' })");
+    const at = await page.run("(({ left, top, width, height }) => ({ x: left + width / 2, y: top + height / 2 }))([...document.querySelectorAll('dialog .choice .quote')].find((e) => e.innerText === 'Short').getBoundingClientRect())");
+    await page.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at] });
+    await page.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await page.waitFor("one('dialog input:checked')?.closest('.choice').innerText.includes('Short')");
+    await page.click("Decide later");
+    // Keyboard only: open, choose with an arrow key, confirm with Enter.
+    await page.size(1280);
+    await page.run("[...document.querySelectorAll('main button')].find((e) => nameOf(e) === 'Compare versions').focus()");
+    await page.key("Enter", 13, { text: "\r" });
+    await page.waitFor("one('dialog').open");
+    assert.equal(await page.run("document.activeElement.type"), "radio");
+    await page.key(" ", 32, { text: " " });
+    await page.key("ArrowDown", 40);
+    const chosen = await page.run("one('dialog input:checked').value");
+    const text = await page.run(`${conflictOf()}.choices.find((one) => one.id === ${JSON.stringify(chosen)}).front`);
+    await page.key("Enter", 13, { text: "\r" });
+    await page.waitFor(`${conflictOf()} === null`);
+    assert.equal(await page.run("app.workspace().get('d1').cards[0].front"), text);
   });
 
   await step("signed in: decks are kept over a reload, and never called saved (Q-53, TD-11)", "signedin", async (page) => {

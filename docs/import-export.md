@@ -1,6 +1,6 @@
 # Deck import and export (DCK-04)
 
-**Approved by the owner on 2026-12-30** ([decisions](requirements.md#approved-decisions-2026-12-30-deck-import-and-export-dck-04)). **Steps 1 and 2 of the [sequence](#implementation-sequence) are built** (2026-12-30): the file format and its check, [core/transfer.js](../src/core/transfer.js), and [export and import in the workspace](#step-2-as-built), tested [in simulation only](validation.md#export-and-import-in-the-workspace-dck-04-step-2). No screen uses them yet: users can neither export nor import decks. Also the design of the whole-workspace transfer between platforms (PLT-11). Items marked [P] are proposals: numbers, wording and layout of screens.
+**Approved by the owner on 2026-12-30** ([decisions](requirements.md#approved-decisions-2026-12-30-deck-import-and-export-dck-04)). **Steps 1 to 3 of the [sequence](#implementation-sequence) are built** (2026-12-30): the file format and its check, [core/transfer.js](../src/core/transfer.js), [export and import in the workspace](#step-2-as-built), and the [card conflict screen](#card-conflicts-q-51), tested [in simulation only](validation.md#export-and-import-in-the-workspace-dck-04-step-2). Export and import have no screen yet: users can do neither. Also the design of the whole-workspace transfer between platforms (PLT-11). Items marked [P] are proposals: numbers, wording and layout of screens.
 
 What the design rests on: [design probes in simulation](validation.md#design-probes-for-import-and-export) and one [export from an existing copy](validation.md#legacy-export-from-an-existing-copy).
 
@@ -179,7 +179,7 @@ It never touches unfinished imports or decks whose deletion is undecided.
 | Progress in one file, unpacked | 64 million characters: about 9 MB in the file | Refused, also at export ([effect](#size-of-a-library)) |
 | Unfinished imports together | 10 MB and 1,000 documents | Finish one with its file, or import single decks |
 | Import area as a whole | 20 MB and 2,000 documents | No further import until settled |
-| Workspace | The import must leave it under the existing [90% level](storage.md#capacity-safeguards) | Refused before writing |
+| Workspace | A new import must leave it below **80%** of its capacity, in bytes and in documents, counting everything stored or waiting and the import itself ([decided](#hard-and-best-effort-limits)). The user's own decks and cards go on to the [90% level](storage.md#capacity-safeguards) | Refused before writing |
 
 #### Size of a library
 
@@ -202,7 +202,7 @@ Estimates from simulated study of 50-card decks, measured in Node on a desktop. 
 - The import area counts in the usage estimate, finished or not.
 - An import with nothing new writes nothing.
 - MB means 1,000,000 bytes here, as for the workspace.
-- **An import that has begun can always be finished** with its file, up to 96% of the workspace instead of 90%; if only its record is missing, without any limit. Otherwise two imports cut short at the same time refused to finish because of each other, for good (found and corrected 2026-12-30).
+- **An import that has begun can always be finished** with its file, up to 96% of the workspace instead of 80%; if only its record is missing, without any limit. Otherwise two imports cut short at the same time refused to finish because of each other, for good (found and corrected 2026-12-30).
 - **Unfinished imports can't be removed.** That would be a new kind of deletion, which is not approved. The limits keep them bounded; finishing one always works.
 
 #### Hard and best-effort limits
@@ -213,16 +213,16 @@ Estimates from simulated study of 50-card decks, measured in Node on a desktop. 
 |---|---|
 | **Hard,** checked by the device that imports | The file (30 MB, unpacking); one import (10 MB, 1,000 documents); one document (200 KiB) |
 | **Hard,** kept by the platform | Its quota, 100 MB or 25,000 documents. Documented, [not observed](validation.md#pv-10-results) |
-| **Best effort,** for all devices together | Unfinished imports, the import area, the 90% level, and the [number and size of decks](storage.md#retention-and-limits) |
+| **Best effort,** for all devices together | Unfinished imports, the import area, the 80% limit, and the [number and size of decks](storage.md#retention-and-limits) |
 
-- **By how much:** a shared limit can be passed by what other imports under way still have to write, at most 10 MB and 1,000 documents for each. With two devices: up to 30 MB in the import area, and just under 100 MB in the workspace if it held 80 MB before.
+- **By how much:** a shared limit can be passed by what other imports under way still have to write, at most 10 MB and 1,000 documents for each. With two devices: up to 30 MB in the import area, and a workspace just under 90 MB or 21,000 documents (84%). A third at the same moment: just under 100 MB.
 - **What it can't do:** change, replace or remove anything stored, or show part of an import. Paths come from the content, and an import deletes nothing. The next import on any device sees everything and is refused.
 - **If the platform is full:** the import ends with `storage_full` and stays hidden; the same file finishes it once there is room. The user's own work that no longer fits is reported as not confirmed, with Retry and Export, as [always](storage.md#saving-and-failure). Compaction needs room for its checkpoint first; without it, it removes nothing.
-- **What remains:** in a workspace that was already above about 80 MB, simultaneous imports can use up the space kept for upkeep and deletion. No study can be saved then, and nothing in the app can free much space while permanent deletion and settling are locked.
+- **What remains:** three or more imports started at the same time in a workspace close to 80%, or two together with much other saving, can use up the space kept for upkeep and deletion. No study can be saved then, and nothing in the app can free much space while permanent deletion and settling are locked.
 
 **Why not strict:** storage has no transactions and no conditional writes. A device could store a reservation, read again, and withdraw if the sum is too high; that would hold under the same [undocumented property](#open-concerns) as restoring a deck. But a reservation left by a closed page would take up space for good: removing it needs either a new kind of deletion or a clock, and neither is approved. It would also not cover ordinary saves. Checking again during an import makes it worse: both devices could stop halfway, with nothing finished and the space used.
 
-**For the owner to accept [P]:** the shared limits stay best effort, with the bound above, and IE-09 is read as "for each device, on what it has read". If more margin is wanted, one number is enough: starting an import only below 80% of the workspace instead of 90% keeps two simultaneous imports below 90%.
+**Accepted by the owner on 2026-12-30:** the shared limits stay best effort, with the bound above, and IE-09 is read as "for each device, on what it has read". For more margin a new import must leave the workspace below 80% instead of 90%, so that two simultaneous ones stay below 90%. Finishing an import that has begun is unchanged.
 
 ### Rollback
 
@@ -264,6 +264,17 @@ Updating a deck makes conflicts more likely, and today the app can only say that
 - **Included:** open a conflicting card, see both versions (question and answer as one unit, or "deleted"), select one, confirm; or decide later. The wrong answers of the chosen version come with it. Uses `resolveCard`.
 - **Not included:** time or device of an edit (TD-01), merging, keeping both, choosing for several cards at once, a preview of wrong answers. Conflicting wrong answers are still solved by editing the card.
 
+**As built** (step 3, 2026-12-30; [tests](validation.md#card-conflicts-q-51-dck-04-step-3)); wording and placement [P]:
+
+- A notice on the deck's page opens the first undecided card. "Compare versions" is also at each such card and in its menu, in place of Edit.
+- Every version is listed, more than two if there are more; none is chosen beforehand. "Decide later", Escape and the close button write nothing.
+- If the card changed on another device meanwhile, nothing is replaced; the user is asked to look again.
+- **Learning progress:** the chosen version keeps it only if it is known to have been earned on that meaning: the card never had another one, or the version is itself the change of meaning. Otherwise the card starts again as new, and the comparison says so first. **Corrected in this step:** before, progress earned on one device's new meaning moved to the other version. The stored facts don't say which text a revision belongs to, so a card whose meaning was changed at some earlier time also starts again, even after two small corrections **[P]**.
+- Sessions and answers stay in the history in every case.
+- If devices agreed on the text but not on its wrong answers, both lists stay, as a conflict of wrong answers.
+- Two devices that choose differently at the same moment: a conflict again, nothing lost.
+- With [full storage](storage.md#capacity-safeguards) a text can't be chosen, as no card can be edited; the deletion can.
+
 ## Acceptance criteria
 
 | ID | Criterion |
@@ -291,8 +302,8 @@ Each step needs its own assignment.
 |---|---|---|
 | 1 | **Built 2026-12-30.** `core/transfer.js`: format, strict check, older copies' format, preview figures; sample files with made-up data. Pure | IE-06, IE-13 |
 | 2 | **Built 2026-12-30** ([as built](#step-2-as-built)). Workspace: export from a stable read; import area, hidden saving, limits. `exportDecks`, `planImport`, `importDecks` | IE-01 to IE-05, IE-08 to IE-12, in simulation |
-| 3 | Card conflict screen | IE-14 |
-| 4 | Export and import screens, wording of every [refusal](#step-2-as-built), label, notice, message for older copies. Reuses the file, text and picker parts of [saving.js](../src/ui/saving.js) | IE-07, and the others through the screens |
+| 3 | **Built 2026-12-30** ([as built](#card-conflicts-q-51)). Card conflict screen | IE-14, in simulation |
+| 4 | Export and import screens, wording of every [refusal](#step-2-as-built), label, notice, message for older copies. `storage_restricted` needs words of its own for an import: between 80% and 90% decks and cards can still be added by hand. Reuses the file, text and picker parts of [saving.js](../src/ui/saving.js) | IE-07, and the others through the screens |
 | 5 | Full `npm test`; package and rollback build; publishing, with its own approval; manual checks | [Below](#validation) |
 | 6 | Settling: build, automated tests, platform run on a test area, its own approval. After the release | IE-11 again, with settling |
 
@@ -327,4 +338,5 @@ Each step needs its own assignment.
 | 10 | One deck with more than about 57,000 answers can't be exported | Rare: nine months of 200 answers a day in one deck. The unpacking limit can be raised without a new format version, once a phone has been measured. **Limits kept** (owner, 2026-12-30) |
 | 11 | `app/import` is a new collection, never used on the platform. It is read twice for an export, and checking a large file holds up the page ([times](validation.md#export-and-import-in-the-workspace-dck-04-step-2)) | Step 5 |
 | 12 | Opening permanent deletion would leave the cards of an imported deck in the import area ([tested](../tests/deck-import.test.js)) | The lock stays closed |
-| 13 | The storage limits shared by all devices are [best effort](#hard-and-best-effort-limits) | Bounded; **waits for the owner's acceptance** |
+| 13 | The storage limits shared by all devices are [best effort](#hard-and-best-effort-limits) | Bounded; **accepted** (owner, 2026-12-30), with 80% for new imports |
+| 14 | Choosing a version can restart a card that need not have been, if its meaning was ever changed before | Safe side: no progress on text it was not earned on. [P] |

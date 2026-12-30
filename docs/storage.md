@@ -95,7 +95,7 @@ Stored per session: id, mode, scope, start date, ordered card ids, option order 
 
 ## Card changes
 
-New cards come in through `addCard` or, several in one document or none at all, `addCards` (added 2026-12-27). `editCard`, `regenerateCard`, `annotateCard`, `deleteCard` and `resolveCard` are the only ways to change a card, and callers only receive copies. A change gives the card a new content version, which closes a pending rating on every device that sees it (DEF-03). This meets the [engine's integration requirement](engine.md#integration-expectations).
+New cards come in through `addCard` or, several in one document or none at all, `addCards` (added 2026-12-27). `editCard`, `regenerateCard`, `annotateCard`, `deleteCard` and `resolveCard` are the only ways to change a card, and callers only receive copies. A change gives the card a new content version, which closes a pending rating on every device that sees it (DEF-03). `resolveCard` keeps progress only for the version it is known to belong to ([rules](import-export.md#card-conflicts-q-51)); call it only while the card's `version` is the one that was shown. This meets the [engine's integration requirement](engine.md#integration-expectations).
 
 ## Saving and failure
 
@@ -322,7 +322,7 @@ Shares of 100 MB or 25,000 documents, whichever is fuller. **An estimate** from 
 
 | Share | `usage.level` | Effect |
 |---|---|---|
-| 80% | `warning` | Compaction, if on, merges sooner |
+| 80% | `warning` | Compaction, if on, merges sooner. No new import may reach it ([rules](import-export.md#storage-growth)) |
 | 90% | `restricted` | No new decks or cards |
 | 96% | `reserved` | No study or card edits either. The rest is kept for checkpoints, deletion and ending sessions |
 | Refused by the platform | `full` | As `reserved`, until a save succeeds or `retry()` |
@@ -476,6 +476,7 @@ The 2026-12-23 architecture review found six more in the first writer-isolated v
 | Subject | Tests |
 |---|---|
 | Merging, conflicts, sessions, scheduling, F1 to F9, limits, damaged data | [storage.test.js](../tests/storage.test.js) |
+| Choosing between versions of a card (Q-51) | [card-conflict.test.js](../tests/card-conflict.test.js); screen: [app.test.js](../tests/app.test.js) |
 | Encoding, compaction, late and concurrent work, retention views | [compaction.test.js](../tests/compaction.test.js) |
 | Restoring, permanent deletion, unseen changes, stale devices, history removal | [deletion.test.js](../tests/deletion.test.js) |
 | Restore against permanent deletion: late, lost, repeated and interrupted steps, unresolved decks, recovery | [deletion-conflict.test.js](../tests/deletion-conflict.test.js), [deletion-race.test.js](../tests/deletion-race.test.js) (every order, random histories) |

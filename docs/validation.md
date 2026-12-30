@@ -1229,6 +1229,18 @@ The unpacking limit is a new option of the [encoding](../src/core/archive.js); w
 
 **Times**, Node on a desktop, one deck with 10,000 answers that was never compacted (1.1 MB file): export 2.2 s, preview 0.5 s, import 1.7 s. The page can't react during parts of this. **Not measured on a phone.**
 
+### Card conflicts (Q-51, DCK-04 step 3)
+
+2026-12-30, automated. **Simulated storage and devices; the screen in Edge, sizes and touch emulated.** Not covered: a real platform, a physical phone, a screen reader, a conflict made by an import through the screens (step 4).
+
+| Subject | What was done |
+|---|---|
+| Threshold of new imports | At, just below and above 80%, in bytes and in documents, beside existing decks: refused before the first write, while cards can still be added and edited. Two imports cut short at once stay below 90%, and both finish between 80% and 96%. With the old 90% two of these tests fail |
+| Choosing, [card-conflict.test.js](../tests/card-conflict.test.js), 9 tests | Deferral over reload, compaction and export; deletion against edit; wrong answers; an unfinished session; two devices choosing at once; full storage |
+| Learning progress | 180 combinations of corrections, changes of meaning, deletions and study on two devices, each version chosen: progress never on another meaning, history unchanged, a restart always said beforehand; also when the progress arrives after the choice. **Failed on the code before this step** |
+| Screen (IE-14), [app.test.js](../tests/app.test.js), 3 new tests | Both versions, decide later, choose, delete, a change arriving while the comparison is open; keyboard only; a tap; the longest texts at 360, 768 and 1280 px, light and dark |
+| Suites run | 26 files that the change can affect, 488 tests: all passed. The full `npm test` is part of step 5 |
+
 ### Open defects of the public beta
 
 | ID | Defect | State |

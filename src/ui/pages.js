@@ -191,7 +191,7 @@
 
   /* ---------- one deck ---------- */
 
-  function cardRow(card, { personal, readable, menu }) {
+  function cardRow(card, { personal, readable, menu, compare }) {
     const same = card.choice?.same;
     const state = STATES.find(([key]) => key === card.status);
     return h("li", null,
@@ -202,7 +202,8 @@
         personal && readable && state && h("span", null, h("i", { class: `key ${card.status}` }), state[1]),
         personal && readable && state && h("span", null, !card.due ? "Not studied yet" : card.isDue ? "Due today" : `Due ${shortDate(card.due)}`),
         personal && card.status === "damaged" && h("span", { class: "warn-text" }, "Learning progress can't be read"),
-        card.conflict === "text" && h("span", { class: "warn-text" }, "Changed differently on two devices. One version is shown, both are kept. Choosing between them isn't available yet."),
+        card.conflict === "text" && h("span", { class: "warn-text" }, "Changed differently on two devices. One version is shown, all are kept. Left out of study until you choose one."),
+        card.conflict === "text" && compare,
         card.confidence && h("span", null, `AI's own confidence: ${card.confidence}`),
         card.conflict === "distractors" ? h("span", { class: "warn-text" }, "Its wrong answers were changed differently on two devices. Edit the card to enter them again.")
           : card.distractors ? h("details", null, h("summary", { "data-key": `options-${card.id}` }, "Wrong answers"), h("ul", null, card.distractors.map((text) => h("li", { dir: "auto" }, text))))
@@ -255,6 +256,13 @@
         },
         notice(app),
         app.study.resumePart(deckId),
+        // Q-51. A long deck would hide the one card that waits for a decision.
+        {
+          key: "undecided", model: [deck.undecided, canChange],
+          draw: () => deck.undecided.length > 0 && note("warn", `${plural(deck.undecided.length, "card")} changed differently on two devices.`,
+            "Left out of study until you choose which version to keep. The rest of the deck isn't affected.",
+            ...(canChange ? [button("Compare versions", "undecided", () => app.chooseVersion(deckId, deck.undecided[0]))] : [])),
+        },
         {
           key: "progress", model: [progress, deck.status, cards.length, deck.totals],
           draw: () => (!progress ? note("warn", "The learning progress of this deck can't be read.", `Your cards are there and can be edited. ${LIMITED}`)
@@ -268,6 +276,8 @@
           draw: () => (cards.length ? cardList(cards, (card) => ({
             personal: true, readable: !!progress,
             menu: canChange && moreButton(`Card options: ${card.front}`, `card-${card.id}`, () => app.cardMenu(deckId, card.id)),
+            compare: canChange && h("button", { type: "button", class: "btn quiet", "data-key": `compare-${card.id}`, onclick: () => app.chooseVersion(deckId, card.id) },
+              "Compare versions", h("span", { class: "sr" }, ` of ${card.front}`)),
           })) : empty("This deck has no cards", canChange ? "Add your first card." : "Nothing to show yet.", canChange && button("Add card", "first-card", () => app.editCard(deckId), "primary"))),
         },
       ],

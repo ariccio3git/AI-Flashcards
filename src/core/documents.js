@@ -40,6 +40,12 @@
   const isObject = (value) => !!value && typeof value === "object" && !Array.isArray(value);
   // Ids are parts of storage paths and object keys.
   const isId = (value) => typeof value === "string" && /^[A-Za-z0-9_-]+$/.test(value) && value.length <= LENGTHS.id;
+  // An id as the workspace makes them: the running app, and a number that only rises.
+  // Null for any other id.
+  function madeId(id) {
+    const match = /^([0-9a-z]{10})-(0|[1-9a-z][0-9a-z]{0,8})$/.exec(id);
+    return match && { app: match[1], number: parseInt(match[2], 36) };
+  }
   const byteSize = (doc) => new TextEncoder().encode(JSON.stringify(doc)).length;
   const length = (text) => [...text].length;
 
@@ -270,7 +276,7 @@
   }
 
   const api = {
-    SCHEMA_VERSION, LIMITS, CAPACITY, LENGTHS, NOTES, isObject, isId, byteSize, copy, canonical, sortKey, generationOf, absorb, prune, readable, emptyDoc, live, versionOf, sanitize,
+    SCHEMA_VERSION, LIMITS, CAPACITY, LENGTHS, NOTES, isObject, isId, madeId, byteSize, copy, canonical, sortKey, generationOf, absorb, prune, readable, emptyDoc, live, versionOf, sanitize,
     lengthProblems, cardProblems,
   };
   if (node) module.exports = api;

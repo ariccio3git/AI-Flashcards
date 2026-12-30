@@ -99,7 +99,7 @@ test("IE-09 an import that has begun still keeps its own limit, and the space fo
   const refused = async (options, code) => assert.equal((await add(await fresh(env, options), files[0])).code, code, JSON.stringify(options));
   await refused({ importLimits: { unfinishedDocuments: documents - 1 } }, "limit_unfinished_imports");
   await refused({ importLimits: { unfinishedBytes: bytes - 1 } }, "limit_unfinished_imports");
-  // A new import has to stay under 90% of the workspace, one that has begun under 96%.
+  // A new import has to stay under 80% of the workspace, one that has begun under 96%.
   const capacity = { documents: Math.ceil((documents + 1) / 0.95) };
   await refused({ capacity: { documents: Math.floor((documents + 1) / 0.96) } }, "storage_restricted");
   assert.equal(env.server.writes.length, writes);
@@ -111,6 +111,56 @@ test("IE-09 an import that has begun still keeps its own limit, and the space fo
   cutAfter(device, documents);
   assert.equal((await add(device.ws, files[0])).code, "interrupted");
   await added(await fresh(last, { capacity: { documents: 2 }, importLimits: { areaDocuments: 1 } }), files[0]);
+});
+
+test("IE-09 a new import has to leave the workspace below 80%, counted with what is there, in bytes and in documents; the user's own work goes on to 90%", async () => {
+  const { files } = await twoFiles();
+  const start = async () => {
+    const env = world(500);
+    await confirmed((await env.device()).ws.createDeck(deck({ deckId: "own", name: "Own" })));
+    return env;
+  };
+  const trial = await start();
+  const before = trial.server.paths().length;
+  await added(await fresh(trial), files[0]);
+  const after = { bytes: sizeOf(trial.server), documents: trial.server.paths().length };
+  for (const [key, used] of Object.entries(after)) {
+    for (const [share, code] of [[0.79, undefined], [0.8, "storage_restricted"], [0.85, "storage_restricted"]]) {
+      const env = await start();
+      const ws = await fresh(env, { capacity: { [key]: used / share } });
+      assert.equal((await add(ws, files[0])).code, code, `${key} at ${share}`);
+      assert.equal(env.server.paths().length, code ? before : after.documents, "refused before the first write");
+      if (!code) continue;
+      // The limit is for imports only.
+      await confirmed(ws.addCard("own", card("c9")));
+      await confirmed(ws.editCard("own", "c1", { back: "Rome" }, "cosmetic"));
+    }
+  }
+});
+
+test("IE-09 with the 80% limit, two imports that start at once stay below 90%, and both can be finished between 80% and 96%", async () => {
+  const { files, bytes, documents } = await twoFiles();
+  // Room for one import below 80%, as each device sees it, but not for both. No import is
+  // larger than a tenth of the workspace, as with the real limits.
+  for (const [key, one] of Object.entries({ bytes: bytes + 500, documents: documents + 1 })) {
+    const capacity = { [key]: one * 10 };
+    const env = world(500);
+    const { ws } = await env.device();
+    const size = () => (key === "bytes" ? sizeOf(env.server) : env.server.paths().length);
+    for (let n = 0; size() + one < 0.795 * capacity[key] - (key === "bytes" ? 1000 : 2); n++) {
+      await confirmed(ws.createDeck(deck({ deckId: `own${n}`, name: `Own ${n}`, cards: [card("c1")] })));
+    }
+    const devices = [await env.device({ capacity }), await env.device({ capacity })];
+    devices.forEach((device) => cutAfter(device, documents - 2));
+    const cut = await Promise.all(devices.map((device, i) => add(device.ws, files[i])));
+    assert.ok(cut.every((result) => result.code === "not_saved"), `${key}: ${JSON.stringify(cut)}`);
+    for (const file of files) await added(await fresh(env, { capacity }), file);
+    const share = size() / capacity[key];
+    assert.ok(share > 0.8 && share < 0.9, `${key}: ${share}`);
+    const last = await fresh(env, { capacity });
+    assert.equal(last.list().filter(({ deckId }) => /^[ab]\d$/.test(deckId)).length, 8);
+    assert.equal(last.status().usage.level, "warning");
+  }
 });
 
 /* ---------- storage that is really full ---------- */

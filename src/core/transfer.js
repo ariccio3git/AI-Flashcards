@@ -231,14 +231,11 @@
     return found;
   }
 
-  // An id as the workspace makes them: the running app, and a number that only rises.
-  const made = (id) => { const match = /^([0-9a-z]{10})-(0|[1-9a-z][0-9a-z]{0,8})$/.exec(id); return match && { app: match[1], number: parseInt(match[2], 36) }; };
-
   // Whether `id`, which is not where it should be, can be a fact whose save never arrived:
   // it looks like one, is not some other fact of the deck, and was made before the fact
   // `by` that refers to it, as far as one running app made both. Otherwise it is damage.
   function neverArrived(id, by, facts) {
-    const [lost, later] = [made(id), made(by)];
+    const [lost, later] = [D.madeId(id), D.madeId(by)];
     return !!lost && !facts.has(id) && !(later && later.app === lost.app && later.number <= lost.number);
   }
 

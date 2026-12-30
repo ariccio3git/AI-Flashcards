@@ -144,6 +144,7 @@ Approved 2026-12-22 and 2026-12-23 (Q-47); built in the [data layer](storage.md#
 | Cosmetic correction of question or answer | Invalidated | Kept | Kept |
 | Substantive edit of question or answer | Invalidated | Reset to New | Kept in aggregate figures |
 | Regeneration accepted | Invalidated | Reset to New | Kept in aggregate figures |
+| One of several versions chosen (Q-51) | Those of the chosen version | Kept if known to belong to it, otherwise reset to New ([P], [rule](import-export.md#card-conflicts-q-51)) | Kept in aggregate figures |
 | Card deleted | Removed with the card | Removed with the card | Kept in aggregate figures |
 | Deck deleted | Hidden with the deck | Hidden; return if the deck is restored | The deck's sessions stay in Progress |
 | Deck permanently deleted (Q-44) | Removed | No longer apply | The same, unless the user also chooses to remove them |
