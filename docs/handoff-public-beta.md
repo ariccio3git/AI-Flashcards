@@ -8,7 +8,7 @@ As of 2026-12-29, with **19 — Automatic Compaction & Validation** [closed](req
 
 ## Now: 20 — Release Readiness
 
-Release candidate prepared on 2026-12-29: UI-4, sample decks, activation rehearsal ([evidence](validation.md#release-candidate-ui-4-and-activation-rehearsal)). The owner accepted the [acceptance plan](beta-acceptance.md) and approved [automatic compaction for Claude](validation.md#activation-of-automatic-compaction). **What remains:** checks 1 to 3 on the new private Artifact, the owner's decision to share, checks 4 and 5.
+Release candidate prepared on 2026-12-29: UI-4, sample decks, activation rehearsal ([evidence](validation.md#release-candidate-ui-4-and-activation-rehearsal)). The owner accepted the [acceptance plan](beta-acceptance.md) and approved [automatic compaction for Claude](validation.md#activation-of-automatic-compaction). Checks 1 to 3 [passed](beta-acceptance.md#results); the owner approved sharing for checks 4 and 5. **What remains:** checks 4 and 5.
 
 **Settled for compaction:** one run on the platform, 12 Pass, 2 Not Tested, 0 Fail, verdict Incomplete; accepted within its scope ([evidence](evidence/stage-6-run-1.md)). Extended-duration testing is deferred, not passed. Compaction is on for Claude; **permanent deletion stays locked**. At any lost fact: stop and keep the data.
 
@@ -24,7 +24,7 @@ Release candidate prepared on 2026-12-29: UI-4, sample decks, activation rehears
 
 ## Waiting for the owner
 
-1. The [checks](beta-acceptance.md#checks), and decision 6 (sharing the link) after check 3.
+1. Sharing the link, then [checks 4 and 5](beta-acceptance.md#checks).
 2. Not needed for the beta, the [P] choices: [save status wording and placement](design.md#screens-and-behaviour-added-after-the-prototype), [confirming a file of unknown origin](storage.md#unsaved-work), [Progress](design.md#progress-page).
 
 ## What must still hold

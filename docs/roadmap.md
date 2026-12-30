@@ -57,7 +57,7 @@ Requirement IDs: [requirements.md](requirements.md). Validation IDs (PV, T, E): 
 
 ## Compaction readiness
 
-As of 2026-12-29. **Compaction was activated for Claude that day, by the owner's approval; items 6 and 7 end with checks 1 to 3 of the [acceptance plan](beta-acceptance.md#checks).** Needed before the mandatory automatic compaction can be activated, in order:
+As of 2026-12-29. **Compaction was activated for Claude that day, by the owner's approval; items 6 and 7 ended with [checks 1 to 3](beta-acceptance.md#results), all Pass.** Needed before the mandatory automatic compaction can be activated, in order:
 
 | # | Prerequisite | State |
 |---|---|---|

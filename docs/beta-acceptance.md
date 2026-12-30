@@ -1,12 +1,12 @@
 # Public beta: acceptance plan
 
-**Accepted by the owner on 2026-12-29**, decisions 1 to 5 and all deferrals ([record](requirements.md#approved-decisions-2026-12-29-public-beta-release)). Replaces the [proposed release gates](roadmap.md#proposed-release-gates-p). Feature development is frozen. **Results: none yet.**
+**Accepted by the owner on 2026-12-29**, decisions 1 to 5 and all deferrals ([record](requirements.md#approved-decisions-2026-12-29-public-beta-release)). Replaces the [proposed release gates](roadmap.md#proposed-release-gates-p). Feature development is frozen. **[Results](#results): checks 1 to 3 Pass, 4 and 5 open.**
 
 ## Release candidate
 
 - The application with UI-4 and the final sample decks ([evidence](validation.md#release-candidate-ui-4-and-activation-rehearsal)). Title "AI Flashcards", footer "Beta" and the build id, no development notice.
 - Automatic compaction is on, permanent deletion locked.
-- **A [new Artifact](https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz),** build `42fc459039bc`, private until decision 6. The private one, with the owner's decks, is neither shared nor updated. So the owner's data is not compacted, and there is none of it in the Artifact that strangers duplicate.
+- **A [new Artifact](https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz),** build `42fc459039bc`, private until the owner shares it for checks 4 and 5 (decision 6, approved 2026-12-29). The private one, with the owner's decks, is neither shared nor updated. So the owner's data is not compacted, and there is none of it in the Artifact that strangers duplicate.
 
 ## Decisions for the owner
 
@@ -32,6 +32,19 @@ In this order. The first Fail stops the release. Made-up or harmless content onl
 | 5 | The Free account, signed in, on the link and then in its own copy | Open the link. Select **Duplicate** and open the copy. Generate 5 cards from a PDF, create the deck, study, reload | On the link: the sample decks as a visitor, none of the owner's decks. In the copy: it starts empty, then the deck and progress are still there after the reload | PV-06, PV10-G1, R-05, R-12, GEN-04 |
 
 If the link shows a signed-in stranger an ordinary empty workspace instead of the visitor page, that is a Fail: [outside visitors can never save](validation.md#release-candidate-ui-4-and-activation-rehearsal). Stop sharing; the app then needs a check of who may write.
+
+### Results
+
+Build `42fc459039bc`, 2026-12-29. **Owner-reported**, except the document counts, which Claude read from the platform.
+
+| # | Result | Observed |
+|---|---|---|
+| 1 | **Pass** | Desktop. 30 cards generated and studied, all changes saved, Progress: 1 session, 30 cards reviewed |
+| 2 | **Pass** | Desktop. **35 → 3 documents** (36,440 → 18,007 bytes) within the 3 minutes after a reload, by itself. No save failure seen, all noted figures the same afterwards |
+| 3 | **Pass** | Both devices in one session, 10 cards each at the same time; all 20 ratings there after a force-close on the iPhone. Both: 2 sessions, 50 cards reviewed, 78% recall, 0 mastered. 5 cards due on the desktop; the iPhone's due count was not reported |
+| 4, 5 | Not Tested | |
+
+This is the final validation of compaction that the [activation](storage.md#activation-q-49) asked for: one account, one deck, one evening. It is not a test over several days or of a large library (D-b).
 
 ## Compaction: what activation needed
 
