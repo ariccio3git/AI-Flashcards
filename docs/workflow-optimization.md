@@ -72,6 +72,35 @@ What these figures do not show:
 - **GitHub:** the ChatGPT integration is set to ask before making changes. This is an account setting, not in git.
 - **Unchanged:** global settings, account connections, other projects, notification hooks, Claude Artifacts, and the development, review, browser and document skills.
 
+## Proposed push transition for a public repository [P]
+
+Proposed 2026-12-30 (22.2). **Nothing of this is implemented or approved.** Until the owner decides, [push-main.js](../tools/push-main.js), the permission rules and the approvals stay as they are.
+
+**Why:** the script pushes only if GitHub answers 404 to a visitor, that is, while the repository is private. Once it is public, the script stops at every push. That is intended: each push then publishes at once, and the prompt-free push was approved for a private backup.
+
+**Recommendation (QA and Claude, 2026-12-30): choice A.** Prompt-free pushes end when the repository becomes public; from then on every push needs the owner's approval.
+
+| Choice | Prompt | For and against |
+|---|---|---|
+| **A, recommended** | Every push asks | The owner sees each publication. Remove the 2 `allow` rules for the script, and add `ask` rules for it, because without a rule the permission mode would decide |
+| B | None, as today | Less interruption, but commits become public unseen. Rests on the script's checks alone |
+
+**Script, for both choices.** Kept: no arguments, `main` only, clean tree, exact `origin`, fast-forward only, no tags, never forced, check after the push. Changed:
+
+- The visibility check expects a public repository: answer 200, the exact name `ariccio3git/AI-Flashcards`, and `private: false`. Anything else stops the push. The script accepts one state, never both.
+- New, on the commits about to be pushed: every author and committer address is a GitHub `noreply` address (GitHub's own `noreply@github.com` included).
+- New, on the same commits: no file that `.gitignore` excludes, and no text that looks like a key, token, private key or user folder. This backs up GitHub's push protection and does not replace it.
+
+**Order**
+
+1. Finish the [publication checklist](roadmap.md#repository-publication-checklist); last push with the present script.
+2. With the owner's approval, the repository is made public. The present script now refuses, so nothing can be pushed by routine.
+3. With the owner's approval, change the script and `.claude/settings.json` with the file tools, so that their prompts appear. Test on throwaway local repositories as [before](#validation), with the new refusals.
+4. Update the text that says the repository is private or describes the push: the [playbook](project-playbook.md#backup-and-recovery), [CLAUDE.md](../CLAUDE.md), [requirements](requirements.md), [beta-acceptance](beta-acceptance.md#for-the-portfolio) and this document.
+5. Commit, and push with the new script after the owner's approval.
+
+**Going back:** if the repository is made private again, the new script refuses. Restoring the old one needs the owner's approval.
+
 ## Validation
 
 Claude Code 2.1.358 on Windows. No real Artifact change or storage write was made to test the rules. The git rows about prompts were observed before commit rules changed on 2026-12-27.

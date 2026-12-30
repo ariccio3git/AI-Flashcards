@@ -1394,6 +1394,65 @@ One small deck. The [limits of such files](import-export.md#copies-made-before-t
 |---|---|---|
 | DEF-04 | On the session results screen the "Save status" link overlaps the light/dark button. Reported by the owner on 2026-12-29, build `42fc459039bc`. Cosmetic. Reproduced at every width tested, phones included: the button floats in the top right corner, and the save line above the results left no space for it | **Fixed** in build `7cfc8510d390` with one style rule. **Closed 2026-12-29:** the owner's visual check passed on the desktop, on the live build; the phone was not reported. [Regression test](../tests/save-status.test.js), failing before and passing after: 9 sizes from 320 to 1920 px, saved and warning, no overlap, real clicks on both controls. Simulated platform, in Edge |
 
+## Repository security and privacy audit (22.2)
+
+2026-12-30, at `916b210`, by Claude; read-only. Question: can this repository be made public with its history (PLT-03)?
+
+**Verdict: Ready after remediation and completion of outstanding checks.** This does not clear the repository for public release. What is open is in the [launch checklist](roadmap.md#repository-publication-checklist); making it public needs the owner's approval.
+
+**Recommendation:** keep this repository and its complete history. Nothing was found that would have to be removed. A sanitized copy would break harnesses that read old commits and leave the 33 commits cited in the files without a target.
+
+| Checked | How | Result |
+|---|---|---|
+| Baseline | git, and GitHub asked without signing in | Clean `main`, equal to GitHub; private (404); 218 tracked files, 85 commits, one branch, no tags, no pull request refs |
+| Secrets | Own scanner: patterns for common keys, tokens, private keys and passwords, and a search for random-looking text, over all 922 file versions in the history, deleted and renamed files included. Hits read by hand | None. One key-like text is a deliberate fake in a test |
+| Personal data | The same file versions searched for addresses, phone numbers, user folders, account ids, places, devices and plans; commit messages for addresses, paths and secrets | None that is private. The owner's name is there on purpose (license, commits). Time zone, device types and plan types stay visible |
+| Commit addresses | Author and committer of every commit | GitHub `noreply` address in all 85 |
+| Email correction of 2026-12-21 | Local record of pushes; the two replaced commits requested from GitHub | Made before the first push; GitHub does not have them |
+| Files only in the history | List of all paths ever committed | Two old handoffs and one test, harmless. No backup, log, screenshot or package was ever committed |
+| Test data | Read; both transfer fixtures made again from the test code | Made up; fixtures identical |
+| Linked Artifacts | Sharing state of all nine | Public: the beta and the [feasibility prototype](test-instructions.md). Seven are visible to the owner only |
+| Protections | `.gitignore` and [push-main.js](../tools/push-main.js) read | Adequate while private. The script stops once the repository is public ([proposed transition](workflow-optimization.md#proposed-push-transition-for-a-public-repository-p)) |
+| Third-party code | PDF.js files compared with the npm package `pdfjs-dist` 6.5.438 | Identical. License included; notices for bundled components were missing |
+
+**Reported by ChatGPT's independent review:** the checkpoint, private visibility, file and commit counts, `noreply` addresses and single branch confirmed; no issues, pull requests, Actions runs or Actions artifacts, and no releases returned.
+
+**Limits**
+
+- No dedicated secret scanner was installed. Patterns and reading can miss a secret of an unusual form.
+- Not seen: draft releases, collaborators, deploy keys, connected apps, and the repository and account settings. The local backup was not opened.
+- Not run: the tests from a fresh clone, which PLT-03 requires.
+- It holds for `916b210`. Later commits need their own check before publication.
+- Publication can't be fully undone: others may have made copies.
+
+**Remediation**
+
+- Done: [notices](../src/vendor/pdfjs/THIRD-PARTY-NOTICES.txt) for everything found in the [review of the PDF.js files](#third-party-code-in-pdfjs). PDF.js itself is unchanged.
+- Open: the live beta has the PDF.js license but not these notices. A [licensing-only update](beta-acceptance.md#proposed-licensing-only-update-p) is proposed.
+- Everything else: [launch checklist](roadmap.md#repository-publication-checklist).
+
+### Third-party code in PDF.js
+
+2026-12-30. The source maps of the npm package `pdfjs-dist` 6.5.438 name every source file in its two bundles: 267 in `pdf`, 322 in `pdf.worker`. They belong to the readable build; the package has none for the minified files that we use, which come from the same release. All files were searched for copyright, license and origin comments, and the licenses were read at their upstream projects.
+
+| Component | In | License |
+|---|---|---|
+| core-js 3.51.0; webpack 5.112.2 runtime | Both | MIT |
+| Brotli decoder (Google) | Worker | MIT |
+| JavaScript that loads qcms, with the notice of qcms | Worker | MIT |
+| JavaScript that loads OpenJPEG | Worker | BSD 2-Clause |
+| Emscripten runtime, in the OpenJPEG and JBIG2 parts | Worker | MIT |
+| Adobe Glyph List, as data | Worker | BSD 3-Clause |
+| MurmurHash3 (Opera); part of Snap.svg (Adobe) | Both | Apache 2.0 |
+| Flate stream (Glyph & Cog); jpgjs; Shumway XML parser; JavaScript that loads JBIG2; wasm-bindgen output | Worker | Apache 2.0 |
+| Input smoothing, based on Google Ink | `pdf` | Apache 2.0 |
+| Content-Disposition parser (Rob Wu) | `pdf` | Upstream MPL 2.0; the author also contributed it to PDF.js |
+
+- **Not applicable:** the compiled OpenJPEG, JBIG2 and qcms libraries, QuickJS, and the fonts, character maps and color profiles of the package. None of those files is here.
+- **Adobe Glyph List:** PDF.js does not name this origin. 4,200 of the 4,281 entries of Adobe's list are in its table with the same value, so the notice is included.
+- **Left as upstream has it:** PDF.js calls one step of its JPEG decoder a port of the method in Poppler, a GPL project, and publishes the file under the Apache License 2.0. Its font width tables name no source. We found no notice to add for either.
+- This is a careful review, not legal advice. Origins that PDF.js does not mention can be missed.
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed as a whole; for the public beta the owner accepted the [five release checks](beta-acceptance.md#results) and the [deferrals](beta-acceptance.md#deferrals) (2026-12-29).** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).

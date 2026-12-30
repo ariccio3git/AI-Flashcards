@@ -148,6 +148,38 @@ All are accepted by the owner. **Before the update:** [deferrals](#deferrals) D-
 - An export holds what is stored. Work on another device that was not saved yet is missing, and can't be noticed.
 - Offline work is not safe (TD-11).
 
+## Proposed licensing-only update [P]
+
+Proposed 2026-12-30 (22.2), to be done before the portfolio launch. **Not approved, not built for release, not published.** The live package holds the PDF.js license but not the [notices for the code inside PDF.js](validation.md#third-party-code-in-pdfjs).
+
+**Change:** one entry more in `PDF_READER` of [build.js](../deploy/claude/build.js), and nothing else:
+
+```js
+"vendor/pdfjs/THIRD-PARTY-NOTICES.txt": "vendor/pdfjs/THIRD-PARTY-NOTICES.txt"
+```
+
+**Tried in a scratch copy,** with the notices as they are now:
+
+| | Live now | Proposed |
+|---|---|---|
+| Build | `f1eec91bb066`, 46 files | `fba60c8aa7b9`, 47 files |
+| Files that differ | | The notices (new) and `start.js` (only the build id) |
+| Capabilities, locks, removed files | | Unchanged, unchanged, none |
+| Rollback package | `f303a9eafe46` | `9332dc8bcf88` |
+| Package tests | | [deploy-claude](../tests/deploy-claude.test.js) 15 of 15, [rollback-package](../tests/rollback-package.test.js) 3 of 3 |
+
+Any change of the notices or the app changes these ids.
+
+**Steps,** after the owner's approval of the change and, separately, of the publication:
+
+1. Change `build.js` with the file tools, run the two package tests, commit, push.
+2. Build from the committed code. Compare with the live package: only the two files above may differ.
+3. Publish only these two files to the beta Artifact, on the expected base version.
+4. Check: the SHA-256 of every file, capabilities, public sharing, other Artifacts unchanged.
+5. The owner opens the beta once: it loads and shows the new build id. No other functional tests, because no application code changes.
+
+**Effects:** every open page of the beta reloads. Existing copies may not receive the update. **Going back:** the present build `f1eec91bb066`, which has the same application code.
+
 ## For the announcement
 
 - To make and keep your own cards you need a Claude account and your own copy (Duplicate). Generating uses your own plan.

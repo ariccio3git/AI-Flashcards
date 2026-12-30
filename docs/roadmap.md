@@ -303,6 +303,23 @@ Also for the public beta. More items may be added when the release is prepared.
 
 - [ ] **Clean up test Artifacts** (owner, 2026-12-28), such as those of the feasibility, platform and maintenance tests. First preserve the evidence still needed from each, outside the Artifact and its browser storage. Deleting is permanent: list them, and the owner approves which. **Never the application's Artifact**, which holds the decks (R-07). With the stage 6 test Artifact, also remove its [exception in the permission hook](workflow-optimization.md#configuration-changes).
 
+### Repository publication checklist
+
+From the [audit of 22.2](validation.md#repository-security-and-privacy-audit-222). All before the repository is made public (PLT-03), except where stated. The [parts of Milestone 22](requirements.md#approved-decisions-2026-12-30-milestone-22-scope) are assigned one by one.
+
+- [ ] **GitHub settings** (owner): collaborators, deploy keys, connected apps, webhooks, Actions settings and secrets, draft releases, branch rules
+- [ ] **Account email privacy** (owner): "Keep my email addresses private" and "Block command line pushes that expose my email" are on
+- [ ] **Global Git email** (owner): set to the GitHub `noreply` address. Today only this folder sets it, so a new clone would not
+- [x] **Third-party notices** in the repository: [all components found](validation.md#third-party-code-in-pdfjs) (2026-12-30)
+- [ ] **Notices in the beta:** the owner decides on the [licensing-only update](beta-acceptance.md#proposed-licensing-only-update-p), proposed before the portfolio launch
+- [ ] **Feasibility prototype:** decide on sharing or cleanup in 22.7. It is still public, and [test-instructions.md](test-instructions.md) links to it. Not to be deleted without a review of its data
+- [ ] **Internal documents:** decide on their presentation in 22.4
+- [ ] **Push transition:** the owner decides on the recommendation that every push to the public repository needs approval ([proposal](workflow-optimization.md#proposed-push-transition-for-a-public-repository-p))
+- [ ] **Commits since `916b210`** checked for secrets and personal data
+- [ ] **Fresh clone** of the final commit passes `npm test` (22.8)
+- [ ] **The owner's explicit approval** to make the repository public (22.9)
+- [ ] **Right after publication:** switch on secret scanning and push protection, or confirm that they are on; read their first results; view the repository signed out
+
 ## 1.7 ChatGPT Deployment
 
 - **Scope:** the ChatGPT adapters and deployment (PLT-12), reusing the shared core, storage logic and interface; transfer between Claude and ChatGPT (PLT-11); validation; release.

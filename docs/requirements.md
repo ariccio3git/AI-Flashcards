@@ -638,6 +638,24 @@ The owner confirmed the final live check (Pass, build `f1eec91bb066`) and closed
 | Locks | Unchanged: compaction open for Claude, permanent deletion closed. Settling is not built and needs its own approval |
 | Next | 22 — Portfolio Launch ([handoff](handoff-public-beta.md)). Not begun |
 
+## Approved decisions (2026-12-30, Milestone 22 scope)
+
+The owner approved the scope of Milestone 22, Portfolio Launch. Goal: show AI Flashcards to recruiters and hiring managers as a professional portfolio project, covering end-to-end software engineering, data architecture, analytics, AI integration, quality assurance and project management. Target: January 8, 2027.
+
+| Part | Subject |
+|---|---|
+| 22.1 | Launch planning |
+| 22.2 | Security and privacy audit ([result](validation.md#repository-security-and-privacy-audit-222)) |
+| 22.3 | Recruiter experience verification |
+| 22.4 | Repository presentation. Also decides how the internal documents are presented |
+| 22.5 | Visual demonstration |
+| 22.6 | LinkedIn preparation |
+| 22.7 | Test Artifact cleanup review. Also decides on the sharing or cleanup of the public feasibility prototype |
+| 22.8 | Final launch readiness |
+| 22.9 | Portfolio launch |
+
+Each part needs its own assignment. This approves no publication, change of visibility, deletion or change of the push rules: each keeps its [own approval](project-playbook.md#approval-required).
+
 ## Future requirements
 
 Approved, not built. Step 1.6.3 ([roadmap](roadmap.md#163-core-application--artifact-integration)).
