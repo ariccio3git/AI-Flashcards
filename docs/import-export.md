@@ -1,6 +1,6 @@
 # Deck import and export (DCK-04)
 
-**Approved by the owner on 2026-12-30** ([decisions](requirements.md#approved-decisions-2026-12-30-deck-import-and-export-dck-04)). **Not built.** Also the design of the whole-workspace transfer between platforms (PLT-11). Items marked [P] are proposals: numbers, wording and layout of screens.
+**Approved by the owner on 2026-12-30** ([decisions](requirements.md#approved-decisions-2026-12-30-deck-import-and-export-dck-04)). **Step 1 of the [sequence](#implementation-sequence) is built** (2026-12-30): the file format and its check, [core/transfer.js](../src/core/transfer.js). Nothing uses it yet: the app can neither export nor import decks. Also the design of the whole-workspace transfer between platforms (PLT-11). Items marked [P] are proposals: numbers, wording and layout of screens.
 
 What it rests on: [design probes in simulation](validation.md#design-probes-for-import-and-export) and one [export from an existing copy](validation.md#legacy-export-from-an-existing-copy). Neither is a test of the built feature.
 
@@ -54,6 +54,18 @@ The whole file is checked before anything is written. Any problem refuses the fi
 - `counts` agree; progress encodes to exactly the same text again
 - a limit on the unpacked size, applied **while** unpacking: a few hundred bytes can otherwise expand to a million values
 - never a sample deck's id
+
+**As built** ([core/transfer.js](../src/core/transfer.js), [tests](../tests/transfer.test.js), [results](validation.md#file-format-and-check-dck-04-step-1)). Beyond the list above it refuses:
+
+- marks of a permanent deletion: added to a deck that is here, they would remove it for good
+- a deck whose deletion is undecided, a card without text, results that go in a circle, one session in two decks
+- a result that does not follow from its answer under the [scheduling rules](learning-model.md), and a choice marked right that was not. **If those rules ever change, files made before must still pass;** the sample files in the tests fail until that is settled
+- dates from the year 9000 on: scheduling such a card again would leave the calendar, and the deck could no longer be shown
+- lists and objects nested deeper than 30, and more than 20 answers for one card in one session [P]: a small file could otherwise block the page
+
+**Reported, not refused (`gaps`) [P]:** an answer that names an unknown version of its card, a result built on an unknown earlier one, a session with an unknown card that was not answered. A real workspace can hold these for good, because progress is saved before content and one save can be lost while a later one arrives. Such a deck could otherwise never be exported. In a file from an older copy they can also mean a lost document, so its preview should show them.
+
+**Can't be noticed:** a changed card text, name, note or creation date, or a removed deletion, in an otherwise valid file ([concern 7](#open-concerns)). If the deck is already here, the preview does notice changed values and marks the deck `altered`; it must then not be added.
 
 ### Preview
 
@@ -113,6 +125,7 @@ It never touches unfinished imports or decks whose deletion is undecided.
 | Limit [P] | Value | When reached |
 |---|---|---|
 | File | 30 MB, as for unsaved work | Refused |
+| Progress in one file, unpacked | 64 million characters: about 10 MB in the file, or 75,000 answers | Refused, also at export: export single decks |
 | Unfinished imports together | 10 MB and 1,000 documents | Finish one with its file, or import single decks |
 | Import area as a whole | 20 MB and 2,000 documents | No further import until settled |
 | Workspace | The import must leave it under the existing [90% level](storage.md#capacity-safeguards) | Refused before writing |
@@ -145,7 +158,8 @@ An older copy cannot export its decks: its export holds unsaved work only. Its o
 It is a second input to the same import: the same deck ids, preview, saving and update rules. In addition:
 
 - only these three collections; the original workspace's id is ignored
-- a missing sort key is made again from the path; the database's own version numbers and times are not needed
+- sort keys may be missing and are not used, because the import writes parts of its own; the database's own version numbers and times are not needed
+- a deck without content and without study is one whose creation was cut short: it is named (`unfinished`) and left out
 - `counts` are compared if present; missing progress, damaged documents or progress that does not encode to the same text refuse the file
 - **the user compares** the cards, wrong answers, sessions, answers and recall with the old copy, and confirms, before anything is written. This is the main protection: [most changes to card text, and lost answers of a deck that was never compacted, can't be detected](validation.md#legacy-export-from-an-existing-copy)
 - `counts` was not part of the message that was tested
@@ -185,7 +199,7 @@ Each step needs its own assignment.
 
 | # | Step | Done when |
 |---|---|---|
-| 1 | `core/transfer.js`: format, strict check, older copies' format, preview figures; sample files with made-up data. Pure | IE-06, IE-13 |
+| 1 | **Built 2026-12-30.** `core/transfer.js`: format, strict check, older copies' format, preview figures; sample files with made-up data. Pure | IE-06, IE-13 |
 | 2 | Workspace: export from a stable read; import area, hidden saving, limits; the `settle` lock, closed. `exportDecks`, `planImport`, `importDecks` | IE-01 to IE-05, IE-08 to IE-12 |
 | 3 | Card conflict screen | IE-14 |
 | 4 | Export and import screens, label, notice, message for older copies. Reuses the file, text and picker parts of [saving.js](../src/ui/saving.js) | IE-07, and the others through the screens |
@@ -217,3 +231,6 @@ Each step needs its own assignment.
 | 4 | A file from an older copy can hold undetected changes, and that route may stop working on Free accounts | The user compares before confirming |
 | 5 | The limits are not measured on the platform, least of all on a phone | [P]; to be confirmed in steps 2 and 5 |
 | 6 | Progress dated in the future (PRG-08) is imported as it is | As for synchronization today |
+| 7 | **The format has no checksum**, so an edited card text in a file goes unnoticed, although IE-06 names edited files. A checksum would show accidental changes, not deliberate ones, because anyone can compute it again | **Owner's decision, best before the first release with export:** afterwards it needs format version 2 |
+| 8 | Two devices adding cards apart can exceed the deck limits, and so can renaming a full deck. The check refuses such a deck | The export names it and the reason; deleting cards helps |
+| 9 | An answer to a card that never reached storage makes a deck incomplete, and the export refuses it | Named with its reason. Step 2 has to offer the export without that deck |

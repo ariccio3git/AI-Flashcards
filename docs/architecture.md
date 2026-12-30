@@ -117,6 +117,7 @@ Built on 2026-12-27 (Step 1.6.3). Plain scripts under `src/`, loaded by [index.h
 | File | Holds |
 |---|---|
 | [core/samples.js](../src/core/samples.js) | The sample decks (D-02). Their ids are passed to the workspace as `reservedDeckIds` |
+| [core/transfer.js](../src/core/transfer.js) | The [file of exported decks](import-export.md#the-file), its check and the preview figures (DCK-04). Pure. **Not loaded by the app yet** |
 | [ui/model.js](../src/ui/model.js) | What the deck screens show, checks of typed text, wording of refusals. Pure |
 | [ui/dom.js](../src/ui/dom.js), [ui/dialog.js](../src/ui/dialog.js) | Page elements, with text never read as HTML; the one dialog |
 | [ui/editor.js](../src/ui/editor.js), [ui/pages.js](../src/ui/pages.js) | The card editor; the pages, in parts that are redrawn only when their content changed |

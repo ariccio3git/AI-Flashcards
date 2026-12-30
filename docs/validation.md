@@ -1178,6 +1178,21 @@ The owner sent one message in a claude.ai chat, signed in as the Free account th
 | An edited file under the same export id | **Overwrote a document:** paths have to come from the content |
 | A file of 464 bytes with hostile packed data | Expanded to about a million values: unpacking needs a limit |
 
+### File format and check (DCK-04, step 1)
+
+2026-12-30, automated, [transfer.test.js](../tests/transfer.test.js), made-up data. **It tests the file only:** no storage, screen, browser or platform is involved, and the app does not use it yet. Of the [acceptance criteria](import-export.md#acceptance-criteria) it covers IE-13 and the file part of IE-06; for IE-05 only the figures of the preview.
+
+| Check | Result |
+|---|---|
+| [Sample files](../tests/fixtures/transfer/) of an export and of an older copy | The same four decks. In an empty simulated workspace: the same cards, conflict, notes, schedule, history, open session and pending rating |
+| 40 random histories of three devices | Exported and read back exactly, or refused because the deletion is undecided |
+| One value changed, removed or of another type, everywhere in both samples (over 8,000 files) | Never an error. More than 90% refused; the rest is card text and other values that [can't be known](import-export.md#check), or is reported |
+| Hostile files: about 50 named cases | Refused with a reason |
+| Files that expand, refer to themselves or are nested millions deep | Refused in time. **Found on the way:** 4 MB of nested lists blocked the check for 6 s; it now looks at the depth first |
+| Size, measured in Node on a desktop | 9.3 MB with 72,000 answers: 3 s, about 150 MB of memory. 12.4 MB: refused at the unpacking limit. **Not measured on a phone** |
+
+The unpacking limit is a new option of the [encoding](../src/core/archive.js); without it, stored documents are read as before.
+
 ### Open defects of the public beta
 
 | ID | Defect | State |

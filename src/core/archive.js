@@ -77,19 +77,32 @@
   }
 
   // The packed value. Throws if it is damaged.
-  function unpack({ strings, shapes, values, data }) {
+  // budget: { left }, about how many more characters may come out, for a file of unknown
+  // origin: a few hundred bytes can stand for gigabytes. It is used up while unpacking,
+  // and may be shared by several calls. Beyond it, this throws with code "too_large".
+  function unpack({ strings, shapes, values, data }, budget = { left: Infinity }) {
+    const spend = (size) => {
+      budget.left -= size + 8; // 8 for what surrounds a value, so that empty ones count too
+      if (budget.left < 0) throw Object.assign(new Error("Too large once unpacked."), { code: "too_large" });
+    };
     let previous = "";
-    const table = strings.map((text) => (previous = previous.slice(0, parseInt(text[0], 36)) + text.slice(1)));
+    const table = strings.map((text) => {
+      previous = previous.slice(0, parseInt(text[0], 36)) + text.slice(1);
+      spend(previous.length);
+      return previous;
+    });
     const string = (index) => {
       if (typeof table[index] !== "string") throw new Error("Damaged checkpoint.");
+      spend(table[index].length);
       return table[index];
     };
     function decode(item) {
       if (typeof item === "number") return string(item);
+      spend(typeof item === "string" ? item.length : 0);
       if (typeof item === "string") return JSON.parse(item);
       if (!Array.isArray(item)) return item;
       const [tag, ...rest] = item;
-      if (tag === -1) return rest.map(decode);
+      if (tag === -1) return rest.map((entry) => decode(entry));
       if (tag === -3) return decode(values[rest[0]]);
       const out = Object.create(null);
       if (tag === -2) {
