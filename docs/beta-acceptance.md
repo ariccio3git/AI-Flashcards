@@ -81,20 +81,20 @@ None of these is a pass.
 | D-d | Offline study and recovery, the cause of TD-11 (PV-13) | Already decided. Unconfirmed work can be lost when the app closes, and the save status says so |
 | D-e | Measured card quality (PV-01, PV-02) | Wrong cards are possible. The review step says so |
 | D-f | Full accessibility audit, screen readers, tablets, other browsers (PV-07), REL-02 | Some users may meet barriers |
-| D-g | Deck import and export (DCK-04, PV-05) | **Decks cannot be moved to a newer copy.** The announcement should say so |
-| D-h | PRG-08, choosing between conflicting cards (Q-51), Flag incorrect card (Q-54), reset of unreadable progress | Rare cases have no screen of their own; nothing is deleted |
+| D-g | ~~Deck import and export (DCK-04, PV-05)~~ **Closed 2026-12-30** with the [update](#update-with-import-and-export), within its [tested scope](#never-tested-on-the-real-platform) | Decks can be moved, with their progress. Copies made before the update have no export |
+| D-h | PRG-08, Flag incorrect card (Q-54), reset of unreadable progress. ~~Choosing between conflicting cards (Q-51)~~: **closed 2026-12-30** with the update, tested by hand with one card that was edited differently | Rare cases have no screen of their own; nothing is deleted |
 | D-i | Permanent deletion | Already decided. Deleted decks stay restorable and keep taking up space |
 | D-j | Making the repository public (PLT-03) and cleaning up the test Artifacts ([checklist](roadmap.md#final-release-checklist)) | None; soon after the launch |
 
 ## Update with import and export
 
-The final release checklist for the first update of the public beta that brings deck import and export (DCK-04). As of 2026-12-30. **Ready for the owner's decision; not published.** It reuses existing evidence; nothing was run for it.
+The final release checklist for the first update of the public beta that brings deck import and export (DCK-04). **Published and accepted by the owner on 2026-12-30** ([evidence](validation.md#the-beta-artifact)).
 
 | | Build | From |
 |---|---|---|
-| Candidate | `f1eec91bb066` | commit `87d85f4`; later commits change documents only |
-| Rollback package | `f303a9eafe46` | the same commit: the candidate with new imports switched off |
-| Live now | `7cfc8510d390` | version `1798598875-a8a3` |
+| **Live now** | `f1eec91bb066` | commit `87d85f4`, version `1798672273-a044` |
+| Rollback package | `f303a9eafe46` | the same commit: the live build with new imports switched off. Never used |
+| Live before | `7cfc8510d390` | version `1798598875-a8a3`. **Not to go back to** |
 
 **Done**
 
@@ -106,14 +106,14 @@ The final release checklist for the first update of the public beta that brings 
 - [x] An update kept the stored data: 17 of 17 documents identical in the two test Artifacts
 - [x] Permanent deletion locked, settling not built, no new capability
 
-**To do, in this order**
+**Publication**
 
-- [ ] **The owner approves the update of the public beta, and with it the limitations below**
-- [ ] Build both packages again and compare the ids with this table
-- [ ] Claude notes version, sharing, capabilities, document count and the versions of all other Artifacts, then puts the candidate there as a new version ([order and base version](../deploy/claude/README.md#release-candidate-with-import-and-export)). It reloads every open page
-- [ ] Claude compares all 46 files, capabilities, sharing and document count
-- [ ] The owner opens it once: the build id, and the decks as before
-- [ ] Adjust the [announcement](#for-the-announcement), record the release, end deferral D-g, and D-h for card conflicts
+- [x] **The owner approved the update of the public beta, and with it the limitations below**
+- [x] Both packages built again, with the ids of this table
+- [x] State noted before, then the candidate put there as a new version, on the expected base version
+- [x] Files, capabilities, sharing, documents and all other Artifacts compared: [no unexpected difference](validation.md#the-beta-artifact)
+- [x] **Final live check by the owner: Pass,** all five checks, no open concerns
+- [x] [Announcement](#for-the-announcement) adjusted, release recorded, deferral D-g closed, and D-h for card conflicts
 
 **If something goes wrong:** publish the rollback package, never the old beta `7cfc8510d390`, which would hide imported decks. Needs the owner's approval as well. Copies made meanwhile keep the version they have.
 
@@ -136,11 +136,11 @@ None of these is a pass. All but the last three were tested in simulation.
 
 ### Accepted limitations
 
-**Accepted by the owner before:** [deferrals](#deferrals) D-a to D-f, D-i and D-j; storage limits across devices as best effort; the limits for very long histories; decks with answers to missing cards are refused; a card may start again after a conflict ([concerns](import-export.md#open-concerns) 9, 10, 13 and 14).
+All are accepted by the owner. **Before the update:** [deferrals](#deferrals) D-a to D-f, D-i and D-j; storage limits across devices as best effort; the limits for very long histories; decks with answers to missing cards are refused; a card may start again after a conflict ([concerns](import-export.md#open-concerns) 9, 10, 13 and 14).
 
-**Known, to be accepted with the approval of the update:**
+**With the approval of the update, 2026-12-30:**
 
-- The full `npm test` was not repeated on exactly this candidate, only the related suites (above).
+- The full `npm test` was not repeated on exactly this build, only the related suites (above).
 - Existing copies [did not receive an earlier update](validation.md#existing-duplicate-after-the-update), so they will probably not get import and export. Their decks can only come over by the rescue route: Claude reads them out in a chat. It worked once, on a Free account, and is not promised.
 - A file from an older copy has no checksum, so a changed card text can't be noticed. The user compares before importing.
 - An update of a deck by import can't be undone. The app says so and offers to export the deck first.
@@ -152,5 +152,28 @@ None of these is a pass. All but the last three were tested in simulation.
 
 - To make and keep your own cards you need a Claude account and your own copy (Duplicate). Generating uses your own plan.
 - It is a beta: work online, and wait for "All changes saved" before closing.
-- A copy may not receive later versions, and decks cannot be moved yet. **With the [update](#update-with-import-and-export):** decks can be exported and imported into a newer copy, with their progress. Copies made before it have no export.
+- A copy may not receive later versions. Decks can be exported to a file and imported into a newer copy, with their progress. Copies made before 2026-12-30, 23:11 UTC have no export; Claude may be able to read their decks out in a chat, which is not promised.
 - Claude's help page does not list the Free plan or phone apps for saving in Artifacts. Mention them only as far as checks 3 and 5 show.
+
+### For the portfolio
+
+What the evidence supports, for the owner's own texts. Every claim should keep the scope given here.
+
+| Can be said | Evidence |
+|---|---|
+| A public beta on Claude: cards from a topic, notes or a study guide, three study modes, spaced repetition, progress, use on several devices | [Release checks](#results), [manual tests](claude-app-validation.md#results) |
+| Decks move between copies with their progress and history, and nothing is replaced silently | [Checks E-01 to E-05](claude-app-validation.md#ninth-round-import-and-export-dck-04): one deck of 10 cards |
+| Two devices can study at the same time without losing answers, online | Check 3 |
+| 823 automated tests at the last full run, 809 passed, 14 skipped, none failed; most on a simulated platform | [Release candidate](validation.md#correction-a-record-with-missing-parts) |
+| A failed manual check stopped the release; the defect was reproduced, fixed and tested again | [Correction](validation.md#correction-a-deck-that-is-not-offered-covered-the-page) |
+
+| Not to be said | Why |
+|---|---|
+| "Works offline", "your work is always safe" | [TD-11](validation.md#offline-recovery-failure-on-the-iphone-td-11) is unresolved |
+| "Production-ready", "validated for everyone", "scales to large libraries" | [Open validation](validation.md#required-production-validation), and the [scenarios never tested](#never-tested-on-the-real-platform) |
+| "Works in ChatGPT", or that decks move there | Planned; only a private feasibility test |
+| "Accessible" without a limit | No full audit, no screen reader (D-f) |
+| Measured quality of the generated cards | Not measured (D-e) |
+| Decks of older copies can always be moved | One rescue, on one account |
+
+Use made-up decks in pictures, and no account names. While the repository is private, a link to it leads nowhere for others.

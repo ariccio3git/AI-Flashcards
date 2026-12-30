@@ -2,7 +2,7 @@
 
 A flashcard app for any subject: generate cards from a topic or your own study material, review them before saving, and study with spaced repetition.
 
-**Status: public beta, released 2026-12-29: <https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz>.** Tested online with a few accounts and devices; [what was checked and what is deferred](docs/beta-acceptance.md). The UI/UX design milestone is complete, and the first production parts, the [scheduling and mastery engine](docs/engine.md) and the [storage layer](docs/storage.md) (with sync, session resumption and recovery of unsaved work; accepted as an implementation; tested in memory, and its basic platform access in one private test), are built. Navigation, three sample decks, managing your own decks and cards, studying in three modes, and generating cards from a topic, notes or a study guide, and the progress dashboard, are built. An earlier private build passed the owner's [manual tests](docs/claude-app-validation.md#results) on a desktop and an iPhone while online. Platform feasibility was tested with a throwaway [prototype](prototype/), and the design was validated with an [interactive design prototype](design-prototype/) that uses mock data and simulated behaviour. Import and export of decks are not built, and [part of the production validation](docs/validation.md#required-production-validation) is still open.
+**Status: public beta, released 2026-12-29: <https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz>.** Tested online with a few accounts and devices; [what was checked and what is deferred](docs/beta-acceptance.md). The UI/UX design milestone is complete, and the first production parts, the [scheduling and mastery engine](docs/engine.md) and the [storage layer](docs/storage.md) (with sync, session resumption and recovery of unsaved work; accepted as an implementation; tested in memory, and its basic platform access in one private test), are built. Navigation, three sample decks, managing your own decks and cards, studying in three modes, and generating cards from a topic, notes or a study guide, and the progress dashboard, are built. An earlier private build passed the owner's [manual tests](docs/claude-app-validation.md#results) on a desktop and an iPhone while online. Platform feasibility was tested with a throwaway [prototype](prototype/), and the design was validated with an [interactive design prototype](design-prototype/) that uses mock data and simulated behaviour. Import and export of decks, with their study progress, are part of the beta since 2026-12-30, [checked with one small deck](docs/beta-acceptance.md#update-with-import-and-export). [Part of the production validation](docs/validation.md#required-production-validation) is still open.
 
 ## How it will work
 
@@ -18,13 +18,14 @@ Your copy is your workspace. AI generation uses your own Claude plan's usage.
 Good to know:
 
 - Without signing in, AI generation is not available.
-- A copy may not update when the app does. Moving decks to a newer copy is not possible yet.
+- A copy may not update when the app does. You can export your decks and import them into a newer copy, with their progress. Copies made before 2026-12-31 may not have the export yet: look for "Import or export" under My Decks.
+- It is a beta: work online, and wait for "All changes saved" before closing.
 
 ## Planned features
 
 - Generate flashcards from a topic, pasted text or an uploaded document (Word, text-based PDF or plain text), with chosen count, difficulty, focus and detail
 - Classic, reverse and multiple-choice study, with confidence ratings
-- Deck editing, restoring deleted decks, import and export
+- Deck editing, restoring deleted decks, import and export (built)
 - Progress tracking and spaced repetition
 - Sync across your devices, and resume an unfinished study session (built in the data layer; not yet validated on the platform)
 - Responsive, accessible interface

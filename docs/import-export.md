@@ -1,6 +1,6 @@
 # Deck import and export (DCK-04)
 
-**Approved by the owner on 2026-12-30** ([decisions](requirements.md#approved-decisions-2026-12-30-deck-import-and-export-dck-04)). **Steps 1 to 4 of the [sequence](#implementation-sequence) are built** (2026-12-30): the file format and its check, [core/transfer.js](../src/core/transfer.js), [export and import in the workspace](#step-2-as-built), the [card conflict screen](#card-conflicts-q-51) and the [export and import screens](#step-4-as-built), tested in simulation and, for one small deck, by the owner on the [real platform](claude-app-validation.md#ninth-round-import-and-export-dck-04). The release candidate and its rollback build are [ready for publication](beta-acceptance.md#update-with-import-and-export). Not released: users can do neither yet. Also the design of the whole-workspace transfer between platforms (PLT-11). Items marked [P] are proposals: numbers. Wording, placement and layout of the screens were approved on 2026-12-30.
+**Approved by the owner on 2026-12-30** ([decisions](requirements.md#approved-decisions-2026-12-30-deck-import-and-export-dck-04)). **Steps 1 to 4 of the [sequence](#implementation-sequence) are built** (2026-12-30): the file format and its check, [core/transfer.js](../src/core/transfer.js), [export and import in the workspace](#step-2-as-built), the [card conflict screen](#card-conflicts-q-51) and the [export and import screens](#step-4-as-built), tested in simulation and, for one small deck, by the owner on the [real platform](claude-app-validation.md#ninth-round-import-and-export-dck-04). **Released in the public beta on 2026-12-30** ([record](beta-acceptance.md#update-with-import-and-export)). Copies made before that do not have it. Also the design of the whole-workspace transfer between platforms (PLT-11). Items marked [P] are proposals: numbers. Wording, placement and layout of the screens were approved on 2026-12-30.
 
 What the design rests on: [design probes in simulation](validation.md#design-probes-for-import-and-export) and one [export from an existing copy](validation.md#legacy-export-from-an-existing-copy).
 
@@ -256,7 +256,7 @@ Normal documents and their schema version do not change, so builds from before t
 | The same, and studied since | Shown as history without content, with Delete. If the user deletes it there, a newer build asks whether to keep the deck: its cards were never seen by that deletion |
 | Settled | Shown as usual |
 
-**Rule:** once an Artifact may hold imports, go back only to a build that reads the import area. Every release with import therefore comes with a [rollback build](../deploy/claude/README.md#release-candidate-with-import-and-export) of the same code with **new imports switched off**; an import that was cut short waits there for a later version. Existing copies made by others do not roll back, because they receive no versions.
+**Rule:** once an Artifact may hold imports, go back only to a build that reads the import area. Every release with import therefore comes with a [rollback build](../deploy/claude/README.md#release-with-import-and-export) of the same code with **new imports switched off**; an import that was cut short waits there for a later version. Existing copies made by others do not roll back, because they receive no versions.
 
 **Before permanent deletion is ever unlocked,** it has to cover the import area as well; until then a deck removed for good could leave its cards there.
 
@@ -328,8 +328,8 @@ Each step needs its own assignment.
 | 2 | **Built 2026-12-30** ([as built](#step-2-as-built)). Workspace: export from a stable read; import area, hidden saving, limits. `exportDecks`, `planImport`, `importDecks` | IE-01 to IE-05, IE-08 to IE-12, in simulation |
 | 3 | **Built 2026-12-30** ([as built](#card-conflicts-q-51)). Card conflict screen | IE-14, in simulation |
 | 4 | **Built 2026-12-30** ([as built](#step-4-as-built)). Export and import screens, wording of every [refusal](#step-2-as-built), label, notice, message for older copies | IE-07, and the others through the screens, in simulation |
-| 5 | **Automated part done 2026-12-30:** full `npm test`, package, rollback build, [assessment of IE-01 to IE-14](validation.md#acceptance-criteria). Open: [manual checks](claude-app-validation.md#ninth-round-import-and-export-dck-04); publishing, with its own approval | [Below](#validation) |
-| 6 | Settling: build, automated tests, platform run on a test area, its own approval. After the release | IE-11 again, with settling |
+| 5 | **Automated part done 2026-12-30:** full `npm test`, package, rollback build, [assessment of IE-01 to IE-14](validation.md#acceptance-criteria). **[Manual checks](claude-app-validation.md#ninth-round-import-and-export-dck-04) passed and released the same day** | [Below](#validation) |
+| 6 | Settling: build, automated tests, platform run on a test area, its own approval. **Not begun** | IE-11 again, with settling |
 
 ## Validation
 

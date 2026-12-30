@@ -1125,6 +1125,18 @@ Found with them: a page closed after the finishing compaction, but before its re
 
 **Updated 2026-12-30 UTC** for DEF-04, with the owner's [approval](requirements.md#milestone-20-reopened-for-def-04-2026-12-29): build `7cfc8510d390` from commit `6e7b6fe`, version `1798598875-a8a3`. Two files changed, `ui/styles.css` and `start.js` (the build id). Checked by Claude: all 40 live files have the SHA-256 of the build; same link, still public, the same four capabilities and contract; database the same size before and after (5 documents, 21,734 bytes). The maintenance settings are in files that did not change. The older private Artifact is still at version `1798516717-d998`. The release checks were made on the earlier build and not repeated.
 
+**Updated 2026-12-30, 23:11 UTC,** with deck import and export, and the owner's approval: build `f1eec91bb066` from commit `87d85f4`, version `1798672273-a044`. Compared by Claude before and after:
+
+| | Before | After |
+|---|---|---|
+| Version | `1798598875-a8a3` | `1798672273-a044` |
+| Files | 40 | 46: 6 new, 16 changed, none removed; all with the SHA-256 of the build |
+| Stored documents | 12 (26,761 bytes) | 12 (26,761 bytes): content, versions and times identical |
+| Sharing, capabilities, contract, database rules | Public; the four; 0.2.113; defaults | The same |
+| Locks in the package | Compaction open, permanent deletion closed | The same |
+
+The other four Artifacts kept their versions and stayed private. Not opened by Claude. **Final live check by the owner the same day: Pass,** all five checks confirmed on this build and version, no open concerns. The [release checks](beta-acceptance.md#results) of the first build were not repeated.
+
 ### Existing duplicate after the update
 
 2026-12-30, **owner-reported** with screenshots, which the owner holds; Claude has not seen them. The Free account's [duplicate from check 5](beta-acceptance.md#results), made before the DEF-04 update, was opened again after it. Nothing was published or changed for this.
@@ -1259,7 +1271,7 @@ The unpacking limit is a new option of the [encoding](../src/core/archive.js); w
 
 ### Release candidate with import and export (DCK-04, step 5)
 
-2026-12-30, by Claude. **Superseded the same day by the [correction](#correction-a-record-with-missing-parts): candidate `222df72ac46b` and rollback build `1291a19b6c8e`, and these by a [second one](#correction-a-deck-that-is-not-offered-covered-the-page).** The table is for candidate `ab4086d65e76` and rollback build `5562622fb59f`, both from commit `62859a8` ([packages](../deploy/claude/README.md#release-candidate-with-import-and-export)). Simulated platform, Edge on a desktop. **Nothing here ran on the real platform or on a phone, and nothing was published.**
+2026-12-30, by Claude. **Superseded the same day by the [correction](#correction-a-record-with-missing-parts): candidate `222df72ac46b` and rollback build `1291a19b6c8e`, and these by a [second one](#correction-a-deck-that-is-not-offered-covered-the-page).** The table is for candidate `ab4086d65e76` and rollback build `5562622fb59f`, both from commit `62859a8` ([packages](../deploy/claude/README.md#release-with-import-and-export)). Simulated platform, Edge on a desktop. **Nothing here ran on the real platform or on a phone, and nothing was published.**
 
 | Check | Result |
 |---|---|

@@ -2,7 +2,7 @@
 
 AI-powered flashcard app: one platform-independent codebase with separate Claude Artifact and ChatGPT deployments ([D-11](docs/architecture.md#platform-independence-d-11)), with a public GitHub repository (private for now). MIT license.
 
-**Priority** (owner, 2026-12-27): a Claude-powered [public beta](docs/roadmap.md#public-beta) first, **released 2026-12-29** ([results and deferrals](docs/beta-acceptance.md)); one app for Claude and ChatGPT stays the objective. The beta is online-first with automatic compaction ([Q-65 decisions](docs/requirements.md#approved-decisions-2026-12-28-public-beta-q-65), 2026-12-28; [tested once on the platform](docs/validation.md#stage-6-run-1-on-the-platform), activated for Claude on 2026-12-29, for the new beta Artifact).
+**Priority** (owner, 2026-12-27): a Claude-powered [public beta](docs/roadmap.md#public-beta) first, **released 2026-12-29** ([results and deferrals](docs/beta-acceptance.md)), with deck import and export since 2026-12-30; one app for Claude and ChatGPT stays the objective. The beta is online-first with automatic compaction ([Q-65 decisions](docs/requirements.md#approved-decisions-2026-12-28-public-beta-q-65), 2026-12-28; [tested once on the platform](docs/validation.md#stage-6-run-1-on-the-platform), activated for Claude on 2026-12-29, for the new beta Artifact).
 
 **Status:** state, order of work and open decisions are in the [handoff](docs/handoff-public-beta.md), the authority on current status; read it before starting development work. Scope: [docs/roadmap.md](docs/roadmap.md). Each step needs its own assignment.
 
@@ -26,7 +26,7 @@ Read only what the task needs: search `docs/` for the ID or heading, then read t
 - [learning-model](docs/learning-model.md): scheduling, mastery, recall (approved and proposed rules)
 - [engine](docs/engine.md): core modules and integration expectations
 - [storage-analytics](docs/storage-analytics.md): data model, limits, analytics (approved and proposed)
-- [import-export](docs/import-export.md): deck import and export, transfer between platforms, copies without export (approved; release candidate passed the manual checks, [ready for publication](docs/beta-acceptance.md#update-with-import-and-export), not released)
+- [import-export](docs/import-export.md): deck import and export, transfer between platforms, copies without export ([released](docs/beta-acceptance.md#update-with-import-and-export) 2026-12-30, tested on the platform with one small deck)
 - [storage](docs/storage.md): storage and sync as built, maintenance, adapter and UI contracts, contract tests
 - [sync-feasibility](docs/sync-feasibility.md): findings behind the storage design (closed; `feasibility/` stays as it is)
 - [chatgpt-feasibility](docs/chatgpt-feasibility.md): ChatGPT findings, the FT-1 result and its limits

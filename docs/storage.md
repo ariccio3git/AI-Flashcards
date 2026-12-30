@@ -451,7 +451,7 @@ The first design's assumptions U1 to U6 were examined ([results](sync-feasibilit
 - Every load reads everything.
 - Multiple choice leaves out a card without an answer and three distractors, or with two options that [count as the same](requirements.md#technical-dependencies) (Rule 3, TD-06; built 2026-12-27). Whether an option is also correct in other words is not checked.
 - Gaps against approved interface decisions (time and device of an edit, unreadable local copies, card counts, future-dated progress): [technical dependencies](requirements.md#technical-dependencies).
-- Import and export of decks are [built](import-export.md#step-4-as-built) and tested in simulation only. Maintenance leaves the fourth collection, `app/import`, alone. **Permanent deletion must not be unlocked before it covers that collection.**
+- Import and export of decks are [released](beta-acceptance.md#update-with-import-and-export), tested in simulation and with one small deck on the platform. Maintenance leaves the fourth collection, `app/import`, alone. **Permanent deletion must not be unlocked before it covers that collection.**
 - Conflict choices replaced by a resolution are pruned and cannot be offered again.
 
 ## Integrity defects F1 to F9

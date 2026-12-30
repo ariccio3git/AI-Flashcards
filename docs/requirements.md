@@ -626,6 +626,18 @@ Safeguards the owner required, and where they are met:
 
 From the QA review, also approved: new study in a known session is added; interrupted imports stay hidden and recoverable; a partial export needs a confirmation; an export is one confirmed state of the workspace.
 
+### Milestone 21 closed (2026-12-30)
+
+The owner confirmed the final live check (Pass, build `f1eec91bb066`) and closed Milestone 21, Data Portability & Version Migration.
+
+| Subject | Decision |
+|---|---|
+| DCK-04 | **Closed within the validated scope:** all criteria in simulation, one small deck on the platform ([evidence](claude-app-validation.md#ninth-round-import-and-export-dck-04), [not tested](beta-acceptance.md#never-tested-on-the-real-platform)) |
+| Deferrals | D-g closed. D-h closed for card conflicts (Q-51); its other parts stay deferred. D-a to D-f, D-i and D-j unchanged |
+| Limitations | [Accepted](beta-acceptance.md#accepted-limitations). None is a pass, and no PV item is closed as a whole |
+| Locks | Unchanged: compaction open for Claude, permanent deletion closed. Settling is not built and needs its own approval |
+| Next | 22 — Portfolio Launch ([handoff](handoff-public-beta.md)). Not begun |
+
 ## Future requirements
 
 Approved, not built. Step 1.6.3 ([roadmap](roadmap.md#163-core-application--artifact-integration)).

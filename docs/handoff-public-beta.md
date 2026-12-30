@@ -1,12 +1,14 @@
-# Handoff: Public Beta
+# Handoff: 22 — Portfolio Launch
 
-As of 2026-12-30: **the public beta is released, and 20 — Release Readiness is [closed](requirements.md#milestone-20-reopened-for-def-04-2026-12-29), with DEF-04 fixed.** The linked documents decide.
+As of 2026-12-30: **the public beta is live with deck import and export, and 21 — Data Portability & Version Migration is [closed](requirements.md#milestone-21-closed-2026-12-30).** Milestone 22 has not begun. The linked documents decide. (The file keeps its name, because other documents link to it.)
 
 ## Where we stand
 
-- **Public beta:** <https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz>, build `7cfc8510d390` from commit `6e7b6fe`, version `1798598875-a8a3` ([record](validation.md#the-beta-artifact)). All five [release checks](beta-acceptance.md#results) passed on the build before it, `42fc459039bc`, owner-reported, within their tested scope.
+- **Public beta:** <https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz>, build `f1eec91bb066` from commit `87d85f4`, version `1798672273-a044` ([record](validation.md#the-beta-artifact)). Final live check by the owner: Pass.
+- **Rollback package:** `f303a9eafe46`, from the same commit ([how](../deploy/claude/README.md#release-with-import-and-export)). Never the beta before it. Not tried on the platform.
 - **Existing copies:** the one that was checked, a Free account's duplicate, [did not receive the update](validation.md#existing-duplicate-after-the-update) and kept its deck and progress. Its data could be [read out by Claude in a chat](validation.md#legacy-export-from-an-existing-copy) (Pass, one small deck).
-- **Deck import and export** (DCK-04), [approved](import-export.md) 2026-12-30: steps 1 to 4 are built and tested in simulation: the file format, [export and import in the workspace](import-export.md#step-2-as-built) ([results](validation.md#export-and-import-in-the-workspace-dck-04-step-2)), the [card conflict screen](import-export.md#card-conflicts-q-51) ([results](validation.md#card-conflicts-q-51-dck-04-step-3)) and the [export and import screens](import-export.md#step-4-as-built) ([results](validation.md#import-and-export-screens-dck-04-step-4)). Step 5: the [release candidate](validation.md#release-candidate-with-import-and-export-dck-04-step-5) `f1eec91bb066` and its rollback build are ready, and all 14 criteria are met in simulation, after a [correction](validation.md#correction-a-record-with-missing-parts) that independent QA asked for and [another one](validation.md#correction-a-deck-that-is-not-offered-covered-the-page) after the failed manual check E-03. The full test suite passed before the second one, the related tests after it. The manual checks E-01 to E-05 are passed. The released beta is unchanged.
+- **Deck import and export** (DCK-04), with the choice between conflicting cards: [released](beta-acceptance.md#update-with-import-and-export), closed within its validated scope. [How it works](import-export.md), [what was never tested](beta-acceptance.md#never-tested-on-the-real-platform).
+- **Migration TEST A and B** (owner only, disposable): the [evidence of E-01 to E-04](validation.md#the-candidate-in-two-private-artifacts), same build as the beta. Keep them until the owner approves their cleanup.
 - **Built:** scheduling engine, storage and synchronization with automatic compaction, platform foundation, application shell and My Decks, study screens, Generate with study guides, UI-1 to UI-15, random card order (STU-07), the Progress dashboard, save status with Retry and Export.
 - **Older private Artifact** (owner only, with the owner's decks): <https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn>, build `ab18ec7654b4` from commit `a941a51`, the [rollback reference](../deploy/claude/README.md#rollback-reference). Unchanged, compaction off.
 - **Test Artifact** (owner only, disposable): <https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW>, with the documents behind the [report of stage 6](evidence/stage-6-run-1.md). Keep it until the owner approves its cleanup.
@@ -15,10 +17,13 @@ As of 2026-12-30: **the public beta is released, and 20 — Release Readiness is
 
 Nothing is assigned. Each needs its own assignment.
 
-1. **Next, for the owner:** decide on updating the public beta with import and export. The candidate passed the [manual checks](claude-app-validation.md#ninth-round-import-and-export-dck-04) and its screens are approved. The [release checklist](beta-acceptance.md#update-with-import-and-export) has the steps, what was never tested on the platform, and the limitations to accept.
-2. Once released, that ends deferral D-g, and D-h for card conflicts. Until then, every new copy is one that cannot export its decks. [Open concerns](import-export.md#open-concerns).
-3. The other [deferrals](beta-acceptance.md#deferrals), D-a to D-j.
-4. The [checklist](roadmap.md#final-release-checklist): cleaning up test Artifacts, making the repository public (D-j).
+1. **22 — Portfolio Launch.** Its scope is the owner's to set. Prepared: [what can and can't be said](beta-acceptance.md#for-the-portfolio), the [announcement](beta-acceptance.md#for-the-announcement), and an up-to-date [README](../README.md).
+2. **Decisions it will need from the owner,** each its own approval:
+   - Making the repository public (PLT-03, D-j). Before that: a fresh clone passes the tests, and the files and the whole history hold no secrets or personal data. Neither has been checked for this purpose yet.
+   - Cleaning up the test Artifacts ([checklist](roadmap.md#final-release-checklist)): list them, preserve evidence, then delete only what the owner names.
+   - Pictures or a demo, with made-up decks only.
+3. The other [deferrals](beta-acceptance.md#deferrals): D-a to D-f, the rest of D-h, D-i, D-j.
+4. Open for later: [required production validation](validation.md#required-production-validation), where no PV item is closed as a whole; settling of finished imports; [open concerns](import-export.md#open-concerns) of import and export.
 5. The owner's [P] choices: [save status wording and placement](design.md#screens-and-behaviour-added-after-the-prototype), [confirming a file of unknown origin](storage.md#unsaved-work), [Progress](design.md#progress-page).
 6. TD-11: the cause of the lost offline work on the iPhone is unresolved.
 
