@@ -580,6 +580,18 @@ The owner approved all five decisions of the [acceptance plan](beta-acceptance.m
 
 The existing private Artifact and its data are preserved: it is not updated. Sharing the link is decided after checks 1 to 3.
 
+## Approved decisions (2026-12-29, Milestone 20 closed)
+
+The owner **approved the public beta release** and closed Milestone 20, Release Readiness.
+
+| Area | Decision |
+|---|---|
+| Results | All five [release checks](beta-acceptance.md#results) Pass, **owner-reported**, accepted within their tested scope |
+| Release | <https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz>, build `42fc459039bc`, public |
+| Deferrals | D-a to D-j [stay deferred](beta-acceptance.md#deferrals). None is a pass |
+| Defect | [DEF-04](validation.md#open-defects-of-the-public-beta), cosmetic, does not block |
+| Unchanged | Permanent deletion locked; the older private Artifact and its data preserved; the repository private; TD-11 unresolved |
+
 ## Future requirements
 
 Approved, not built. Step 1.6.3 ([roadmap](roadmap.md#163-core-application--artifact-integration)).

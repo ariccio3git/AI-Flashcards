@@ -1,6 +1,6 @@
 # Claude Artifact package
 
-**Public beta candidate:** build `42fc459039bc` from commit `d312ef7`, with automatic compaction, is in a [new Artifact](https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz) since 2026-12-30 UTC: slug `2580b00a-e328-402b-8113-6223f888abcd`, version `1798588852-ab8d`, contract 0.2.113, **still private**, [checks](../../docs/beta-acceptance.md#checks) open ([evidence](../../docs/validation.md#the-beta-artifact)).
+**Public beta, released 2026-12-29:** build `42fc459039bc` from commit `d312ef7`, with automatic compaction, is in a [new Artifact](https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz) since 2026-12-30 UTC: slug `2580b00a-e328-402b-8113-6223f888abcd`, version `1798588852-ab8d`, contract 0.2.113, **public** ([evidence](../../docs/validation.md#the-beta-artifact), [results](../../docs/beta-acceptance.md#results)). Every new version needs the owner's approval and reaches everyone who opens the link; whether copies receive it is not known. Never delete or unshare it without approval.
 
 **The older private Artifact below stays as it is.** [artifact.json](artifact.json) and the routine update still point to it: a routine update would switch compaction on for the decks in it, so it needs the owner's approval for that.
 

@@ -306,7 +306,7 @@ PV10-09 removed only test documents that it had just created, with the owner's e
 
 | ID | Scenario | Why |
 |---|---|---|
-| PV10-G1 | Separation of users | Needs a second account and sharing; belongs with PV-06 |
+| PV10-G1 | Separation of users | Needs a second account and sharing; belongs with PV-06. Since then [seen with one Free account](beta-acceptance.md#results) (2026-12-29) |
 | PV10-G2 | Full store (`quota_exceeded`) | Needs 25,000 documents or 100 MB |
 | PV10-G3 | Too many requests (`resource_exhausted`) | Limit undocumented; provoking it could disturb the account |
 | PV10-G4 | Withdrawn or changed capabilities (`revoked`, `not_granted`, `capability_disabled`, `capability_removed`, `transform_error`) | Only the platform can cause them |
@@ -1121,9 +1121,17 @@ Found with them: a page closed after the finishing compaction, but before its re
 
 2026-12-30 UTC, with the owner's [approval](requirements.md#approved-decisions-2026-12-29-public-beta-release): build `42fc459039bc` in a [new Artifact](https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz). Checked by Claude: visible to the owner only; all 40 files have the SHA-256 of the build; the four capabilities; database empty (0 documents). The older private Artifact is still at version `1798516717-d998`. Not opened by Claude: how it runs is for the [checks](beta-acceptance.md#checks).
 
+**Public since 2026-12-29** (local date): shared by the owner, still version `1798588852-ab8d`. All five [release checks](beta-acceptance.md#results) passed, owner-reported.
+
+### Open defects of the public beta
+
+| ID | Defect | State |
+|---|---|---|
+| DEF-04 | On the session results screen the "Save status" link overlaps the light/dark button. Reported by the owner on 2026-12-29, build `42fc459039bc`; device and window size not stated. Cosmetic | Open, not blocking. Not reproduced or examined yet |
+
 ## Required production validation
 
-None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed.** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).
+None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed as a whole; for the public beta the owner accepted the [five release checks](beta-acceptance.md#results) and the [deferrals](beta-acceptance.md#deferrals) (2026-12-29).** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).
 
 | ID | To validate | Related |
 |---|---|---|
@@ -1132,7 +1140,7 @@ None of this is established by the design milestone: the design prototype simula
 | PV-03 | Actual storage capacity and persistence | PLT-06, T-13 |
 | PV-04 | Scheduling and analytics correctness in production code. Scheduling logic: [tested](#production-engine-step-161). Analytics: [tested in simulation](#progress-dashboard-step-166); on the platform: outstanding | PRG-02 to PRG-07 |
 | PV-05 | Import, export and data recovery with real files and storage | DCK-04, T-07, T-11 |
-| PV-06 | Claude Artifact integration, including publication, signed-out access and duplication (a duplicate should start with an empty private area). A private Artifact cannot show signed-out access | PLT-02, PLT-07 |
+| PV-06 | Claude Artifact integration, including publication, signed-out access and duplication (a duplicate should start with an empty private area). **Passed for the public beta** (checks 4 and 5): signed out, and one Free account with its duplicate. A paid account is not tested (REL-01) | PLT-02, PLT-07 |
 | PV-07 | Accessibility audit, and testing on physical mobile devices | UX-01, UX-02 |
 | PV-08 | Concurrency (two tabs or devices) and rate limits: see PV-14 | T-13 |
 | PV-09 | Production synchronization and resumption on the platform: made up of PV-10 to PV-16 | PLT-09, STU-06, Q-41 |
@@ -1140,9 +1148,9 @@ None of this is established by the design milestone: the design prototype simula
 | PV-11 | Loading a large library (about 10 MB) on a physical iPhone. **Passed on the test page** (A7); open in the app | T-13 |
 | PV-12 | Force-closing the app during compaction and during permanent deletion. **Passed on the test page** (H1). In the app, during automatic compaction: [passed in run 1](#stage-6-run-1-on-the-platform), test build | Q-44, Q-49 |
 | PV-13 | Offline study, force-close, reopen: with and without choosing Restore, after a short and a long break ([evidence rules](#lost-evidence)). On the iPhone, short break: **Fail** without Restore (0 of 5, twice) and with Restore (4 of 5) ([TD-11 interim results](#td-11-interim-results-2026-12-27)). Long break: pending | STU-06, TD-11 |
-| PV-14 | Two devices studying one deck with several saves in flight. **Passed on the test page** (A2). In the app, live synchronization and resuming [passed online](claude-app-validation.md#results); several saves in flight is open | PLT-09, Q-47 |
+| PV-14 | Two devices studying one deck with several saves in flight. **Passed on the test page** (A2). In the app, live synchronization and resuming [passed online](claude-app-validation.md#results); both devices in one session at the same time: [passed](beta-acceptance.md#results) (check 3) | PLT-09, Q-47 |
 | PV-15 | A confirmed save is visible on the other device, and the save status shown is accurate. **Passed on the test page** (A2, A4, A8), but after H3 the status showed no sign of the lost answers. In the app, changes [reached the other device online](claude-app-validation.md#results); its save status [passed for the owner](#save-status-checks-on-the-platform-milestone-18), online and with short interruptions. During compaction it was [Not Tested in two desktop steps](#stage-6-run-1-on-the-platform) | PLT-09 |
-| PV-16 | Safe activation of compaction and permanent deletion: the [private maintenance test](#private-maintenance-test). Stages 1 to 5 passed. Stage 6: [run once](#stage-6-run-1-on-the-platform), Incomplete, compaction evidence accepted by the owner. Final validation and activation are open | Q-44, Q-49 |
+| PV-16 | Safe activation of compaction and permanent deletion: the [private maintenance test](#private-maintenance-test). Stages 1 to 5 passed. Stage 6: [run once](#stage-6-run-1-on-the-platform), Incomplete, compaction evidence accepted by the owner. Compaction: activated and [passed](beta-acceptance.md#results) in the released build (check 2). Permanent deletion: locked, open | Q-44, Q-49 |
 
 ### Private maintenance test
 
@@ -1194,7 +1202,7 @@ The accepted Claude feasibility results are unchanged, including the partial res
 | R-09 | Old copies keep old defects, and data may be stranded | Users miss fixes | Export/import across versions; visible version number |
 | R-11 | That a confirmed write is durable and visible to every later read rests on observation, not a documented guarantee. No counter-example in the [platform trials](#early-maintenance-validation-step-163) | Loss of work believed saved; a deck could be both restored and permanently deleted | Export; re-test before each release |
 | R-10 | Duplication is an unfamiliar step | Visitors give up | Clear in-app instructions; test on phones |
-| R-12 | The help page (S3, read again 2026-12-23) lists Artifact storage for Pro, Max, Ultra, Team and Enterprise, on web and Claude Desktop. Our tests saw it work on a Free account and on phones | Free or iPhone users might lose saving | Test again before release; the recorded results stand |
+| R-12 | The help page (S3, read again 2026-12-23) lists Artifact storage for Pro, Max, Ultra, Team and Enterprise, on web and Claude Desktop. Our tests saw it work on a Free account and on phones | Free or iPhone users might lose saving | Tested again for the release: saving worked in a Free account's copy and on the owner's iPhone. Not tested: a Free account on a phone |
 | R-13 | ChatGPT plugins, Sites and sign-in are new, and their documentation disagrees on eligible plans | The ChatGPT route may be unavailable or change | FT-1 passed for one Plus account and a private plugin; public approval and other plans are open (Q-57, Q-63). No commitment to a host; Claude work does not depend on it |
 | R-14 | A ChatGPT deployment that saves data probably needs hosting | Recurring cost and responsibility for users' data | Not authorized; owner decisions Q-58 to Q-61 |
 | R-15 | The time reference for PRG-08 works by observation only: the platform does not document it ([TD-03](#td-03-results)) | A platform change could make it wrong or unavailable | Production code works without a reference and never replaces it with the device clock; repeat the check before each release |

@@ -6,6 +6,8 @@ Requirement IDs: [requirements.md](requirements.md). Validation IDs (PV, T, E): 
 
 ## Public beta
 
+**Released on 2026-12-29:** <https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz> ([decision](requirements.md#approved-decisions-2026-12-29-milestone-20-closed), [results](beta-acceptance.md#results)). The rest of this section is the way there.
+
 **Priority, approved 2026-12-27** ([decision](requirements.md#approved-decisions-2026-12-27-release-priority-and-study-screens)): a functional, Claude-powered public beta to share on LinkedIn, before ChatGPT work. One application for both stays the objective.
 
 **Mandatory** (owner, 2026-12-27): AI generation, study guide upload, [Progress and reliable online saving](requirements.md#approved-decisions-2026-12-27-beta-requirements-and-claude-integration). **Decided 2026-12-28** (Q-65, [decisions](requirements.md#approved-decisions-2026-12-28-public-beta-q-65)): online-first, automatic compaction, risk-based validation. **Target:** January 8, 2027, subject to release readiness.
@@ -17,8 +19,8 @@ Requirement IDs: [requirements.md](requirements.md). Validation IDs (PV, T, E): 
 | Progress ([1.6.6](#166-progress--learning-analytics)), **mandatory** | [Built 2026-12-28](validation.md#progress-dashboard-step-166); [owner's checks passed](claude-app-validation.md#fifth-round-progress-dashboard) on a desktop and an iPhone, online. Milestone 17 [closed](requirements.md#approved-decisions-2026-12-28-milestone-17-closed) |
 | Reliable online saving, **mandatory** | Save status, Retry and Export built; [owner's checks passed](claude-app-validation.md#seventh-round-results) on a desktop and an iPhone. Milestone 18 [closed](requirements.md#approved-decisions-2026-12-29-milestone-18-closed), [with limits](validation.md#save-status-checks-on-the-platform-milestone-18) |
 | Automatic compaction, **mandatory** | [Run once on the platform](validation.md#stage-6-run-1-on-the-platform) in a test build, evidence accepted within its scope; Milestone 19 [closed](requirements.md#approved-decisions-2026-12-29-milestone-19-closed). [Activated](storage.md#activation-q-49) for the new Artifact on 2026-12-29 |
-| Release build | Release candidate with UI-4 [built](validation.md#release-candidate-ui-4-and-activation-rehearsal) 2026-12-29, compaction [activated](validation.md#activation-of-automatic-compaction); [checks](beta-acceptance.md#checks) open |
-| Link access and duplication (PV-06) | Needs link sharing, with its own approval |
+| Release build | Release candidate with UI-4 [built](validation.md#release-candidate-ui-4-and-activation-rehearsal) 2026-12-29, compaction [activated](validation.md#activation-of-automatic-compaction); [all checks passed](beta-acceptance.md#results), released |
+| Link access and duplication (PV-06) | [Passed](beta-acceptance.md#results) with a signed-out visitor and one Free account |
 | Offline study and offline recovery | **Deferred** (2026-12-28) |
 
 ### Proposed release gates [P]
@@ -91,8 +93,8 @@ FT-1 passed on 2026-12-23. Stage B was [accepted](requirements.md#stage-b-accept
 | [1.6.4 AI Flashcard Generation](#164-ai-flashcard-generation) | [Generate and review](#generate-and-study-guides) built 2026-12-27, [worked with the real Claude](claude-app-validation.md#results) and provisionally accepted on 2026-12-28. Regenerating stored cards, flagging and measuring card quality are open |
 | [1.6.5 Document Upload & Import/Export](#165-document-upload--importexport) | [Document upload](#generate-and-study-guides) built 2026-12-27; [worked on desktop and iPhone](claude-app-validation.md#results). Import, export and transfer not started |
 | [1.6.6 Progress & Learning Analytics](#166-progress--learning-analytics) | [Dashboard built](validation.md#progress-dashboard-step-166) 2026-12-28; [owner's checks passed](claude-app-validation.md#fifth-round-progress-dashboard), Milestone 17 [closed](requirements.md#approved-decisions-2026-12-28-milestone-17-closed). PRG-08 and removing a permanently deleted deck's history are open |
-| [1.6.7 Production Validation](#167-production-validation) | Not started |
-| [1.6.8 Public Release](#168-public-release) (Claude) | Not started |
+| [1.6.7 Production Validation](#167-production-validation) | Done for the public beta as far as the [acceptance plan](beta-acceptance.md) asks; the [deferrals](beta-acceptance.md#deferrals) are open |
+| [1.6.8 Public Release](#168-public-release) (Claude) | **Public beta released** 2026-12-29. Making the repository public (PLT-03) and the [checklist](#final-release-checklist) are deferred (D-j) |
 | [1.7 ChatGPT Deployment](#17-chatgpt-deployment) | Not started |
 
 ## FT-1: early ChatGPT feasibility

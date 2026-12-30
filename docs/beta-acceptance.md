@@ -1,12 +1,12 @@
 # Public beta: acceptance plan
 
-**Accepted by the owner on 2026-12-29**, decisions 1 to 5 and all deferrals ([record](requirements.md#approved-decisions-2026-12-29-public-beta-release)). Replaces the [proposed release gates](roadmap.md#proposed-release-gates-p). Feature development is frozen. **[Results](#results): checks 1 to 3 Pass, 4 and 5 open.**
+**Accepted by the owner on 2026-12-29**, decisions 1 to 5 and all deferrals ([record](requirements.md#approved-decisions-2026-12-29-public-beta-release)). Replaces the [proposed release gates](roadmap.md#proposed-release-gates-p). Feature development is frozen. **[Results](#results): all five checks Pass. The owner [approved the release](requirements.md#approved-decisions-2026-12-29-milestone-20-closed) the same day.**
 
 ## Release candidate
 
 - The application with UI-4 and the final sample decks ([evidence](validation.md#release-candidate-ui-4-and-activation-rehearsal)). Title "AI Flashcards", footer "Beta" and the build id, no development notice.
 - Automatic compaction is on, permanent deletion locked.
-- **A [new Artifact](https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz),** build `42fc459039bc`, private until the owner shares it for checks 4 and 5 (decision 6, approved 2026-12-29). The private one, with the owner's decks, is neither shared nor updated. So the owner's data is not compacted, and there is none of it in the Artifact that strangers duplicate.
+- **A [new Artifact](https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz),** build `42fc459039bc`, public since the owner shared it (decision 6, 2026-12-29). The private one, with the owner's decks, is neither shared nor updated. So the owner's data is not compacted, and there is none of it in the Artifact that strangers duplicate.
 
 ## Decisions for the owner
 
@@ -42,7 +42,12 @@ Build `42fc459039bc`, 2026-12-29. **Owner-reported**, except the document counts
 | 1 | **Pass** | Desktop. 30 cards generated and studied, all changes saved, Progress: 1 session, 30 cards reviewed |
 | 2 | **Pass** | Desktop. **35 → 3 documents** (36,440 → 18,007 bytes) within the 3 minutes after a reload, by itself. No save failure seen, all noted figures the same afterwards |
 | 3 | **Pass** | Both devices in one session, 10 cards each at the same time; all 20 ratings there after a force-close on the iPhone. Both: 2 sessions, 50 cards reviewed, 78% recall, 0 mastered. 5 cards due on the desktop; the iPhone's due count was not reported |
-| 4, 5 | Not Tested | |
+| 4 | **Pass** | Signed out, on the shared link: the sample decks can be studied |
+| 5 | **Pass** | Free account. On the link: only the sample decks. "Duplicate" is in the upper right corner. The copy started without the owner's data. 10 of 10 requested cards from a PDF, all studied and still there after a reload |
+
+**Separation of accounts:** on the link and in its copy, the Free account saw none of the owner's data. That is what was tested; attempts to reach another account's data on purpose were not.
+
+**Found, not blocking (owner): [DEF-04](validation.md#open-defects-of-the-public-beta).**
 
 This is the final validation of compaction that the [activation](storage.md#activation-q-49) asked for: one account, one deck, one evening. It is not a test over several days or of a large library (D-b).
 
