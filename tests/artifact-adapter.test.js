@@ -149,7 +149,7 @@ test("subscriptions start with cached and repeated copies, deliver changes, and 
   assert.equal(b.ws.get("d1").name, "Capitals");
   for (let i = 0; i < 3; i++) { b.timers.splice(0).forEach((work) => work()); for (let n = 0; n < 9; n++) await tick(); }
   assert.equal(b.ws.get("d1").name, "Cities");
-  assert.equal(platform.listeners.size, 3);
+  assert.equal(platform.listeners.size, 4, "one for each collection");
   stop();
   assert.equal(platform.listeners.size, 0);
 });

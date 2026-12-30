@@ -559,15 +559,15 @@
   /* ---------- making a file ---------- */
 
   // The parts for the merged facts of one deck. The same facts, in the same order, give
-  // the same parts. Null if a single card is too large.
-  function partsOf(deck) {
+  // the same parts. Null if a single card is too large. limit: the size of a part.
+  function partsOf(deck, { limit = LIMITS.partBytes } = {}) {
     const parts = [];
     for (const kind of KINDS) {
       const facts = factsOf(kind === "progress" ? deck[kind] : D.prune(copy(deck[kind])));
       if (kind === "control" && !size(facts)) continue;
       const header = { kind, schemaVersion: D.SCHEMA_VERSION, deckId: deck.content.deckId };
       const dress = (body) => (kind === "progress" ? { ...header, packed: A.pack(body) } : { ...header, ...body });
-      const bodies = A.split(kind, facts, dress, LIMITS.partBytes);
+      const bodies = A.split(kind, facts, dress, limit);
       if (!bodies) return null;
       parts.push(...bodies.map(dress));
     }
@@ -580,7 +580,7 @@
   // or the refusal readFile() would give, so nothing is offered that could not be imported.
   // gaps: [{ deckId, versions, records, cards }], the decks that have any (checkDeck).
   function makeFile({ decks, appVersion, exportId, exportedAt, leftOut = [], complete = leftOut.length === 0 }) {
-    const parts = decks.map(partsOf);
+    const parts = decks.map((deck) => partsOf(deck));
     if (parts.includes(null)) return refusal("too_large", "A card is too large.").refusal;
     const counts = countOf(decks.map((deck) => ({ figures: figures(deck) })));
     const file = { format: FORMAT, formatVersion: FORMAT_VERSION, appVersion, exportId, exportedAt, complete, leftOut, counts, parts: parts.flat() };

@@ -1,8 +1,8 @@
 # Deck import and export (DCK-04)
 
-**Approved by the owner on 2026-12-30** ([decisions](requirements.md#approved-decisions-2026-12-30-deck-import-and-export-dck-04)). **Step 1 of the [sequence](#implementation-sequence) is built** (2026-12-30): the file format and its check, [core/transfer.js](../src/core/transfer.js). Nothing uses it yet: the app can neither export nor import decks. Also the design of the whole-workspace transfer between platforms (PLT-11). Items marked [P] are proposals: numbers, wording and layout of screens.
+**Approved by the owner on 2026-12-30** ([decisions](requirements.md#approved-decisions-2026-12-30-deck-import-and-export-dck-04)). **Steps 1 and 2 of the [sequence](#implementation-sequence) are built** (2026-12-30): the file format and its check, [core/transfer.js](../src/core/transfer.js), and [export and import in the workspace](#step-2-as-built), tested [in simulation only](validation.md#export-and-import-in-the-workspace-dck-04-step-2). No screen uses them yet: users can neither export nor import decks. Also the design of the whole-workspace transfer between platforms (PLT-11). Items marked [P] are proposals: numbers, wording and layout of screens.
 
-What it rests on: [design probes in simulation](validation.md#design-probes-for-import-and-export) and one [export from an existing copy](validation.md#legacy-export-from-an-existing-copy). Neither is a test of the built feature.
+What the design rests on: [design probes in simulation](validation.md#design-probes-for-import-and-export) and one [export from an existing copy](validation.md#legacy-export-from-an-existing-copy).
 
 ## Principles
 
@@ -106,20 +106,56 @@ app/import/~<fingerprint>               completion record: the parts the user ac
 3. Read the workspace again. If the preview is no longer true, stop and show the new one.
 4. Write the completion record. When it is confirmed, the import is done and visible, everywhere at once.
 
-- **Fingerprint:** made from the content of the part, or for the record from its list of parts. The same file always gives the same paths with the same content, on any device; an edited file can never overwrite an earlier one (D-06).
+- **Fingerprint:** made from the content: 32 digits of its SHA-256. The same file always gives the same parts under the same paths, on any device; an edited file can never overwrite an earlier one (D-06). The record's own dates belong to its content, so an import finished on another day gets a second record, about 200 bytes and harmless.
 - **Interrupted:** the workspace is unchanged. A notice says that an import was not finished. Choosing the same file again writes only what is missing and completes it. Nothing has to be deleted.
 - **Parts are not copied to browser storage.** The file is the copy.
 - **Changes meanwhile** on this or another device are never lost: after the completion record everything merges by the [existing rules](storage.md#reconciliation). If a deck was deleted elsewhere in that moment, it becomes `deletion_conflict` and the user decides.
 - An imported deck shows when it was imported and that earlier progress came with it.
 
+### Step 2 as built
+
+[storage/transfers.js](../src/storage/transfers.js) and [core/import-area.js](../src/core/import-area.js), called through the workspace. Every step reads storage first and refuses if it does not answer.
+
+| Call | Resolves to |
+|---|---|
+| `exportDecks({ deckIds, accept })` | `{ ok, text, exportedAt, counts, complete, leftOut, gaps, unfinished }`. All decks if `deckIds` is left out |
+| `planImport(text)` | `{ ok, plan }`: the [preview](#preview) with a `refusal` for each deck that can't be chosen. Writes nothing |
+| `importDecks(plan, { decks, compared })` | `{ ok, decks, imported }` once all of it is stored and visible. `decks`: the ids the user chose. `compared: true` is needed for a file of an older copy |
+| `stopImport()` | Ends the import that is running; what is stored stays hidden |
+| `status().imports`, `get(id).imports` | The import running here and what unfinished ones left; when a deck was imported, and from what |
+
+| Refusal | Meaning |
+|---|---|
+| `partial` | Names the decks left out and the number of unconfirmed changes. Nothing is made until `accept: { decks, unconfirmed }` covers all of them |
+| `changing` | Another device kept saving during five reads |
+| `nothing_to_export`, `unknown_deck`, `not_ready` | As they say |
+| `changed` | The preview is no longer true. Comes with the new `plan` |
+| `altered`, `nothing_new`, `deleted_here`, `limit_cards`, `limit_size`, `limit_decks` | This deck can't be added |
+| `limit_unfinished_imports`, `limit_imports`, `storage_restricted` | It does not [fit](#storage-growth). Before the first write |
+| `storage_full`, `not_saved`, `revoked`, `stopped`, `busy` | Not finished, nothing visible |
+| `interrupted` | Not certain: the last step may still arrive |
+| `import_damaged` | Storage holds something else under a path of this file. It is not replaced |
+
+Reasons for a deck left out: `damaged`, `undecided`, `incomplete`, `contradictory`, `too_large`, `deleted_for_good`. A deck whose creation was cut short holds nothing: it is listed in `unfinished` and does not make the export partial.
+
+Chosen while building [P]:
+
+- An export waits 10 s for this device's own work, then asks. For single decks only their own unconfirmed work counts.
+- Two parts are sent at a time, so study is still saved during an import. Parts are not counted as the user's unsaved work and never go into its export.
+- **The completion record is not queued.** A queued one could be sent long after the check before it.
+- A deletion in the file goes along only for a deck that is not here.
+- An update is refused if the deck would then exceed the [deck limits](storage.md#retention-and-limits).
+- A session that goes on after an import is stored again with its start, so that an older build counts the new answers.
+- `imports: false` switches new imports off for a [rollback build](#rollback); earlier ones are read all the same.
+
 ## Synchronization, compaction and rollback
 
 ### Reading
 
-- Order: **control, import, content, progress.** The import area comes before the areas that its facts may [move to](#settling); in the other order a deck can be missed.
+- Order: **import, control, content, progress.** The import area comes before every area that its facts may [move to](#settling); in another order a deck, or its deletion, can be missed. **Corrected in step 2:** the approved order began with control, but deletion marks move there. [A test](../tests/deck-import-safety.test.js) showed a deleted deck as active.
 - The completion record sorts before its parts (`k` generation 0, parts 1), so a reader that sees the record meets every part.
 - Parts without a record are never merged, counted in Progress or exported. They count only as used space.
-- The subscription covers the new collection too.
+- The subscription covers the new collection too. A notification only starts a read: it can come before the other parts, or before its document is stored at all.
 - Existing compaction does not touch the import area. It may compact later work on an imported deck as usual, because facts merge whatever document holds them.
 
 ### Settling
@@ -132,6 +168,8 @@ Moves the facts of **finished** imports into the ordinary documents, so that the
 It never touches unfinished imports or decks whose deletion is undecided.
 
 **Off, behind its own approval.** The compaction approved on 2026-12-29 deletes documents of the three existing collections only. Settling deletes documents of a fourth, so it gets its own entry, `settle`, in the platform's [lock](storage.md#activation-q-49), closed until it has passed automated tests and a run on a test area of the platform, and the owner approves it. Import is complete without it.
+
+**Today there is no such entry and no code that settles** (step 2 was not to change the locks). A missing entry means locked, and nothing deletes a document of the import area, whatever is switched on ([tested](../tests/deck-import.test.js)). Step 6 adds the entry together with the code.
 
 ### Storage growth
 
@@ -163,6 +201,7 @@ Estimates from simulated study of 50-card decks, measured in Node on a desktop. 
 
 - The import area counts in the usage estimate, finished or not.
 - An import with nothing new writes nothing.
+- MB means 1,000,000 bytes here, as for the workspace. Each device checks what it has read, so two devices importing at the same moment can pass a limit together.
 - **Unfinished imports can't be removed.** That would be a new kind of deletion, which is not approved. The limits keep them bounded; finishing one always works.
 
 ### Rollback
@@ -231,9 +270,9 @@ Each step needs its own assignment.
 | # | Step | Done when |
 |---|---|---|
 | 1 | **Built 2026-12-30.** `core/transfer.js`: format, strict check, older copies' format, preview figures; sample files with made-up data. Pure | IE-06, IE-13 |
-| 2 | Workspace: export from a stable read; import area, hidden saving, limits; the `settle` lock, closed. `exportDecks`, `planImport`, `importDecks` | IE-01 to IE-05, IE-08 to IE-12 |
+| 2 | **Built 2026-12-30** ([as built](#step-2-as-built)). Workspace: export from a stable read; import area, hidden saving, limits. `exportDecks`, `planImport`, `importDecks` | IE-01 to IE-05, IE-08 to IE-12, in simulation |
 | 3 | Card conflict screen | IE-14 |
-| 4 | Export and import screens, label, notice, message for older copies. Reuses the file, text and picker parts of [saving.js](../src/ui/saving.js) | IE-07, and the others through the screens |
+| 4 | Export and import screens, wording of every [refusal](#step-2-as-built), label, notice, message for older copies. Reuses the file, text and picker parts of [saving.js](../src/ui/saving.js) | IE-07, and the others through the screens |
 | 5 | Full `npm test`; package and rollback build; publishing, with its own approval; manual checks | [Below](#validation) |
 | 6 | Settling: build, automated tests, platform run on a test area, its own approval. After the release | IE-11 again, with settling |
 
@@ -260,9 +299,11 @@ Each step needs its own assignment.
 | 2 | The space of abandoned imports can't be freed | Bounded by the limits |
 | 3 | Export, completion and reading order rely on one [undocumented property](storage.md#unverified-platform-dependencies): a confirmed write is in every read that starts later | Observed, no counter-example. The same dependency as restoring a deck |
 | 4 | A file from an older copy can hold undetected changes, and that route may stop working on Free accounts | The user compares before confirming |
-| 5 | The limits are not measured on the platform, least of all on a phone | [P]; to be confirmed in steps 2 and 5 |
+| 5 | The limits are not measured on the platform, least of all on a phone | [P]; to be confirmed in step 5 |
 | 6 | Progress dated in the future (PRG-08) is imported as it is | As for synchronization today |
 | 7 | ~~No checksum~~ | Closed 2026-12-30: the owner approved one, and it is built |
 | 8 | Two devices adding cards apart can exceed the deck limits, and so can renaming a full deck. The check refuses such a deck | The export names it and the reason; deleting cards helps |
-| 9 | An answer to a card that never reached storage makes a deck incomplete, and the export refuses it | Named with its reason. Step 2 has to offer the export without that deck |
-| 10 | One deck with more than about 57,000 answers can't be exported | Rare: nine months of 200 answers a day in one deck. The unpacking limit can be raised without a new format version, once a phone has been measured |
+| 9 | An answer to a card that never reached storage makes a deck incomplete, and the export refuses it | Named with its reason (`incomplete`); the other decks can be exported without it. **Kept as it is** (owner, 2026-12-30) |
+| 10 | One deck with more than about 57,000 answers can't be exported | Rare: nine months of 200 answers a day in one deck. The unpacking limit can be raised without a new format version, once a phone has been measured. **Limits kept** (owner, 2026-12-30) |
+| 11 | `app/import` is a new collection, never used on the platform. It is read twice for an export, and checking a large file holds up the page ([times](validation.md#export-and-import-in-the-workspace-dck-04-step-2)) | Step 5 |
+| 12 | Opening permanent deletion would leave the cards of an imported deck in the import area ([tested](../tests/deck-import.test.js)) | The lock stays closed |

@@ -129,7 +129,7 @@ Found by reading build B's code after F01–F15. Both were **reproduced on uncha
 |---|---|---|
 | T-05 | Second paid account: duplicate, generate, save. No account available (REL-01) | PLT-07 |
 | T-07 | Clipboard export for a visitor and in a duplicate | DCK-04 fallback |
-| T-11 | Import a previous export, including into a newer copy | A-05; import is [designed](import-export.md), not built |
+| T-11 | Import a previous export, including into a newer copy | A-05; import is [built](import-export.md#step-2-as-built) without screens |
 | T-12 | Long pasted material, larger card counts, and a Free account's usage limit | GEN-02, GEN-03 |
 | T-13 | Real storage: document size limit with non-Latin text, write rate during study, loading and failure behaviour, the capacity estimates, inconsistent documents | [storage-analytics.md](storage-analytics.md) |
 | T-09 | Web search: source links, and whether declaring it affects public sharing or duplication | AIQ-04 |
@@ -1197,6 +1197,28 @@ The owner sent one message in a claude.ai chat, signed in as the Free account th
 | Size, measured in Node on a desktop | 9.3 MB with 72,000 answers: 3 s, about 150 MB of memory. 12.4 MB: refused at the unpacking limit. **Not measured on a phone** |
 
 The unpacking limit is a new option of the [encoding](../src/core/archive.js); without it, stored documents are read as before.
+
+### Export and import in the workspace (DCK-04, step 2)
+
+2026-12-30, automated, 52 tests in [deck-export.test.js](../tests/deck-export.test.js), [deck-import.test.js](../tests/deck-import.test.js) and [deck-import-safety.test.js](../tests/deck-import-safety.test.js). **Simulated storage and devices, made-up data, in Node.** Not covered: a real platform, a phone, large libraries there, any screen.
+
+| Criterion | What was done |
+|---|---|
+| IE-01 | The sample library into an empty workspace and beside another deck; read again on another device; exported again with the same facts |
+| IE-02, IE-03 | Every order of three exports, with repetitions; study on both sides in one session; 40 random histories; a second import writes nothing |
+| IE-04 | Stopped at every write, in three ways: nothing arrives, the answer is lost, the write arrives later. Each time nothing visible, then completed on another device with only the missing writes |
+| IE-05 | Older files, edits on both sides, decks deleted here or in the file, a preview that is overtaken before the start and at the last step, a deck deleted after the last check |
+| IE-08 | Another device studies, compacts or imports at every single read: the file always holds one state that was stored |
+| IE-09 | Each limit, one unit below and exactly at it; nothing written when refused |
+| IE-10 | A stand-in for the older build in the tests. **Once also the real build `4c0a928`** on the same storage: other decks unchanged, compaction, study and a deletion there, everything back afterwards |
+| IE-11 | Study, edits and compaction on two devices at every step; an open device never sees a part of an import; two devices importing at once; parts already moved, as settling will do |
+| IE-12 | With every switch on, nothing in the import area is deleted; Claude's lock is unchanged |
+| Do the tests notice faults? | 20 faults planted one at a time in a copy: 17 noticed at first, all 20 after three tests were added |
+| Whole suite | 762 tests: 748 passed, 14 skipped for the reasons they state, none failed |
+
+**Found on the way:** the approved [reading order](import-export.md#reading) could miss a deletion once settling exists. Corrected.
+
+**Times**, Node on a desktop, one deck with 10,000 answers that was never compacted (1.1 MB file): export 2.2 s, preview 0.5 s, import 1.7 s. The page can't react during parts of this. **Not measured on a phone.**
 
 ### Open defects of the public beta
 

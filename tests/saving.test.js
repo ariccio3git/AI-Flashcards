@@ -156,7 +156,7 @@ test("calls to synchronise share reads, and an outdated answer cannot undo newer
   await confirmed(b.ws.addCard("d1", card("c4")));
   for (let i = 0; i < 20; i++) { gates.splice(0).forEach((open) => open()); await tick(); }
   await Promise.all(runs);
-  assert.equal(calls, 6);
+  assert.equal(calls, 8, "two reads of four collections");
   assert.equal(a.ws.get("d1").name, "Capitals");
   assert.equal(a.ws.get("d1").cards.length, 4);
   assert.equal(a.ws.status().usage.documents, env.server.paths().length);

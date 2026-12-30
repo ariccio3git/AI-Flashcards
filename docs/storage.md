@@ -18,6 +18,8 @@ Plain scripts, as in [engine.md](engine.md). Load after the four engine files, i
 | [storage/recovery.js](../src/storage/recovery.js) | Best-effort copy of unsaved work in browser storage |
 | [storage/outbox.js](../src/storage/outbox.js) | Work waiting to be saved: retry, backoff, combining |
 | [storage/maintenance.js](../src/storage/maintenance.js) | Compaction and permanent deletion, both off |
+| [core/transfer.js](../src/core/transfer.js), [core/sha256.js](../src/core/sha256.js), [core/import-area.js](../src/core/import-area.js) | The [file of exported decks](import-export.md#the-file) and the documents of the import area. Pure; loaded after `core/samples.js` |
+| [storage/transfers.js](../src/storage/transfers.js) | [Export and import](import-export.md#step-2-as-built) of decks. Loaded before `workspace.js` |
 | [storage/artifact-adapter.js](../src/storage/artifact-adapter.js) | The adapter contract on the platform's `db` |
 | [storage/workspace.js](../src/storage/workspace.js) | `createWorkspace(...)`: synchronizing and every change to stored data |
 | [storage/private-test.js](../src/storage/private-test.js) | `openPrivateTest(...)`: the [test configuration](#activation-q-49). Not part of the released app |
@@ -33,6 +35,7 @@ app/control/<deckId>~<id>    facts about deletion, restoring and removal; no car
 app/control/~<id>            the workspace's own id
 app/content/<deckId>~<id>    deck name, cards
 app/progress/<deckId>~<id>   sessions, assessments, ratings, card states
+app/import/...               imported decks, hidden until complete (import-export.md, "Saving")
 ```
 
 - **Written once (D-06).** Each operation creates a new document under a new random id. It is never written again with different content; a retry repeats the same path and content.
@@ -181,7 +184,7 @@ Built 2026-12-28 ([save-model.js](../src/ui/save-model.js), [saving.js](../src/u
 
 ## Loading and recovery
 
-`load()`, `sync()` and `watch()` read all three collections in full, from storage and never from a cache: at launch, on return to the foreground, on reconnection and after a subscription ends. Subscriptions bring changes in between; cached or repeated notifications are merged as facts but prove nothing about what is stored or missing. Merging only adds, so an outdated answer cannot replace newer state.
+`load()`, `sync()` and `watch()` read all four collections in full, the import area first, from storage and never from a cache: at launch, on return to the foreground, on reconnection and after a subscription ends. Subscriptions bring changes in between; cached or repeated notifications are merged as facts but prove nothing about what is stored or missing. Merging only adds, so an outdated answer cannot replace newer state.
 
 A failed first load is `load_failed`; an unanswered read is never treated as empty. Damaged entries are skipped and reported in `problems`; stored originals are never rewritten.
 
@@ -447,7 +450,7 @@ The first design's assumptions U1 to U6 were examined ([results](sync-feasibilit
 - Every load reads everything.
 - Multiple choice leaves out a card without an answer and three distractors, or with two options that [count as the same](requirements.md#technical-dependencies) (Rule 3, TD-06; built 2026-12-27). Whether an option is also correct in other words is not checked.
 - Gaps against approved interface decisions (time and device of an edit, unreadable local copies, card counts, future-dated progress): [technical dependencies](requirements.md#technical-dependencies).
-- Import and export of decks are [designed](import-export.md); only the file format is built, and nothing here uses it. The design adds a fourth collection, `app/import`, and a closed lock `settle`. Permanent deletion must not be unlocked before it covers that collection.
+- Import and export of decks are [built](import-export.md#step-2-as-built) without screens and tested in simulation only. Maintenance leaves the fourth collection, `app/import`, alone. **Permanent deletion must not be unlocked before it covers that collection.**
 - Conflict choices replaced by a resolution are pruned and cannot be offered again.
 
 ## Integrity defects F1 to F9
@@ -478,6 +481,7 @@ The 2026-12-23 architecture review found six more in the first writer-isolated v
 | Restore against permanent deletion: late, lost, repeated and interrupted steps, unresolved decks, recovery | [deletion-conflict.test.js](../tests/deletion-conflict.test.js), [deletion-race.test.js](../tests/deletion-race.test.js) (every order, random histories) |
 | Retry, backoff, unsaved work, isolation, capacity, the six review defects | [saving.test.js](../tests/saving.test.js) |
 | When unsaved work is repeated: clocks, sleep, return to the app, rate limits, late answers | [outbox-clock.test.js](../tests/outbox-clock.test.js) |
+| Export, import, their limits, interruptions, races, rollback | [deck-export.test.js](../tests/deck-export.test.js), [deck-import.test.js](../tests/deck-import.test.js), [deck-import-safety.test.js](../tests/deck-import-safety.test.js) |
 | Maintenance locks per platform | [maintenance-locks.test.js](../tests/maintenance-locks.test.js) |
 | Paging, caching, errors, subscriptions, activation locks, private test area | [artifact-adapter.test.js](../tests/artifact-adapter.test.js) |
 | Adapter contract, sort key | [memory](../tests/adapter-contract-memory.test.js), [Claude](../tests/adapter-contract-claude.test.js), [broken adapters](../tests/adapter-contract-broken.test.js) |

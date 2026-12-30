@@ -16,8 +16,10 @@
   const D = node ? require("../core/documents.js") : root.Flashcards.documents;
   const R = node ? require("../core/resolve.js") : root.Flashcards.resolve;
   const A = node ? require("../core/archive.js") : root.Flashcards.archive;
+  const I = node ? require("../core/import-area.js") : root.Flashcards.importArea;
   const { createOutbox, STUCK, LONGEST_CHECK } = node ? require("./outbox.js") : root.Flashcards.outbox;
   const { createMaintenance } = node ? require("./maintenance.js") : root.Flashcards.maintenance;
+  const { createTransfers } = node ? require("./transfers.js") : root.Flashcards.transfers;
 
   const ok = (extra) => ({ ok: true, ...extra });
   const no = (code, problems = []) => ({ ok: false, code, problems });
@@ -25,15 +27,20 @@
   // Deletion marks are read first, so a deleted deck is never shown. A deck's
   // progress is written before its content, so content is read before progress.
   const KINDS = ["control", "content", "progress"];
+  // The import area is read before every area that its facts may move to later, also its
+  // deletion marks: in another order a deck, or its deletion, could be missed.
+  const AREAS = ["import", ...KINDS];
 
   // recovery: see recovery.js, or null. delay: a timer, for tests.
   // now: the wall clock. elapsed: running time in ms, which no clock change affects.
   // maintenance: { compaction, purge, automatic }. Everything that deletes documents.
   // Off by default, and refused on real data until accepted (docs/storage.md
   // "Maintenance"). purge: deleteForever() and sweep(). automatic: upkeep by itself.
+  // imports: false switches new imports off, for a rollback build. Earlier ones are read
+  // all the same. importLimits: see transfers.js.
   function createWorkspace({
     adapter, today, now = () => Date.now(), elapsed = () => performance.now(), random = Math.random, appVersion,
-    reservedDeckIds = [], recovery = null, maintenance = {}, capacity = {},
+    reservedDeckIds = [], recovery = null, maintenance = {}, capacity = {}, imports = true, importLimits = {},
     delay = (work, ms) => { setTimeout(work, ms); },
   }) {
     const reserved = new Set(reservedDeckIds); // sample decks are never stored (D-02)
@@ -48,6 +55,8 @@
     const merged = new Set(); // paths whose facts are here; documents never change
     const stored = new Map(); // path -> { kind, deckId, bytes, generation, since }, known to be saved
     const startSaved = new Set(); // sessions whose start is known to be saved
+    const area = I.createImportArea(); // what is known of the import area
+    const importedMarks = new Map(); // deckId -> the deletion marks that came with imports
     const workspaces = new Set(); // ids this workspace is known by, see adoptUnsaved()
     const listeners = new Set();
     let state = "new";
@@ -78,9 +87,46 @@
       for (const [id, session] of Object.entries(doc.sessions || {})) if (session && session.start) startSaved.add(id);
     }
 
+    // Notes a document of the import area, as read from storage. Its facts count only once
+    // showImports() finds a completion record that lists it.
+    function takeImport(id, raw) {
+      const path = pathOf("import", id);
+      if (merged.has(path)) return false;
+      if (D.versionOf(raw) === "newer") {
+        state = "read_only";
+        return true;
+      }
+      if (I.isRecord(id)) {
+        merged.add(path);
+        if (!I.recordOk(raw)) {
+          damaged.set(path, { deckId: "", kind: "import", problems: ["Damaged: the record of an import."] });
+          return true;
+        }
+      }
+      area.add(id, raw);
+      return false;
+    }
+
+    // Merges what finished imports list. Call only after a complete read of the area, so
+    // that an import appears whole or not at all.
+    function showImports() {
+      const found = area.take();
+      for (const [id, raw] of found) {
+        const { kind, doc } = I.openPart(raw);
+        merge(kind, I.deckOf(id), doc, pathOf("import", id));
+        if (kind !== "control" || !doc) continue;
+        const { doc: marks } = D.sanitize(kind, doc, I.deckOf(id));
+        if (!marks) continue;
+        delete marks.k;
+        importedMarks.set(I.deckOf(id), D.absorb(importedMarks.get(I.deckOf(id)) || D.emptyDoc(I.deckOf(id)), marks));
+      }
+      return found.length > 0;
+    }
+
     // Merges one document. Returns whether anything was new. known: it was read from
     // storage, not from a cache or a notification.
     function take(kind, id, raw, known = false) {
+      if (kind === "import") return takeImport(id, raw);
       const path = pathOf(kind, id);
       if (merged.has(path)) return false;
       const [deckId] = id.split("~");
@@ -88,12 +134,20 @@
         state = "read_only";
         return true;
       }
+      merge(kind, deckId, raw, path, known);
+      return true;
+    }
+
+    // known: also remember which sessions have a stored start. Not for imports: a session
+    // that goes on after an import gets its start stored again beside its answers, so that
+    // the ordinary documents are complete without the import area.
+    function merge(kind, deckId, raw, path, known = false) {
       const { doc, problems } = D.sanitize(kind, A.open(raw), deckId);
       if (problems.length) damaged.set(path, { deckId, kind, problems });
       merged.add(path);
       if (!deckId) {
         for (const mark of Object.keys((doc && doc.workspaces) || {})) workspaces.add(mark);
-        return true;
+        return;
       }
       const deck = entry(deckId);
       if (doc) {
@@ -103,7 +157,6 @@
         if (kind !== "progress") D.prune(deck[kind]);
         deck.has[kind] = true;
       }
-      return true;
     }
 
     // Reads what is stored now, never a cached copy. Fails as a whole: an unanswered
@@ -121,6 +174,7 @@
         if (state === "read_only") continue;
         if (!stored.has(path)) note(path, kind, D.isObject(raw) ? { ...raw, deckId: id.split("~")[0] } : { deckId: id.split("~")[0] });
       }
+      if (kind === "import" && state !== "read_only" && showImports()) changed = true;
       for (const [path, known] of stored) {
         if (known.kind === kind && known.since < began && !paths.has(path)) {
           stored.delete(path);
@@ -141,7 +195,7 @@
         const before = state;
         try {
           let changed = false;
-          for (const kind of KINDS) if (await read(kind)) changed = true;
+          for (const kind of AREAS) if (await read(kind)) changed = true;
           const regained = !lastSync;
           lastSync = true; // before anyone is told
           if (state === "new" || state === "load_failed") state = "ready";
@@ -188,13 +242,19 @@
         stops.set(kind, adapter.subscribe(`app/${kind}`, (id, raw) => {
           // A removed document was compacted or purged; its facts stay true.
           if (raw === undefined || (state !== "ready" && state !== "read_only")) return;
+          // An import appears only after a read: a notification can come before the rest
+          // of its parts, or before it is stored at all.
+          if (kind === "import") {
+            if (!merged.has(pathOf(kind, id)) && (I.isRecord(id) || area.isListed(id) || D.versionOf(raw) === "newer")) sync();
+            return;
+          }
           if (take(kind, id, raw)) emit();
         }, (code) => {
           if (stopped || code === "revoked") return;
           delay(() => { listen(kind); if (!stopped) refresh(); }, 5000);
         }));
       };
-      KINDS.forEach(listen);
+      AREAS.forEach(listen);
       const resumed = adapter.onResume ? adapter.onResume(refresh) : null;
       // Repeats unanswered writes while the app simply stays open. It reads first, so
       // nothing is repeated offline, unless a read is itself without an answer.
@@ -242,21 +302,27 @@
         const id = newId();
         return { path: pathOf(kind, `${deckId}~${id}`), k: D.sortKey(0, id) };
       },
-      remember: ({ path, body }) => !!recovery && recovery.save({ path, doc: body, workspace: mark() }),
+      // The file is the copy of an import.
+      remember: ({ kind, path, body }) => kind !== "import" && !!recovery && recovery.save({ path, doc: body, workspace: mark() }),
       forget: ({ path }) => { if (recovery) recovery.remove(path); },
       open: () => state === "ready",
       lost: () => state === "revoked",
       onSaved({ kind, path, body }) {
         full = false;
-        merged.add(path);
+        if (kind === "import") takeImport(path.split("/")[2], body);
+        else merged.add(path);
         note(path, kind, body);
       },
       onChange() {
-        if (outbox.items().some((item) => item.code === "quota_exceeded")) full = true;
+        // A large part that did not fit says little about one answer.
+        if (ownItems().some((item) => item.code === "quota_exceeded")) full = true;
         emit();
       },
       onRevoked: () => { state = "revoked"; },
     });
+
+    // The user's own changes that wait to be saved, without the parts of an import.
+    const ownItems = () => outbox.items().filter((item) => item.kind !== "import");
 
     const upkeep = createMaintenance({
       adapter, enabled: maintenance, stored, damaged, decks, random, delay, today, newId,
@@ -293,7 +359,25 @@
       },
       idle: () => state === "ready" && !outbox.items().length,
       level: () => usage().level,
+      imported: () => importedMarks,
     });
+
+    const transfers = createTransfers({
+      adapter, outbox, areas: AREAS, decks, stored, area, usage, capacity: limits, delay, now, today, newId: randomId, appVersion, emit,
+      enabled: imports === true, limits: importLimits,
+      ready: () => state === "ready",
+      sync: async () => { await sync(); return lastSync && state === "ready"; },
+      active: () => list().filter((d) => !UNCOUNTED.includes(d.status)).length,
+      sizeRefusal: (deckId, facts) => sizeRefusal(deckId, facts),
+      confirmed(id, doc) {
+        takeImport(id, doc);
+        note(pathOf("import", id), "import", doc);
+        showImports();
+        emit();
+      },
+    });
+    // Nothing more is sent then, and an import must not wait for ever.
+    listeners.add(() => { if (state === "read_only") transfers.stopImport(); });
 
     // The workspace's id, made with the first change if it has none. It keeps unsaved
     // work found on a device from being sent to another copy of the app.
@@ -396,8 +480,9 @@
     // `retrying` failed and will be repeated by itself, `failed` needs retry().
     // `recoverable` counts items that also have a copy on this device: a chance, not a
     // promise. `waitingMs`: running time since the oldest change. Sleep may be missing.
+    // `imports`: { running: { saved, total } or null, unfinished: { decks, documents, bytes } }.
     function status() {
-      const items = outbox.items();
+      const items = ownItems();
       const failed = items.filter((item) => item.state === "failed");
       return {
         state,
@@ -411,6 +496,8 @@
         reachable: lastSync, // whether storage answered the last read
         usage: usage(),
         canDeleteForever: upkeep.allowed("purge"),
+        canImport: imports === true,
+        imports: transfers.progress(),
       };
     }
 
@@ -472,7 +559,7 @@
     // This workspace's unsaved work, as a file the user can keep. Contains card text.
     // Held work is exported on its own.
     const exportUnsaved = () => asFile({
-      entries: outbox.items().map(({ path, body }) => ({ path, doc: body, workspace: mark() })),
+      entries: ownItems().map(({ path, body }) => ({ path, doc: body, workspace: mark() })),
     });
 
     // Held work. `entries` can be imported again; what this version cannot use is kept
@@ -603,8 +690,9 @@
             progressDamaged: learned.damaged.length > 0,
           };
         }),
-        unsavedChanges: outbox.items().some((item) => item.deckId === deckId),
+        unsavedChanges: ownItems().some((item) => item.deckId === deckId),
         problems: problemsOf(deckId),
+        imports: area.importsOf(deckId), // [{ imported, exported, source }], latest first
       });
     }
 
@@ -1175,6 +1263,7 @@
     return {
       load: sync, sync, watch, status, flush, retry,
       compact: upkeep.compact, sweep: upkeep.sweep,
+      exportDecks: transfers.exportDecks, planImport: transfers.planImport, importDecks: transfers.importDecks, stopImport: transfers.stopImport,
       exportUnsaved, exportHeld, heldWork, importUnsaved, keepHeld, discardHeld,
       subscribe(listener) {
         listeners.add(listener);

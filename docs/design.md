@@ -163,7 +163,7 @@ Choices made while building [Generate](roadmap.md#generate-and-study-guides), **
 
 **Safe areas, corrected 2026-12-27:** the Claude iOS app draws its top bar over pages like ours (documented). The header, study sessions and dialogs now keep clear of it, and of the sides when the phone is turned. The owner reported no problem with it on the iPhone ([V-01, V-08](claude-app-validation.md#results)).
 
-Behaviour of import and export, also for the whole-workspace transfer (PLT-11): [import-export.md](import-export.md), approved 2026-12-30, not built. Wording and layout of its screens are still [P].
+Behaviour of import and export, also for the whole-workspace transfer (PLT-11): [import-export.md](import-export.md), approved 2026-12-30, built without screens. Wording and layout of its screens are still [P].
 
 The [save status](storage.md#save-status-on-screen) with Retry and Export, and the Q-52 notice and dialog, were built on 2026-12-28 and are **not yet approved [P]**: the status line above each page and as a word in a session header; "Decide later" hides the notice until the app is opened again; after discarding there is no undo.
 

@@ -22,8 +22,12 @@
   const UNSETTLED = ["restoring", "purge_pending", "unresolved", "deletion_damaged"];
 
   // view(deckId): { status, deletion, content, unreadable } as this device knows it.
+  // imported(): the deletion marks that came with imports, by deck. They were read from
+  // storage, never change and are never removed, and no request to restore or to delete
+  // for good is ever among them. So they need not be read again.
+  // The import area itself is left alone: nothing here merges or removes its documents.
   function createMaintenance({
-    adapter, enabled, stored, damaged, decks, random, delay, today, newId, refresh, view, keep, adopt, idle, level, mayErase, mayRestore,
+    adapter, enabled, stored, damaged, decks, random, delay, today, newId, refresh, view, keep, adopt, idle, level, mayErase, mayRestore, imported,
   }) {
     let working = null;
     let planned = false;
@@ -67,7 +71,7 @@
       for (const [path, item] of stored) {
         // A checkpoint that is more than half full stays as it is.
         const settled = item.generation > 0 && item.bytes > D.LIMITS.documentBytes / 2;
-        if (!item.deckId || damaged.has(path) || settled) continue;
+        if (!item.deckId || item.kind === "import" || damaged.has(path) || settled) continue;
         const key = `${item.kind} ${item.deckId}`;
         if (!groups.has(key)) groups.set(key, { kind: item.kind, deckId: item.deckId, paths: [] });
         groups.get(key).paths.push(path);
@@ -152,7 +156,7 @@
     // The deletion marks as they are stored now, by deck, and whether some of them are
     // unreadable. Never what this device merely remembers.
     async function storedMarks() {
-      const marks = new Map();
+      const marks = new Map([...imported()].map(([deckId, control]) => [deckId, { control: D.copy(control), damaged: false }]));
       for (const [id, raw] of await adapter.list("app/control")) {
         const [deckId] = id.split("~");
         if (!deckId) continue;
@@ -251,7 +255,7 @@
       let removed = 0;
       for (const [path, { kind, deckId }] of [...stored]) {
         const found = marks.get(deckId);
-        if (kind === "control" || !found || !isGone(found)) continue;
+        if (kind === "control" || kind === "import" || !found || !isGone(found)) continue;
         if (kind === "progress" && !R.historyGone(found.control)) continue;
         await remove(path);
         removed += 1;
@@ -292,7 +296,7 @@
     const sweep = () => alone("purge", waits, async () => {
       const at = (status) => [...decks.keys()].filter((deckId) => view(deckId).status === status);
       const [pending, purged] = [at("purge_pending"), new Set(at("purged"))];
-      const left = [...stored.values()].some(({ kind, deckId }) => kind !== "control" && purged.has(deckId));
+      const left = [...stored.values()].some(({ kind, deckId }) => kind !== "control" && kind !== "import" && purged.has(deckId));
       if (!pending.length && !left) return { ok: true, removed: 0 };
       for (const deckId of pending) {
         const found = (await storedMarks()).get(deckId);
