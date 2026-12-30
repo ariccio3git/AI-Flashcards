@@ -6,7 +6,7 @@
 
 - The application with UI-4 and the final sample decks ([evidence](validation.md#release-candidate-ui-4-and-activation-rehearsal)). Title "AI Flashcards", footer "Beta" and the build id, no development notice.
 - Automatic compaction is on, permanent deletion locked.
-- **A [new Artifact](https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz),** build `42fc459039bc`, public since the owner shared it (decision 6, 2026-12-29). The private one, with the owner's decks, is neither shared nor updated. So the owner's data is not compacted, and there is none of it in the Artifact that strangers duplicate.
+- **A [new Artifact](https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz),** first build `42fc459039bc`, public since the owner shared it (decision 6, 2026-12-29). The private one, with the owner's decks, is neither shared nor updated. So the owner's data is not compacted, and there is none of it in the Artifact that strangers duplicate.
 
 ## Decisions for the owner
 
@@ -47,7 +47,7 @@ Build `42fc459039bc`, 2026-12-29. **Owner-reported**, except the document counts
 
 **Separation of accounts:** on the link and in its copy, the Free account saw none of the owner's data. That is what was tested; attempts to reach another account's data on purpose were not.
 
-**Found, not blocking (owner): [DEF-04](validation.md#open-defects-of-the-public-beta).**
+**Found, not blocking (owner): [DEF-04](validation.md#open-defects-of-the-public-beta),** fixed afterwards in build `7cfc8510d390`. These checks were not repeated on it.
 
 This is the final validation of compaction that the [activation](storage.md#activation-q-49) asked for: one account, one deck, one evening. It is not a test over several days or of a large library (D-b).
 

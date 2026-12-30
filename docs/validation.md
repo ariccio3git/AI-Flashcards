@@ -1121,13 +1121,15 @@ Found with them: a page closed after the finishing compaction, but before its re
 
 2026-12-30 UTC, with the owner's [approval](requirements.md#approved-decisions-2026-12-29-public-beta-release): build `42fc459039bc` in a [new Artifact](https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz). Checked by Claude: visible to the owner only; all 40 files have the SHA-256 of the build; the four capabilities; database empty (0 documents). The older private Artifact is still at version `1798516717-d998`. Not opened by Claude: how it runs is for the [checks](beta-acceptance.md#checks).
 
-**Public since 2026-12-29** (local date): shared by the owner, still version `1798588852-ab8d`. All five [release checks](beta-acceptance.md#results) passed, owner-reported.
+**Public since 2026-12-29** (local date): shared by the owner, then version `1798588852-ab8d`. All five [release checks](beta-acceptance.md#results) passed, owner-reported.
+
+**Updated 2026-12-30 UTC** for DEF-04, with the owner's [approval](requirements.md#milestone-20-reopened-for-def-04-2026-12-29): build `7cfc8510d390` from commit `6e7b6fe`, version `1798598875-a8a3`. Two files changed, `ui/styles.css` and `start.js` (the build id). Checked by Claude: all 40 live files have the SHA-256 of the build; same link, still public, the same four capabilities and contract; database the same size before and after (5 documents, 21,734 bytes). The maintenance settings are in files that did not change. The older private Artifact is still at version `1798516717-d998`. The release checks were made on the earlier build and not repeated.
 
 ### Open defects of the public beta
 
 | ID | Defect | State |
 |---|---|---|
-| DEF-04 | On the session results screen the "Save status" link overlaps the light/dark button. Reported by the owner on 2026-12-29, build `42fc459039bc`; device and window size not stated. Cosmetic | Open, not blocking. Not reproduced or examined yet |
+| DEF-04 | On the session results screen the "Save status" link overlaps the light/dark button. Reported by the owner on 2026-12-29, build `42fc459039bc`. Cosmetic. Reproduced at every width tested, phones included: the button floats in the top right corner, and the save line above the results left no space for it | **Fixed** in build `7cfc8510d390` with one style rule; the owner's visual check is outstanding. [Regression test](../tests/save-status.test.js), failing before and passing after: 9 sizes from 320 to 1920 px, saved and warning, no overlap, real clicks on both controls. Simulated platform, in Edge |
 
 ## Required production validation
 

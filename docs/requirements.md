@@ -592,6 +592,10 @@ The owner **approved the public beta release** and closed Milestone 20, Release 
 | Defect | [DEF-04](validation.md#open-defects-of-the-public-beta), cosmetic, does not block |
 | Unchanged | Permanent deletion locked; the older private Artifact and its data preserved; the repository private; TD-11 unresolved |
 
+### Milestone 20 reopened for DEF-04 (2026-12-29)
+
+The owner reopened the milestone **solely to fix [DEF-04](validation.md#open-defects-of-the-public-beta)** and approved updating the public beta after validation. The link, sharing, stored data and maintenance settings stay as they are; the older private Artifact is not touched; the five release checks are not repeated. It closes again with the owner's visual check.
+
 ## Future requirements
 
 Approved, not built. Step 1.6.3 ([roadmap](roadmap.md#163-core-application--artifact-integration)).
