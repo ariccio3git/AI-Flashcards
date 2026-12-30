@@ -375,17 +375,18 @@
 
     // An import that is running, or was not finished. elsewhere: not on the page itself.
     function unfinishedPart(elsewhere = true) {
-      const status = app.state().access === "ready" ? workspace().status().imports : null;
+      const { imports: status, canImport } = app.state().access === "ready" ? workspace().status() : { imports: null };
       const isRunning = !!status?.running || step === "running";
       // On the page itself, what went wrong and how to go on may be said already.
       const known = !elsewhere && step === "preview" && !!problem?.again;
       const waiting = status && !isRunning && !known ? status.unfinished.decks.length : 0;
       return {
-        key: "imports", model: [elsewhere && isRunning, waiting],
+        key: "imports", model: [elsewhere && isRunning, waiting, canImport],
         draw: () => (elsewhere && isRunning ? note("", "An import is running.", "Its decks appear when all of it is stored. Keep the app open.", link("Show the import", "#transfer", "", "show-import"))
           : waiting > 0 && note("warn", "An import was not finished.",
-            `What was stored of ${plural(waiting, "deck")} is hidden, and your other decks are unchanged. Choose the same file again to finish it. If it is still running on another device, wait for it.`,
-            ...(elsewhere ? [link("Finish the import", "#transfer", "", "finish-import")] : []))),
+            `What was stored of ${plural(waiting, "deck")} is hidden, and your other decks are unchanged. ${canImport ? "Choose the same file again to finish it. If it is still running on another device, wait for it."
+              : "It can't be finished now, because importing is switched off in this version. Keep the file: a later version can finish it."}`,
+            ...(elsewhere && canImport ? [link("Finish the import", "#transfer", "", "finish-import")] : []))),
       };
     }
 
