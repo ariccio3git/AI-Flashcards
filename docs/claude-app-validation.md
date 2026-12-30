@@ -408,7 +408,7 @@ Order differed from the plan: the desktop page was closed after the iPhone app h
 
 ## Ninth round: import and export (DCK-04)
 
-**Status: prepared, not run.** Candidate build `ab4086d65e76` ([evidence so far](validation.md#release-candidate-with-import-and-export-dck-04-step-5)). Four checks and one approval; the first Fail stops the release. They run **before** the public beta is updated, because copies that others make of it can't be rolled back.
+**Status: prepared, not run.** Candidate build `222df72ac46b` ([evidence so far](validation.md#release-candidate-with-import-and-export-dck-04-step-5)). Four checks and one approval; the first Fail stops the release. They run **before** the public beta is updated, because copies that others make of it can't be rolled back.
 
 **Before:** with the owner's approval, Claude publishes this build in two new **private** Artifacts, A and B, both empty. B plays the "new copy". No existing Artifact is touched. The figures below hold if the checks are done in this order, with made-up content only. Be online, and wait for "All changes saved" before changing device or Artifact.
 
@@ -416,7 +416,7 @@ Order differed from the plan: the desktop page was closed after the iPhone app h
 
 ### E-01 A deck from an older copy (desktop, A)
 
-**Before:** `flashcards-app-data.json` in Downloads, the older copy open beside it, and both opened on the same day. The app shows build `ab4086d65e76` at the bottom.
+**Before:** `flashcards-app-data.json` in Downloads, the older copy open beside it, and both opened on the same day. The app shows build `222df72ac46b` at the bottom.
 
 1. My Decks → Import or export. Open "My decks are in an older copy without export" and read it.
 2. Choose a file → `flashcards-app-data.json`.

@@ -1259,7 +1259,7 @@ The unpacking limit is a new option of the [encoding](../src/core/archive.js); w
 
 ### Release candidate with import and export (DCK-04, step 5)
 
-2026-12-30, by Claude. **Candidate `ab4086d65e76` and rollback build `5562622fb59f`, both from commit `62859a8`** ([packages](../deploy/claude/README.md#release-candidate-with-import-and-export)). Simulated platform, Edge on a desktop. **Nothing here ran on the real platform or on a phone, and nothing was published.**
+2026-12-30, by Claude. **Superseded the same day by the [correction](#correction-a-record-with-missing-parts): candidate `222df72ac46b` and rollback build `1291a19b6c8e`.** The table is for candidate `ab4086d65e76` and rollback build `5562622fb59f`, both from commit `62859a8` ([packages](../deploy/claude/README.md#release-candidate-with-import-and-export)). Simulated platform, Edge on a desktop. **Nothing here ran on the real platform or on a phone, and nothing was published.**
 
 | Check | Result |
 |---|---|
@@ -1270,7 +1270,33 @@ The unpacking limit is a new option of the [encoding](../src/core/archive.js); w
 | Changes to compaction since the beta | Read line by line: they only leave the import area alone |
 | The [manual plan](claude-app-validation.md#ninth-round-import-and-export-dck-04) | Gone through once with the package and the real file, so its labels and figures are those of the app |
 
-**Found and corrected:** in a build with new imports switched off, the notice of an unfinished import asked for the file again and led to a page that refuses it. It now says that a later version can finish it. No other defect was found.
+**Found and corrected:** in a build with new imports switched off, the notice of an unfinished import asked for the file again and led to a page that refuses it. It now says that a later version can finish it. No other defect was found in this step.
+
+#### Correction: a record with missing parts
+
+Independent QA of `017ed1f` asked whether a fresh workspace shows part of an import if it reads the completion record but not every part. **Confirmed in simulation, and corrected in `1281f79`.** Never seen on the platform. The record is written only after all parts are confirmed and read back, so it takes a read that misses a stored document, or a lost one.
+
+| Before the correction, one part missing | Shown, without a notice | Export |
+|---|---|---|
+| Study progress of a deck | The deck without that study | **Called complete** |
+| Cards of a deck that was here before | The deck without the change | **Called complete** |
+| Cards of a new deck | History without content | Named as incomplete |
+| The deletion of a deck | **The deleted deck as active** | **Called complete** |
+
+| Check after it, [deck-import-missing.test.js](../tests/deck-import-missing.test.js), 8 new tests | Result |
+|---|---|
+| Every combination of missing parts of an import of three decks, in a fresh workspace | Nothing of it shown, all three decks reported, then all of it once the parts are there, one by one, also on an open page by itself |
+| Export in each of these cases, also from a device that still holds the whole import in memory | Never complete: the three decks are named; other decks can be exported |
+| An import that was visible | Stays on the open device |
+| Records that share parts | What a whole one shows stays, the other adds nothing until it is whole |
+| The same file again, on the same or another day, also near the storage limit | Writes only what is missing and completes it; also [on the screen](../tests/transfer-recovery.test.js) |
+| Decks studied since the import | Hidden cards are not exported without a word; everything back with the missing part |
+
+- **Also corrected:** with an unreadable record, an export left out an update of a deck that was here and called itself complete.
+- **Changed test:** one simulated settling, which does not exist, and expected that missing parts are no fault. It now expects the export to refuse.
+- 10 faults planted in the correction, one at a time: all noticed.
+- **Full `npm test` at `1281f79`: 823 tests, 809 passed, 0 failed,** the same 14 skipped. The runs with the real packages, the real file of an older copy and the manual plan were repeated with the new builds: the same results.
+- Unchanged: maintenance locks, compaction, platform code, file format and what is stored.
 
 #### The real export of an older copy
 

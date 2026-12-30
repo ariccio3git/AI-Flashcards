@@ -174,6 +174,7 @@ Chosen while building [P]:
 
 - Order: **import, control, content, progress.** The import area comes before every area that its facts may [move to](#settling); in another order a deck, or its deletion, can be missed. **Corrected in step 2:** the approved order began with control, but deletion marks move there. [A test](../tests/deck-import-safety.test.js) showed a deleted deck as active.
 - The completion record sorts before its parts (`k` generation 0, parts 1), so a reader that sees the record meets every part.
+- **An import counts only if every part its record lists is known.** Otherwise nothing of it is shown, it is reported like an unfinished one, and an export names all its decks as `incomplete`. A later read that finds the rest shows all of it; the same file completes it too. What an open page has shown stays, and so does what another whole record shows. **Corrected 2026-12-30** after [independent QA](validation.md#correction-a-record-with-missing-parts): missing parts were taken for settled.
 - Parts without a record are never merged, counted in Progress or exported. They count only as used space.
 - The subscription covers the new collection too. A notification only starts a read: it can come before the other parts, or before its document is stored at all.
 - Existing compaction does not touch the import area. It may compact later work on an imported deck as usual, because facts merge whatever document holds them.
@@ -189,7 +190,7 @@ It never touches unfinished imports or decks whose deletion is undecided.
 
 **Off, behind its own approval.** The compaction approved on 2026-12-29 deletes documents of the three existing collections only. Settling deletes documents of a fourth, so it gets its own entry, `settle`, in the platform's [lock](storage.md#activation-q-49), closed until it has passed automated tests and a run on a test area of the platform, and the owner approves it. Import is complete without it.
 
-**Today there is no such entry and no code that settles** (step 2 was not to change the locks). A missing entry means locked, and nothing deletes a document of the import area, whatever is switched on ([tested](../tests/deck-import.test.js)). Step 6 adds the entry together with the code.
+**Today there is no such entry and no code that settles** (step 2 was not to change the locks). A missing entry means locked, and nothing deletes a document of the import area, whatever is switched on ([tested](../tests/deck-import.test.js)). Step 6 adds the entry together with the code. **It also has to store a mark of its own for the parts it moved,** read before them: without one, parts that are gone count as missing, and their decks as incomplete.
 
 ### Storage growth
 
@@ -360,3 +361,4 @@ Each step needs its own assignment.
 | 14 | Choosing a version can restart a card that need not have been, if its meaning was ever changed before | Safe side: no progress on text it was not earned on. **Accepted** (owner, 2026-12-30) |
 | 15 | Wrong answers changed on one device are dropped if another device changed the question or answer meanwhile: they belong to the text that was replaced ([rule](storage.md#reconciliation)) | As for synchronization today. The card is left out of multiple choice until it has new ones |
 | 16 | The screens were never used on the platform, on a phone or with a screen reader; a large file holds up the page while it is checked | Step 5 |
+| 17 | A finished import with a missing part is announced as "not finished", and its new decks have no name in the export warning | Wording only; the remedy it names, the same file, is right |

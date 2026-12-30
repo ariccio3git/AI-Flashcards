@@ -17,12 +17,12 @@ Makes the application ready for a private Artifact. **Status: build `ab18ec7654b
 
 ## Release candidate with import and export
 
-**Not published.** From commit `62859a8`; the next commits must not change `src/` or `deploy/*.js`, or the ids change.
+**Not published.** From commit `1281f79`; the next commits must not change `src/` or `deploy/*.js`, or the ids change.
 
 | Package | Command | Build | |
 |---|---|---|---|
-| Candidate | `node deploy/claude/build.js` | `ab4086d65e76` | 46 files; 6 new and 16 changed against the live beta, none removed. Same capabilities |
-| Rollback | `node deploy/claude/rollback.js` | `5562622fb59f` | The candidate with one setting changed. Reads, studies and exports imported decks, starts no import |
+| Candidate | `node deploy/claude/build.js` | `222df72ac46b` | 46 files; 6 new and 16 changed against the live beta, none removed. Same capabilities |
+| Rollback | `node deploy/claude/rollback.js` | `1291a19b6c8e` | The candidate with one setting changed. Reads, studies and exports imported decks, starts no import |
 
 **Order,** each publishing step with the owner's approval:
 
