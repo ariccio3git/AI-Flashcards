@@ -236,6 +236,67 @@ test("the save status in a real browser", { skip: !EDGE && "Microsoft Edge not f
     }
   });
 
+  await step("on the results the save status and the appearance button never share a place, and each takes its own click (DEF-04)", "files", async (page) => {
+    await page.run(seed);
+    await page.run(flush);
+    await page.go("#study");
+    await page.click("Study deck Geography");
+    await page.click("Start studying");
+    await page.waitFor("document.body.classList.contains('studying')");
+    for (let i = 0; i < 2; i++) { await page.key(" ", 32); await page.key("2", 50); await sleep(400); }
+    await page.click("Finish session");
+    await page.has("Session complete");
+    const press = async (selector) => {
+      const [x, y] = await page.run(`(() => { const r = one(${JSON.stringify(selector)}).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+      for (const type of ["mousePressed", "mouseReleased"]) await page.send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
+    };
+    const look = async (state, controls) => {
+      const wrong = [];
+      for (const [width, height] of [[320, 640], [360, 740], [393, 852], [767, 900], [768, 900], [844, 390], [1023, 768], [1280, 900], [1920, 1080]]) {
+        await page.size(width, height);
+        await page.run("scrollTo(0, 0)");
+        // Everything the status says, and every point of a control near its edges.
+        const found = await page.run(`(() => {
+          const box = (e) => e.getBoundingClientRect(), a = box(one("#appearance")), bad = [];
+          for (const e of document.querySelectorAll("[data-part=save] p, [data-part=save] button")) {
+            const b = box(e);
+            if (b.left < a.right && a.left < b.right && b.top < a.bottom && a.top < b.bottom) bad.push("overlap: " + e.innerText);
+          }
+          for (const e of [one("#appearance"), ...document.querySelectorAll("[data-part=save] button")]) {
+            const b = box(e);
+            if (b.width < 44 || b.height < 44 || b.left < 0 || b.right > innerWidth) bad.push("not in view: " + nameOf(e));
+            for (const x of [b.left + 6, (b.left + b.right) / 2, b.right - 6]) if (!e.contains(document.elementFromPoint(x, (b.top + b.bottom) / 2))) bad.push("covered: " + nameOf(e));
+          }
+          if (document.documentElement.scrollWidth > innerWidth) bad.push("sideways scroll");
+          return [bad, document.querySelectorAll("[data-part=save] button").length];
+        })()`);
+        assert.equal(found[1], controls);
+        if (found[0].length) wrong.push(`${width}x${height}: ${[...new Set(found[0])].join(", ")}`);
+        await page.shot(`results-${state}-${width}`);
+      }
+      assert.deepEqual(wrong, [], state);
+    };
+    await page.waitFor("one('[data-part=save]').innerText.includes('All changes saved')");
+    await look("saved", 1);
+    for (const width of [360, 1280]) {
+      await page.size(width, 800);
+      const icon = await page.run("one('#appearance').dataset.icon");
+      await press("#appearance");
+      await page.waitFor(`one('#appearance').dataset.icon !== "${icon}"`);
+      assert.equal(await page.run("!!one('dialog[open]')"), false, "only the appearance changed");
+      await press("[data-key=save-details-results]");
+      await page.waitFor("!!one('dialog[open]')");
+      assert.notEqual(await page.run("one('#appearance').dataset.icon"), icon, "only the dialog opened");
+      await page.key("Escape", 27);
+      await page.waitFor("!one('dialog[open]')");
+    }
+    await page.run(`window.reject = "unavailable"; app.workspace().renameDeck("d1", "Atlas")`);
+    await page.waitFor("one('[data-part=save]').innerText.includes(\"aren't confirmed\")");
+    await look("warning", 2);
+    await page.run("window.reject = null");
+    await page.run(flush);
+  });
+
   await step("the status fits a phone, in both appearances", "files", async (page) => {
     await page.run(`window.reject = "unavailable"; ${seed}`);
     await page.waitFor(`${bar}.includes("aren't confirmed")`);

@@ -292,6 +292,7 @@ body.studying main[data-layout] > .part { margin: 0; }
 body.studying main[data-layout] > .part:empty { display: none; }
 main[data-layout] > [data-part="card"] { display: flex; flex: 1 0 auto; flex-direction: column; gap: 8px; }
 .study-top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding-right: 52px; } /* the appearance button */
+body.studying main:not([data-layout]) > [data-part="save"] { padding-right: 52px; } /* the same, above the results (DEF-04) */
 .study-top h1 { overflow: hidden; font-size: 1.05rem; text-overflow: ellipsis; white-space: nowrap; }
 
 /* One thin segment for each card (UI-7). The ratings are also counted in words. */
