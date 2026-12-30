@@ -1117,6 +1117,10 @@ Found with them: a page closed after the finishing compaction, but before its re
 | Locks | Claude: compaction open, permanent deletion refused even when switched on. The production and both test builds refuse every other lock or switch. Tests that had expected compaction to be refused were changed on purpose |
 | Harness logic tests | 134 of 134 passed, with the closed lock of their time ([lock.js](../feasibility/lock.js)) |
 
+### The beta Artifact
+
+2026-12-30 UTC, with the owner's [approval](requirements.md#approved-decisions-2026-12-29-public-beta-release): build `42fc459039bc` in a [new Artifact](https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz). Checked by Claude: visible to the owner only; all 40 files have the SHA-256 of the build; the four capabilities; database empty (0 documents). The older private Artifact is still at version `1798516717-d998`. Not opened by Claude: how it runs is for the [checks](beta-acceptance.md#checks).
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed.** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).

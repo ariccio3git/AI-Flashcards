@@ -6,7 +6,7 @@
 
 - The application with UI-4 and the final sample decks ([evidence](validation.md#release-candidate-ui-4-and-activation-rehearsal)). Title "AI Flashcards", footer "Beta" and the build id, no development notice.
 - Automatic compaction is on, permanent deletion locked.
-- **A new Artifact.** The private one, with the owner's decks, is neither shared nor updated. So the owner's data is not compacted, and there is none of it in the Artifact that strangers duplicate.
+- **A [new Artifact](https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz),** build `42fc459039bc`, private until decision 6. The private one, with the owner's decks, is neither shared nor updated. So the owner's data is not compacted, and there is none of it in the Artifact that strangers duplicate.
 
 ## Decisions for the owner
 

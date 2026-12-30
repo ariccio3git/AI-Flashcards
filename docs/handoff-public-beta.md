@@ -15,7 +15,8 @@ Release candidate prepared on 2026-12-29: UI-4, sample decks, activation rehears
 ## Where we stand
 
 - **Built:** scheduling engine, storage and synchronization, platform foundation, application shell and My Decks, study screens, Generate with study guides, UI-1 to UI-15, random card order (STU-07), the Progress dashboard, save status with Retry and Export. PRG-08 is not built.
-- **Private Artifact** (owner only): <https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn>, build `ab18ec7654b4` from commit `a941a51`, the accepted [rollback reference](../deploy/claude/README.md#rollback-reference).
+- **Beta Artifact** (owner only so far): <https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz>, build `42fc459039bc` from commit `d312ef7`, compaction on ([evidence](validation.md#the-beta-artifact)).
+- **Older private Artifact** (owner only, with the owner's decks, not to be updated without approval): <https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn>, build `ab18ec7654b4` from commit `a941a51`, the accepted [rollback reference](../deploy/claude/README.md#rollback-reference).
 - **Test Artifact** (owner only, disposable): <https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW>, the stage 6 build `28b5a5c60cf9`, version `1798582712-7479`, with the data of run 1 and of R-06. The [report of run 1](evidence/stage-6-run-1.md) is in the repository; the documents behind it are only there. Keep it until the owner approves its cleanup.
 - **Save status:** [accepted within limits](validation.md#save-status-checks-on-the-platform-milestone-18). **TD-11's cause is unresolved**; no guaranteed offline recovery.
 - **Accepted limit:** study history shows at most 90 days; older history stays stored.

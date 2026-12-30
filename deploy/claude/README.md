@@ -1,6 +1,8 @@
 # Claude Artifact package
 
-**Release candidate (2026-12-29):** the committed code makes a build without development title and notice (UI-4). It is not published; the [acceptance plan](../../docs/beta-acceptance.md) proposes a new Artifact for it.
+**Public beta candidate:** build `42fc459039bc` from commit `d312ef7`, with automatic compaction, is in a [new Artifact](https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz) since 2026-12-30 UTC: slug `2580b00a-e328-402b-8113-6223f888abcd`, version `1798588852-ab8d`, contract 0.2.113, **still private**, [checks](../../docs/beta-acceptance.md#checks) open ([evidence](../../docs/validation.md#the-beta-artifact)).
+
+**The older private Artifact below stays as it is.** [artifact.json](artifact.json) and the routine update still point to it: a routine update would switch compaction on for the decks in it, so it needs the owner's approval for that.
 
 Makes the application ready for a private Artifact. **Status: build `ab18ec7654b4`, with the [save status](../../docs/validation.md#save-status-retry-and-export-milestone-18), is in a [private Artifact](https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn)** that only the owner can open: version `1798516717-d998`, since 2026-12-29 UTC ([evidence](../../docs/validation.md#private-update-with-save-status-and-the-test-artifact)). Its [manual tests](../../docs/claude-app-validation.md#seventh-round-save-status-retry-and-export) passed, reported by the owner, and it is the [rollback reference](#rollback-reference). The first build was published on 2026-12-27 ([evidence](../../docs/validation.md#private-publication)). What was checked before that: [validation](../../docs/validation.md#claude-package-private-development-build). Manual tests of the first build: [passed](../../docs/claude-app-validation.md#results), reported by the owner on 2026-12-28.
 
