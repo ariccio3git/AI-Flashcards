@@ -1218,6 +1218,15 @@ The unpacking limit is a new option of the [encoding](../src/core/archive.js); w
 
 **Found on the way:** the approved [reading order](import-export.md#reading) could miss a deletion once settling exists. Corrected.
 
+**Review of simultaneous imports and full storage** (2026-12-30, [deck-import-capacity.test.js](../tests/deck-import-capacity.test.js), 5 tests; simulated, also the quota):
+
+| Check | Result |
+|---|---|
+| Two devices start at once, each just within a limit | Both finish; the limit is passed by at most one import. Everything stored is unchanged; the next import is refused before its first write |
+| Two imports cut short at once, at every write, finished in either order | **Failed in `b59a4aa`:** both were refused for good, even with only the record missing. Corrected: both finish |
+| Storage that refuses what does not fit, filled up at 25 points during two imports, study and compaction | Each import whole or hidden, nothing stored changed, unsaved answers reported and exportable, everything complete once there is room |
+| Return from an older build, with the real source of the released beta (`6e7b6fe`) and of `4c0a928`, on the simulated Claude adapter; once, by a script that is not kept | After three visits with compaction there: every imported deck, its history and its open session are back, also in a build with new imports switched off. Further import, study and another visit: the same |
+
 **Times**, Node on a desktop, one deck with 10,000 answers that was never compacted (1.1 MB file): export 2.2 s, preview 0.5 s, import 1.7 s. The page can't react during parts of this. **Not measured on a phone.**
 
 ### Open defects of the public beta

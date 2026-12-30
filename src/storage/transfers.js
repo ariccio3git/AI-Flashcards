@@ -213,7 +213,11 @@
     }
 
     // Why these documents don't fit, or null. Everything that is stored counts, also what
-    // other imports left unfinished.
+    // other imports left unfinished. This limits what one device starts, on what it has
+    // just read: two devices that start at once can pass a limit together.
+    // So an import that has begun is not held to the shared limits. Otherwise two that were
+    // cut short could each refuse to finish because of the other, for good: hidden parts
+    // can't be removed. It only has to leave the space for upkeep and deletion.
     function noRoomFor(parts, record) {
       const sum = (items) => ({ bytes: items.reduce((total, item) => total + item, 0), documents: items.length });
       const own = new Set(parts.map(({ id }) => id));
@@ -222,11 +226,14 @@
       const others = sum(area.hiddenIds().filter((id) => !own.has(id)).map((id) => stored.get(PREFIX + id)?.bytes || 0));
       const mine = sum(parts.filter(({ id }) => !area.isListed(id)).map(({ doc }) => D.byteSize(doc)));
       const all = sum([...stored.values()].filter(({ kind }) => kind === "import").map(({ bytes }) => bytes));
+      const begun = parts.some(({ id }) => stored.has(PREFIX + id) && !area.isListed(id));
+      if (begun && !parts.some(isNew)) return null; // only the record is missing
+      if (begun) Object.assign(others, { bytes: 0, documents: 0 });
       if (others.bytes + mine.bytes > limits.unfinishedBytes || others.documents + mine.documents > limits.unfinishedDocuments) return no("limit_unfinished_imports");
-      if (all.bytes + news.bytes > limits.areaBytes || all.documents + news.documents > limits.areaDocuments) return no("limit_imports");
+      if (!begun && (all.bytes + news.bytes > limits.areaBytes || all.documents + news.documents > limits.areaDocuments)) return no("limit_imports");
       const { bytes, documents, level } = usage();
       const share = Math.max((bytes + news.bytes) / capacity.bytes, (documents + news.documents) / capacity.documents);
-      return level === "full" || share >= capacity.restrict ? no("storage_restricted") : null;
+      return level === "full" || share >= (begun ? capacity.reserve : capacity.restrict) ? no("storage_restricted") : null;
     }
 
     // Whether storage holds another document under the path of one of these parts. That
@@ -254,14 +261,17 @@
     }
 
     // The record is not queued: a queued one could be sent long after the check before it.
+    // Null once it is stored, or the refusal. The limits are not asked again: everything
+    // else is stored by now, and refusing would only leave it hidden.
     async function finish(record) {
       try {
         await adapter.set(PREFIX + record.id, record.doc);
         confirmed(record.id, record.doc);
-        return true;
-      } catch {
+        return null;
+      } catch (error) {
         // A failed answer does not mean that it was not stored.
-        return (await sync()) && area.hasRecord(record.id);
+        if ((await sync()) && area.hasRecord(record.id)) return null;
+        return no(error?.code === "quota_exceeded" ? "storage_full" : "interrupted");
       }
     }
 
@@ -288,7 +298,7 @@
       // Read back: every part is stored exactly as it was made.
       if (differs(parts)) return no("import_damaged");
       if (!parts.every(({ id }) => stored.has(PREFIX + id))) return no("interrupted");
-      return (await finish(record)) ? ok({ decks: ids.slice(), imported: record.doc.imported }) : no("interrupted");
+      return (await finish(record)) || ok({ decks: ids.slice(), imported: record.doc.imported });
     }
 
     // Adds the chosen decks of a plan, all or none. Call only after the user saw the plan

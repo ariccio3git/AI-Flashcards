@@ -15,11 +15,12 @@ As of 2026-12-30: **the public beta is released, and 20 — Release Readiness is
 
 Nothing is assigned. Each needs its own assignment.
 
-1. **Recommended next:** step 3, the card conflict screen, of the [import and export sequence](import-export.md#implementation-sequence). The sequence ends deferral D-g, and D-h for card conflicts. Until it ships, every new copy is one that cannot export its decks. [Open concerns](import-export.md#open-concerns).
-2. The other [deferrals](beta-acceptance.md#deferrals), D-a to D-j.
-3. The [checklist](roadmap.md#final-release-checklist): cleaning up test Artifacts, making the repository public (D-j).
-4. The owner's [P] choices: [save status wording and placement](design.md#screens-and-behaviour-added-after-the-prototype), [confirming a file of unknown origin](storage.md#unsaved-work), [Progress](design.md#progress-page).
-5. TD-11: the cause of the lost offline work on the iPhone is unresolved.
+1. **For the owner to accept:** the storage limits of imports are [best effort across devices](import-export.md#hard-and-best-effort-limits).
+2. **Recommended next:** step 3, the card conflict screen, of the [import and export sequence](import-export.md#implementation-sequence). The sequence ends deferral D-g, and D-h for card conflicts. Until it ships, every new copy is one that cannot export its decks. [Open concerns](import-export.md#open-concerns).
+3. The other [deferrals](beta-acceptance.md#deferrals), D-a to D-j.
+4. The [checklist](roadmap.md#final-release-checklist): cleaning up test Artifacts, making the repository public (D-j).
+5. The owner's [P] choices: [save status wording and placement](design.md#screens-and-behaviour-added-after-the-prototype), [confirming a file of unknown origin](storage.md#unsaved-work), [Progress](design.md#progress-page).
+6. TD-11: the cause of the lost offline work on the iPhone is unresolved.
 
 ## What must still hold
 

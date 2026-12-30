@@ -313,7 +313,7 @@ If both requests are stored but neither side could finish, if something unseen a
 - History views show 200 detailed sessions per deck and daily rows for older ones within the newest **400 distinct study dates**. Totals count everything.
 - These are views. Nothing is removed by date, so **a wrong device date destroys nothing**.
 - Field limits (Q-37) are counted in Unicode code points and rejected, never shortened.
-- 200 cards and 200 KiB per deck, 200 decks. Two devices adding cards apart can exceed a limit; everything is kept and further additions are refused.
+- 200 cards and 200 KiB per deck, 200 decks. Two devices adding cards apart, or [importing at once](import-export.md#hard-and-best-effort-limits), can exceed a limit; everything is kept and further additions are refused.
 - Every stored document is at most 200 KiB, checkpoints included. The sizes above limit decks, not history.
 
 ### Capacity safeguards
@@ -481,7 +481,7 @@ The 2026-12-23 architecture review found six more in the first writer-isolated v
 | Restore against permanent deletion: late, lost, repeated and interrupted steps, unresolved decks, recovery | [deletion-conflict.test.js](../tests/deletion-conflict.test.js), [deletion-race.test.js](../tests/deletion-race.test.js) (every order, random histories) |
 | Retry, backoff, unsaved work, isolation, capacity, the six review defects | [saving.test.js](../tests/saving.test.js) |
 | When unsaved work is repeated: clocks, sleep, return to the app, rate limits, late answers | [outbox-clock.test.js](../tests/outbox-clock.test.js) |
-| Export, import, their limits, interruptions, races, rollback | [deck-export.test.js](../tests/deck-export.test.js), [deck-import.test.js](../tests/deck-import.test.js), [deck-import-safety.test.js](../tests/deck-import-safety.test.js) |
+| Export, import, their limits, interruptions, races, rollback | [deck-export.test.js](../tests/deck-export.test.js), [deck-import.test.js](../tests/deck-import.test.js), [deck-import-safety.test.js](../tests/deck-import-safety.test.js), [deck-import-capacity.test.js](../tests/deck-import-capacity.test.js) |
 | Maintenance locks per platform | [maintenance-locks.test.js](../tests/maintenance-locks.test.js) |
 | Paging, caching, errors, subscriptions, activation locks, private test area | [artifact-adapter.test.js](../tests/artifact-adapter.test.js) |
 | Adapter contract, sort key | [memory](../tests/adapter-contract-memory.test.js), [Claude](../tests/adapter-contract-claude.test.js), [broken adapters](../tests/adapter-contract-broken.test.js) |

@@ -132,7 +132,7 @@ app/import/~<fingerprint>               completion record: the parts the user ac
 | `changed` | The preview is no longer true. Comes with the new `plan` |
 | `altered`, `nothing_new`, `deleted_here`, `limit_cards`, `limit_size`, `limit_decks` | This deck can't be added |
 | `limit_unfinished_imports`, `limit_imports`, `storage_restricted` | It does not [fit](#storage-growth). Before the first write |
-| `storage_full`, `not_saved`, `revoked`, `stopped`, `busy` | Not finished, nothing visible |
+| `storage_full`, `not_saved`, `revoked`, `stopped`, `busy` | Not finished, nothing visible. The same file continues |
 | `interrupted` | Not certain: the last step may still arrive |
 | `import_damaged` | Storage holds something else under a path of this file. It is not replaced |
 
@@ -201,8 +201,28 @@ Estimates from simulated study of 50-card decks, measured in Node on a desktop. 
 
 - The import area counts in the usage estimate, finished or not.
 - An import with nothing new writes nothing.
-- MB means 1,000,000 bytes here, as for the workspace. Each device checks what it has read, so two devices importing at the same moment can pass a limit together.
+- MB means 1,000,000 bytes here, as for the workspace.
+- **An import that has begun can always be finished** with its file, up to 96% of the workspace instead of 90%; if only its record is missing, without any limit. Otherwise two imports cut short at the same time refused to finish because of each other, for good (found and corrected 2026-12-30).
 - **Unfinished imports can't be removed.** That would be a new kind of deletion, which is not approved. The limits keep them bounded; finishing one always works.
+
+#### Hard and best-effort limits
+
+**The limits that all devices share are not strict** (reviewed 2026-12-30). A device checks them once, on what it has just read, before its first write. Two devices that start at the same time do not see each other's import.
+
+| | Limit |
+|---|---|
+| **Hard,** checked by the device that imports | The file (30 MB, unpacking); one import (10 MB, 1,000 documents); one document (200 KiB) |
+| **Hard,** kept by the platform | Its quota, 100 MB or 25,000 documents. Documented, [not observed](validation.md#pv-10-results) |
+| **Best effort,** for all devices together | Unfinished imports, the import area, the 90% level, and the [number and size of decks](storage.md#retention-and-limits) |
+
+- **By how much:** a shared limit can be passed by what other imports under way still have to write, at most 10 MB and 1,000 documents for each. With two devices: up to 30 MB in the import area, and just under 100 MB in the workspace if it held 80 MB before.
+- **What it can't do:** change, replace or remove anything stored, or show part of an import. Paths come from the content, and an import deletes nothing. The next import on any device sees everything and is refused.
+- **If the platform is full:** the import ends with `storage_full` and stays hidden; the same file finishes it once there is room. The user's own work that no longer fits is reported as not confirmed, with Retry and Export, as [always](storage.md#saving-and-failure). Compaction needs room for its checkpoint first; without it, it removes nothing.
+- **What remains:** in a workspace that was already above about 80 MB, simultaneous imports can use up the space kept for upkeep and deletion. No study can be saved then, and nothing in the app can free much space while permanent deletion and settling are locked.
+
+**Why not strict:** storage has no transactions and no conditional writes. A device could store a reservation, read again, and withdraw if the sum is too high; that would hold under the same [undocumented property](#open-concerns) as restoring a deck. But a reservation left by a closed page would take up space for good: removing it needs either a new kind of deletion or a clock, and neither is approved. It would also not cover ordinary saves. Checking again during an import makes it worse: both devices could stop halfway, with nothing finished and the space used.
+
+**For the owner to accept [P]:** the shared limits stay best effort, with the bound above, and IE-09 is read as "for each device, on what it has read". If more margin is wanted, one number is enough: starting an import only below 80% of the workspace instead of 90% keeps two simultaneous imports below 90%.
 
 ### Rollback
 
@@ -307,3 +327,4 @@ Each step needs its own assignment.
 | 10 | One deck with more than about 57,000 answers can't be exported | Rare: nine months of 200 answers a day in one deck. The unpacking limit can be raised without a new format version, once a phone has been measured. **Limits kept** (owner, 2026-12-30) |
 | 11 | `app/import` is a new collection, never used on the platform. It is read twice for an export, and checking a large file holds up the page ([times](validation.md#export-and-import-in-the-workspace-dck-04-step-2)) | Step 5 |
 | 12 | Opening permanent deletion would leave the cards of an imported deck in the import area ([tested](../tests/deck-import.test.js)) | The lock stays closed |
+| 13 | The storage limits shared by all devices are [best effort](#hard-and-best-effort-limits) | Bounded; **waits for the owner's acceptance** |
