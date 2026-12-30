@@ -33,10 +33,12 @@
     let attempts = 0;
     let limited = 0; // attempts made when the last rate limit was reported
 
+    const expect = (made) => { made.saved = new Promise((resolve) => { made.settle = resolve; }); };
+
     // `saved` resolves to "confirmed", or to "failed" once repeating is pointless.
     function item({ kind, deckId, path, body, after = [] }) {
       const made = { kind, deckId, path, body, bytes: D.byteSize(body), after, state: "waiting", tries: 0, sends: 0, since: elapsed(), done: false, code: null, safe: false };
-      made.saved = new Promise((resolve) => { made.settle = resolve; });
+      expect(made);
       made.safe = remember(made);
       items.push(made);
       return made;
@@ -175,6 +177,9 @@
             ? one.state === "retrying" && one.code !== "resource_exhausted" && early(one)
             : one.state === "retrying" || one.state === "failed";
           if (again || unanswered(one)) {
+            // Its answer was "failed" and is open again. Whoever waits for the queue would
+            // otherwise ask for ever without a pause, and freeze the page.
+            if (one.state === "failed") expect(one);
             one.state = "waiting";
             one.code = null;
           }

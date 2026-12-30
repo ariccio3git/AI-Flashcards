@@ -129,7 +129,7 @@ Found by reading build B's code after F01–F15. Both were **reproduced on uncha
 |---|---|---|
 | T-05 | Second paid account: duplicate, generate, save. No account available (REL-01) | PLT-07 |
 | T-07 | Clipboard export for a visitor and in a duplicate | DCK-04 fallback |
-| T-11 | Import a previous export, including into a newer copy | A-05; import is [built](import-export.md#step-2-as-built) without screens |
+| T-11 | Import a previous export, including into a newer copy | A-05; import is [built](import-export.md#step-4-as-built), tested in simulation only |
 | T-12 | Long pasted material, larger card counts, and a Free account's usage limit | GEN-02, GEN-03 |
 | T-13 | Real storage: document size limit with non-Latin text, write rate during study, loading and failure behaviour, the capacity estimates, inconsistent documents | [storage-analytics.md](storage-analytics.md) |
 | T-09 | Web search: source links, and whether declaring it affects public sharing or duplication | AIQ-04 |
@@ -1231,7 +1231,7 @@ The unpacking limit is a new option of the [encoding](../src/core/archive.js); w
 
 ### Card conflicts (Q-51, DCK-04 step 3)
 
-2026-12-30, automated. **Simulated storage and devices; the screen in Edge, sizes and touch emulated.** Not covered: a real platform, a physical phone, a screen reader, a conflict made by an import through the screens (step 4).
+2026-12-30, automated. **Simulated storage and devices; the screen in Edge, sizes and touch emulated.** Not covered: a real platform, a physical phone, a screen reader, a conflict made by an import through the screens ([step 4](#import-and-export-screens-dck-04-step-4)).
 
 | Subject | What was done |
 |---|---|
@@ -1240,6 +1240,22 @@ The unpacking limit is a new option of the [encoding](../src/core/archive.js); w
 | Learning progress | 180 combinations of corrections, changes of meaning, deletions and study on two devices, each version chosen: progress never on another meaning, history unchanged, a restart always said beforehand; also when the progress arrives after the choice. **Failed on the code before this step** |
 | Screen (IE-14), [app.test.js](../tests/app.test.js), 3 new tests | Both versions, decide later, choose, delete, a change arriving while the comparison is open; keyboard only; a tap; the longest texts at 360, 768 and 1280 px, light and dark |
 | Suites run | 26 files that the change can affect, 488 tests: all passed. The full `npm test` is part of step 5 |
+
+**Added with step 4:** versions that differ in wrong answers (2 new tests, 1 rewritten; [card-conflict.test.js](../tests/card-conflict.test.js) now has 11). Each list can be kept, also none, without touching progress.
+
+### Import and export screens (DCK-04, step 4)
+
+2026-12-30, automated. **The simulated Claude platform in Edge, made-up data; sizes, files and downloads emulated.** Not covered: the real platform, a physical phone, a screen reader, a large library through the screens, a file really made by Claude from an older copy.
+
+| Subject | What was done |
+|---|---|
+| Export and import, [transfer-app.test.js](../tests/transfer-app.test.js), 9 scenarios | The whole library into an empty copy, the same there and after a reload (IE-01); one deck; copying as text; declined download; partial export (IE-07); unconfirmed work; update only if chosen and confirmed, a conflict it makes settled on screen (IE-05); deck deleted here; overtaken preview; unusable files (IE-06); older copy with comparison (IE-13); a platform without older copies |
+| Interruptions, [transfer-recovery.test.js](../tests/transfer-recovery.test.js), 7 scenarios | Progress and save status against what is stored; stop and continue; app closed and reopened; failed save, silent storage, lost last answer; no connection (IE-04); too little room, with cards still added by hand (IE-09) |
+| Layout | Every state at 360, 768 and 1280 px, light and dark: no overflow, touch sizes; keyboard only. A selection of the pictures looked at by Claude |
+| Wording, [transfer-model.test.js](../tests/transfer-model.test.js), 6 tests | Every code of the workspace has its own words; room for an import against room for cards |
+| Suites run | 39 of 47 files, those the change can affect: 701 tests passed, none failed. The full `npm test` is part of step 5 |
+
+**Found on the way: the page could freeze.** After a failed save, Retry followed by an export or a wait for saving, before the retry was answered, looped for ever. The wait is older than this feature, but no screen of the released beta uses it, so its users are not affected; the export came with step 2. Corrected in [outbox.js](../src/storage/outbox.js), with a [regression test](../tests/deck-export.test.js) that failed before.
 
 ### Open defects of the public beta
 

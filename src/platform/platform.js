@@ -17,6 +17,9 @@
 //                 the file was handed to the device, which does not show that it was
 //                 kept. Rejects with { code }: "declined" or "failed". Call it only when
 //                 the user asks for it
+//   olderCopies   how the user gets decks out of a copy of the app made before it could
+//                 export (docs/import-export.md), where the platform has such copies, or
+//                 null: { steps: [texts], message }, the message being for the user to send
 //   capabilities  the state of each capability below
 //
 // Files the user picks are read by the page itself (files/extract.js), so "readFiles"
@@ -53,7 +56,7 @@
   ]);
 
   // Every capability needs a state, so that none is forgotten when one is added.
-  function describePlatform({ name, storage = null, recovery = null, ai = null, saveFile = null, capabilities }) {
+  function describePlatform({ name, storage = null, recovery = null, ai = null, saveFile = null, olderCopies = null, capabilities }) {
     if (!name) throw new TypeError("A platform needs a name.");
     for (const key of Object.keys(capabilities)) {
       if (!CAPABILITIES.includes(key)) throw new TypeError(`Unknown capability: ${key}`);
@@ -76,7 +79,7 @@
       return states[capability];
     };
     return Object.freeze({
-      name, storage, recovery, ai, saveFile, capabilities: states,
+      name, storage, recovery, ai, saveFile, olderCopies, capabilities: states,
       can: (capability) => stateOf(capability) === "available",
     });
   }

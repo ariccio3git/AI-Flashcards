@@ -130,7 +130,8 @@ test("IE-04 full storage, lost access, a stop by the user and a second import at
   a.link.hold();
   const first = a.ws.importDecks(plan, { decks: offered(plan) });
   await rest();
-  assert.deepEqual(plain(a.ws.status().imports.running), { saved: 0, total: total - 1 });
+  const { waitingMs, ...running } = plain(a.ws.status().imports.running);
+  assert.deepEqual([running, waitingMs >= 0], [{ saved: 0, total: total - 1, stopping: false, retrying: false }, true]);
   assert.deepEqual([a.ws.status().unsaved, a.ws.exportUnsaved().entries], [0, []], "the file is the copy");
   assert.equal((await a.ws.importDecks(plan, { decks: offered(plan) })).code, "busy");
   a.ws.stopImport();

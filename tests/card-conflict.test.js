@@ -7,6 +7,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { WRONG, card, pair, world, confirmed, sync, fresh, cardOf, start, rate, totals, visible, neverOverwritten } = require("./support/world.js");
 const { exported, added, plain } = require("./support/imports.js");
+const { versionsOf } = require("../src/ui/model.js");
 
 test.afterEach(neverOverwritten);
 
@@ -165,7 +166,7 @@ test("Q-51 the wrong answers of the chosen version come with it, and never those
   }
 });
 
-test("Q-51 devices that agree on the text but not on its wrong answers: both lists are kept for the next decision", async () => {
+test("Q-51 devices that agree on the text but not on its wrong answers: each is a version of its own, settled in one step", async () => {
   const env = await pair();
   const c = await env.device();
   const { a, b } = env;
@@ -178,14 +179,47 @@ test("Q-51 devices that agree on the text but not on its wrong answers: both lis
   for (const device of [a, b, c]) device.link.release();
   for (const result of work) await confirmed(result);
   await sync(a, b, c);
-  assert.equal(cardOf(c.ws).conflict.choices.length, 2);
-  await confirmed(choose(c.ws, "Rome"));
+  const { choices } = cardOf(c.ws).conflict;
+  assert.deepEqual(plain(choices.map(({ back, distractors }) => [back, distractors])).sort(), [["Oslo", null], ["Rome", WRONG], ["Rome", OTHERS]].sort());
+  assert.equal(new Set(choices.map((choice) => choice.id)).size, 3);
+  const wanted = choices.find(({ distractors }) => distractors?.[0] === OTHERS[0]);
+  await confirmed(c.ws.resolveCard("d1", "c1", wanted.id));
   await sync(a, b);
-  for (const { ws } of [a, b, c]) {
-    const { back, conflict } = cardOf(ws);
-    assert.deepEqual([back, conflict.kind], ["Rome", "distractors"]);
-    assert.deepEqual(plain(conflict.choices.map((choice) => choice.distractors)).sort(), [WRONG, OTHERS].sort());
+  for (const ws of [a.ws, b.ws, c.ws, await fresh(env)]) {
+    const { back, conflict, distractors } = cardOf(ws);
+    assert.deepEqual([back, conflict, plain(distractors)], ["Rome", null, OTHERS]);
   }
+});
+
+test("Q-51 the same question and answer with different wrong answers: either list can be kept, also none; progress is not touched", async () => {
+  for (const [first, second] of [[OTHERS, ["Metz", "Tours", "Dijon"]], [OTHERS, null], [[...WRONG].reverse(), OTHERS]]) for (const side of [0, 1]) {
+    const env = await pair();
+    const { a, b } = env;
+    await start(a, "s1");
+    await rate(a, "s1", "c1");
+    await b.ws.sync();
+    const { state } = cardOf(a.ws);
+    const change = (list) => (ws) => [ws.editCard("d1", "c1", { distractors: list, distractorsReviewed: true })];
+    await apart(a, b, change(first), change(second));
+    const { conflict } = cardOf(a.ws);
+    assert.equal(conflict.kind, "distractors");
+    const { versions, differ, same } = versionsOf(cardOf(a.ws));
+    assert.deepEqual([differ, same], [["wrong answers"], ["question", "answer"]]);
+    assert.deepEqual(versions.map(({ front, back }) => [front, back]), Array(2).fill(["Question c1?", "Paris"]));
+    const list = [first, second][side];
+    await confirmed(b.ws.resolveCard("d1", "c1", conflict.choices.find((choice) => JSON.stringify(choice.distractors) === JSON.stringify(list)).id));
+    await sync(a);
+    for (const ws of [a.ws, b.ws, await fresh(env)]) assert.deepEqual(plain([cardOf(ws).distractors ?? null, cardOf(ws).conflict, cardOf(ws).state]), plain([list, null, state]));
+  }
+});
+
+test("Q-51 what differs is named: any of question, answer and wrong answers, and nothing beside a deletion", () => {
+  const version = (id, front, back, distractors) => ({ id, front, back, distractors });
+  const named = (...choices) => { const { differ, same } = versionsOf({ front: "Q", back: "A", conflict: { kind: "text", choices } }); return [differ, same]; };
+  assert.deepEqual(named(version("a", "Q", "A", WRONG), version("b", "Q ", "A", WRONG)), [["question"], ["answer", "wrong answers"]]);
+  assert.deepEqual(named(version("a", "Q", "A", WRONG), version("b", "Q", "B", null)), [["answer", "wrong answers"], ["question"]]);
+  assert.deepEqual(named(version("a", "Q", "A", WRONG), version("b", "Q", "A", OTHERS), version("c", "R", "A", null)), [["question", "wrong answers"], ["answer"]]);
+  assert.deepEqual(named(version("a", "Q", "A", WRONG), { id: "b", deleted: true }), [[], []]);
 });
 
 test("Q-51 choices on two devices at once: the same one settles it, different ones stay a conflict with nothing lost", async () => {

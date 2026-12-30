@@ -26,6 +26,11 @@
 
   const distinct = (values, key) => [...new Map(values.map((pair) => [key(pair[1]), pair])).values()];
 
+  // The ids of the texts that say the same as this one.
+  const sameText = (texts, one) => texts.filter(([, v]) => !!v.deleted === !!one.deleted && v.front === one.front && v.back === one.back).map(([id]) => id);
+  // The different lists of wrong answers written for these texts, as [id, list].
+  const listsFor = (facts, textIds) => distinct(live(facts.dist).filter(([, value]) => textIds.includes(value.for)), (v) => JSON.stringify(v.list)).map(([id, value]) => [id, value.list]);
+
   // [A] Question and answer are one unit: concurrent edits to them conflict.
   // Distractors belong to the text they were written for; after a text change they
   // no longer apply. Notes and distractors merge independently of the text.
@@ -46,7 +51,12 @@
     if (textChoices.length > 1) {
       conflict = {
         kind: "text",
-        choices: textChoices.map(([id, v]) => (v.deleted ? { id, deleted: true } : { id, front: v.front, back: v.back })),
+        choices: textChoices.flatMap(([id, v]) => {
+          if (v.deleted) return [{ id, deleted: true }];
+          // Devices can agree on the text and not on its wrong answers: each is a version.
+          const lists = listsFor(facts, sameText(texts, v));
+          return (lists.length > 1 ? lists : [[id, lists[0]?.[1] ?? null]]).map(([own, list]) => ({ id: own, front: v.front, back: v.back, distractors: list }));
+        }),
       };
     } else if (distChoices.length > 1) {
       conflict = { kind: "distractors", choices: distChoices.map(([id, v]) => ({ id, distractors: v.list })) };
@@ -78,18 +88,19 @@
     };
   }
 
-  // What goes along with one version of a card in a text conflict, chosen by its id:
-  //   lists         the wrong answers written for it, usually one entry or none
+  // What goes along with one version of a card in a text conflict, chosen by its id, which
+  // is that of its text or, if devices disagree on that text's wrong answers, of its list:
+  //   list          the wrong answers, null if they were removed, undefined if never written
   //   sameRevision  whether the learning revision is known to be that of this version
   // [A] Progress earned on one meaning never moves to another. The facts don't say which
   // text a revision was given to, so it counts as this version's only if the card never had
   // another one, or if both were made in one change: then their ids follow each other.
   function version(facts, choiceId) {
     const texts = live(facts.text);
-    const same = (a, b) => !!a.deleted === !!b.deleted && a.front === b.front && a.back === b.back;
-    const [, chosen] = texts.find(([id]) => id === choiceId);
-    const ids = texts.filter(([, value]) => same(value, chosen)).map(([id]) => id);
-    const lists = distinct(live(facts.dist).filter(([, value]) => ids.includes(value.for)), (v) => JSON.stringify(v.list)).map(([, value]) => value.list);
+    const own = live(facts.dist).find(([id]) => id === choiceId)?.[1];
+    const [, chosen] = texts.find(([id]) => id === (own ? own.for : choiceId));
+    const ids = sameText(texts, chosen);
+    const list = own ? own.list : listsFor(facts, ids)[0]?.[1];
     const revisions = live(facts.rev).map(([id]) => id);
     const ever = new Set([...Object.keys(facts.rev?.set || {}), ...Object.keys(facts.rev?.gone || {})]);
     const together = (textId, revId) => {
@@ -97,7 +108,7 @@
       return !!text && !!rev && text.app === rev.app && rev.number === text.number + 1;
     };
     const sameRevision = revisions.length === 1 && (ever.size === 1 || ids.some((id) => together(id, revisions[0])));
-    return { lists, sameRevision };
+    return { list, sameRevision };
   }
 
   // Ids of the card values that exist now. A deck deletion records them, so that

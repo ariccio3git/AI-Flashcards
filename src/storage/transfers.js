@@ -34,7 +34,7 @@
   // confirmed(id, doc): a record was stored. enabled: whether new imports are allowed.
   function createTransfers({
     adapter, outbox, areas, decks, stored, area, usage, capacity, sync, ready, active, sizeRefusal, confirmed, emit,
-    delay, now, today, newId, appVersion, enabled, limits: given = {},
+    delay, now, elapsed, today, newId, appVersion, enabled, limits: given = {},
   }) {
     const limits = { ...LIMITS, ...given };
     const PREFIX = "app/import/";
@@ -201,6 +201,12 @@
       return (await sync()) ? ok({ plan: planFor(file) }) : no("not_ready");
     }
 
+    // The cards of one deck of a plan as the file has them, for the user to compare, or null.
+    function importCards(plan, deckId) {
+      const deck = plans.get(plan)?.decks.find((one) => one.deckId === deckId);
+      return deck ? D.copy(R.deck(deck.content).cards.map(({ card }) => ({ front: card.front, back: card.back, distractors: card.distractors || null }))) : null;
+    }
+
     // Whether the plan still holds, on a view just read. Null, or the refusal.
     async function recheck(plan, file, ids) {
       if (!(await sync())) return no("not_ready");
@@ -234,7 +240,8 @@
       if (!begun && (all.bytes + news.bytes > limits.areaBytes || all.documents + news.documents > limits.areaDocuments)) return no("limit_imports");
       const { bytes, documents, level } = usage();
       const share = Math.max((bytes + news.bytes) / capacity.bytes, (documents + news.documents) / capacity.documents);
-      return level === "full" || share >= (begun ? capacity.reserve : limits.startShare) ? no("storage_restricted") : null;
+      const limit = begun ? capacity.reserve : limits.startShare;
+      return level === "full" || share >= limit ? no("storage_restricted", [], { begun, share, limit }) : null;
     }
 
     // Whether storage holds another document under the path of one of these parts. That
@@ -329,21 +336,27 @@
     // Parts that wait to be sent are dropped: the file is their copy.
     const clear = () => outbox.cancel((item) => item.kind === "import");
     function stopImport() {
-      if (!running) return;
+      if (!running || running.stopped) return;
       running.stopped = true;
       clear();
+      emit();
     }
 
     // For status(): the import under way here, and what unfinished ones left in storage.
     function progress() {
       const ids = area.hiddenIds().filter((id) => stored.has(PREFIX + id));
+      const sent = running ? outbox.items().filter((item) => item.kind === "import") : [];
       return {
-        running: running && { saved: running.saved, total: running.total },
+        running: running && {
+          saved: running.saved, total: running.total, stopping: running.stopped,
+          retrying: sent.some((item) => item.state === "retrying"),
+          waitingMs: sent.length ? elapsed() - Math.min(...sent.map((item) => item.since)) : 0,
+        },
         unfinished: { decks: [...new Set(ids.map(I.deckOf))], documents: ids.length, bytes: ids.reduce((sum, id) => sum + stored.get(PREFIX + id).bytes, 0) },
       };
     }
 
-    return { exportDecks, planImport, importDecks, stopImport, progress };
+    return { exportDecks, planImport, importCards, importDecks, stopImport, progress };
   }
 
   const api = { createTransfers, LIMITS };

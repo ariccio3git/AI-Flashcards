@@ -383,7 +383,7 @@ Found by reading the code, and TD-10 and TD-11 in Stage C. What is built says so
 | TD-04 | Q-56 | A card's schedule is saved with each assessment and later ones build on it. Leaving one out means recalculating from the original records, including after compaction and with the [backward-clock rule](learning-model.md#dates-and-time-zones-a) (P4) | 1.6.3 |
 | TD-05 | Q-50 | `list()` gives the number of unseen changes, but not the card count. **Built 2026-12-27:** the screen reads it from each deleted deck with `get()` | 1.6.3 |
 | TD-06 | Rule 3 | **Built 2026-12-27** (`choiceProblem` in [cards.js](../src/core/cards.js)): ignored are spacing, a final full stop, curly apostrophes, and the capital that starts an ordinary word of three letters or more; everything else counts as different. Limit: a capital that does carry meaning in such a word ("String", "string") is ignored too, which leaves that card out of multiple choice | 1.6.3 |
-| TD-07 | PLT-11 | `importUnsaved()` rightly refuses another workspace's data. Transfer needs its own function and file format: [built](import-export.md#step-2-as-built) with DCK-04, without screens | 1.6.5 |
+| TD-07 | PLT-11 | `importUnsaved()` rightly refuses another workspace's data. Transfer needs its own function and file format: [built](import-export.md#step-4-as-built) with DCK-04, tested in simulation | 1.6.5 |
 | TD-08 | PLT-10 | The lock that kept maintenance off (`ACCEPTED`) was one setting for all platforms. **Built 2026-12-29:** each platform's adapter holds [its own](storage.md#activation-q-49), closed | Before activation |
 | TD-09 | PLT-10 | Detecting return to the app and telling users apart were general browser code inside the Claude adapter: **moved out in Stage B** (accepted 2026-12-23). Open: `private-test.js` opens only that adapter | 1.6.3 |
 
@@ -612,6 +612,7 @@ The owner recorded the [legacy export test](validation.md#legacy-export-from-an-
 | 8 | Missing references that a lost save explains are told apart from damage, and known damage is never silently accepted ([rules](import-export.md#check)). Files made under earlier scheduling rules stay readable |
 | 9 | **With the assignment of step 2:** the size limits of the file stay, and so does the rejection of decks with answers to missing cards |
 | 10 | **With the assignment of step 3:** the storage limits shared by all devices are accepted as [best effort](import-export.md#hard-and-best-effort-limits). A new import must leave the workspace below 80% of its bytes and of its documents (before: 90%). Finishing an import that has begun stays as it was |
+| 11 | **With the assignment of step 4:** a card starts again as new if its progress can't reliably be associated with the chosen version ([rule](import-export.md#card-conflicts-q-51)). Comparisons tell versions apart that differ only in wrong answers or other editable content. Messages about room for an import must not suggest that adding cards by hand is blocked |
 
 Safeguards the owner required, and where they are met:
 

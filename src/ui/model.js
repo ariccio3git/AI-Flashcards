@@ -37,8 +37,9 @@
     const history = workspace.history(deckId);
     return {
       deckId, name: deck.name, status: deck.status, created: deck.created || "", cards,
+      imports: deck.imports, // where it came from, latest first
       conflicts: cards.filter((card) => card.conflict).length,
-      undecided: cards.filter((card) => card.conflict === "text").map((card) => card.id), // held out of study (Q-51)
+      undecided: cards.filter((card) => card.conflict).map((card) => ({ id: card.id, kind: card.conflict })), // Q-51
       // null when progress cannot be read: nothing may look like zero progress.
       progress: known ? {
         mastered: count("mastered"), learning: count("learning"), new: count("new"),
@@ -48,6 +49,19 @@
       } : null,
       totals: history.totals, // every recorded assessment of the deck (PRG-02)
     };
+  }
+
+  // The versions of a card in conflict (Q-51), each with everything a user can edit, and
+  // which of it differs. card: as workspace.get() gives it.
+  //   { versions: [{ id, deleted, front, back, distractors, startsAgain }], differ, same }
+  // differ and same name the parts; both are empty if only one version still has a text.
+  const PARTS = [["front", "question"], ["back", "answer"], ["distractors", "wrong answers"]];
+  function versionsOf({ front, back, conflict }) {
+    const versions = conflict.choices.map((choice) => ({ deleted: false, startsAgain: false, ...(choice.deleted ? {} : { front, back, distractors: null }), ...choice }));
+    const texts = versions.filter((version) => !version.deleted);
+    const differs = (key) => new Set(texts.map((version) => JSON.stringify(version[key]))).size > 1;
+    const named = (wanted) => (texts.length < 2 ? [] : PARTS.filter(([key]) => differs(key) === wanted).map(([, name]) => name));
+    return { versions, differ: named(true), same: named(false) };
   }
 
   // Everything My Decks lists, without the cards.
@@ -140,7 +154,7 @@
     return `This change isn't possible. ${problems.join(" ")}`.trim();
   }
 
-  const api = { SORTS, deckView, library, arrange, nameProblem, cardProblem, refusal };
+  const api = { SORTS, deckView, versionsOf, library, arrange, nameProblem, cardProblem, refusal };
   if (node) module.exports = api;
   else (root.Flashcards = root.Flashcards || {}).model = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

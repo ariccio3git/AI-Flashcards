@@ -20,6 +20,15 @@
       : { ...found, text: `${found.text} Unsent work from earlier is also on this device.` };
   }
 
+  // An import is no change of the user's until it is finished, so it is told apart: nothing
+  // may call everything saved while one is under way.
+  function importing({ saved, total, retrying, waitingMs }) {
+    const parts = total ? ` ${saved} of ${total} parts stored.` : "";
+    return retrying || waitingMs >= SLOW
+      ? view("delayed", "Import is waiting", `The import is waiting for your storage.${parts} Keep the app open.`, { retry: true })
+      : view("pending", "Importing… keep open", `Importing…${parts} Keep the app open.`);
+  }
+
   function levelOf({ access, persistent, status }) {
     if (access === "unreachable") return view("unavailable", "Can't save", "Nothing can be saved until your workspace is reached.");
     if (!persistent || !status || access === "loading" || access === "visitor") return NONE;
@@ -38,6 +47,7 @@
     }
     if (unsaved) return view("pending", "Saving… keep app open", "Saving… Keep the app open.");
     if (!reachable) return view("unavailable", "Storage unreachable", "Storage can't be reached right now. New changes may not be saved.", { retry: true });
+    if (status.imports?.running) return importing(status.imports.running);
     return view("confirmed", "Saved", "All changes saved");
   }
 

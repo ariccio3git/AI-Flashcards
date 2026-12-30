@@ -363,7 +363,7 @@
     });
 
     const transfers = createTransfers({
-      adapter, outbox, areas: AREAS, decks, stored, area, usage, capacity: limits, delay, now, today, newId: randomId, appVersion, emit,
+      adapter, outbox, areas: AREAS, decks, stored, area, usage, capacity: limits, delay, now, elapsed, today, newId: randomId, appVersion, emit,
       enabled: imports === true, limits: importLimits,
       ready: () => state === "ready",
       sync: async () => { await sync(); return lastSync && state === "ready"; },
@@ -480,7 +480,8 @@
     // `retrying` failed and will be repeated by itself, `failed` needs retry().
     // `recoverable` counts items that also have a copy on this device: a chance, not a
     // promise. `waitingMs`: running time since the oldest change. Sleep may be missing.
-    // `imports`: { running: { saved, total } or null, unfinished: { decks, documents, bytes } }.
+    // `imports`: { running: { saved, total, stopping, retrying, waitingMs } or null,
+    // unfinished: { decks, documents, bytes } }. An import is not part of the user's work above.
     function status() {
       const items = ownItems();
       const failed = items.filter((item) => item.state === "failed");
@@ -1035,13 +1036,9 @@
         const text = replace(facts.text, choice.deleted ? { deleted: true } : { front: choice.front, back: choice.back });
         change = { text };
         const textId = Object.keys(text.set)[0];
-        const { lists, sameRevision } = R.version(facts, choiceId);
+        const { list, sameRevision } = R.version(facts, choiceId);
         if (!choice.deleted && !sameRevision) change.rev = replace(facts.rev, 1); // right after the text, as R.version expects
-        if (!choice.deleted && lists.length) {
-          change.dist = replace(facts.dist, { list: lists[0], for: textId });
-          // Devices that agreed on the text but not on its wrong answers: still to be decided.
-          for (const list of lists.slice(1)) change.dist.set[newId()] = { list, for: textId };
-        }
+        if (!choice.deleted && list !== undefined) change.dist = replace(facts.dist, { list, for: textId });
       }
       return done(author("content", deckId, { cards: { [cardId]: change } }));
     }
@@ -1276,7 +1273,7 @@
     return {
       load: sync, sync, watch, status, flush, retry,
       compact: upkeep.compact, sweep: upkeep.sweep,
-      exportDecks: transfers.exportDecks, planImport: transfers.planImport, importDecks: transfers.importDecks, stopImport: transfers.stopImport,
+      exportDecks: transfers.exportDecks, planImport: transfers.planImport, importCards: transfers.importCards, importDecks: transfers.importDecks, stopImport: transfers.stopImport,
       exportUnsaved, exportHeld, heldWork, importUnsaved, keepHeld, discardHeld,
       subscribe(listener) {
         listeners.add(listener);

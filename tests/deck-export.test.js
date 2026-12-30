@@ -288,3 +288,22 @@ test("DCK-04 study goes on during an export, on the same device", async () => {
   assert.equal(a.ws.activeSession("d1").answered, 1);
   assert.equal(D.canonical(file.leftOut), "[]");
 });
+
+test("IE-08 an export while a failed change is being sent again waits for it without holding up the page, as flush() does", async () => {
+  for (const wait of ["exportDecks", "flush"]) {
+    const env = world();
+    const { ws, link } = await env.device();
+    await confirmed(ws.createDeck(deck()));
+    env.server.fail({ op: "set", path: "app/content", code: "quota_exceeded" });
+    assert.equal(await ws.editCard("d1", "c1", { back: "Rome" }, "cosmetic").saved, "failed");
+    link.hold();
+    ws.retry();
+    const waiting = ws[wait]();
+    // Before the correction this turn of the event loop never came.
+    await new Promise((resolve) => { setTimeout(resolve, 5); });
+    link.release();
+    const result = await waiting;
+    assert.equal(ws.status().unsaved, 0);
+    if (wait === "exportDecks") assert.deepEqual([result.ok, result.complete, /Rome/.test(result.text)], [true, true, true]);
+  }
+});

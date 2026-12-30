@@ -40,6 +40,20 @@
     }
   };
 
+  // Copies made before decks could be exported have no way out of their own, and may never
+  // get one. Tested once (docs/validation.md "Legacy export from an existing copy"); the
+  // counts were added since. [P] wording.
+  const OLDER_COPIES = Object.freeze({
+    steps: Object.freeze([
+      "Open the old copy. For each deck, note its number of cards, sessions and answers. Then copy the link of that copy.",
+      "Start a new chat with Claude in the account the old copy belongs to. Paste the message below, with the link in place of [link].",
+      "Save the file that Claude makes, and choose it above. You then compare it with the old copy before anything is imported.",
+    ]),
+    message: "This is my own artifact: [link]. Read its saved data without changing the data or the artifact. In my private area, read every document in app/control, app/content and app/progress, including all pages. "
+      + 'Create a file with the documents unchanged: {"documents": [[path, document], …], "counts": {…}}. Each path starts with "app/". Copy the data with your tools; don\'t retype, summarize or invent anything. '
+      + 'In "counts", give the number of documents the database reports for each collection. If this isn\'t possible, say why and stop.',
+  });
+
   // claude: the platform's object. page: the window. browserStorage: such as
   // localStorage, or null. Can take a minute, and fails if the platform does: a
   // failure does not mean that the user is signed out.
@@ -58,6 +72,7 @@
       storage,
       ai: sample ? createAi(sample) : null,
       saveFile: downloads ? createSaveFile(downloads) : null,
+      olderCopies: storage ? OLDER_COPIES : null,
       recovery: storage && browserStorage ? createRecovery({ storage: browserStorage, scope: storage.scope }) : null,
       capabilities: {
         identity: personal, persistence: personal, sync: personal,

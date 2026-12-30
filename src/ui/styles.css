@@ -268,6 +268,21 @@ td a, .duo p a { color: var(--accent); }
 .block { display: block; }
 .narrow-only { display: none; }
 
+/* ---------- import and export ---------- */
+
+.transfer-list > li { padding: 8px 0; }
+.transfer-list > li + li { border-top: 1px solid var(--line); }
+.transfer-list .choice { align-items: flex-start; padding: 8px 0; }
+.transfer-list strong, .lines > span { display: block; }
+.choice.framed { border: 1px solid var(--line-strong); border-radius: var(--radius); }
+.bullets { padding-left: 20px; }
+ul.bullets { list-style: disc; }
+ol.bullets, .compare { margin: 0; }
+.bullets li + li { margin-top: 4px; }
+.compare { padding-left: 28px; }
+.compare li { padding: 8px 0; }
+progress { width: 100%; height: 8px; accent-color: var(--accent); }
+
 /* ---------- study ---------- */
 
 .deck-foot { display: flex; padding: 0 16px 16px; }
@@ -353,7 +368,7 @@ dialog::backdrop { background: rgb(8 10 16 / .55); }
 .options, .choices { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); }
 .options legend, .choices legend { padding: 0 4px; font-weight: 600; }
 .choice { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px; cursor: pointer; }
-.choice input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.choice input { flex: none; width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0; accent-color: var(--accent); }
 .versions .choice { align-items: flex-start; } /* beside its heading, however long the texts are */
 .choice > span > span { display: block; }
 .quote { font: 1.1rem/1.4 var(--card); white-space: pre-wrap; }

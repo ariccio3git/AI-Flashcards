@@ -118,7 +118,7 @@ Work from the merged facts the workspace holds in memory. Built in [progress-mod
 
 ## Export and import
 
-Approved 2026-12-30, built without screens: [import-export.md](import-export.md). It replaces the format sketched here before and the rule that every import creates a new deck.
+Approved and built 2026-12-30: [import-export.md](import-export.md). It replaces the format sketched here before and the rule that every import creates a new deck.
 
 Still valid from the earlier approvals **[A]**: progress and distractors are included, a session is never counted twice, a file is checked as a whole before anything is written, and labels distinguish inherited progress from new study.
 

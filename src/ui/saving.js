@@ -24,7 +24,7 @@
       const found = saveView({ access: app.state().access, persistent: persistent(), status });
       // Pending work turns into delayed work without any event.
       clearTimeout(timer);
-      if (found.level === "pending") timer = setTimeout(changed, Math.max(0, SLOW - status.waitingMs) + 50);
+      if (found.level === "pending") timer = setTimeout(changed, Math.max(0, SLOW - Math.max(status.waitingMs, status.imports.running?.waitingMs || 0)) + 50);
       return found;
     }
 
@@ -67,7 +67,8 @@
     /* ---------- files ---------- */
 
     // Where an export goes: a file where the platform offers one, and always as text.
-    function exporter(read, name) {
+    // text(): what to export, asked for when it is needed.
+    function exporter(text, name) {
       const said = h("p", { class: "small", role: "status" });
       const box = h("textarea", { readonly: true, rows: 6, "aria-label": "Exported text", hidden: true });
       const copy = button("Copy the text", "export-copy", async () => {
@@ -80,7 +81,6 @@
         }
       });
       copy.hidden = true;
-      const text = () => JSON.stringify(read());
       const show = () => {
         box.value = text();
         box.hidden = copy.hidden = false;
@@ -118,6 +118,7 @@
         } catch {
           return tell(message("This isn't an export of unsaved work. Nothing was added."));
         }
+        if (file?.format === F.transfer.FORMAT) return tell(message("This is an export of decks. Import it under My Decks, “Import or export”. Nothing was added."));
         const result = workspace().importUnsaved(file, { confirmed });
         if (result.ok) {
           return tell(message(result.added ? "The work was added. Keep the app open until the status says that it is saved."
@@ -157,7 +158,7 @@
     function open() {
       const state = h("p", { role: "status" });
       const again = button("Retry", "status-retry", retry);
-      const out = exporter(() => workspace().exportUnsaved(), "flashcards-unsaved");
+      const out = exporter(() => JSON.stringify(workspace().exportUnsaved()), "flashcards-unsaved");
       const about = h("p", { class: "small muted" }, "An export holds the changes that aren't confirmed, with their card text. Some of them may have been stored all the same; adding them twice changes nothing.");
       const nothing = h("p", { class: "small muted" });
       const held = button("Review unsent work", "status-held", reviewHeld);
@@ -186,7 +187,7 @@
       const found = workspace().heldWork();
       if (!found.recoverable && !found.other) return say("There is no unsent work any more.");
       const holds = [found.answers && plural(found.answers, "answer"), found.cards && plural(found.cards, "card")].filter(Boolean).join(" and ");
-      const out = exporter(() => workspace().exportHeld(), "flashcards-unsent");
+      const out = exporter(() => JSON.stringify(workspace().exportHeld()), "flashcards-unsent");
       const ready = app.state().access === "ready";
       const more = h("p", { class: "warn-text", role: "status", hidden: true }, "More unsent work was found since you opened this. It isn't included: close this and review again.");
       const body = h("div", { class: "stack" },
@@ -229,7 +230,7 @@
 
     // Best effort: a platform or browser may not ask, so the visible status is what counts.
     window.addEventListener("beforeunload", (event) => {
-      if (!workspace() || !persistent() || !workspace().status().unsaved) return;
+      if (!workspace() || !persistent() || !(workspace().status().unsaved || workspace().status().imports.running)) return;
       event.preventDefault();
       event.returnValue = "";
     });
@@ -240,7 +241,7 @@
       live?.();
     }
 
-    return { view, model, line, bar, open, refresh };
+    return { view, model, line, bar, open, refresh, exporter };
   }
 
   F.saving = { createSaving };

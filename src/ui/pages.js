@@ -8,6 +8,7 @@
   const { SORTS, deckView, library, arrange } = root.Flashcards.model;
   const { SAMPLES } = root.Flashcards.samples;
   const { percent } = root.Flashcards.studyModel;
+  const { originText } = root.Flashcards.transferModel;
 
   // The order of the bars and their legends, from left to right (UI-13).
   const STATES = [["new", "New"], ["learning", "Learning"], ["mastered", "Mastered"]];
@@ -141,9 +142,11 @@
           key: "head", model: [visitor, canChange, deleted.length],
           draw: () => head(visitor ? "Sample decks" : "My Decks", null,
             deleted.length > 0 && link(`Deleted decks (${deleted.length})`, "#deleted", "", "deleted-decks"),
+            canChange && link("Import or export", "#transfer", "", "transfer"),
             canChange && button("New deck", "new-deck", app.newDeck, "primary")),
         },
         notice(app),
+        app.transfer.unfinishedPart(),
         app.study.resumePart(),
         {
           key: "tools", model: null, draw: () => h("div", { class: "toolbar", role: "search" },
@@ -203,11 +206,11 @@
         personal && readable && state && h("span", null, !card.due ? "Not studied yet" : card.isDue ? "Due today" : `Due ${shortDate(card.due)}`),
         personal && card.status === "damaged" && h("span", { class: "warn-text" }, "Learning progress can't be read"),
         card.conflict === "text" && h("span", { class: "warn-text" }, "Changed differently on two devices. One version is shown, all are kept. Left out of study until you choose one."),
-        card.conflict === "text" && compare,
         card.confidence && h("span", null, `AI's own confidence: ${card.confidence}`),
-        card.conflict === "distractors" ? h("span", { class: "warn-text" }, "Its wrong answers were changed differently on two devices. Edit the card to enter them again.")
+        card.conflict === "distractors" ? h("span", { class: "warn-text" }, "Its wrong answers were changed differently on two devices. Left out of multiple choice until you choose.")
           : card.distractors ? h("details", null, h("summary", { "data-key": `options-${card.id}` }, "Wrong answers"), h("ul", null, card.distractors.map((text) => h("li", { dir: "auto" }, text))))
-            : h("span", null, "No wrong answers: left out of multiple choice"),
+            : card.conflict !== "text" && h("span", null, "No wrong answers: left out of multiple choice"),
+        card.conflict && compare,
         card.excerpt && h("details", null, h("summary", { "data-key": `source-${card.id}` }, "From your material"), h("p", { class: "side", dir: "auto" }, `“${card.excerpt}”`)),
         same && h("span", { class: "warn-text" }, `“${same[0]}” and “${same[1]}” count as the same answer: left out of multiple choice`)));
   }
@@ -224,6 +227,12 @@
         { key: "cards", model: null, draw: () => cardList(sample.cards, () => ({ personal: false })) },
       ],
     };
+  }
+
+  // Different wrong answers only keep a card out of multiple choice.
+  function undecidedFrom(undecided) {
+    const texts = undecided.filter(({ kind }) => kind === "text").length;
+    return !texts ? "multiple choice" : texts === undecided.length ? "study" : "study, or only of multiple choice if just the wrong answers differ,";
   }
 
   function deckPage(app, deckId) {
@@ -256,12 +265,13 @@
         },
         notice(app),
         app.study.resumePart(deckId),
+        { key: "imported", model: deck.imports, draw: () => deck.imports.length > 0 && h("p", { class: "small muted" }, originText(deck.imports, shortDate)) },
         // Q-51. A long deck would hide the one card that waits for a decision.
         {
           key: "undecided", model: [deck.undecided, canChange],
           draw: () => deck.undecided.length > 0 && note("warn", `${plural(deck.undecided.length, "card")} changed differently on two devices.`,
-            "Left out of study until you choose which version to keep. The rest of the deck isn't affected.",
-            ...(canChange ? [button("Compare versions", "undecided", () => app.chooseVersion(deckId, deck.undecided[0]))] : [])),
+            `Left out of ${undecidedFrom(deck.undecided)} until you choose which version to keep. The rest of the deck isn't affected.`,
+            ...(canChange ? [button("Compare versions", "undecided", () => app.chooseVersion(deckId, deck.undecided[0].id))] : [])),
         },
         {
           key: "progress", model: [progress, deck.status, cards.length, deck.totals],

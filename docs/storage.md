@@ -386,7 +386,7 @@ Approved 2026-12-23 ([D-11](architecture.md#platform-independence-d-11)). All ru
 - Saving, reading, synchronization, conflicts, recovery, capacity and maintenance are validated on each platform itself. Results from Claude, including E01 to E18, say nothing about another one.
 - **Maintenance is approved per platform** (TD-08, built 2026-12-29). Each adapter holds its own [lock](#activation-q-49); shared code only reads it and names no platform. Opening one changes nothing on another.
 - Capacity limits are passed to the workspace and can differ. The defaults are those of Artifact storage.
-- Platforms do not synchronize with each other. Moving a workspace is a deliberate [transfer](requirements.md#audience-and-platform) (PLT-11), not built (TD-07).
+- Platforms do not synchronize with each other. Moving a workspace is a deliberate [transfer](requirements.md#audience-and-platform) (PLT-11) with an [exported file](import-export.md), tested in simulation only.
 
 ### Contract tests
 
@@ -412,7 +412,8 @@ Approved 2026-12-23 ([D-11](architecture.md#platform-independence-d-11)). All ru
 | Save status | `status()`: `state`, `unsaved`, `saving`, `retrying`, `waitingMs`, `failures`, `recoverable`, `held`, `usage`, `canDeleteForever` |
 | Retry and export | `retry()`, `exportUnsaved()`, `importUnsaved(file, { confirmed })`; `status().reachable` |
 | Work of unknown origin | `heldWork()`, `exportHeld()`, `keepHeld(found.eligible)`, `discardHeld(found.paths)` after the user chooses |
-| Conflicts | Card `conflict` → `resolveCard`; `deletion_conflict` → `keepDeck` or `deleteDeck`; `unresolved` → `deleteForever` or `recoverDeck` |
+| [Decks as a file](import-export.md#step-2-as-built) | `exportDecks`, `planImport`, `importCards`, `importDecks`, `stopImport`; `status().imports`, `get(id).imports` |
+| Conflicts | Card `conflict` (text or wrong answers) → `resolveCard`; `deletion_conflict` → `keepDeck` or `deleteDeck`; `unresolved` → `deleteForever` or `recoverDeck` |
 | [Deleted decks](design.md#deleted-decks) | `list()` (`status`, `name`, `deleted`, `unseen`), `keepDeck`, `deleteForever`, `recoverDeck`, `removeHistory`. The first three are asynchronous and need a connection. A refusal's `code` is the deck's present status, or `not_ready` (nothing changed) or `interrupted` (not certain) |
 | Study | `startSession`, `activeSession`, `session`, `moveTo`, `recordAssessment`, `rateAnswer`, `completeSession`, `endSession` |
 | Session changed elsewhere | A rejected call with "The session is completed/ended/set_aside": show `activeSession` |
@@ -450,7 +451,7 @@ The first design's assumptions U1 to U6 were examined ([results](sync-feasibilit
 - Every load reads everything.
 - Multiple choice leaves out a card without an answer and three distractors, or with two options that [count as the same](requirements.md#technical-dependencies) (Rule 3, TD-06; built 2026-12-27). Whether an option is also correct in other words is not checked.
 - Gaps against approved interface decisions (time and device of an edit, unreadable local copies, card counts, future-dated progress): [technical dependencies](requirements.md#technical-dependencies).
-- Import and export of decks are [built](import-export.md#step-2-as-built) without screens and tested in simulation only. Maintenance leaves the fourth collection, `app/import`, alone. **Permanent deletion must not be unlocked before it covers that collection.**
+- Import and export of decks are [built](import-export.md#step-4-as-built) and tested in simulation only. Maintenance leaves the fourth collection, `app/import`, alone. **Permanent deletion must not be unlocked before it covers that collection.**
 - Conflict choices replaced by a resolution are pruned and cannot be offered again.
 
 ## Integrity defects F1 to F9
@@ -482,7 +483,7 @@ The 2026-12-23 architecture review found six more in the first writer-isolated v
 | Restore against permanent deletion: late, lost, repeated and interrupted steps, unresolved decks, recovery | [deletion-conflict.test.js](../tests/deletion-conflict.test.js), [deletion-race.test.js](../tests/deletion-race.test.js) (every order, random histories) |
 | Retry, backoff, unsaved work, isolation, capacity, the six review defects | [saving.test.js](../tests/saving.test.js) |
 | When unsaved work is repeated: clocks, sleep, return to the app, rate limits, late answers | [outbox-clock.test.js](../tests/outbox-clock.test.js) |
-| Export, import, their limits, interruptions, races, rollback | [deck-export.test.js](../tests/deck-export.test.js), [deck-import.test.js](../tests/deck-import.test.js), [deck-import-safety.test.js](../tests/deck-import-safety.test.js), [deck-import-capacity.test.js](../tests/deck-import-capacity.test.js) |
+| Export, import, their limits, interruptions, races, rollback | [deck-export.test.js](../tests/deck-export.test.js), [deck-import.test.js](../tests/deck-import.test.js), [deck-import-safety.test.js](../tests/deck-import-safety.test.js), [deck-import-capacity.test.js](../tests/deck-import-capacity.test.js); screens: [transfer-app.test.js](../tests/transfer-app.test.js), [transfer-recovery.test.js](../tests/transfer-recovery.test.js), wording: [transfer-model.test.js](../tests/transfer-model.test.js) |
 | Maintenance locks per platform | [maintenance-locks.test.js](../tests/maintenance-locks.test.js) |
 | Paging, caching, errors, subscriptions, activation locks, private test area | [artifact-adapter.test.js](../tests/artifact-adapter.test.js) |
 | Adapter contract, sort key | [memory](../tests/adapter-contract-memory.test.js), [Claude](../tests/adapter-contract-claude.test.js), [broken adapters](../tests/adapter-contract-broken.test.js) |

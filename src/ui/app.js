@@ -82,7 +82,7 @@
 
     /* ---------- drawing ---------- */
 
-    const ROUTES = { decks: "decks", deleted: "decks", generate: "generate", study: "study", "study-session": "study", progress: "progress" };
+    const ROUTES = { decks: "decks", deleted: "decks", transfer: "decks", generate: "generate", study: "study", "study-session": "study", progress: "progress" };
     // Without an address people land on the decks, or on the samples if they have no
     // workspace. A new signed-in user is taken on to Generate (Rule 1).
     function route() {
@@ -132,6 +132,7 @@
       const page = session || (at.name === "deck" ? F.pages.deckPage(app, at.deckId)
         : at.name === "decks" ? F.pages.decksPage(app)
           : at.name === "deleted" ? F.pages.deletedPage(app)
+            : at.name === "transfer" ? transfer.page()
             : at.name === "study" || at.name === "study-session" ? study.studyPage()
               : at.name === "generate" ? generate.page() : F.progressPage(app));
       // A session hides the navigation and has one Exit control (design.md).
@@ -216,6 +217,8 @@
 
     const saving = F.saving.createSaving({ app, dialog, say, changed, today });
     app.saving = saving;
+    const transfer = F.transferPage.createTransfer({ app, dialog, say, changed, at: () => route().name });
+    app.transfer = transfer;
 
     /* ---------- study ---------- */
 
@@ -286,6 +289,7 @@
       menu(nameOf(deckId),
         !here && item("View and edit cards", () => { dialog.close(); location.hash = `#deck-${deckId}`; }),
         item("Rename", () => renameDeck(deckId)),
+        item("Export", () => transfer.openExport(deckId)),
         item("Delete deck", () => deleteDeck(deckId), "danger"));
     }
 
@@ -340,7 +344,8 @@
       const card = workspace.get(deckId)?.cards.find((one) => one.id === cardId);
       if (!card) return say(refusal({ code: "unknown_card" }));
       menu("Card options",
-        card.conflict?.kind === "text" ? item("Compare versions", () => chooseVersion(deckId, cardId)) : item("Edit", () => editCard(deckId, cardId)),
+        card.conflict && item("Compare versions", () => chooseVersion(deckId, cardId)),
+        card.conflict?.kind !== "text" && item("Edit", () => editCard(deckId, cardId)),
         item("Delete card", () => deleteCard(deckId, card), "danger"));
     }
 
@@ -349,21 +354,26 @@
     function chooseVersion(deckId, cardId) {
       const card = workspace.get(deckId)?.cards.find((one) => one.id === cardId);
       if (!card) return say(refusal({ code: "unknown_card" }));
-      if (card.conflict?.kind !== "text") return say("This card has only one version now.");
-      const side = (label, text) => [h("span", { class: "small muted" }, label), h("span", { class: "quote", dir: "auto" }, text)];
+      if (!card.conflict) return say("This card has only one version now.");
+      const { versions: all, differ, same } = F.model.versionsOf(card);
+      const textsDiffer = card.conflict.kind === "text";
+      const listed = (names) => names.join(names.length > 2 ? ", " : " and ").replace(/, ([^,]*)$/, " and $1");
+      const side = (label, ...texts) => [h("span", { class: "small muted" }, label, differ.includes(label.toLowerCase()) && " (different)"), texts.map((text) => h("span", { class: "quote", dir: "auto" }, text))];
       const versions = h("fieldset", { class: "choices versions" }, h("legend", null, "Which version do you want to keep?"),
-        card.conflict.choices.map((choice, i) => h("label", { class: "choice" },
+        all.map((choice, i) => h("label", { class: "choice" },
           h("input", { type: "radio", name: "version", value: choice.id }),
           h("span", null, h("strong", null, choice.deleted ? `Version ${i + 1}: deleted` : `Version ${i + 1}`),
             choice.deleted ? h("span", { class: "small muted" }, "The card is removed from the deck. A deleted card can't be restored.")
-              : [side("Question", choice.front), side("Answer", choice.back)],
+              : [side("Question", choice.front), side("Answer", choice.back),
+                choice.distractors ? side("Wrong answers", ...choice.distractors) : side("Wrong answers", "None: left out of multiple choice")],
             choice.startsAgain && h("span", { class: "small muted" }, "The card starts again as new.")))));
       dialog.open({
         title: "Compare versions",
         body: [
-          h("p", null, "This card was changed differently on two devices. Its question and answer belong together, so you keep one version as a whole. The others are then gone."),
+          h("p", null, "This card was changed differently on two devices. You keep one version as a whole. The others are then gone."),
+          differ.length > 0 && h("p", null, `Different: ${listed(differ)}.`, same.length > 0 && ` The same in every version: ${listed(same)}.`),
           versions,
-          h("p", { class: "small muted" }, "Until you decide, every version is kept and the card is left out of study. Past sessions stay in Progress either way."),
+          h("p", { class: "small muted" }, `Until you decide, every version is kept and the card is left out of ${textsDiffer ? "study" : "multiple choice"}. Past sessions stay in Progress either way.`),
         ],
         cancel: "Decide later",
         focus: versions.querySelector("input"),
@@ -376,7 +386,7 @@
             if (now && now.version !== card.version) return "This card was changed on another device. Close this and look at it again first.";
             const result = workspace.resolveCard(deckId, cardId, id);
             if (!result.ok) return refusal(result);
-            const { deleted, startsAgain } = card.conflict.choices.find((choice) => choice.id === id);
+            const { deleted, startsAgain } = all.find((choice) => choice.id === id);
             dialog.close();
             say(deleted ? "Card deleted." : startsAgain ? "Version kept. The card starts again as new." : "Version kept.");
             return null;

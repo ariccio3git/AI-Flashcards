@@ -1,6 +1,6 @@
 # Deck import and export (DCK-04)
 
-**Approved by the owner on 2026-12-30** ([decisions](requirements.md#approved-decisions-2026-12-30-deck-import-and-export-dck-04)). **Steps 1 to 3 of the [sequence](#implementation-sequence) are built** (2026-12-30): the file format and its check, [core/transfer.js](../src/core/transfer.js), [export and import in the workspace](#step-2-as-built), and the [card conflict screen](#card-conflicts-q-51), tested [in simulation only](validation.md#export-and-import-in-the-workspace-dck-04-step-2). Export and import have no screen yet: users can do neither. Also the design of the whole-workspace transfer between platforms (PLT-11). Items marked [P] are proposals: numbers, wording and layout of screens.
+**Approved by the owner on 2026-12-30** ([decisions](requirements.md#approved-decisions-2026-12-30-deck-import-and-export-dck-04)). **Steps 1 to 4 of the [sequence](#implementation-sequence) are built** (2026-12-30): the file format and its check, [core/transfer.js](../src/core/transfer.js), [export and import in the workspace](#step-2-as-built), the [card conflict screen](#card-conflicts-q-51) and the [export and import screens](#step-4-as-built), tested [in simulation only](validation.md#import-and-export-screens-dck-04-step-4). Not released: users can do neither yet. Also the design of the whole-workspace transfer between platforms (PLT-11). Items marked [P] are proposals: numbers, wording and layout of screens.
 
 What the design rests on: [design probes in simulation](validation.md#design-probes-for-import-and-export) and one [export from an existing copy](validation.md#legacy-export-from-an-existing-copy).
 
@@ -121,8 +121,10 @@ app/import/~<fingerprint>               completion record: the parts the user ac
 | `exportDecks({ deckIds, accept })` | `{ ok, text, exportedAt, counts, complete, leftOut, gaps, unfinished }`. All decks if `deckIds` is left out |
 | `planImport(text)` | `{ ok, plan }`: the [preview](#preview) with a `refusal` for each deck that can't be chosen. Writes nothing |
 | `importDecks(plan, { decks, compared })` | `{ ok, decks, imported }` once all of it is stored and visible. `decks`: the ids the user chose. `compared: true` is needed for a file of an older copy |
+| `importCards(plan, deckId)` | The cards of one deck in the file, to compare with an older copy |
 | `stopImport()` | Ends the import that is running; what is stored stays hidden |
-| `status().imports`, `get(id).imports` | The import running here and what unfinished ones left; when a deck was imported, and from what |
+| `status().imports` | `running`: `{ saved, total, stopping, retrying, waitingMs }`, or null. `saved` counts only confirmed parts. `unfinished`: what earlier imports left |
+| `get(id).imports` | When a deck was imported, and from what |
 
 | Refusal | Meaning |
 |---|---|
@@ -131,7 +133,7 @@ app/import/~<fingerprint>               completion record: the parts the user ac
 | `nothing_to_export`, `unknown_deck`, `not_ready` | As they say |
 | `changed` | The preview is no longer true. Comes with the new `plan` |
 | `altered`, `nothing_new`, `deleted_here`, `limit_cards`, `limit_size`, `limit_decks` | This deck can't be added |
-| `limit_unfinished_imports`, `limit_imports`, `storage_restricted` | It does not [fit](#storage-growth). Before the first write |
+| `limit_unfinished_imports`, `limit_imports`, `storage_restricted` | It does not [fit](#storage-growth). Before the first write. `storage_restricted` comes with `share`, `limit`, and `begun` if parts of it are stored already |
 | `storage_full`, `not_saved`, `revoked`, `stopped`, `busy` | Not finished, nothing visible. The same file continues |
 | `interrupted` | Not certain: the last step may still arrive |
 | `import_damaged` | Storage holds something else under a path of this file. It is not replaced |
@@ -147,6 +149,24 @@ Chosen while building [P]:
 - An update is refused if the deck would then exceed the [deck limits](storage.md#retention-and-limits).
 - A session that goes on after an import is stored again with its start, so that an older build counts the new answers.
 - `imports: false` switches new imports off for a [rollback build](#rollback); earlier ones are read all the same.
+
+### Step 4 as built
+
+2026-12-30: [ui/transfer.js](../src/ui/transfer.js), its wording in [ui/transfer-model.js](../src/ui/transfer-model.js); [tests](validation.md#import-and-export-screens-dck-04-step-4). Wording, placement and layout [P].
+
+| Part | Behaviour |
+|---|---|
+| Where | "Import or export" on My Decks opens a page with both. "Export" in the Manage menu of a deck exports that deck |
+| Export | Figures first, then a file, or text to copy. A [partial export](#export) names what is missing and why, and is made only after "Export without …". A library too large for one file: the app says so and refers to single decks |
+| Import | Choose a file or paste its text; the check; the [preview](#preview) with figures and warnings for each deck; a confirmation that lists what is added and updated. New decks are chosen beforehand, decks that are here are not |
+| Older copies | Instructions and the [message](#copies-made-before-this-feature), only where the platform interface has them (`olderCopies`). The preview shows the figures and every card with its wrong answers. Import is refused until the user confirms the comparison; another choice of decks asks again |
+| Progress | Parts confirmed as stored, on the page and in the save status of every page: "Importing… Keep the app open". "Finished" only once the completion record is confirmed. Leaving the page is questioned meanwhile |
+| Interrupted | Each cause has its own words, and "Continue the import" while the file is still open. Later a notice on My Decks and on the page says that an import was not finished and that the same file finishes it |
+| No room | Speaks of the import only, and adds "You can still create decks and add cards yourself" only while that is true |
+| Afterwards | Links to decks with [versions to choose from](#card-conflicts-q-51). A deck's page says when it was imported or moved, and that earlier progress came with it |
+
+- **Not offered:** exporting a selection of several decks, or a single deleted deck. Deleted decks are in the library export.
+- An export of decks pasted under Save status is recognised and sent here, and the reverse.
 
 ## Synchronization, compaction and rollback
 
@@ -193,7 +213,7 @@ Estimates from simulated study of 50-card decks, measured in Node on a desktop. 
 | Reached with 200 answers a day | after 13 months | after 9 months |
 
 - **Study history sets the limit, not cards:** a deck of 50 short cards takes about 15 KB, 200 such decks 3 MB. Only a library of very full decks reaches 30 MB through its cards.
-- **Beyond the limit the whole library can't be exported in one file.** Its decks still can, one by one or in groups; separate files [combine exactly](#principles). The screen has to offer that (step 4).
+- **Beyond the limit the whole library can't be exported in one file.** Its decks still can, one by one, and separate files [combine exactly](#principles). The app says so.
 - **A single deck beyond the limit can't be exported at all** ([concern 10](#open-concerns)).
 - An import is limited further by the 10 MB and 1,000 documents above. Each deck needs at least two documents.
 
@@ -259,19 +279,22 @@ This is a rescue, not a promise: it depends on Claude's tools and on the account
 
 ## Card conflicts (Q-51)
 
-Updating a deck makes conflicts more likely, and today the app can only say that a card is held out of study. Limited by the owner to the essentials:
+Updating a deck makes conflicts more likely. Limited by the owner to the essentials:
 
 - **Included:** open a conflicting card, see both versions (question and answer as one unit, or "deleted"), select one, confirm; or decide later. The wrong answers of the chosen version come with it. Uses `resolveCard`.
-- **Not included:** time or device of an edit (TD-01), merging, keeping both, choosing for several cards at once, a preview of wrong answers. Conflicting wrong answers are still solved by editing the card.
+- **Not included:** time or device of an edit (TD-01), merging, keeping both, choosing for several cards at once.
+- **Added with the assignment of step 4** (owner, 2026-12-30): versions with the same question and answer but different wrong answers are told apart.
 
-**As built** (step 3, 2026-12-30; [tests](validation.md#card-conflicts-q-51-dck-04-step-3)); wording and placement [P]:
+**As built** (steps 3 and 4, 2026-12-30; [tests](validation.md#card-conflicts-q-51-dck-04-step-3)); wording and placement [P]:
 
-- A notice on the deck's page opens the first undecided card. "Compare versions" is also at each such card and in its menu, in place of Edit.
-- Every version is listed, more than two if there are more; none is chosen beforehand. "Decide later", Escape and the close button write nothing.
+- A notice on the deck's page opens the first undecided card. "Compare versions" is also at each such card and in its menu; in place of Edit if the texts differ, beside it if only the wrong answers do.
+- Every version is listed with question, answer and wrong answers, more than two if there are more. The comparison names what differs and what is the same. None is chosen beforehand.
+- One text with several lists of wrong answers gives one version for each list, so one choice settles both.
+- **Notes** (source passage, confidence, report) can't be edited in the app and never make a conflict; different ones are both kept.
+- "Decide later", Escape and the close button write nothing.
 - If the card changed on another device meanwhile, nothing is replaced; the user is asked to look again.
-- **Learning progress:** the chosen version keeps it only if it is known to have been earned on that meaning: the card never had another one, or the version is itself the change of meaning. Otherwise the card starts again as new, and the comparison says so first. **Corrected in this step:** before, progress earned on one device's new meaning moved to the other version. The stored facts don't say which text a revision belongs to, so a card whose meaning was changed at some earlier time also starts again, even after two small corrections **[P]**.
+- **Learning progress:** the chosen version keeps it only if it is known to have been earned on that meaning: the card never had another one, or the version is itself the change of meaning. Otherwise the card starts again as new, and the comparison says so first. **Corrected in this step:** before, progress earned on one device's new meaning moved to the other version. The stored facts don't say which text a revision belongs to, so a card whose meaning was changed at some earlier time also starts again, even after two small corrections. **Approved by the owner on 2026-12-30.** A choice between wrong answers alone never touches progress.
 - Sessions and answers stay in the history in every case.
-- If devices agreed on the text but not on its wrong answers, both lists stay, as a conflict of wrong answers.
 - Two devices that choose differently at the same moment: a conflict again, nothing lost.
 - With [full storage](storage.md#capacity-safeguards) a text can't be chosen, as no card can be edited; the deletion can.
 
@@ -303,7 +326,7 @@ Each step needs its own assignment.
 | 1 | **Built 2026-12-30.** `core/transfer.js`: format, strict check, older copies' format, preview figures; sample files with made-up data. Pure | IE-06, IE-13 |
 | 2 | **Built 2026-12-30** ([as built](#step-2-as-built)). Workspace: export from a stable read; import area, hidden saving, limits. `exportDecks`, `planImport`, `importDecks` | IE-01 to IE-05, IE-08 to IE-12, in simulation |
 | 3 | **Built 2026-12-30** ([as built](#card-conflicts-q-51)). Card conflict screen | IE-14, in simulation |
-| 4 | Export and import screens, wording of every [refusal](#step-2-as-built), label, notice, message for older copies. `storage_restricted` needs words of its own for an import: between 80% and 90% decks and cards can still be added by hand. Reuses the file, text and picker parts of [saving.js](../src/ui/saving.js) | IE-07, and the others through the screens |
+| 4 | **Built 2026-12-30** ([as built](#step-4-as-built)). Export and import screens, wording of every [refusal](#step-2-as-built), label, notice, message for older copies | IE-07, and the others through the screens, in simulation |
 | 5 | Full `npm test`; package and rollback build; publishing, with its own approval; manual checks | [Below](#validation) |
 | 6 | Settling: build, automated tests, platform run on a test area, its own approval. After the release | IE-11 again, with settling |
 
@@ -339,4 +362,6 @@ Each step needs its own assignment.
 | 11 | `app/import` is a new collection, never used on the platform. It is read twice for an export, and checking a large file holds up the page ([times](validation.md#export-and-import-in-the-workspace-dck-04-step-2)) | Step 5 |
 | 12 | Opening permanent deletion would leave the cards of an imported deck in the import area ([tested](../tests/deck-import.test.js)) | The lock stays closed |
 | 13 | The storage limits shared by all devices are [best effort](#hard-and-best-effort-limits) | Bounded; **accepted** (owner, 2026-12-30), with 80% for new imports |
-| 14 | Choosing a version can restart a card that need not have been, if its meaning was ever changed before | Safe side: no progress on text it was not earned on. [P] |
+| 14 | Choosing a version can restart a card that need not have been, if its meaning was ever changed before | Safe side: no progress on text it was not earned on. **Accepted** (owner, 2026-12-30) |
+| 15 | Wrong answers changed on one device are dropped if another device changed the question or answer meanwhile: they belong to the text that was replaced ([rule](storage.md#reconciliation)) | As for synchronization today. The card is left out of multiple choice until it has new ones |
+| 16 | The screens were never used on the platform, on a phone or with a screen reader; a large file holds up the page while it is checked | Step 5 |
