@@ -15,7 +15,7 @@ As of 2026-12-30: **the public beta is released, and 20 — Release Readiness is
 
 Nothing is assigned. Each needs its own assignment.
 
-1. **Recommended next, needs the owner's approval:** put the corrected candidate into the [two private Artifacts](validation.md#the-candidate-in-two-private-artifacts), which still hold the build that failed E-03. Then the owner finishes the [manual checks](claude-app-validation.md#ninth-round-import-and-export-dck-04): E-01 and E-02 passed; the end of E-03, E-04 and the approval of the screens are left.
+1. **Next, for the owner:** the corrected candidate is in the [two private Artifacts](validation.md#correction-a-deck-that-is-not-offered-covered-the-page), with their decks unchanged. Finish the [manual checks](claude-app-validation.md#ninth-round-import-and-export-dck-04): E-01 and E-02 passed; the end of E-03, E-04 and the approval of the screens are left.
 2. Then the update of the public beta, with its own approval ([order](../deploy/claude/README.md#release-candidate-with-import-and-export)). Once released, the sequence ends deferral D-g, and D-h for card conflicts. Until it ships, every new copy is one that cannot export its decks. [Open concerns](import-export.md#open-concerns).
 3. The other [deferrals](beta-acceptance.md#deferrals), D-a to D-j.
 4. The [checklist](roadmap.md#final-release-checklist): cleaning up test Artifacts, making the repository public (D-j).

@@ -417,7 +417,7 @@ Order differed from the plan: the desktop page was closed after the iPhone app h
 | E-04 | Not Tested, paused |
 | E-05 | Not decided |
 
-The defect is [corrected](validation.md#correction-a-deck-that-is-not-offered-covered-the-page) in build `f1eec91bb066`, which is **not published**. With the owner's approval it goes into A and B as a new version. Then repeat step 5 of E-03, press Progress and My Decks, and go on with E-04. The Fail above stays on record. The decks in A and B stay as they are.
+The defect is [corrected](validation.md#correction-a-deck-that-is-not-offered-covered-the-page) in build `f1eec91bb066`, which is [in A and B](validation.md#correction-a-deck-that-is-not-offered-covered-the-page) since 2026-12-30, 22:38 UTC. **Next:** check that the footer shows it, repeat step 5 of E-03, press Progress and My Decks, and go on with E-04. The Fail above stays on record. The decks in A and B stay as they are.
 
 The plan was written for build `222df72ac46b` ([evidence so far](validation.md#release-candidate-with-import-and-export-dck-04-step-5)). Four checks and one approval; the first Fail stops the release. They run **before** the public beta is updated, because copies that others make of it can't be rolled back.
 

@@ -1327,7 +1327,19 @@ Found by the owner in [E-03](claude-app-validation.md#ninth-round-import-and-exp
 | Related suites: transfer, progress, legend, app, interface model, platform boundaries, both packages | 112 tests, 0 failed. **The full `npm test` was not repeated** |
 | E-01 to E-04 on the new package with the real file, simulated platform, with real presses after the same file again | Passed |
 
-New builds: candidate `f1eec91bb066`, rollback `f303a9eafe46`. Not on the real platform yet.
+New builds: candidate `f1eec91bb066`, rollback `f303a9eafe46`.
+
+**The candidate is in A and B** since 2026-12-30, 22:38 UTC, with the owner's approval:
+
+| | Migration TEST A | Migration TEST B |
+|---|---|---|
+| Version, before → after | `1798667852-3da5` → `1798670297-2dc2` | `1798667854-9578` → `1798670299-8933` |
+| Stored documents, before → after | 9 → 9 (12,858 bytes both times) | 8 → 8 (16,983 bytes both times) |
+
+- All 17 documents were read before and after: the same content, document versions and times. The open conflict in B (`98` and `97`) is among them.
+- 45 of 46 files have the SHA-256 of the build; `index.html` differs only in its title, as before.
+- Unchanged: the four capabilities, contract 0.2.113, default database rules, visible to the owner only, the locks in the package. The public beta and the two older Artifacts still have their versions.
+- **Not opened by Claude:** whether the correction works there is for the rest of E-03.
 
 #### The real export of an older copy
 
