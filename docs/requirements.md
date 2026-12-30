@@ -608,6 +608,8 @@ The owner recorded the [legacy export test](validation.md#legacy-export-from-an-
 | 4 | The card conflict screen (Q-51) is built with it, **limited to essential conflict resolution** ([scope](import-export.md#card-conflicts-q-51)) |
 | 5 | The file holds the stored facts. The same format serves PLT-11, which closes Q-64: importing into a workspace with data works like any import. Deleted decks are included and arrive as deleted |
 | 6 | Result and design are recorded without the exported data |
+| 7 | **Added later that day:** version 1 of the file carries a SHA-256 checksum over a deterministic form of its content, required and compared before anything is accepted. Files of older copies have none, stay separately identified and keep their documented limits |
+| 8 | Missing references that a lost save explains are told apart from damage, and known damage is never silently accepted ([rules](import-export.md#check)). Files made under earlier scheduling rules stay readable |
 
 Safeguards the owner required, and where they are met:
 

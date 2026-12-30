@@ -26,6 +26,8 @@ For PRG-01 to PRG-05, STU-04 and STU-05. Implemented by the [production engine](
 
 **Ladder [A]:** 1, 3, 7, 14, 30 and 60 days, for steps 0 to 5.
 
+**Changing these rules:** results made under them stay in storage and in exported files, and the [check of a file](import-export.md#check) recalculates them. So the rules of the first beta are frozen in [transfer.js](../src/core/transfer.js) (`firstRules`). A change adds the replaced rules to `RULES` there and raises the format version; a test fails until that is done.
+
 The shortest interval after a success is 1 day. The longest is 60 days; cards are never retired. **[A]** After Again the card is due the same day, including a new card.
 
 Apply the first rule that matches. **[A]** (Q-17, Q-18)

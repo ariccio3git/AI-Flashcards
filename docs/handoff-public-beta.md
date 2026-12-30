@@ -6,7 +6,7 @@ As of 2026-12-30: **the public beta is released, and 20 — Release Readiness is
 
 - **Public beta:** <https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz>, build `7cfc8510d390` from commit `6e7b6fe`, version `1798598875-a8a3` ([record](validation.md#the-beta-artifact)). All five [release checks](beta-acceptance.md#results) passed on the build before it, `42fc459039bc`, owner-reported, within their tested scope.
 - **Existing copies:** the one that was checked, a Free account's duplicate, [did not receive the update](validation.md#existing-duplicate-after-the-update) and kept its deck and progress. Its data could be [read out by Claude in a chat](validation.md#legacy-export-from-an-existing-copy) (Pass, one small deck).
-- **Deck import and export** (DCK-04), [approved](import-export.md) 2026-12-30: step 1, the file format and its check, is [built and tested](validation.md#file-format-and-check-dck-04-step-1) and not used by the app yet. The released beta is unchanged.
+- **Deck import and export** (DCK-04), [approved](import-export.md) 2026-12-30: step 1, the file format with a checksum and its check, is [built and tested](validation.md#file-format-and-check-dck-04-step-1) and not used by the app yet. The released beta is unchanged.
 - **Built:** scheduling engine, storage and synchronization with automatic compaction, platform foundation, application shell and My Decks, study screens, Generate with study guides, UI-1 to UI-15, random card order (STU-07), the Progress dashboard, save status with Retry and Export.
 - **Older private Artifact** (owner only, with the owner's decks): <https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn>, build `ab18ec7654b4` from commit `a941a51`, the [rollback reference](../deploy/claude/README.md#rollback-reference). Unchanged, compaction off.
 - **Test Artifact** (owner only, disposable): <https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW>, with the documents behind the [report of stage 6](evidence/stage-6-run-1.md). Keep it until the owner approves its cleanup.
@@ -15,7 +15,7 @@ As of 2026-12-30: **the public beta is released, and 20 — Release Readiness is
 
 Nothing is assigned. Each needs its own assignment.
 
-1. **Recommended next:** the owner's decision on a [checksum in the file](import-export.md#open-concerns) (concern 7), then step 2 of the [import and export sequence](import-export.md#implementation-sequence). The sequence ends deferral D-g, and D-h for card conflicts. Until it ships, every new copy is one that cannot export its decks. [Open concerns](import-export.md#open-concerns).
+1. **Recommended next:** step 2 of the [import and export sequence](import-export.md#implementation-sequence). The sequence ends deferral D-g, and D-h for card conflicts. Until it ships, every new copy is one that cannot export its decks. [Open concerns](import-export.md#open-concerns).
 2. The other [deferrals](beta-acceptance.md#deferrals), D-a to D-j.
 3. The [checklist](roadmap.md#final-release-checklist): cleaning up test Artifacts, making the repository public (D-j).
 4. The owner's [P] choices: [save status wording and placement](design.md#screens-and-behaviour-added-after-the-prototype), [confirming a file of unknown origin](storage.md#unsaved-work), [Progress](design.md#progress-page).

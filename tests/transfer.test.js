@@ -6,46 +6,20 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const crypto = require("node:crypto");
 const D = require("../src/core/documents.js");
 const A = require("../src/core/archive.js");
 const T = require("../src/core/transfer.js");
+const { sha256 } = require("../src/core/sha256.js");
+const scheduler = require("../src/core/scheduler.js");
+const { addDays } = require("../src/core/dates.js");
 const { SAMPLE_IDS } = require("../src/core/samples.js");
-const { world, pair, confirmed, start, rate, fresh, neverOverwritten } = require("./support/world.js");
+const { world, pair, confirmed, start, rate, option, tick, fresh, neverOverwritten } = require("./support/world.js");
 const { seeded, randomHistory } = require("./support/history.js");
-const { library, factsIn, olderCopy, ABOUT } = require("./support/library.js");
-const { mutations } = require("./support/mutations.js");
+const { library, factsIn, olderCopy } = require("./support/library.js");
+const { EXPORT, OLDER, KINDS, plain, read, accepted, refused, sealed, changed, part, restudied, make, facts } = require("./support/transfer.js");
 
 test.afterEach(neverOverwritten);
-
-const sample = (name) => fs.readFileSync(path.join(__dirname, "fixtures", "transfer", `${name}.json`), "utf8");
-const EXPORT = sample("export-v1");
-const OLDER = sample("older-copy");
-const KINDS = ["control", "content", "progress"];
-const plain = (value) => JSON.parse(JSON.stringify(value));
-const read = (file) => T.readFile(typeof file === "string" ? file : JSON.stringify(file));
-const accepted = (file) => {
-  const result = read(file);
-  assert.equal(result.ok, true, `${result.code}: ${result.problems}`);
-  return result;
-};
-function refused(file, code, reason = /./) {
-  const result = read(file);
-  assert.deepEqual([result.ok, result.code, Object.keys(result).sort()], [false, code, ["code", "ok", "problems"]], JSON.stringify(result.problems));
-  assert.ok(result.problems.length && result.problems.length <= T.LIMITS.problems);
-  assert.match(result.problems.join("\n"), reason);
-}
-// A copy of the sample after `change`.
-const changed = (change, text = EXPORT) => { const file = JSON.parse(text); change(file); return file; };
-const part = (file, deckId, kind) => file.parts.find((one) => one.deckId === deckId && one.kind === kind);
-// The same for the study history of one deck, encoded again as the app would.
-const restudied = (deckId, change) => changed((file) => {
-  const one = part(file, deckId, "progress");
-  const facts = plain(A.unpack(one.packed));
-  change(facts);
-  one.packed = A.pack(facts);
-});
-const make = (decks, about = {}) => T.makeFile({ ...ABOUT, ...about, decks });
-const facts = (deck) => D.canonical(KINDS.map((kind) => { const { schemaVersion, ...rest } = deck[kind]; return rest; }));
 
 /* ---------- the format, and files made before (IE-13) ---------- */
 
@@ -92,13 +66,51 @@ test("DCK-04 a file has the approved fields, readable content, encoded progress 
   assert.equal(made.ok, true, made.problems);
   assert.equal(D.canonical(JSON.parse(made.text)), D.canonical(JSON.parse(EXPORT)), "the format of the sample is what the app makes");
   const file = JSON.parse(made.text);
-  assert.deepEqual(Object.keys(file), ["format", "formatVersion", "appVersion", "exportId", "exportedAt", "complete", "leftOut", "counts", "parts"]);
+  assert.deepEqual(Object.keys(file), ["format", "formatVersion", "appVersion", "exportId", "exportedAt", "complete", "leftOut", "counts", "parts", "checksum"]);
   assert.deepEqual([file.format, file.formatVersion, file.counts], ["ai-flashcards", 1, made.counts]);
   for (const one of file.parts) assert.equal(one.kind === "progress", !!one.packed && !one.sessions && !one.cards);
   assert.match(made.text, /What colour is the northern lamp\?/);
   // The original workspace's own id names an account's storage; it stays out.
   const [own] = Object.keys(server.peek(server.paths().find((at) => at.startsWith("app/control/~"))).workspaces);
   assert.ok(!made.text.includes(own));
+});
+
+/* ---------- the checksum ---------- */
+
+test("DCK-04 the checksum is SHA-256 over the file with sorted keys, whatever its layout", () => {
+  const node = (text) => `sha256:${crypto.createHash("sha256").update(text).digest("hex")}`;
+  const { checksum, ...rest } = JSON.parse(EXPORT);
+  assert.equal(checksum, node(D.canonical(rest)));
+  // Every length around the end of a block, and characters of one to four bytes.
+  for (let n = 0; n < 140; n++) for (const text of ["x".repeat(n), "é語🗼a".repeat(n)]) assert.equal(`sha256:${sha256(text)}`, node(text), `${n}`);
+  // Always the same, and the same for the same content.
+  const { decks } = accepted(EXPORT);
+  const [one, two] = [make(decks), make(plain(decks))];
+  assert.equal(one.text, two.text);
+  assert.equal(JSON.parse(one.text).checksum, checksum);
+  const turned = (value) => (D.isObject(value) ? Object.fromEntries(Object.entries(value).reverse().map(([key, inner]) => [key, turned(inner)])) : Array.isArray(value) ? value.map(turned) : value);
+  for (const layout of [JSON.stringify(JSON.parse(EXPORT)), JSON.stringify(turned(JSON.parse(EXPORT)), null, "\t"), EXPORT.replaceAll("\n", "\r\n")]) assert.equal(accepted(layout).counts.answers, 12);
+  const others = [make(decks, { exportId: "export-2" }), make(decks.slice(1)), make(decks, { complete: false })].map((made) => JSON.parse(made.text).checksum);
+  assert.equal(new Set([checksum, ...others]).size, 4);
+});
+
+test("IE-06 an export without a valid checksum is refused, and can't pass as an older copy", () => {
+  const { checksum, ...rest } = JSON.parse(EXPORT);
+  refused(rest, "damaged", /missing or not valid/);
+  for (const bad of [null, "", 7, [checksum], checksum.slice(7), checksum.toUpperCase(), checksum.slice(0, -1), `${checksum}0`, checksum.replace("sha256", "md5"), `sha256:${"g".repeat(64)}`]) {
+    refused({ ...rest, checksum: bad }, "damaged", /missing or not valid/);
+  }
+  refused({ ...rest, checksum: `sha256:${"0".repeat(64)}` }, "damaged", /changed or damaged/);
+  const { format, ...unnamed } = rest;
+  refused(unnamed, "unsupported");
+  refused({ ...unnamed, documents: JSON.parse(OLDER).documents }, "invalid", /unknown field/);
+});
+
+test("IE-13 an older copy has no checksum, is told apart, and keeps its known limits", () => {
+  assert.equal("checksum" in JSON.parse(OLDER), false);
+  assert.equal(accepted(OLDER).source, "older_copy");
+  assert.equal(accepted(OLDER.replace("Mira Oldacre", "Mira Oldacer")).source, "older_copy", "not noticed: the user has to compare");
+  refused({ ...JSON.parse(OLDER), checksum: T.checksumOf(JSON.parse(OLDER)) }, "invalid", /unknown field/);
 });
 
 test("DCK-04 a partial export says so and names what is missing; the contrary is refused", () => {
@@ -173,7 +185,7 @@ test("IE-06 a missing part, deck, document or count is noticed", () => {
   JSON.parse(EXPORT).parts.forEach((one, i) => {
     const file = changed((f) => { f.parts.splice(i, 1); });
     if (one.kind === "control" && one.deckId === "bells") accepted(file); // a deletion that was undone: nothing is lost
-    else if (one.kind === "control") assert.equal(accepted(file).decks.find((deck) => deck.deckId === one.deckId).deleted, false); // can't be noticed: the format has no checksum
+    else if (one.kind === "control") assert.equal(accepted(file).decks.find((deck) => deck.deckId === one.deckId).deleted, false); // only the checksum shows it
     else refused(file, "incomplete", new RegExp(`Deck ${one.deckId}: its ${one.kind} is missing`));
   });
   refused(changed((f) => { f.parts = f.parts.filter((one) => one.deckId !== "tides"); }), "incomplete", /not hold as much/);
@@ -215,37 +227,6 @@ test("IE-13 older copies: a deck whose creation was cut short is named, not take
 
 /* ---------- edited and hostile files (IE-06) ---------- */
 
-test("IE-06 one changed value: never an error, and in progress and structure it is noticed or cannot be known", async () => {
-  // What an accepted change may be about. Everything else has to be refused.
-  const UNKNOWABLE = [
-    /^(appVersion|exportId|complete)$/, /^(content|control)(\.|$)/,
-    /^progress\.packed\.strings\./, // the same id under another name, everywhere
-    /^progress\.sessions\.\w+\.(start\.(scope|date|at)|pos|ended|answers\.\w+\.[\w-]+\.selected)(\.|$)/,
-    /^progress\.sessions(\.\w+)?$/, /^progress(\.k)?$/, /^progress\.cards\.\w+\.[\w-]+\.prev\./, /^progress\.packed$/, // one lost document, without counts
-  ];
-  const older = JSON.parse(OLDER);
-  delete older.counts;
-  for (const file of [JSON.parse(EXPORT), older]) {
-    let number = 0;
-    let through = 0;
-    for (const [at, change, copy] of mutations(file)) {
-      number += 1;
-      const result = read(copy);
-      if (!result.ok) {
-        assert.ok(["invalid", "incomplete", "newer_version", "unsupported"].includes(result.code) && result.problems.length, `${at.join(".")} ${change}`);
-        continue;
-      }
-      through += 1;
-      const place = at[0] === "parts" ? [file.parts[at[1]].kind, ...at.slice(2)] : at[0] === "documents" ? [file.documents[at[1]][0].split("/")[1], ...at.slice(2 + (at.length > 2))] : at;
-      const gaps = result.decks.some((deck) => Object.values(deck.gaps).some(Boolean));
-      if (!gaps && !place.join(".").startsWith("progress.packed.data")) assert.ok(UNKNOWABLE.some((known) => known.test(place.join("."))), `not noticed: ${place.join(".")} ${change}`);
-      // Whatever gets through is a deck that the workspace can read.
-      for (const deck of result.decks) for (const kind of KINDS) assert.deepEqual(D.sanitize(kind, deck[kind], deck.deckId).problems, []);
-    }
-    assert.ok(number > 4000 && through < number / 10, `${through} of ${number} accepted`);
-  }
-});
-
 const FACT = "x-1";
 const card = (file) => part(file, "harbour", "content").cards.h1;
 const HOSTILE = {
@@ -270,17 +251,17 @@ const HOSTILE = {
   "a note that is an object": [(f) => { card(f).flag = { set: { [FACT]: { toString: 1 } } }; }, /not valid/],
   "half a character": [(f) => { Object.values(card(f).text.set)[0].front = "a\ud83d"; }, /not valid/],
   "a name that is too long": [(f) => { part(f, "tides", "content").name.set[FACT] = "x".repeat(81); }, /not valid/],
-  "no name": [(f) => { delete part(f, "tides", "content").name; }, /name or creation date/],
+  "no name": [(f) => { delete part(f, "tides", "content").name; }, /name or creation date/, "incomplete"],
   "a day that does not exist": [(f) => { part(f, "tides", "content").created[FACT] = "2027-02-30"; }, /not valid/],
-  "a card without a text": [(f) => { delete card(f).text; }, /has no text/],
-  "a text that was replaced by nothing": [(f) => { for (const id of Object.keys(card(f).text.set)) card(f).text.gone = { [id]: 1 }; }, /has no text/],
+  "a card without a text": [(f) => { delete card(f).text; }, /has no text/, "incomplete"],
+  "a text that was replaced by nothing": [(f) => { for (const id of Object.keys(card(f).text.set)) card(f).text.gone = { [id]: 1 }; }, /has no text/, "incomplete"],
   "one fact with two values": [(f) => { const again = plain(part(f, "bells", "content")); again.created = { [Object.keys(again.created)[0]]: "2027-01-01" }; f.parts.push(again); }, /contradicts itself/],
   // Facts that would act on a deck that is here.
   "a permanent deletion": [(f) => { const c = part(f, "ropes", "control"); c.purged = { [FACT]: { for: Object.keys(c.deletions) } }; }, /unknown field/],
   "a permanent deletion that has begun": [(f) => { part(f, "ropes", "control").begun = { [FACT]: 1 }; }, /unknown field/],
   "removed history": [(f) => { part(f, "ropes", "control").historyRemoved = { [FACT]: 1 }; }, /unknown field/],
-  "a deletion that is not decided": [(f) => { part(f, "ropes", "control").deletions[Object.keys(part(f, "ropes", "control").deletions)[0]].seen = {}; }, /not decided/],
-  "a restored deletion that is not there": [(f) => { part(f, "ropes", "control").restored = { [FACT]: 1 }; }, /deletion is missing/],
+  "a deletion that is not decided": [(f) => { part(f, "ropes", "control").deletions[Object.keys(part(f, "ropes", "control").deletions)[0]].seen = {}; }, /not decided/, "incomplete"],
+  "a restored deletion that is not there": [(f) => { part(f, "ropes", "control").restored = { [FACT]: 1 }; }, /deletion is missing/, "incomplete"],
 };
 for (const [name, [change, reason, code = "invalid"]] of Object.entries(HOSTILE)) {
   test(`IE-06 refused: ${name}`, () => refused(changed(change), code, reason));
@@ -288,13 +269,17 @@ for (const [name, [change, reason, code = "invalid"]] of Object.entries(HOSTILE)
 
 const first = (map) => Object.values(map)[0];
 const CONTRADICTING = {
-  "an answer without its card": [(p) => { p.sessions.ts1.answers.t9 = p.sessions.ts1.answers.t1; }, /has no card/],
-  "an answer to a card outside the session": [(p) => { p.sessions.ts1.start.cards.shift(); delete p.sessions.ts1.start.options.t1; delete p.sessions.ts1.start.options.t2; delete p.sessions.ts1.start.options.t3; for (const id of p.sessions.ts1.start.cards) p.sessions.ts1.start.options[id] = "0123"; }, /has no card/],
+  "an answer to an unknown card": [(p) => { p.sessions.ts1.answers.t9 = p.sessions.ts1.answers.t1; }, /has no card/],
+  "an answer to a card outside the session": [(p) => { p.sessions.ts1.start.cards.shift(); delete p.sessions.ts1.start.options.t1; delete p.sessions.ts1.start.options.t2; delete p.sessions.ts1.start.options.t3; for (const id of p.sessions.ts1.start.cards) p.sessions.ts1.start.options[id] = "0123"; }, /outside it/],
   "an answer without its schedule": [(p) => { p.cards.t2 = {}; }, /has no schedule/],
   "a schedule without its answer": [(p) => { delete p.sessions.ts1.answers.t2; }, /does not belong to an answer/],
   "a schedule without its session": [(p) => { delete p.sessions.ts1; }, /does not belong to an answer/],
   "a session without its start": [(p) => { delete p.sessions.ts1.start; }, /has no start/],
-  "a rating without its answer": [(p) => { first(p.sessions.ts1.ratings.t1).answer = "x"; }, /has no answer/],
+  "a card version that never existed": [(p) => { first(p.sessions.ts1.answers.t2).version = "x-8"; }, /never existed/],
+  "a card version that is some other fact": [(p) => { first(p.sessions.ts1.answers.t2).version = Object.keys(p.cards.t2)[0]; }, /never existed/],
+  "a card version made after the answer": [(p) => { const [id] = Object.keys(p.sessions.ts1.answers.t2); first(p.sessions.ts1.answers.t2).version = `${id}z`; }, /never existed/],
+  "an earlier result of another card": [(p) => { first(p.cards.t2).prev = Object.keys(p.cards.t1).slice(0, 1); }, /never existed/],
+  "a rating without its answer": [(p) => { first(p.sessions.ts1.ratings.t1).answer = "x"; }, /does not belong to its answer/],
   "a rating without its schedule": [(p) => { p.sessions.ts1.ratings.t1[FACT] = first(p.sessions.ts1.ratings.t1); }, /has no schedule/],
   "a wrong choice that counts as right": [(p) => { first(p.sessions.ts1.answers.t2).success = true; }, /contradicts itself/],
   "another choice than the one that counted": [(p) => { const a = first(p.sessions.ts1.answers.t1); a.selected = (a.selected + 1) % 4; }, /contradicts itself/],
@@ -312,7 +297,7 @@ const CONTRADICTING = {
   "schedules that go in a circle": [(p) => { const [id] = Object.keys(p.cards.t2); p.cards.t2[id].prev = [id]; }, /in a circle/],
 };
 for (const [name, [change, reason]] of Object.entries(CONTRADICTING)) {
-  test(`IE-06 refused: ${name}`, () => refused(restudied("tides", change), "invalid", reason));
+  test(`IE-06 refused: ${name}`, () => refused(restudied("tides", change), name === "a session without its start" ? "incomplete" : "invalid", reason));
 }
 
 test("IE-06 one session in two decks is refused", () => {
@@ -320,11 +305,125 @@ test("IE-06 one session in two decks is refused", () => {
   refused(other, "invalid", /also in another deck/);
 });
 
-test("IE-06 references to saves that never arrived are counted, not refused", () => {
-  const gaps = (change) => accepted(restudied("tides", change)).decks.find((deck) => deck.deckId === "tides").gaps;
-  assert.deepEqual(gaps((p) => { first(p.cards.t2).rev = "x-9"; first(p.sessions.ts1.answers.t2).version = "x-8+x-9"; }), { versions: 2, records: 0, cards: 0 });
-  assert.deepEqual(gaps((p) => { p.sessions[FACT] = { start: { mode: "reverse", scope: "all", date: "2027-03-09", at: 5, cards: ["t1", "t9"] } }; }), { versions: 0, records: 0, cards: 1 });
-  assert.deepEqual(gaps((p) => { const [record] = Object.values(p.cards.t2); record.prev = ["x-7"]; }), { versions: 0, records: 1, cards: 0 });
+// Both kinds of file for what is stored, read again.
+function bothFiles(server) {
+  const made = make([...factsIn(server).values()]);
+  return { made, results: [read(made.ok ? made.text : "{}"), read(olderCopy(server))] };
+}
+
+test("IE-06 a save that never arrived is counted and named, not taken for damage", async () => {
+  // The text of a card was changed and the card studied, but only the study was stored.
+  const edited = await pair();
+  edited.server.fail({ op: "set", path: "app/content", times: 99 });
+  edited.a.ws.editCard("d1", "c1", { back: "Rome" }, "substantive");
+  await start(edited.a, "s1");
+  await rate(edited.a, "s1", "c1");
+  // An answer was lost, and a later one of the same card is built on it.
+  const answered = await pair();
+  await start(answered.a, "s1");
+  answered.server.fail({ op: "set", path: "app/progress", times: 1 });
+  answered.a.ws.recordAssessment("s1", "c1", { rating: "good" });
+  await tick();
+  answered.a.clock.date = "2027-03-09";
+  await start(answered.a, "s2", "classic", { endCurrent: true });
+  await rate(answered.a, "s2", "c1");
+  // A card was added and offered in a session, but never stored.
+  const added = await pair();
+  added.server.fail({ op: "set", path: "app/content", times: 99 });
+  added.a.ws.addCard("d1", { id: "c4", front: "New?", back: "Yes" });
+  await start(added.a, "s1");
+  for (const [{ server }, gaps] of [[edited, { versions: 2, records: 0, cards: 0 }], [answered, { versions: 0, records: 1, cards: 0 }], [added, { versions: 0, records: 0, cards: 1 }]]) {
+    const { made, results } = bothFiles(server);
+    assert.deepEqual(made.gaps, [{ deckId: "d1", ...gaps }], "the export says so");
+    for (const result of results) assert.deepEqual([result.ok, result.decks?.[0].gaps], [true, gaps], String(result.problems));
+  }
+  assert.deepEqual(make(accepted(EXPORT).decks).gaps, []);
+});
+
+test("IE-06 whatever saves are missing from a real history, it is never taken for damage", async () => {
+  const outcomes = { ok: 0, gaps: 0, incomplete: 0 };
+  for (let seed = 1; seed <= 40; seed++) {
+    const { documents } = olderCopy((await randomHistory(seed)).server);
+    const random = seeded(seed * 131);
+    for (const share of [0.02, 0.05, 0.1, 0.3, 0.6]) {
+      const result = read({ documents: documents.filter(() => random() >= share) });
+      assert.ok(result.ok || result.code === "incomplete", `seed ${seed}, ${share}: ${result.code} ${result.problems}`);
+      outcomes[!result.ok ? "incomplete" : result.decks.some((deck) => Object.values(deck.gaps).some(Boolean)) ? "gaps" : "ok"] += 1;
+    }
+  }
+  assert.ok(outcomes.ok > 5 && outcomes.gaps > 5 && outcomes.incomplete > 20, JSON.stringify(outcomes));
+});
+
+test("IE-06 what a lost save leaves incomplete is refused as incomplete, a contradiction as invalid", async () => {
+  // The rating of an answer arrived, the answer did not.
+  const rated = await pair();
+  await start(rated.a, "s1", "choice");
+  rated.server.fail({ op: "set", path: "app/progress", times: 1 });
+  rated.a.ws.recordAssessment("s1", "c1", { selected: option(rated.a, "s1", "c1") });
+  await tick();
+  await confirmed(rated.a.ws.rateAnswer("s1", "c1", "good"));
+  // An answer to a card that was never stored.
+  const added = await pair();
+  added.server.fail({ op: "set", path: "app/content", times: 99 });
+  added.a.ws.addCard("d1", { id: "c4", front: "New?", back: "Yes" });
+  await start(added.a, "s1");
+  await rate(added.a, "s1", "c4");
+  for (const { server } of [rated, added]) {
+    const { made, results } = bothFiles(server);
+    assert.deepEqual([made.ok, made.code, results[1].code], [false, "incomplete", "incomplete"], String(made.problems));
+  }
+  // One contradiction is enough.
+  const lost = (p) => { delete p.sessions.ts1.start; };
+  refused(restudied("tides", lost), "incomplete");
+  refused(restudied("tides", (p) => { lost(p); first(p.cards.t2).state.step = 5; }), "invalid", /has no start[^]*does not follow/);
+});
+
+/* ---------- the rules of scheduling (IE-13) ---------- */
+
+test("IE-13 the frozen rules are those of the scheduler that every released version had", () => {
+  // If this fails, the rules of scheduling were changed. Then keep the replaced ones in
+  // RULES of transfer.js, raise the format version, and compare the frozen ones no more.
+  const random = seeded(5);
+  const outcomes = [...scheduler.RATINGS, "unrated"];
+  const met = new Set();
+  let state = null;
+  for (let i = 0; i < 20000; i++) {
+    if (i % 25 === 0) state = null;
+    const date = addDays("2027-01-01", Math.floor((i % 25) * 6 + random() * 40 - 10)); // also backwards
+    const outcome = random() < 0.15 ? "again" : outcomes[1 + Math.floor(random() * 4)];
+    const next = scheduler.schedule(state, outcome, date);
+    assert.equal(D.canonical(T.firstRules(state, outcome, date)), D.canonical(next), JSON.stringify([state, outcome, date]));
+    met.add(`${state?.step} ${outcome}`);
+    state = next;
+  }
+  assert.equal(met.size, 7 * 5, "every step with every outcome");
+});
+
+// The core files as a page loads them. change: (name, code) -> code.
+function loaded(change = (name, code) => code) {
+  const page = vm.createContext({ TextEncoder });
+  for (const name of ["dates", "scheduler", "cards", "session", "documents", "resolve", "archive", "samples", "sha256", "transfer"]) {
+    vm.runInContext(change(name, fs.readFileSync(path.join(__dirname, "..", "src", "core", `${name}.js`), "utf8")), page);
+  }
+  return (text) => { page.text = text; return JSON.parse(vm.runInContext("JSON.stringify(Flashcards.transfer.readFile(text))", page)); };
+}
+
+test("IE-13 an app with other scheduling rules still reads what was made under the first ones", () => {
+  const readLater = loaded((name, code) => {
+    if (name !== "scheduler") return code;
+    assert.equal(code.split("[1, 3, 7, 14, 30, 60]").length, 2);
+    return code.replace("[1, 3, 7, 14, 30, 60]", "[2, 5, 9, 20, 40, 90]");
+  });
+  for (const text of [EXPORT, OLDER]) {
+    const result = readLater(text);
+    assert.deepEqual([result.ok, result.counts?.answers], [true, 12], String(result.problems));
+  }
+  // Both kinds of results in one deck: t3 was answered under the later rules.
+  const mixed = restudied("tides", (p) => { first(p.cards.t3).state.due = "2027-03-11"; });
+  refused(mixed, "invalid", /does not follow/);
+  assert.equal(readLater(JSON.stringify(mixed)).ok, true);
+  // Results that follow from no rules are refused there too.
+  assert.equal(readLater(JSON.stringify(restudied("tides", (p) => { first(p.cards.t3).state.due = "2027-03-12"; }))).code, "invalid");
 });
 
 /* ---------- limits ---------- */
@@ -343,9 +442,12 @@ test("IE-06 unpacking stops at its limit and at anything damaged", () => {
   const deep = JSON.parse(`${"[-1,".repeat(20000)}0${"]".repeat(20000)}`);
   for (const packed of [null, {}, [], "x", { strings: ["0x"], shapes: [], values: [[-3, 0]], data: [-3, 0] }, { strings: [7], shapes: [], values: [], data: 0 },
     { strings: [], shapes: [], values: [], data: [5] }, { strings: [], shapes: [], values: [], data: [-2, 0, 0] }, { strings: [], shapes: [], values: [], data: [-2], extra: 1 },
-    { strings: [], shapes: [], values: [], data: ["{}"] }, { strings: [], shapes: [], values: [], data: "1e999" }, { strings: ["0x"], shapes: [], values: [], data: deep }]) {
+    { strings: [], shapes: [], values: [], data: ["{}"] }, { strings: [], shapes: [], values: [], data: "1e999" }]) {
     quickly(() => refused(packedInto(packed), "invalid"));
   }
+  const nested = JSON.parse(EXPORT); // refused before the checksum, which could not be worked out
+  part(nested, "bells", "progress").packed.data = deep;
+  quickly(() => refused(nested, "invalid"));
   assert.equal(accepted(packedInto(A.pack({}))).decks.length, 4, "an empty one is fine");
 });
 
@@ -387,10 +489,11 @@ test("IE-06 text that is nested or repeated without end is refused in time", () 
 
 test("IE-06 names that JavaScript knows are ordinary ids, and change nothing else", async () => {
   const text = JSON.stringify(JSON.parse(EXPORT)).replaceAll('"b1"', '"__proto__"').replaceAll("bells", "constructor");
-  const { decks } = accepted(text);
+  const { decks } = accepted(sealed(JSON.parse(text)));
   assert.deepEqual(Object.keys(decks.find((deck) => deck.deckId === "constructor").content.cards), ["__proto__"]);
   assert.equal({}.set, undefined);
-  refused(EXPORT.replace('"format":', () => '"__proto__": {"x": 1}, "format":'), "invalid", /unknown field/);
+  const extra = JSON.parse(EXPORT.replace('"format":', () => '"__proto__": {"x": 1}, "format":'));
+  refused(JSON.stringify({ ...extra, checksum: T.checksumOf(extra) }), "invalid", /unknown field/);
 });
 
 test("IE-06 the approved limits of a deck and of the library hold", async () => {
@@ -424,8 +527,7 @@ test("IE-06 a file that is too large is refused before it is read", () => {
 
 test("DCK-04 much history is cut into parts of at most 200 KB and reads back exactly", () => {
   // Made directly: 60 cards, 200 sessions, 12,000 answers under the app's own rules.
-  const { schedule } = require("../src/core/scheduler.js");
-  const { addDays } = require("../src/core/dates.js");
+  const { schedule } = scheduler;
   const random = seeded(11);
   const deck = plain(accepted(EXPORT).decks[0]);
   const template = deck.content.cards.b1;
@@ -543,10 +645,5 @@ test("IE-06 a file with other values for facts that are here is shown as altered
 });
 
 test("D-03 the file format loads as a plain browser script", () => {
-  const page = vm.createContext({ TextEncoder });
-  for (const file of ["dates", "scheduler", "cards", "session", "documents", "resolve", "archive", "samples", "transfer"]) {
-    vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "src", "core", `${file}.js`), "utf8"), page);
-  }
-  page.text = EXPORT;
-  assert.equal(vm.runInContext("Flashcards.transfer.readFile(text).counts.answers", page), 12);
+  assert.equal(loaded()(EXPORT).counts.answers, 12);
 });

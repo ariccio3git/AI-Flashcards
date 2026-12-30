@@ -23,9 +23,10 @@ One JSON format for one deck, the whole library and PLT-11.
 | `complete`, `leftOut` | `false` and the decks left out, with the reason, if the user confirmed a [partial export](#export) |
 | `counts` | Decks, cards, sessions and answers: for the preview, and compared with what was read |
 | `parts` | Documents of at most 200 KiB, each with the facts of one deck and one kind. Content is readable; progress uses the exact [compact encoding](storage.md#compaction) |
+| `checksum` | `"sha256:"` and 64 digits: SHA-256 over everything else in the file, written as JSON with sorted keys and no spaces. Required ([decision](requirements.md#approved-decisions-2026-12-30-deck-import-and-export-dck-04) 7). Only arranging the text differently does not change it |
 
 - **Preserved:** cards with their order, wrong answers, notes and open conflicts; mastery and due dates; every answer and rating; the unfinished session with a rating that is still pending.
-- **Versions:** every release reads all earlier versions. One sample file of each released version stays in the tests for good. A newer file is refused, with the advice to import it into a new copy of the app, because an existing copy [may not receive updates](validation.md#existing-duplicate-after-the-update).
+- **Versions:** every release reads all earlier versions. One sample file of each released version stays in the tests for good. A change of the [scheduling rules](learning-model.md#scheduling) raises the version too: an app without the new rules would take the results for damage. A newer file is refused, with the advice to import it into a new copy of the app, because an existing copy [may not receive updates](validation.md#existing-duplicate-after-the-update).
 - **Deleted decks** are part of a library export, with their cards, and arrive as deleted. Without the cards, restoring one would bring back an empty deck. The screen says so.
 - Not included: sample decks, unconfirmed work, the workspace's id, and anything that names the account.
 - The file holds study history and card text: the screen calls it personal.
@@ -47,7 +48,7 @@ One JSON format for one deck, the whole library and PLT-11.
 
 ### Check
 
-The whole file is checked before anything is written. Any problem refuses the file, with the reason. The [check of stored documents](../src/core/documents.js) (`sanitize`) is **not enough** for files from strangers: it lets through text that is too long, unsafe ids and unknown fields. The file check adds:
+The checksum is compared first, then the whole file is checked, before anything is written. Any problem refuses the file, with the reason. The [check of stored documents](../src/core/documents.js) (`sanitize`) is **not enough** for files from strangers: it lets through text that is too long, unsafe ids and unknown fields. The file check adds:
 
 - only known fields; safe ids; the approved [field and deck limits](storage-analytics.md#content-document); real dates; valid option orders and positions
 - links: every answer has its card, session and schedule record, and the reverse
@@ -59,13 +60,25 @@ The whole file is checked before anything is written. Any problem refuses the fi
 
 - marks of a permanent deletion: added to a deck that is here, they would remove it for good
 - a deck whose deletion is undecided, a card without text, results that go in a circle, one session in two decks
-- a result that does not follow from its answer under the [scheduling rules](learning-model.md), and a choice marked right that was not. **If those rules ever change, files made before must still pass;** the sample files in the tests fail until that is settled
+- a result that does not follow from its answer under [any scheduling rules ever released](learning-model.md#scheduling), and a choice marked right that was not
 - dates from the year 9000 on: scheduling such a card again would leave the calendar, and the deck could no longer be shown
 - lists and objects nested deeper than 30, and more than 20 answers for one card in one session [P]: a small file could otherwise block the page
 
-**Reported, not refused (`gaps`) [P]:** an answer that names an unknown version of its card, a result built on an unknown earlier one, a session with an unknown card that was not answered. A real workspace can hold these for good, because progress is saved before content and one save can be lost while a later one arrives. Such a deck could otherwise never be exported. In a file from an older copy they can also mean a lost document, so its preview should show them.
+**A lost save is told apart from damage.** A real workspace can refer to something that was never stored: progress is saved before content, and one save can be lost while a later one arrives.
 
-**Can't be noticed:** a changed card text, name, note or creation date, or a removed deletion, in an otherwise valid file ([concern 7](#open-concerns)). If the deck is already here, the preview does notice changed values and marks the deck `altered`; it must then not be added.
+| Finding | Result |
+|---|---|
+| The checksum does not fit, or there is none | Refused, `damaged` |
+| A contradiction that no lost save explains, or a limit exceeded | Refused, `invalid` |
+| Something is missing that the deck needs: its name, a card with answers, the answer of a rating, a decision about its deletion | Refused, `incomplete` |
+| An answer to an unknown version of its card, a result built on an unknown earlier one, an unanswered card of a session that is unknown | Accepted **only if a lost save explains it**, and counted for each deck (`gaps`), at export and at import. Refusing would lock such a deck in for good |
+
+A lost save explains an unknown id if it has the form in which the app makes ids, is not the id of another fact of the deck, and was made before what refers to it, as far as the same running app made both. Any other unknown id is `invalid`. Unanswered cards are the exception: card ids have no fixed form, so an unknown one is only counted.
+
+**Can't be noticed:**
+
+- In an export: a deliberate change whose author also computed a new checksum. It shows accidents, not intent. If the deck is already here, the preview notices changed values and marks it `altered`; it must then not be added.
+- In a file from an [older copy](#copies-made-before-this-feature): it has no checksum, so a changed card text, name, note or date, or a removed deletion, and a lost document if `counts` is missing too. Its result is marked `older_copy`, its `gaps` can also mean a lost document, and the user has to compare.
 
 ### Preview
 
@@ -125,10 +138,28 @@ It never touches unfinished imports or decks whose deletion is undecided.
 | Limit [P] | Value | When reached |
 |---|---|---|
 | File | 30 MB, as for unsaved work | Refused |
-| Progress in one file, unpacked | 64 million characters: about 10 MB in the file, or 75,000 answers | Refused, also at export: export single decks |
+| Progress in one file, unpacked | 64 million characters: about 9 MB in the file | Refused, also at export ([effect](#size-of-a-library)) |
 | Unfinished imports together | 10 MB and 1,000 documents | Finish one with its file, or import single decks |
 | Import area as a whole | 20 MB and 2,000 documents | No further import until settled |
 | Workspace | The import must leave it under the existing [90% level](storage.md#capacity-safeguards) | Refused before writing |
+
+#### Size of a library
+
+Estimates from simulated study of 50-card decks, measured in Node on a desktop. **Not measured on a phone or on the platform.**
+
+| | Classic, Reverse | Multiple choice, half of it rated |
+|---|---|---|
+| In the file, for each answer | about 120 bytes | about 170 bytes |
+| Answers in one file, at most | about 77,000 | about 57,000 |
+| Reached with 20 answers a day | after 10 years | after 8 years |
+| Reached with 200 answers a day | after 13 months | after 9 months |
+
+- **Study history sets the limit, not cards:** a deck of 50 short cards takes about 15 KB, 200 such decks 3 MB. Only a library of very full decks reaches 30 MB through its cards.
+- **Beyond the limit the whole library can't be exported in one file.** Its decks still can, one by one or in groups; separate files [combine exactly](#principles). The screen has to offer that (step 4).
+- **A single deck beyond the limit can't be exported at all** ([concern 10](#open-concerns)).
+- An import is limited further by the 10 MB and 1,000 documents above. Each deck needs at least two documents.
+
+#### Rules
 
 - The import area counts in the usage estimate, finished or not.
 - An import with nothing new writes nothing.
@@ -155,7 +186,7 @@ An older copy cannot export its decks: its export holds unsaved work only. Its o
 
 > This is my own artifact: [link]. Read its saved data without changing the data or the artifact. In my private area, read every document in app/control, app/content and app/progress, including all pages. Create a file with the documents unchanged: {"documents": [[path, document], …], "counts": {…}}. Each path starts with "app/". Copy the data with your tools; don't retype, summarize or invent anything. In "counts", give the number of documents the database reports for each collection. If this isn't possible, say why and stop.
 
-It is a second input to the same import: the same deck ids, preview, saving and update rules. In addition:
+It is a second input to the same import, always recognised as such and without a checksum: the same deck ids, preview, saving and update rules. In addition:
 
 - only these three collections; the original workspace's id is ignored
 - sort keys may be missing and are not used, because the import writes parts of its own; the database's own version numbers and times are not needed
@@ -231,6 +262,7 @@ Each step needs its own assignment.
 | 4 | A file from an older copy can hold undetected changes, and that route may stop working on Free accounts | The user compares before confirming |
 | 5 | The limits are not measured on the platform, least of all on a phone | [P]; to be confirmed in steps 2 and 5 |
 | 6 | Progress dated in the future (PRG-08) is imported as it is | As for synchronization today |
-| 7 | **The format has no checksum**, so an edited card text in a file goes unnoticed, although IE-06 names edited files. A checksum would show accidental changes, not deliberate ones, because anyone can compute it again | **Owner's decision, best before the first release with export:** afterwards it needs format version 2 |
+| 7 | ~~No checksum~~ | Closed 2026-12-30: the owner approved one, and it is built |
 | 8 | Two devices adding cards apart can exceed the deck limits, and so can renaming a full deck. The check refuses such a deck | The export names it and the reason; deleting cards helps |
 | 9 | An answer to a card that never reached storage makes a deck incomplete, and the export refuses it | Named with its reason. Step 2 has to offer the export without that deck |
+| 10 | One deck with more than about 57,000 answers can't be exported | Rare: nine months of 200 answers a day in one deck. The unpacking limit can be raised without a new format version, once a phone has been measured |

@@ -16,6 +16,7 @@
   const D = node ? require("./documents.js") : root.Flashcards.documents;
   const R = node ? require("./resolve.js") : root.Flashcards.resolve;
   const A = node ? require("./archive.js") : root.Flashcards.archive;
+  const { sha256 } = node ? require("./sha256.js") : root.Flashcards.sha256;
   const { SAMPLE_IDS } = node ? require("./samples.js") : root.Flashcards.samples;
   const { isObject, isId, canonical, copy } = D;
 
@@ -181,46 +182,105 @@
     return done < left.size;
   }
 
-  // Whether a result is what the app works out from the answer. If the rules of scheduling
-  // ever change, results stored under the present ones must still pass: the sample files
-  // in the tests then fail until that is taken care of.
+  // The rules of scheduling as released with the first beta (2026-12-29). Frozen: results
+  // stored under them have to pass for good, whatever becomes of scheduler.js, so this is
+  // a copy and not a call. Only for checking; the app never schedules with it.
+  function firstRules(before, outcome, date) {
+    const ladder = [1, 3, 7, 14, 30, 60];
+    const day = before && before.last > date ? before.last : date;
+    let step = 0;
+    let due = day;
+    if (outcome !== "again") {
+      if (before && before.lapse !== day && before.due > day) ({ step, due } = before);
+      else {
+        if (!before) step = outcome === "easy" ? 1 : 0;
+        else if (before.lapse !== day) step = Math.min(5, before.step + { unrated: 0, hard: 0, good: 1, easy: 2 }[outcome]);
+        due = dates.addDays(day, ladder[step]);
+      }
+    }
+    const next = { step, due, last: day };
+    const lapse = outcome === "again" ? day : before?.lapse;
+    if (lapse) next.lapse = lapse;
+    if (outcome === "good" || outcome === "easy") Object.assign(next, { from: before?.from || day, good: day });
+    else if (outcome === "unrated" && before?.from) Object.assign(next, { from: before.from, good: before.good });
+    return next;
+  }
+  // Every set of rules that was ever released. One deck may hold results of several. A
+  // change of the rules adds the replaced ones here, and raises the format version.
+  const RULES = [firstRules, scheduler.schedule];
+
+  // Whether a result is what the app worked out from the answer.
   function follows(record, answer, records) {
     const from = answer.record && records[answer.record]?.prev;
     const earlier = from?.length === 1 ? records[from[0]] : null; // several: merged by rules of their own
-    return canonical(record.state) === canonical(scheduler.schedule(answer.before, record.outcome, record.date))
+    const result = canonical(record.state);
+    return RULES.some((rules) => canonical(rules(answer.before, record.outcome, record.date)) === result)
       && (!earlier || canonical(earlier.state) === canonical(answer.before)) && (!from || from.length > 0 || answer.before === null);
   }
 
+  // Every id under which the deck holds a fact.
+  function factIds({ content, progress, control }) {
+    const found = new Set();
+    const add = (map) => { for (const id of Object.keys(map || {})) found.add(id); };
+    const registers = [content.name, ...Object.values(content.cards || {}).flatMap((card) => ["text", "dist", "rev", ...D.NOTES].map((key) => card[key]))];
+    for (const register of registers) for (const map of [register?.set, register?.gone]) add(map);
+    for (const map of [content.created, ...Object.values(content.cards || {}).map((card) => card.add), control.deletions, ...Object.values(progress.cards || {})]) add(map);
+    for (const { pos, ended, answers, ratings } of Object.values(progress.sessions || {})) {
+      for (const map of [pos, ended, ...Object.values(answers || {}), ...Object.values(ratings || {})]) add(map);
+    }
+    return found;
+  }
+
+  // An id as the workspace makes them: the running app, and a number that only rises.
+  const made = (id) => { const match = /^([0-9a-z]{10})-(0|[1-9a-z][0-9a-z]{0,8})$/.exec(id); return match && { app: match[1], number: parseInt(match[2], 36) }; };
+
+  // Whether `id`, which is not where it should be, can be a fact whose save never arrived:
+  // it looks like one, is not some other fact of the deck, and was made before the fact
+  // `by` that refers to it, as far as one running app made both. Otherwise it is damage.
+  function neverArrived(id, by, facts) {
+    const [lost, later] = [made(id), made(by)];
+    return !!lost && !facts.has(id) && !(later && later.app === lost.app && later.number <= lost.number);
+  }
+
   // Whether the facts of a deck, each valid on its own, belong together and are complete.
-  // deck: { content, progress, control }, merged. Returns { problems, gaps }.
-  // gaps: references to something that is not there although nothing else is wrong. A
-  // real workspace can have them, when one save arrived and an earlier one never did; or
-  // the file has lost something. So they are reported, not refused.
+  // deck: { content, progress, control }, merged. Returns { problems, damaged, gaps }.
+  // damaged: whether some problem is a contradiction, which no lost save explains.
+  // gaps: how often something refers to a save that never arrived, with nothing else wrong.
+  // A real workspace can hold such references for good, so they are reported, not refused.
   function checkDeck({ content: { cards: contents = {}, ...head }, progress, control }) {
     const problems = [];
-    const bad = (reason) => { if (problems.length < LIMITS.problems) problems.push(reason); };
+    let damaged = false;
+    const missing = (reason) => { if (problems.length < LIMITS.problems) problems.push(reason); };
+    const bad = (reason) => { damaged = true; missing(reason); };
     const gaps = { versions: 0, records: 0, cards: 0 };
     const deckContent = { ...head, cards: contents };
 
-    if (D.byteSize(deckContent) > D.LIMITS.contentBytes) return { problems: ["Its content is larger than 200 KB."], gaps };
+    if (D.byteSize(deckContent) > D.LIMITS.contentBytes) return { problems: ["Its content is larger than 200 KB."], damaged: true, gaps };
+    const facts = factIds({ content: deckContent, progress, control });
+    // Counts the references of the fact `by` that lead nowhere, or names them as damage.
+    const refer = (ids, isHere, by, gap, what) => {
+      const lost = ids.filter((id) => !isHere(id));
+      if (lost.every((id) => neverArrived(id, by, facts))) gaps[gap] += gap === "versions" ? Math.min(1, lost.length) : lost.length;
+      else bad(`${what} refers to something that never existed.`);
+    };
     const deletion = R.deletion(deckContent, control);
-    if (deletion && deletion.state !== "deleted") bad("Whether it is deleted is not decided.");
+    if (deletion && deletion.state !== "deleted") missing("Whether it is deleted is not decided."); // by the user, or a save is missing
     for (const kind of ["kept", "restored"]) {
-      if (Object.keys(control[kind] || {}).some((id) => !control.deletions?.[id])) bad("A deletion is missing.");
+      if (Object.keys(control[kind] || {}).some((id) => !control.deletions?.[id])) missing("A deletion is missing.");
     }
-    if (!D.live(head.name).length || !size(head.created)) bad("Its name or creation date is missing.");
+    if (!D.live(head.name).length || !size(head.created)) missing("Its name or creation date is missing.");
     if (R.deck(deckContent).cards.length > D.LIMITS.cardsPerDeck) bad(`It has more than ${D.LIMITS.cardsPerDeck} cards.`);
     for (const [cardId, card] of Object.entries(contents)) {
-      if (!D.live(card.text).length) bad(`Card ${cardId} has no text.`);
+      if (!D.live(card.text).length) missing(`Card ${cardId} has no text.`);
       // A deck recovered from damaged documents was made without the damaged facts.
       else if (!head.recoveredFrom && (!size(card.add) || !D.live(card.rev).length
-        || Object.values(card.dist?.set || {}).some((value) => !known(card.text, value.for)))) bad(`Card ${cardId} is not complete.`);
+        || Object.values(card.dist?.set || {}).some((value) => !known(card.text, value.for)))) missing(`Card ${cardId} is not complete.`);
     }
 
     const { cards: records = {}, sessions = {} } = progress;
     for (const [id, session] of Object.entries(sessions)) {
       if (!session.start) {
-        bad(`Session ${id} has no start.`);
+        missing(`Session ${id} has no start.`);
         continue;
       }
       const { mode, cards } = session.start;
@@ -229,7 +289,8 @@
       if (Object.values(session.pos || {}).some(([, index]) => index >= cards.length)) bad(`Session ${id} has a position outside its cards.`);
       for (const [cardId, answers] of Object.entries(session.answers || {})) {
         if (size(answers) > LIMITS.rivals) bad(`Session ${id} has too many answers for card ${cardId}.`);
-        if (size(answers) && (!contents[cardId] || !inSession.has(cardId))) bad(`An answer in session ${id} has no card.`);
+        if (size(answers) && !contents[cardId]) missing(`An answer in session ${id} has no card.`);
+        if (!inSession.has(cardId)) bad(`An answer in session ${id} is for a card outside it.`);
         for (const [answerId, answer] of Object.entries(answers)) {
           const record = records[cardId]?.[answer.record];
           if (!record || record.session !== id || record.answer !== answerId || record.ratingId !== undefined) bad(`An answer in session ${id} has no schedule.`);
@@ -238,24 +299,25 @@
               && answer.success === (session.start.options[cardId]?.[answer.selected] === "0"); // option 0 is the right one
           if (!right) bad(`An answer in session ${id} contradicts itself.`);
           const text = contents[cardId];
-          if (text && !answer.version.split("+").every((part) => known(text.text, part) || known(text.dist, part))) gaps.versions += 1;
+          if (text) refer(answer.version.split("+"), (part) => known(text.text, part) || known(text.dist, part), answerId, "versions", `An answer in session ${id}`);
         }
       }
       for (const [cardId, ratings] of Object.entries(session.ratings || {})) {
         if (size(ratings) > LIMITS.rivals) bad(`Session ${id} has too many ratings for card ${cardId}.`);
         for (const [ratingId, given] of Object.entries(ratings)) {
           const answer = session.answers?.[cardId]?.[given.answer];
-          if (!answer || mode !== "choice" || !answer.success) bad(`A rating in session ${id} has no answer.`);
+          if (!answer && neverArrived(given.answer, ratingId, facts)) missing(`A rating in session ${id} has no answer.`);
+          else if (!answer || mode !== "choice" || !answer.success) bad(`A rating in session ${id} does not belong to its answer.`);
           if (!Object.values(records[cardId] || {}).some((record) => record.ratingId === ratingId)) bad(`A rating in session ${id} has no schedule.`);
         }
       }
     }
     for (const [cardId, all] of Object.entries(records)) {
-      if (size(all) && !contents[cardId]) bad(`The schedule of card ${cardId} has no card.`);
+      if (size(all) && !contents[cardId]) missing(`The schedule of card ${cardId} has no card.`);
       for (const [recordId, record] of Object.entries(all)) {
         const text = contents[cardId];
-        if (text && record.rev && !record.rev.split("+").every((part) => known(text.rev, part))) gaps.versions += 1;
-        gaps.records += record.prev.filter((id) => !all[id]).length;
+        if (text && record.rev) refer(record.rev.split("+"), (part) => known(text.rev, part), recordId, "versions", `A schedule of card ${cardId}`);
+        refer(record.prev, (id) => !!all[id], recordId, "records", `A schedule of card ${cardId}`);
         if (record.outcome === "reset") {
           if (record.state !== null || record.session || record.answer || record.ratingId) bad(`A reset of card ${cardId} is not valid.`);
           continue;
@@ -263,6 +325,11 @@
         const session = sessions[record.session];
         const answer = session?.answers?.[cardId]?.[record.answer];
         const given = record.ratingId === undefined ? null : session?.ratings?.[cardId]?.[record.ratingId];
+        // The save with the answer never arrived; the later one with its rating did.
+        if (!answer && record.ratingId && session && neverArrived(record.answer, recordId, facts)) {
+          missing(`A schedule of card ${cardId} has no answer.`);
+          continue;
+        }
         const belongs = answer && answer.date === record.date && (given === null
           ? answer.record === recordId && record.outcome === (answer.rating || "unrated")
           : given && given.answer === record.answer && record.outcome === given.rating);
@@ -271,7 +338,7 @@
       }
       if (circular(all)) bad(`The schedule of card ${cardId} goes in a circle.`);
     }
-    return { problems, gaps };
+    return { problems, damaged, gaps };
   }
 
   /* ---------- reading a file ---------- */
@@ -327,21 +394,29 @@
   // The checked decks, or a refusal that names each problem.
   function finish(decks) {
     const problems = [];
+    let damaged = false;
     const sessions = new Set();
     const out = [...decks].map(([deckId, deck]) => {
       D.prune(deck.content);
       const found = checkDeck(deck);
+      damaged ||= found.damaged;
       problems.push(...found.problems.map((reason) => `Deck ${deckId}: ${reason}`));
       if (found.problems.length) return null;
       for (const id of Object.keys(deck.progress.sessions || {})) {
-        if (sessions.has(id)) problems.push(`Deck ${deckId}: session ${id} is also in another deck.`);
+        if (sessions.has(id)) {
+          damaged = true;
+          problems.push(`Deck ${deckId}: session ${id} is also in another deck.`);
+        }
         sessions.add(id);
       }
       const { name, deletion } = R.deck(deck.content, deck.control);
       return { deckId, name, deleted: !!deletion, ...deck, figures: figures(deck), gaps: found.gaps };
     });
-    if (out.filter((deck) => deck && !deck.deleted).length > D.LIMITS.decks) problems.push(`It has more than ${D.LIMITS.decks} decks.`);
-    need(!problems.length, "invalid", problems.slice(0, LIMITS.problems));
+    if (out.filter((deck) => deck && !deck.deleted).length > D.LIMITS.decks) {
+      damaged = true;
+      problems.push(`It has more than ${D.LIMITS.decks} decks.`);
+    }
+    need(!problems.length, damaged ? "invalid" : "incomplete", problems.slice(0, LIMITS.problems));
     return out;
   }
 
@@ -361,11 +436,18 @@
     leftOut: (v) => list(v) && v.every(shape({ deckId: isDeckId, name: (name) => text(name, D.LENGTHS.name), reason: (code) => typeof code === "string" && /^[a-z_]{1,64}$/.test(code) })),
     counts: shape({ decks: count, cards: count, sessions: count, answers: count }),
     parts: list,
+    checksum: (v) => typeof v === "string" && /^sha256:[0-9a-f]{64}$/.test(v),
   };
+
+  // Over everything else in the file, written with sorted keys and no spaces. So it stays
+  // the same when a program only arranges the text differently.
+  const checksumOf = ({ checksum, ...rest }) => `sha256:${sha256(canonical(rest))}`;
 
   function readExport(file) {
     // Before anything else: a newer file may differ in every other way.
     need(!(Number.isInteger(file.formatVersion) && file.formatVersion > FORMAT_VERSION), "newer_version", "It was made by a newer version of the app.");
+    need(hasOwn(file, "checksum") && HEADER.checksum(file.checksum), "damaged", "Its checksum is missing or not valid.");
+    need(file.checksum === checksumOf(file), "damaged", "It was changed or damaged after it was made.");
     const wrong = [...new Set([...Object.keys(HEADER), ...Object.keys(file)])]
       .filter((key) => !hasOwn(HEADER, key) || !hasOwn(file, key) || !HEADER[key](file[key]));
     need(!wrong.length, "invalid", wrong.slice(0, LIMITS.problems).map((key) => (hasOwn(HEADER, key) ? `"${key}" is missing or not valid.` : "It has an unknown field.")));
@@ -446,7 +528,9 @@
   //     unfinished: decks of an older copy that were never completely created
   //   { ok: false, code, problems }, with code "too_large", "unreadable" (not JSON),
   //     "unsupported" (another file), "unsaved_work" (the export of unsaved work),
-  //     "newer_version", "incomplete" or "invalid".
+  //     "newer_version", "damaged" (the checksum of an export does not fit), "incomplete"
+  //     (something is missing) or "invalid" (it contradicts itself or the limits).
+  // An older copy has no checksum: a change of its card texts can't be noticed.
   // Ids in `problems` are safe to show; text from the file is never repeated.
   function readFile(source) {
     try {
@@ -492,18 +576,21 @@
 
   // decks: [{ content, progress, control }], the merged facts as read from storage.
   // leftOut: [{ deckId, name, reason }]. complete: false also if other work was left out.
-  // The finished text is read back and compared. Returns { ok: true, text, counts }, or
-  // the refusal readFile() would give, so nothing is offered that could not be imported.
+  // The finished text is read back and compared. Returns { ok: true, text, counts, gaps },
+  // or the refusal readFile() would give, so nothing is offered that could not be imported.
+  // gaps: [{ deckId, versions, records, cards }], the decks that have any (checkDeck).
   function makeFile({ decks, appVersion, exportId, exportedAt, leftOut = [], complete = leftOut.length === 0 }) {
     const parts = decks.map(partsOf);
     if (parts.includes(null)) return refusal("too_large", "A card is too large.").refusal;
     const counts = countOf(decks.map((deck) => ({ figures: figures(deck) })));
-    const source = JSON.stringify({ format: FORMAT, formatVersion: FORMAT_VERSION, appVersion, exportId, exportedAt, complete, leftOut, counts, parts: parts.flat() });
+    const file = { format: FORMAT, formatVersion: FORMAT_VERSION, appVersion, exportId, exportedAt, complete, leftOut, counts, parts: parts.flat() };
+    const source = JSON.stringify({ ...file, checksum: checksumOf(file) });
     const back = readFile(source);
     if (!back.ok) return back;
     const same = back.decks.length === decks.length && back.decks.every((deck, i) => KINDS.every((kind) => canonical(factsOf(deck[kind]))
       === canonical(factsOf(kind === "progress" ? decks[i][kind] : D.prune(copy(decks[i][kind]))))));
-    return same ? { ok: true, text: source, counts } : refusal("invalid", "The file does not hold what was exported.").refusal;
+    const gaps = back.decks.filter((deck) => Object.values(deck.gaps).some(Boolean)).map((deck) => ({ deckId: deck.deckId, ...deck.gaps }));
+    return same ? { ok: true, text: source, counts, gaps } : refusal("invalid", "The file does not hold what was exported.").refusal;
   }
 
   /* ---------- before an import ---------- */
@@ -556,7 +643,7 @@
     });
   }
 
-  const api = { FORMAT, FORMAT_VERSION, LIMITS, readFile, makeFile, partsOf, checkDeck, preview };
+  const api = { FORMAT, FORMAT_VERSION, LIMITS, firstRules, checksumOf, readFile, makeFile, partsOf, checkDeck, preview };
   if (node) module.exports = api;
   else (root.Flashcards = root.Flashcards || {}).transfer = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

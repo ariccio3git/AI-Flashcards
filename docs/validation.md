@@ -1180,13 +1180,18 @@ The owner sent one message in a claude.ai chat, signed in as the Free account th
 
 ### File format and check (DCK-04, step 1)
 
-2026-12-30, automated, [transfer.test.js](../tests/transfer.test.js), made-up data. **It tests the file only:** no storage, screen, browser or platform is involved, and the app does not use it yet. Of the [acceptance criteria](import-export.md#acceptance-criteria) it covers IE-13 and the file part of IE-06; for IE-05 only the figures of the preview.
+2026-12-30, automated, [transfer.test.js](../tests/transfer.test.js) and [transfer-changes.test.js](../tests/transfer-changes.test.js), made-up data. The checksum, lost saves and frozen rules were added the same day. **It tests the file only:** no storage, screen, browser or platform is involved, and the app does not use it yet. Of the [acceptance criteria](import-export.md#acceptance-criteria) it covers IE-13 and the file part of IE-06; for IE-05 only the figures of the preview.
 
 | Check | Result |
 |---|---|
 | [Sample files](../tests/fixtures/transfer/) of an export and of an older copy | The same four decks. In an empty simulated workspace: the same cards, conflict, notes, schedule, history, open session and pending rating |
 | 40 random histories of three devices | Exported and read back exactly, or refused because the deletion is undecided |
-| One value changed, removed or of another type, everywhere in both samples (over 8,000 files) | Never an error. More than 90% refused; the rest is card text and other values that [can't be known](import-export.md#check), or is reported |
+| Checksum | Equal to that of Node for texts of every length around a block, and to the definition; the same for the same content in any layout. Missing, malformed and wrong ones are refused |
+| One value changed, removed or of another type, everywhere in the export (over 4,000 files), and single characters of its text | **Every one refused** |
+| The same with a new checksum, and in the older copy | Never an error. More than 90% refused; the rest is card text and other values that [can't be known](import-export.md#check), or is reported |
+| Saves lost at random from 40 real histories, 200 cases | Accepted, accepted with `gaps`, or `incomplete`; **never taken for damage** |
+| Saves that fail in a simulated workspace: a card edit, an earlier answer, a new card, the answer of a rating | Reported or `incomplete`, as [described](import-export.md#check). References that no lost save explains: refused as `invalid` |
+| Frozen scheduling rules | Equal to the scheduler in 20,000 steps, every step with every outcome. An app with other intervals still reads both samples, and decks with results of both kinds |
 | Hostile files: about 50 named cases | Refused with a reason |
 | Files that expand, refer to themselves or are nested millions deep | Refused in time. **Found on the way:** 4 MB of nested lists blocked the check for 6 s; it now looks at the depth first |
 | Size, measured in Node on a desktop | 9.3 MB with 72,000 answers: 3 s, about 150 MB of memory. 12.4 MB: refused at the unpacking limit. **Not measured on a phone** |
