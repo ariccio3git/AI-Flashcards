@@ -408,7 +408,18 @@ Order differed from the plan: the desktop page was closed after the iPhone app h
 
 ## Ninth round: import and export (DCK-04)
 
-**Status: ready, not run.** Candidate build `222df72ac46b` ([evidence so far](validation.md#release-candidate-with-import-and-export-dck-04-step-5)). Four checks and one approval; the first Fail stops the release. They run **before** the public beta is updated, because copies that others make of it can't be rolled back.
+**Status: stopped at E-03, 2026-12-30.** Build `222df72ac46b`, results reported by the owner:
+
+| Check | Result |
+|---|---|
+| E-01, E-02 | Pass |
+| E-03 | **Fail.** Finding the same file again, showing conflicts and renewing an overtaken preview worked. The page "There is nothing to import" then took no press, with the row of the deck over the navigation |
+| E-04 | Not Tested, paused |
+| E-05 | Not decided |
+
+The defect is [corrected](validation.md#correction-a-deck-that-is-not-offered-covered-the-page) in build `f1eec91bb066`, which is **not published**. With the owner's approval it goes into A and B as a new version. Then repeat step 5 of E-03, press Progress and My Decks, and go on with E-04. The Fail above stays on record. The decks in A and B stay as they are.
+
+The plan was written for build `222df72ac46b` ([evidence so far](validation.md#release-candidate-with-import-and-export-dck-04-step-5)). Four checks and one approval; the first Fail stops the release. They run **before** the public beta is updated, because copies that others make of it can't be rolled back.
 
 **Before:** this build is in two new **private** Artifacts, A and B, both empty, since 2026-12-30 ([evidence](validation.md#the-candidate-in-two-private-artifacts)). B plays the "new copy". No existing Artifact is touched. The figures below hold if the checks are done in this order, with made-up content only. Be online, and wait for "All changes saved" before changing device or Artifact.
 
@@ -419,7 +430,7 @@ Order differed from the plan: the desktop page was closed after the iPhone app h
 
 **Before:** `flashcards-app-data.json` in Downloads, the older copy open beside it, and both opened on the same day. The app shows build `222df72ac46b` at the bottom.
 
-1. My Decks → Import or export. Open "My decks are in an older copy without export" and read it.
+1. My Decks → Import or export. Open "Import from an older version of AI Flashcards" (until build `222df72ac46b`: "My decks are in an older copy without export") and read it.
 2. Choose a file → `flashcards-app-data.json`.
 3. Compare the figures with the older copy. Open "Show its cards" and compare a few cards.
 4. Press "Import 1 deck…" once **without** the check mark. Then set the check mark, press it again, and press Import.
@@ -451,7 +462,7 @@ Order differed from the plan: the desktop page was closed after the iPhone app h
 4. B: My Decks → Import or export → Choose a file → that file. Look at the preview; set the check mark at tide-clock; Import 1 deck… → Import.
 5. B: Import another file → choose the same file again.
 
-**Expected:** the preview says "Already here" and that 1 card was changed differently; the deck is **not** chosen beforehand. The confirmation says that an update can't be undone. Afterwards: "Some cards have different versions". Step 5: "There is nothing to import."
+**Expected:** the preview says "Already here" and that 1 card was changed differently; the deck is **not** chosen beforehand. The confirmation says that an update can't be undone. Afterwards: "Some cards have different versions". Step 5: "There is nothing to import.", with tide-clock under "Not offered", and the navigation answers.
 
 - Desktop: ☐ Pass ☐ Fail ☐ Not Tested
 - Comment:

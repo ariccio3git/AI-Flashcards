@@ -1259,7 +1259,7 @@ The unpacking limit is a new option of the [encoding](../src/core/archive.js); w
 
 ### Release candidate with import and export (DCK-04, step 5)
 
-2026-12-30, by Claude. **Superseded the same day by the [correction](#correction-a-record-with-missing-parts): candidate `222df72ac46b` and rollback build `1291a19b6c8e`.** The table is for candidate `ab4086d65e76` and rollback build `5562622fb59f`, both from commit `62859a8` ([packages](../deploy/claude/README.md#release-candidate-with-import-and-export)). Simulated platform, Edge on a desktop. **Nothing here ran on the real platform or on a phone, and nothing was published.**
+2026-12-30, by Claude. **Superseded the same day by the [correction](#correction-a-record-with-missing-parts): candidate `222df72ac46b` and rollback build `1291a19b6c8e`, and these by a [second one](#correction-a-deck-that-is-not-offered-covered-the-page).** The table is for candidate `ab4086d65e76` and rollback build `5562622fb59f`, both from commit `62859a8` ([packages](../deploy/claude/README.md#release-candidate-with-import-and-export)). Simulated platform, Edge on a desktop. **Nothing here ran on the real platform or on a phone, and nothing was published.**
 
 | Check | Result |
 |---|---|
@@ -1308,6 +1308,26 @@ Independent QA of `017ed1f` asked whether a fresh workspace shows part of an imp
 | Version | `1798667852-3da5` | `1798667854-9578` |
 
 Checked by Claude for both: visible to the owner only; the four capabilities, default database rules; 0 documents; 45 of 46 files with the SHA-256 of the build. `index.html` differs only in its title, which the server replaces with the name of the Artifact (the expected hash was computed and matches). The locks are those of the build: compaction open, permanent deletion closed. The public beta, the older private Artifact and the test Artifact still have their earlier versions. **Not opened by Claude:** how the app runs there is for the manual checks.
+
+#### Correction: a deck that is not offered covered the page
+
+Found by the owner in [E-03](claude-app-validation.md#ninth-round-import-and-export-dck-04) on the desktop with build `222df72ac46b`; cause suggested by independent QA. **Reproduced in simulation, and corrected in `87d85f4`.** The released beta has no imports and is not affected.
+
+- **Cause:** the row of a deck that is not offered had the class `lines`, which is the overlay of the recall chart: absolute, as large as its container. Outside a chart that is the window. The row lay invisibly over the page and took every press; its text stood over the navigation. Nothing was frozen, and no data was touched.
+- **Also affected:** files with some decks offered and some not, so their check boxes could not be pressed either.
+- **Reload:** in simulation it helps until the same file is chosen again. The owner reported that it did not help; whether the file was chosen again is not known.
+- **Why the tests missed it:** they called the controls directly and looked for the text, not where it was. The layout pictures did not include this state.
+- **Correction:** the row has a class of its own, `not-offered`. The chart's rules are unchanged.
+- **Also changed,** asked for by the owner: "My decks are in an older copy without export" is now "Import from an older version of AI Flashcards".
+
+| Check | Result |
+|---|---|
+| New test in [transfer-app.test.js](../tests/transfer-app.test.js), at 1280 and 360 px: nothing offered, and one deck of two; real mouse presses on the navigation, check box and buttons; each text inside its row; no control covered; again after a reload | Passes. With the defect put back it fails, at the navigation and, tried separately, at the position |
+| Chart, new check in [progress-app.test.js](../tests/progress-app.test.js): line and points lie exactly over the plot | Passes before and after the correction |
+| Related suites: transfer, progress, legend, app, interface model, platform boundaries, both packages | 112 tests, 0 failed. **The full `npm test` was not repeated** |
+| E-01 to E-04 on the new package with the real file, simulated platform, with real presses after the same file again | Passed |
+
+New builds: candidate `f1eec91bb066`, rollback `f303a9eafe46`. Not on the real platform yet.
 
 #### The real export of an older copy
 

@@ -17,16 +17,16 @@ Makes the application ready for a private Artifact. **Status: build `ab18ec7654b
 
 ## Release candidate with import and export
 
-**In two private Artifacts for the manual checks** since 2026-12-30 ([evidence](../../docs/validation.md#the-candidate-in-two-private-artifacts)), not in the public beta. From commit `1281f79`; the next commits must not change `src/` or `deploy/*.js`, or the ids change.
+**Not published.** The build before it, `222df72ac46b`, is in [two private Artifacts](../../docs/validation.md#the-candidate-in-two-private-artifacts) and [failed E-03](../../docs/validation.md#correction-a-deck-that-is-not-offered-covered-the-page); these builds correct that. From commit `87d85f4`; the next commits must not change `src/` or `deploy/*.js`, or the ids change.
 
 | Package | Command | Build | |
 |---|---|---|---|
-| Candidate | `node deploy/claude/build.js` | `222df72ac46b` | 46 files; 6 new and 16 changed against the live beta, none removed. Same capabilities |
-| Rollback | `node deploy/claude/rollback.js` | `1291a19b6c8e` | The candidate with one setting changed. Reads, studies and exports imported decks, starts no import |
+| Candidate | `node deploy/claude/build.js` | `f1eec91bb066` | 46 files; 6 new and 16 changed against the live beta, none removed. Same capabilities |
+| Rollback | `node deploy/claude/rollback.js` | `f303a9eafe46` | The candidate with one setting changed. Reads, studies and exports imported decks, starts no import |
 
 **Order,** each publishing step with the owner's approval:
 
-1. Publish the candidate in two new private Artifacts, for the [manual checks](../../docs/claude-app-validation.md#ninth-round-import-and-export-dck-04).
+1. Publish the candidate as a new version of the two private Artifacts, for the rest of the [manual checks](../../docs/claude-app-validation.md#ninth-round-import-and-export-dck-04).
 2. After they passed and the screens are approved: a new version of the **public beta**, slug `2580b00a-e328-402b-8113-6223f888abcd`, base version `1798598875-a8a3`. It reloads every open page. Compare all files with `dist/claude.json`, the capabilities, the read value and the document count.
 3. **If it has to be taken back: publish the rollback package there, never the old beta `7cfc8510d390`,** which would hide imported decks until a newer build returns. Copies that others made meanwhile keep the version they have.
 
