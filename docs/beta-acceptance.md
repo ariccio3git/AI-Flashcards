@@ -86,9 +86,71 @@ None of these is a pass.
 | D-i | Permanent deletion | Already decided. Deleted decks stay restorable and keep taking up space |
 | D-j | Making the repository public (PLT-03) and cleaning up the test Artifacts ([checklist](roadmap.md#final-release-checklist)) | None; soon after the launch |
 
+## Update with import and export
+
+The final release checklist for the first update of the public beta that brings deck import and export (DCK-04). As of 2026-12-30. **Ready for the owner's decision; not published.** It reuses existing evidence; nothing was run for it.
+
+| | Build | From |
+|---|---|---|
+| Candidate | `f1eec91bb066` | commit `87d85f4`; later commits change documents only |
+| Rollback package | `f303a9eafe46` | the same commit: the candidate with new imports switched off |
+| Live now | `7cfc8510d390` | version `1798598875-a8a3` |
+
+**Done**
+
+- [x] Design approved, all steps built ([record](requirements.md#approved-decisions-2026-12-30-deck-import-and-export-dck-04))
+- [x] All 14 acceptance criteria met in simulation ([table](validation.md#acceptance-criteria))
+- [x] Full `npm test` at `1281f79`: 0 failed. The two source files changed since then are covered by the [related suites](validation.md#correction-a-deck-that-is-not-offered-covered-the-page), 112 tests, 0 failed
+- [x] Both defects found by QA and by hand corrected, each with a regression test
+- [x] Manual checks E-01 to E-04 passed, E-03 on its [retest](claude-app-validation.md#ninth-round-import-and-export-dck-04); screens approved (E-05)
+- [x] An update kept the stored data: 17 of 17 documents identical in the two test Artifacts
+- [x] Permanent deletion locked, settling not built, no new capability
+
+**To do, in this order**
+
+- [ ] **The owner approves the update of the public beta, and with it the limitations below**
+- [ ] Build both packages again and compare the ids with this table
+- [ ] Claude notes version, sharing, capabilities, document count and the versions of all other Artifacts, then puts the candidate there as a new version ([order and base version](../deploy/claude/README.md#release-candidate-with-import-and-export)). It reloads every open page
+- [ ] Claude compares all 46 files, capabilities, sharing and document count
+- [ ] The owner opens it once: the build id, and the decks as before
+- [ ] Adjust the [announcement](#for-the-announcement), record the release, end deferral D-g, and D-h for card conflicts
+
+**If something goes wrong:** publish the rollback package, never the old beta `7cfc8510d390`, which would hide imported decks. Needs the owner's approval as well. Copies made meanwhile keep the version they have.
+
+### Never tested on the real platform
+
+None of these is a pass. All but the last three were tested in simulation.
+
+| Scenario | If it goes wrong |
+|---|---|
+| An import that is interrupted, stopped, or loses its connection | It stays hidden and is announced; the same file finishes it |
+| Storage full or nearly full; the size limits | An import is refused before it writes; the limits are not measured on a phone |
+| A partial export, damaged or changed files, an unreadable deck | Refused, or named before a file is made. Never tried in the iPhone's browser |
+| Imports on several devices at once; compaction with imported decks present | Rests on an [undocumented property](storage.md#unverified-platform-dependencies) of the storage |
+| Going back to the rollback package | Between two real packages in simulation only |
+| A deck restored after "deleted here"; a deck arriving as deleted; many decks in one file | By hand only one deck of 10 cards was moved |
+| A large library: time, memory, a page held up while a file is checked | Longer waits, at worst a file that can't be imported on a phone |
+| Import and export on a Free account or in a duplicate; on a second paid account (REL-01) | Unknown. The older export of a Free account could be read (E-01) |
+| Screen readers, tablets, other browsers | Barriers are possible (D-f) |
+| Moving decks to ChatGPT (PLT-11) | Not offered yet |
+
+### Accepted limitations
+
+**Accepted by the owner before:** [deferrals](#deferrals) D-a to D-f, D-i and D-j; storage limits across devices as best effort; the limits for very long histories; decks with answers to missing cards are refused; a card may start again after a conflict ([concerns](import-export.md#open-concerns) 9, 10, 13 and 14).
+
+**Known, to be accepted with the approval of the update:**
+
+- The full `npm test` was not repeated on exactly this candidate, only the related suites (above).
+- Existing copies [did not receive an earlier update](validation.md#existing-duplicate-after-the-update), so they will probably not get import and export. Their decks can only come over by the rescue route: Claude reads them out in a chat. It worked once, on a Free account, and is not promised.
+- A file from an older copy has no checksum, so a changed card text can't be noticed. The user compares before importing.
+- An update of a deck by import can't be undone. The app says so and offers to export the deck first.
+- Finished imports stay in their own area and are not cleaned up, and space of abandoned ones is not freed (concerns 1 and 2).
+- An export holds what is stored. Work on another device that was not saved yet is missing, and can't be noticed.
+- Offline work is not safe (TD-11).
+
 ## For the announcement
 
 - To make and keep your own cards you need a Claude account and your own copy (Duplicate). Generating uses your own plan.
 - It is a beta: work online, and wait for "All changes saved" before closing.
-- A copy may not receive later versions, and decks cannot be moved yet.
+- A copy may not receive later versions, and decks cannot be moved yet. **With the [update](#update-with-import-and-export):** decks can be exported and imported into a newer copy, with their progress. Copies made before it have no export.
 - Claude's help page does not list the Free plan or phone apps for saving in Artifacts. Mention them only as far as checks 3 and 5 show.

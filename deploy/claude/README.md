@@ -17,7 +17,7 @@ Makes the application ready for a private Artifact. **Status: build `ab18ec7654b
 
 ## Release candidate with import and export
 
-**The candidate is in the [two private Artifacts](../../docs/validation.md#the-candidate-in-two-private-artifacts)** for the manual checks, not in the public beta. It corrects the build before it, `222df72ac46b`, which [failed E-03](../../docs/validation.md#correction-a-deck-that-is-not-offered-covered-the-page). From commit `87d85f4`; the next commits must not change `src/` or `deploy/*.js`, or the ids change.
+**The candidate is in the [two private Artifacts](../../docs/validation.md#the-candidate-in-two-private-artifacts)** and passed the manual checks there; it is not in the public beta. **[Release checklist](../../docs/beta-acceptance.md#update-with-import-and-export).** It corrects the build before it, `222df72ac46b`, which [failed E-03](../../docs/validation.md#correction-a-deck-that-is-not-offered-covered-the-page). From commit `87d85f4`; the next commits must not change `src/` or `deploy/*.js`, or the ids change.
 
 | Package | Command | Build | |
 |---|---|---|---|
@@ -26,8 +26,8 @@ Makes the application ready for a private Artifact. **Status: build `ab18ec7654b
 
 **Order,** each publishing step with the owner's approval:
 
-1. Done on 2026-12-30: the candidate as a new version of the two private Artifacts, for the rest of the [manual checks](../../docs/claude-app-validation.md#ninth-round-import-and-export-dck-04).
-2. After they passed and the screens are approved: a new version of the **public beta**, slug `2580b00a-e328-402b-8113-6223f888abcd`, base version `1798598875-a8a3`. It reloads every open page. Compare all files with `dist/claude.json`, the capabilities, the read value and the document count.
+1. Done on 2026-12-30: the candidate as a new version of the two private Artifacts, where the [manual checks](../../docs/claude-app-validation.md#ninth-round-import-and-export-dck-04) then passed and the screens were approved.
+2. **Next:** a new version of the **public beta**, slug `2580b00a-e328-402b-8113-6223f888abcd`, base version `1798598875-a8a3`. It reloads every open page. Compare all files with `dist/claude.json`, the capabilities, the read value and the document count.
 3. **If it has to be taken back: publish the rollback package there, never the old beta `7cfc8510d390`,** which would hide imported decks until a newer build returns. Copies that others made meanwhile keep the version they have.
 
 ## Test build

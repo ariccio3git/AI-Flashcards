@@ -33,7 +33,7 @@ Requirement IDs: [requirements.md](requirements.md). Validation IDs (PV, T, E): 
 | PV-02 Card count and distractors | Requested count met or the shortfall stated | Measured card and distractor quality | One deck's count unconfirmed |
 | PV-03 Capacity and persistence | Work persists with compaction on; near a limit the app refuses clearly (simulated) | Filling the real store (PV10-G2) | Reopening and next day (V-07) |
 | PV-04 Scheduling and analytics | Progress figures checked on desktop and iPhone | PRG-08 | Scheduling and analytics tested in simulation |
-| PV-05 Recovery with real files | Export of unsaved work, and its return, on desktop and iPhone | Deck import and export (DCK-04, [built](import-export.md#step-4-as-built), not released) | [Passed for the owner](claude-app-validation.md#seventh-round-results) (R-03, R-04) |
+| PV-05 Recovery with real files | Export of unsaved work, and its return, on desktop and iPhone | Deck import and export (DCK-04, [passed for one small deck](claude-app-validation.md#ninth-round-import-and-export-dck-04), not released) | [Passed for the owner](claude-app-validation.md#seventh-round-results) (R-03, R-04) |
 | PV-06 Publication and duplication | Link access, signed-out study, a duplicate with an empty private area, separation of users (PV10-G1) | None | Not tested with the application |
 | PV-07 Devices and accessibility | All screens usable on desktop and a physical iPhone, also by keyboard | Full audit, screen readers, tablet, other browsers | V-08 passed, before Progress |
 | PV-08 and PV-14 Several devices | Two devices study one deck with several saves in flight, in the app | Provoking rate limits (PV10-G3) | Test page (A2); live sync online (V-07) |
@@ -270,7 +270,7 @@ Built on 2026-12-27 ([decision](requirements.md#approved-decisions-2026-12-27-ge
 
 ## 1.6.5 Document Upload & Import/Export
 
-- **Scope:** document upload (GEN-04), [built](#generate-and-study-guides) and mandatory for the public release; export and import of decks and the whole library (DCK-04, A-05), with the same file for the whole-workspace transfer (PLT-11): **[designed and approved](import-export.md) 2026-12-30, steps 1 to 4 (file format, workspace, card conflict screen of Q-51, export and import screens) built, [release candidate](validation.md#release-candidate-with-import-and-export-dck-04-step-5) ready** ([sequence](import-export.md#implementation-sequence)). Checked here between two workspaces, and across platforms in 1.7.
+- **Scope:** document upload (GEN-04), [built](#generate-and-study-guides) and mandatory for the public release; export and import of decks and the whole library (DCK-04, A-05), with the same file for the whole-workspace transfer (PLT-11): **[designed and approved](import-export.md) 2026-12-30, steps 1 to 4 (file format, workspace, card conflict screen of Q-51, export and import screens) built, release candidate [ready for publication](beta-acceptance.md#update-with-import-and-export)** ([sequence](import-export.md#implementation-sequence)). Checked here between two workspaces, and across platforms in 1.7.
 - **Excluded:** scanned PDFs, handwriting, image extraction.
 - **Depends on:** the generation workflow of 1.6.4, which the extracted text feeds; for upload on the platform: a private Artifact, to check file selection and the [PDF reader](architecture.md#study-guides-gen-04) there and on the iPhone.
 - **Validation:** PV-05, T-07, T-11, and GEN-04 with real files on desktop and iPhone.

@@ -1339,7 +1339,7 @@ New builds: candidate `f1eec91bb066`, rollback `f303a9eafe46`.
 - All 17 documents were read before and after: the same content, document versions and times. The open conflict in B (`98` and `97`) is among them.
 - 45 of 46 files have the SHA-256 of the build; `index.html` differs only in its title, as before.
 - Unchanged: the four capabilities, contract 0.2.113, default database rules, visible to the owner only, the locks in the package. The public beta and the two older Artifacts still have their versions.
-- **Not opened by Claude:** whether the correction works there is for the rest of E-03.
+- Not opened by Claude. **The owner retested it there the same day: E-03 Pass.**
 
 #### The real export of an older copy
 
@@ -1357,24 +1357,24 @@ One small deck. The [limits of such files](import-export.md#copies-made-before-t
 
 #### Acceptance criteria
 
-**All 14 are met in simulation. None is validated on the real platform yet;** the last column says which the [manual checks](claude-app-validation.md#ninth-round-import-and-export-dck-04) will cover, for one small deck.
+**All 14 are met in simulation.** On the real platform only what the last column names passed, in the [manual checks](claude-app-validation.md#ninth-round-import-and-export-dck-04) of 2026-12-30, for one small deck. "Not planned" means Not Tested there.
 
 | ID | In simulation | On the real platform |
 |---|---|---|
-| IE-01 | Pass | E-01, E-02 |
-| IE-02 | Pass, also random histories | In part: the same file twice (E-03) |
+| IE-01 | Pass | Pass (E-01, E-02) |
+| IE-02 | Pass, also random histories | In part: the same file twice, Pass (E-03, retest) |
 | IE-03 | Pass | Not planned |
 | IE-04 | Pass, stopped at every write | Not planned: can't be timed by hand |
-| IE-05 | Pass | E-03 |
+| IE-05 | Pass | Pass (E-03, retest) |
 | IE-06 | Pass | Not planned: the check does not use the platform. In Edge and Node only, not in the iPhone's browser |
 | IE-07 | Pass | Not planned: needs a damaged deck or failed saves |
 | IE-08 | Pass | Not planned. Rests on an [undocumented property](storage.md#unverified-platform-dependencies) |
 | IE-09 | Pass; shared limits [best effort](import-export.md#hard-and-best-effort-limits) | Not planned: needs a nearly full workspace |
 | IE-10 | Pass, also with the real packages | Not planned. No rollback was ever made on the platform |
-| IE-11 | Pass, without settling, which is not built | In part: two devices, one workspace (E-02) |
+| IE-11 | Pass, without settling, which is not built | In part: two devices, one workspace, Pass (E-02) |
 | IE-12 | Pass; the package check refuses an open lock | Nothing to do by hand |
-| IE-13 | Pass, **also with a real file of an older copy** | E-01 |
-| IE-14 | Pass, keyboard and emulated touch | E-04 |
+| IE-13 | Pass, **also with a real file of an older copy** | Pass (E-01) |
+| IE-14 | Pass, keyboard and emulated touch | Pass on the iPhone (E-04) |
 
 ### Open defects of the public beta
 
@@ -1392,7 +1392,7 @@ None of this is established by the design milestone: the design prototype simula
 | PV-02 | Requested card count is met or the shortfall stated; distractor quality. Open: the count is [not confirmed](claude-app-validation.md#results) for one deck | GEN-03, STU-05, T-12 |
 | PV-03 | Actual storage capacity and persistence | PLT-06, T-13 |
 | PV-04 | Scheduling and analytics correctness in production code. Scheduling logic: [tested](#production-engine-step-161). Analytics: [tested in simulation](#progress-dashboard-step-166); on the platform: outstanding | PRG-02 to PRG-07 |
-| PV-05 | Import, export and data recovery with real files and storage. Manual checks for decks: [plan](import-export.md#validation) | DCK-04, T-07, T-11 |
+| PV-05 | Import, export and data recovery with real files and storage. Decks: [passed for one small deck](claude-app-validation.md#ninth-round-import-and-export-dck-04), [not tested](beta-acceptance.md#never-tested-on-the-real-platform) beyond that | DCK-04, T-07, T-11 |
 | PV-06 | Claude Artifact integration, including publication, signed-out access and duplication (a duplicate should start with an empty private area). **Passed for the public beta** (checks 4 and 5): signed out, and one Free account with its duplicate. A paid account is not tested (REL-01) | PLT-02, PLT-07 |
 | PV-07 | Accessibility audit, and testing on physical mobile devices | UX-01, UX-02 |
 | PV-08 | Concurrency (two tabs or devices) and rate limits: see PV-14 | T-13 |

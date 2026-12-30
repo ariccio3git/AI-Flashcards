@@ -408,16 +408,17 @@ Order differed from the plan: the desktop page was closed after the iPhone app h
 
 ## Ninth round: import and export (DCK-04)
 
-**Status: stopped at E-03, 2026-12-30.** Build `222df72ac46b`, results reported by the owner:
+**Status: passed, 2026-12-30**, reported by the owner, with one failure on the way. What is left open: [release checklist](beta-acceptance.md#update-with-import-and-export).
 
-| Check | Result |
-|---|---|
-| E-01, E-02 | Pass |
-| E-03 | **Fail.** Finding the same file again, showing conflicts and renewing an overtaken preview worked. The page "There is nothing to import" then took no press, with the row of the deck over the navigation |
-| E-04 | Not Tested, paused |
-| E-05 | Not decided |
+| Check | Build | Result |
+|---|---|---|
+| E-01, E-02 | `222df72ac46b` | **Pass** |
+| E-03 | `222df72ac46b` | **Fail.** Finding the same file again, showing conflicts and renewing an overtaken preview worked. The page "There is nothing to import" then took no press, with the row of the deck over the navigation ([defect and correction](validation.md#correction-a-deck-that-is-not-offered-covered-the-page)) |
+| E-03, retest | `f1eec91bb066` | **Pass.** Progress: 2 sessions, 13 cards reviewed, 62% recall, 1 mastered, 3 due |
+| E-04 | `f1eec91bb066` | **Pass,** no concerns |
+| E-05 | `f1eec91bb066` | **All six categories approved,** no changes wanted |
 
-The defect is [corrected](validation.md#correction-a-deck-that-is-not-offered-covered-the-page) in build `f1eec91bb066`, which is [in A and B](validation.md#correction-a-deck-that-is-not-offered-covered-the-page) since 2026-12-30, 22:38 UTC. **Next:** check that the footer shows it, repeat step 5 of E-03, press Progress and My Decks, and go on with E-04. The Fail above stays on record. The decks in A and B stay as they are.
+E-01 and E-02 were not repeated on `f1eec91bb066`. It differs from the build before only in the class of one row, one label and the build id.
 
 The plan was written for build `222df72ac46b` ([evidence so far](validation.md#release-candidate-with-import-and-export-dck-04-step-5)). Four checks and one approval; the first Fail stops the release. They run **before** the public beta is updated, because copies that others make of it can't be rolled back.
 
@@ -438,7 +439,7 @@ The plan was written for build `222df72ac46b` ([evidence so far](validation.md#r
 
 **Expected:** 10 cards, 1 session, 10 answers, recall 50%. Step 4 first refuses and asks to compare. Then "The import is finished. 1 deck added." The deck says "Moved here from an older copy on …". Cards, due cards and Progress are as in the older copy.
 
-- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- Desktop: ☑ Pass ☐ Fail ☐ Not Tested
 - Comment, screenshot of the deck page:
 
 ### E-02 Export and import on the phone (iPhone, A then B)
@@ -451,7 +452,7 @@ The plan was written for build `222df72ac46b` ([evidence so far](validation.md#r
 
 **Expected:** A shows the deck that was imported on the desktop. The export says 1 deck, 10 cards, 2 sessions, 13 answers, and so does the preview in B. In B: a session paused at card 4 of 10; Progress with 2 sessions and 13 cards reviewed; "Imported on …" on the deck page. Everything can be read and pressed, nothing is cut off.
 
-- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☑ Pass ☐ Fail ☐ Not Tested
 - Comment, screenshots of the preview and of the deck in B:
 
 ### E-03 An update, and the same file twice (desktop, B, A, B)
@@ -464,7 +465,8 @@ The plan was written for build `222df72ac46b` ([evidence so far](validation.md#r
 
 **Expected:** the preview says "Already here" and that 1 card was changed differently; the deck is **not** chosen beforehand. The confirmation says that an update can't be undone. Afterwards: "Some cards have different versions". Step 5: "There is nothing to import.", with tide-clock under "Not offered", and the navigation answers.
 
-- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- Desktop, build `222df72ac46b`: ☐ Pass ☑ Fail ☐ Not Tested
+- Desktop, retest on `f1eec91bb066`: ☑ Pass ☐ Fail ☐ Not Tested
 - Comment:
 
 ### E-04 Choosing a version (iPhone, B)
@@ -475,22 +477,22 @@ The plan was written for build `222df72ac46b` ([evidence so far](validation.md#r
 
 **Expected:** both versions show question, answer and wrong answers, and only the answer is marked as different. After step 1 nothing has changed. After step 2 the notice is gone, the card shows `97` on both devices, and it has kept its progress.
 
-- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
-- Desktop, step 3: ☐ Pass ☐ Fail ☐ Not Tested
+- iPhone: ☑ Pass ☐ Fail ☐ Not Tested
+- Desktop, step 3: ☑ Pass ☐ Fail ☐ Not Tested
 - Comment, screenshot of the comparison:
 
 ### E-05 Approval of the screens (owner)
 
-The wording, placement and layout are still [P]. Most of it is seen in E-01 to E-04. Pictures of all of it, also of what can't be caused by hand, are in `dist/dck-04-screens/index.html` on the owner's computer (made by the tests, not in the repository).
+**Approved by the owner on 2026-12-30, A to F.** Most of it is seen in E-01 to E-04. Pictures of all of it, also of what can't be caused by hand, are in `dist/dck-04-screens/index.html` on the owner's computer (made by the tests, not in the repository).
 
 | | Screens | Approved | Change wanted |
 |---|---|---|---|
-| A | Page "Import and export", its link on My Decks, "Export" in the deck menu | ☐ | |
-| B | Export dialog, partial export | ☐ | |
-| C | Preview, confirmation, result, line on the deck page | ☐ | |
-| D | Progress, stopped and unfinished imports, too little room | ☐ | |
-| E | Instructions and comparison for older copies | ☐ | |
-| F | Comparing versions of a card | ☐ | |
+| A | Page "Import and export", its link on My Decks, "Export" in the deck menu | Yes | None |
+| B | Export dialog, partial export | Yes | None |
+| C | Preview, confirmation, result, line on the deck page | Yes | None |
+| D | Progress, stopped and unfinished imports, too little room | Yes | None |
+| E | Instructions and comparison for older copies | Yes | None |
+| F | Comparing versions of a card | Yes | None |
 
 A wish that does not block the release can wait for a later version.
 

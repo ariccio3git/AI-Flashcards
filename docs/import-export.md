@@ -1,6 +1,6 @@
 # Deck import and export (DCK-04)
 
-**Approved by the owner on 2026-12-30** ([decisions](requirements.md#approved-decisions-2026-12-30-deck-import-and-export-dck-04)). **Steps 1 to 4 of the [sequence](#implementation-sequence) are built** (2026-12-30): the file format and its check, [core/transfer.js](../src/core/transfer.js), [export and import in the workspace](#step-2-as-built), the [card conflict screen](#card-conflicts-q-51) and the [export and import screens](#step-4-as-built), tested in simulation only. The [release candidate](validation.md#release-candidate-with-import-and-export-dck-04-step-5) and its rollback build are ready; the manual checks and publishing are open. Not released: users can do neither yet. Also the design of the whole-workspace transfer between platforms (PLT-11). Items marked [P] are proposals: numbers, wording and layout of screens.
+**Approved by the owner on 2026-12-30** ([decisions](requirements.md#approved-decisions-2026-12-30-deck-import-and-export-dck-04)). **Steps 1 to 4 of the [sequence](#implementation-sequence) are built** (2026-12-30): the file format and its check, [core/transfer.js](../src/core/transfer.js), [export and import in the workspace](#step-2-as-built), the [card conflict screen](#card-conflicts-q-51) and the [export and import screens](#step-4-as-built), tested in simulation and, for one small deck, by the owner on the [real platform](claude-app-validation.md#ninth-round-import-and-export-dck-04). The release candidate and its rollback build are [ready for publication](beta-acceptance.md#update-with-import-and-export). Not released: users can do neither yet. Also the design of the whole-workspace transfer between platforms (PLT-11). Items marked [P] are proposals: numbers. Wording, placement and layout of the screens were approved on 2026-12-30.
 
 What the design rests on: [design probes in simulation](validation.md#design-probes-for-import-and-export) and one [export from an existing copy](validation.md#legacy-export-from-an-existing-copy).
 
@@ -152,7 +152,7 @@ Chosen while building [P]:
 
 ### Step 4 as built
 
-2026-12-30: [ui/transfer.js](../src/ui/transfer.js), its wording in [ui/transfer-model.js](../src/ui/transfer-model.js); [tests](validation.md#import-and-export-screens-dck-04-step-4). Wording, placement and layout [P].
+2026-12-30: [ui/transfer.js](../src/ui/transfer.js), its wording in [ui/transfer-model.js](../src/ui/transfer-model.js); [tests](validation.md#import-and-export-screens-dck-04-step-4). Wording, placement and layout approved 2026-12-30.
 
 | Part | Behaviour |
 |---|---|
@@ -286,7 +286,7 @@ Updating a deck makes conflicts more likely. Limited by the owner to the essenti
 - **Not included:** time or device of an edit (TD-01), merging, keeping both, choosing for several cards at once.
 - **Added with the assignment of step 4** (owner, 2026-12-30): versions with the same question and answer but different wrong answers are told apart.
 
-**As built** (steps 3 and 4, 2026-12-30; [tests](validation.md#card-conflicts-q-51-dck-04-step-3)); wording and placement [P]:
+**As built** (steps 3 and 4, 2026-12-30; [tests](validation.md#card-conflicts-q-51-dck-04-step-3)); wording and placement approved 2026-12-30:
 
 - A notice on the deck's page opens the first undecided card. "Compare versions" is also at each such card and in its menu; in place of Edit if the texts differ, beside it if only the wrong answers do.
 - Every version is listed with question, answer and wrong answers, more than two if there are more. The comparison names what differs and what is the same. None is chosen beforehand.
@@ -349,16 +349,16 @@ Each step needs its own assignment.
 | 2 | The space of abandoned imports can't be freed | Bounded by the limits |
 | 3 | Export, completion and reading order rely on one [undocumented property](storage.md#unverified-platform-dependencies): a confirmed write is in every read that starts later | Observed, no counter-example. The same dependency as restoring a deck |
 | 4 | A file from an older copy can hold undetected changes, and that route may stop working on Free accounts | The user compares before confirming |
-| 5 | The limits are not measured on the platform, least of all on a phone | [P]; to be confirmed in step 5 |
+| 5 | The limits are not measured on the platform, least of all on a phone | [P]. Not measured in step 5 either; [listed as untested](beta-acceptance.md#never-tested-on-the-real-platform) |
 | 6 | Progress dated in the future (PRG-08) is imported as it is | As for synchronization today |
 | 7 | ~~No checksum~~ | Closed 2026-12-30: the owner approved one, and it is built |
 | 8 | Two devices adding cards apart can exceed the deck limits, and so can renaming a full deck. The check refuses such a deck | The export names it and the reason; deleting cards helps |
 | 9 | An answer to a card that never reached storage makes a deck incomplete, and the export refuses it | Named with its reason (`incomplete`); the other decks can be exported without it. **Kept as it is** (owner, 2026-12-30) |
 | 10 | One deck with more than about 57,000 answers can't be exported | Rare: nine months of 200 answers a day in one deck. The unpacking limit can be raised without a new format version, once a phone has been measured. **Limits kept** (owner, 2026-12-30) |
-| 11 | `app/import` is a new collection, never used on the platform. It is read twice for an export, and checking a large file holds up the page ([times](validation.md#export-and-import-in-the-workspace-dck-04-step-2)) | Step 5 |
+| 11 | `app/import` is a new collection, used on the platform with one small deck only. It is read twice for an export, and checking a large file holds up the page ([times](validation.md#export-and-import-in-the-workspace-dck-04-step-2)) | Works for one small deck (E-01 to E-04); large files are untested |
 | 12 | Opening permanent deletion would leave the cards of an imported deck in the import area ([tested](../tests/deck-import.test.js)) | The lock stays closed |
 | 13 | The storage limits shared by all devices are [best effort](#hard-and-best-effort-limits) | Bounded; **accepted** (owner, 2026-12-30), with 80% for new imports |
 | 14 | Choosing a version can restart a card that need not have been, if its meaning was ever changed before | Safe side: no progress on text it was not earned on. **Accepted** (owner, 2026-12-30) |
 | 15 | Wrong answers changed on one device are dropped if another device changed the question or answer meanwhile: they belong to the text that was replaced ([rule](storage.md#reconciliation)) | As for synchronization today. The card is left out of multiple choice until it has new ones |
-| 16 | The screens were never used on the platform, on a phone or with a screen reader; a large file holds up the page while it is checked | Step 5 |
+| 16 | The screens were never used with a screen reader; a large file holds up the page while it is checked | On the desktop and the iPhone: passed (E-01 to E-04) |
 | 17 | A finished import with a missing part is announced as "not finished", and its new decks have no name in the export warning | Wording only; the remedy it names, the same file, is right |
