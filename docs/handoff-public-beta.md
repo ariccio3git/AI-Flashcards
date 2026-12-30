@@ -1,6 +1,6 @@
 # Handoff: Public Beta
 
-As of 2026-12-29: **the public beta is released, and 20 — Release Readiness is [reopened solely for DEF-04](requirements.md#milestone-20-reopened-for-def-04-2026-12-29).** The fix is live; the owner's visual check closes it. The linked documents decide.
+As of 2026-12-29: **the public beta is released, and 20 — Release Readiness is [closed](requirements.md#milestone-20-reopened-for-def-04-2026-12-29), with DEF-04 fixed.** The linked documents decide.
 
 ## Where we stand
 
@@ -11,13 +11,12 @@ As of 2026-12-29: **the public beta is released, and 20 — Release Readiness is
 
 ## Open
 
-Only item 1 is assigned. Each other item needs its own assignment.
+Nothing is assigned. Each needs its own assignment.
 
-1. [DEF-04](validation.md#open-defects-of-the-public-beta): fixed; the owner's visual check of build `7cfc8510d390` is outstanding.
-2. The [deferrals](beta-acceptance.md#deferrals) D-a to D-j. For users the most noticeable is D-g: decks cannot be moved to a newer copy.
-3. The [checklist](roadmap.md#final-release-checklist): cleaning up test Artifacts, making the repository public (D-j).
-4. The owner's [P] choices: [save status wording and placement](design.md#screens-and-behaviour-added-after-the-prototype), [confirming a file of unknown origin](storage.md#unsaved-work), [Progress](design.md#progress-page).
-5. TD-11: the cause of the lost offline work on the iPhone is unresolved.
+1. The [deferrals](beta-acceptance.md#deferrals) D-a to D-j. For users the most noticeable is D-g: decks cannot be moved to a newer copy.
+2. The [checklist](roadmap.md#final-release-checklist): cleaning up test Artifacts, making the repository public (D-j).
+3. The owner's [P] choices: [save status wording and placement](design.md#screens-and-behaviour-added-after-the-prototype), [confirming a file of unknown origin](storage.md#unsaved-work), [Progress](design.md#progress-page).
+4. TD-11: the cause of the lost offline work on the iPhone is unresolved.
 
 ## What must still hold
 

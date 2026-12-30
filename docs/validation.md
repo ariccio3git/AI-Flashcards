@@ -1129,7 +1129,7 @@ Found with them: a page closed after the finishing compaction, but before its re
 
 | ID | Defect | State |
 |---|---|---|
-| DEF-04 | On the session results screen the "Save status" link overlaps the light/dark button. Reported by the owner on 2026-12-29, build `42fc459039bc`. Cosmetic. Reproduced at every width tested, phones included: the button floats in the top right corner, and the save line above the results left no space for it | **Fixed** in build `7cfc8510d390` with one style rule; the owner's visual check is outstanding. [Regression test](../tests/save-status.test.js), failing before and passing after: 9 sizes from 320 to 1920 px, saved and warning, no overlap, real clicks on both controls. Simulated platform, in Edge |
+| DEF-04 | On the session results screen the "Save status" link overlaps the light/dark button. Reported by the owner on 2026-12-29, build `42fc459039bc`. Cosmetic. Reproduced at every width tested, phones included: the button floats in the top right corner, and the save line above the results left no space for it | **Fixed** in build `7cfc8510d390` with one style rule. **Closed 2026-12-29:** the owner's visual check passed on the desktop, on the live build; the phone was not reported. [Regression test](../tests/save-status.test.js), failing before and passing after: 9 sizes from 320 to 1920 px, saved and warning, no overlap, real clicks on both controls. Simulated platform, in Edge |
 
 ## Required production validation
 
