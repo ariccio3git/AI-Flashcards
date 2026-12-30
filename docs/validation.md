@@ -1125,6 +1125,19 @@ Found with them: a page closed after the finishing compaction, but before its re
 
 **Updated 2026-12-30 UTC** for DEF-04, with the owner's [approval](requirements.md#milestone-20-reopened-for-def-04-2026-12-29): build `7cfc8510d390` from commit `6e7b6fe`, version `1798598875-a8a3`. Two files changed, `ui/styles.css` and `start.js` (the build id). Checked by Claude: all 40 live files have the SHA-256 of the build; same link, still public, the same four capabilities and contract; database the same size before and after (5 documents, 21,734 bytes). The maintenance settings are in files that did not change. The older private Artifact is still at version `1798516717-d998`. The release checks were made on the earlier build and not repeated.
 
+### Existing duplicate after the update
+
+2026-12-30, **owner-reported** with screenshots, which the owner holds; Claude has not seen them. The Free account's [duplicate from check 5](beta-acceptance.md#results), made before the DEF-04 update, was opened again after it. Nothing was published or changed for this.
+
+| Check | Result |
+|---|---|
+| Build in the public beta | `7cfc8510d390` |
+| Build in the existing duplicate | `42fc459039bc`: **it did not receive the update** |
+| Deck in the duplicate | Still there: "tide-clock", 10 cards, 5 due, 0 mastered |
+| Progress in the duplicate | Still there: 1 session, 10 cards reviewed, 50% recall |
+
+**Holds for this one duplicate, this Free account and this one update only.** Not shown: paid accounts, copies inside an organization, later updates, or whether an update offers itself some other way. The data stayed in a copy that was *not* updated, so this says nothing about data in a copy that is.
+
 ### Open defects of the public beta
 
 | ID | Defect | State |
@@ -1187,7 +1200,7 @@ The accepted Claude feasibility results are unchanged, including the partial res
 |---|---|---|
 | L-01 | No AI generation for anonymous visitors (accepted) | V07; F-05 |
 | L-02 | On the original page, a signed-in Free visitor has no AI, personal storage or file download | User-reported; F-05, F-06, F-10 |
-| L-03 | Existing copies may not receive updates automatically (accepted) | Architecture decision; update behaviour not tested |
+| L-03 | Existing copies may not receive updates automatically (accepted) | Architecture decision; [observed once](#existing-duplicate-after-the-update): a Free account's duplicate did not receive the DEF-04 update |
 | L-04 | AI use counts against the user's own plan and its limits | F-01 |
 | L-05 | Stored data lives in the platform, not in git, and is lost if the Artifact holding it is deleted | F-13 |
 | L-06 | No external network requests from the page | F-12 |

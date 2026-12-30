@@ -1,10 +1,11 @@
 # Handoff: Public Beta
 
-As of 2026-12-29: **the public beta is released, and 20 — Release Readiness is [closed](requirements.md#milestone-20-reopened-for-def-04-2026-12-29), with DEF-04 fixed.** The linked documents decide.
+As of 2026-12-30: **the public beta is released, and 20 — Release Readiness is [closed](requirements.md#milestone-20-reopened-for-def-04-2026-12-29), with DEF-04 fixed.** The linked documents decide.
 
 ## Where we stand
 
 - **Public beta:** <https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz>, build `7cfc8510d390` from commit `6e7b6fe`, version `1798598875-a8a3` ([record](validation.md#the-beta-artifact)). All five [release checks](beta-acceptance.md#results) passed on the build before it, `42fc459039bc`, owner-reported, within their tested scope.
+- **Existing copies:** the one that was checked, a Free account's duplicate, [did not receive the update](validation.md#existing-duplicate-after-the-update) and kept its deck and progress.
 - **Built:** scheduling engine, storage and synchronization with automatic compaction, platform foundation, application shell and My Decks, study screens, Generate with study guides, UI-1 to UI-15, random card order (STU-07), the Progress dashboard, save status with Retry and Export.
 - **Older private Artifact** (owner only, with the owner's decks): <https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn>, build `ab18ec7654b4` from commit `a941a51`, the [rollback reference](../deploy/claude/README.md#rollback-reference). Unchanged, compaction off.
 - **Test Artifact** (owner only, disposable): <https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW>, with the documents behind the [report of stage 6](evidence/stage-6-run-1.md). Keep it until the owner approves its cleanup.
