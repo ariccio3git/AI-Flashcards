@@ -1257,6 +1257,56 @@ The unpacking limit is a new option of the [encoding](../src/core/archive.js); w
 
 **Found on the way: the page could freeze.** After a failed save, Retry followed by an export or a wait for saving, before the retry was answered, looped for ever. The wait is older than this feature, but no screen of the released beta uses it, so its users are not affected; the export came with step 2. Corrected in [outbox.js](../src/storage/outbox.js), with a [regression test](../tests/deck-export.test.js) that failed before.
 
+### Release candidate with import and export (DCK-04, step 5)
+
+2026-12-30, by Claude. **Candidate `ab4086d65e76` and rollback build `5562622fb59f`, both from commit `62859a8`** ([packages](../deploy/claude/README.md#release-candidate-with-import-and-export)). Simulated platform, Edge on a desktop. **Nothing here ran on the real platform or on a phone, and nothing was published.**
+
+| Check | Result |
+|---|---|
+| Full `npm test` | At `53b7886`: 807 tests, 793 passed. At `62859a8`: **814 tests, 800 passed, 0 failed.** 14 skipped both times: cases of the adapter contract that the memory adapter can't have, each with its reason |
+| Imports beside save recovery and compaction, [transfer-recovery-work.test.js](../tests/transfer-recovery-work.test.js), 4 new tests | An unsaved answer to an imported deck comes back after closing; unsaved work survives an update of its deck and counts once, from the browser or a file; work of unknown origin blocks nothing and is not exported; back to the rollback build with a finished and an unfinished import, study and compaction there, forward again: nothing lost |
+| Rollback package, [rollback-package.test.js](../tests/rollback-package.test.js), 3 new tests | Differs from the candidate in one setting and the build id; keeps every check of the package; both packages in the browser, back and forward |
+| Real beta package `7cfc8510d390`, candidate, rollback, beta, candidate, on one storage; once, by a script that is not kept | Decks made in the beta are unchanged in all of them. The beta shows an imported deck only as history without content, [as designed](import-export.md#rollback); after going forward it is complete |
+| Changes to compaction since the beta | Read line by line: they only leave the import area alone |
+| The [manual plan](claude-app-validation.md#ninth-round-import-and-export-dck-04) | Gone through once with the package and the real file, so its labels and figures are those of the app |
+
+**Found and corrected:** in a build with new imports switched off, the notice of an unfinished import asked for the file again and led to a page that refuses it. It now says that a later version can finish it. No other defect was found.
+
+#### The real export of an older copy
+
+The [file of 2026-12-30](#legacy-export-from-an-existing-copy) (SHA-256 `f0e2c7ba…`), only read, with isolated simulated storage. The reference was the code of the build that the copy runs, `42fc459039bc`, rebuilt from its commit with the same build id, reading the same documents.
+
+| Compared | Result |
+|---|---|
+| Deck, cards, wrong answers, notes, order | 1 deck, 10 cards, three wrong answers each: **no difference**, and every text is word for word in the file |
+| Scheduling | Learning state and due date of all 10 cards: no difference. 5 due on 2026-12-30, 0 mastered |
+| Study history | 1 session, 10 answers, 50% recall: no difference, as on the screen of the copy |
+| Safeguards | Marked as an older copy; refused until compared, nothing written before; labelled "Moved here from an older copy" |
+| Afterwards | The same file has nothing new; exported in the new format, imported elsewhere, studied there and brought back: 11 answers, once each; the same after compaction and in the rollback build |
+
+One small deck. The [limits of such files](import-export.md#copies-made-before-this-feature) stay. The file is not in the repository.
+
+#### Acceptance criteria
+
+**All 14 are met in simulation. None is validated on the real platform yet;** the last column says which the [manual checks](claude-app-validation.md#ninth-round-import-and-export-dck-04) will cover, for one small deck.
+
+| ID | In simulation | On the real platform |
+|---|---|---|
+| IE-01 | Pass | E-01, E-02 |
+| IE-02 | Pass, also random histories | In part: the same file twice (E-03) |
+| IE-03 | Pass | Not planned |
+| IE-04 | Pass, stopped at every write | Not planned: can't be timed by hand |
+| IE-05 | Pass | E-03 |
+| IE-06 | Pass | Not planned: the check does not use the platform. In Edge and Node only, not in the iPhone's browser |
+| IE-07 | Pass | Not planned: needs a damaged deck or failed saves |
+| IE-08 | Pass | Not planned. Rests on an [undocumented property](storage.md#unverified-platform-dependencies) |
+| IE-09 | Pass; shared limits [best effort](import-export.md#hard-and-best-effort-limits) | Not planned: needs a nearly full workspace |
+| IE-10 | Pass, also with the real packages | Not planned. No rollback was ever made on the platform |
+| IE-11 | Pass, without settling, which is not built | In part: two devices, one workspace (E-02) |
+| IE-12 | Pass; the package check refuses an open lock | Nothing to do by hand |
+| IE-13 | Pass, **also with a real file of an older copy** | E-01 |
+| IE-14 | Pass, keyboard and emulated touch | E-04 |
+
 ### Open defects of the public beta
 
 | ID | Defect | State |

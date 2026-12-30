@@ -1,6 +1,6 @@
 # Deck import and export (DCK-04)
 
-**Approved by the owner on 2026-12-30** ([decisions](requirements.md#approved-decisions-2026-12-30-deck-import-and-export-dck-04)). **Steps 1 to 4 of the [sequence](#implementation-sequence) are built** (2026-12-30): the file format and its check, [core/transfer.js](../src/core/transfer.js), [export and import in the workspace](#step-2-as-built), the [card conflict screen](#card-conflicts-q-51) and the [export and import screens](#step-4-as-built), tested [in simulation only](validation.md#import-and-export-screens-dck-04-step-4). Not released: users can do neither yet. Also the design of the whole-workspace transfer between platforms (PLT-11). Items marked [P] are proposals: numbers, wording and layout of screens.
+**Approved by the owner on 2026-12-30** ([decisions](requirements.md#approved-decisions-2026-12-30-deck-import-and-export-dck-04)). **Steps 1 to 4 of the [sequence](#implementation-sequence) are built** (2026-12-30): the file format and its check, [core/transfer.js](../src/core/transfer.js), [export and import in the workspace](#step-2-as-built), the [card conflict screen](#card-conflicts-q-51) and the [export and import screens](#step-4-as-built), tested in simulation only. The [release candidate](validation.md#release-candidate-with-import-and-export-dck-04-step-5) and its rollback build are ready; the manual checks and publishing are open. Not released: users can do neither yet. Also the design of the whole-workspace transfer between platforms (PLT-11). Items marked [P] are proposals: numbers, wording and layout of screens.
 
 What the design rests on: [design probes in simulation](validation.md#design-probes-for-import-and-export) and one [export from an existing copy](validation.md#legacy-export-from-an-existing-copy).
 
@@ -255,7 +255,7 @@ Normal documents and their schema version do not change, so builds from before t
 | The same, and studied since | Shown as history without content, with Delete. If the user deletes it there, a newer build asks whether to keep the deck: its cards were never seen by that deletion |
 | Settled | Shown as usual |
 
-**Rule:** once an Artifact may hold imports, go back only to a build that reads the import area. Every release with import therefore comes with a rollback build of the same code with **new imports switched off**. Existing copies made by others do not roll back, because they receive no versions.
+**Rule:** once an Artifact may hold imports, go back only to a build that reads the import area. Every release with import therefore comes with a [rollback build](../deploy/claude/README.md#release-candidate-with-import-and-export) of the same code with **new imports switched off**; an import that was cut short waits there for a later version. Existing copies made by others do not roll back, because they receive no versions.
 
 **Before permanent deletion is ever unlocked,** it has to cover the import area as well; until then a deck removed for good could leave its cards there.
 
@@ -327,7 +327,7 @@ Each step needs its own assignment.
 | 2 | **Built 2026-12-30** ([as built](#step-2-as-built)). Workspace: export from a stable read; import area, hidden saving, limits. `exportDecks`, `planImport`, `importDecks` | IE-01 to IE-05, IE-08 to IE-12, in simulation |
 | 3 | **Built 2026-12-30** ([as built](#card-conflicts-q-51)). Card conflict screen | IE-14, in simulation |
 | 4 | **Built 2026-12-30** ([as built](#step-4-as-built)). Export and import screens, wording of every [refusal](#step-2-as-built), label, notice, message for older copies | IE-07, and the others through the screens, in simulation |
-| 5 | Full `npm test`; package and rollback build; publishing, with its own approval; manual checks | [Below](#validation) |
+| 5 | **Automated part done 2026-12-30:** full `npm test`, package, rollback build, [assessment of IE-01 to IE-14](validation.md#acceptance-criteria). Open: [manual checks](claude-app-validation.md#ninth-round-import-and-export-dck-04); publishing, with its own approval | [Below](#validation) |
 | 6 | Settling: build, automated tests, platform run on a test area, its own approval. After the release | IE-11 again, with settling |
 
 ## Validation
@@ -336,12 +336,7 @@ Each step needs its own assignment.
 
 **Reused, not repeated:** files and text on both devices ([R-03, R-04](claude-app-validation.md#seventh-round-results)), adapter behaviour ([PV-10](validation.md#pv-10-results)), compaction ([stage 6](validation.md#stage-6-run-1-on-the-platform)).
 
-**Manual**, on the released build:
-
-1. Desktop: export the library, import it into a new copy, compare the figures.
-2. iPhone: export one deck and import it.
-3. Import the same file again, then a later export with more study; compare Progress.
-4. Import the file of an older copy.
+**Manual**, on the release candidate in private Artifacts, before the public one is updated: [four checks and the approval of the screens](claude-app-validation.md#ninth-round-import-and-export-dck-04).
 
 **Not covered:** large libraries on the platform (D-b), transfer to ChatGPT, a Free account on a phone.
 

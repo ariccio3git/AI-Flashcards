@@ -9,10 +9,26 @@ Makes the application ready for a private Artifact. **Status: build `ab18ec7654b
 | File | Purpose |
 |---|---|
 | [build.js](build.js) | Writes `dist/claude/` (the files) and `dist/claude.json` (build id, commit, capabilities, size and SHA-256 of each file). Not in git; made again from the commit at any time |
+| [rollback.js](rollback.js) | Writes `dist/claude-rollback/`: the same app with [new imports switched off](../../docs/import-export.md#rollback). Uses build.js and all its checks |
 | [start.js](start.js) | The Claude start file. Replaces `src/start.js` in the package |
 | [test-files/](test-files/) | Three made-up study guides for the manual tests, also used by the automated ones |
 
 `node deploy/claude/build.js` works only from committed files, and refuses a package, the test build included, with an open or changed [maintenance lock](../../docs/storage.md#activation-q-49) or with anything meant for development only. The footer of the app shows the build id.
+
+## Release candidate with import and export
+
+**Not published.** From commit `62859a8`; the next commits must not change `src/` or `deploy/*.js`, or the ids change.
+
+| Package | Command | Build | |
+|---|---|---|---|
+| Candidate | `node deploy/claude/build.js` | `ab4086d65e76` | 46 files; 6 new and 16 changed against the live beta, none removed. Same capabilities |
+| Rollback | `node deploy/claude/rollback.js` | `5562622fb59f` | The candidate with one setting changed. Reads, studies and exports imported decks, starts no import |
+
+**Order,** each publishing step with the owner's approval:
+
+1. Publish the candidate in two new private Artifacts, for the [manual checks](../../docs/claude-app-validation.md#ninth-round-import-and-export-dck-04).
+2. After they passed and the screens are approved: a new version of the **public beta**, slug `2580b00a-e328-402b-8113-6223f888abcd`, base version `1798598875-a8a3`. It reloads every open page. Compare all files with `dist/claude.json`, the capabilities, the read value and the document count.
+3. **If it has to be taken back: publish the rollback package there, never the old beta `7cfc8510d390`,** which would hide imported decks until a newer build returns. Copies that others made meanwhile keep the version they have.
 
 ## Test build
 

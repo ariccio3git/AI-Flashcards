@@ -406,6 +406,86 @@ Run 1, reported by the owner and confirmed from the [stored evidence](evidence/s
 
 Order differed from the plan: the desktop page was closed after the iPhone app had been opened. The iPhone app was force-closed as instructed.
 
+## Ninth round: import and export (DCK-04)
+
+**Status: prepared, not run.** Candidate build `ab4086d65e76` ([evidence so far](validation.md#release-candidate-with-import-and-export-dck-04-step-5)). Four checks and one approval; the first Fail stops the release. They run **before** the public beta is updated, because copies that others make of it can't be rolled back.
+
+**Before:** with the owner's approval, Claude publishes this build in two new **private** Artifacts, A and B, both empty. B plays the "new copy". No existing Artifact is touched. The figures below hold if the checks are done in this order, with made-up content only. Be online, and wait for "All changes saved" before changing device or Artifact.
+
+- A: link to be added. B: link to be added.
+
+### E-01 A deck from an older copy (desktop, A)
+
+**Before:** `flashcards-app-data.json` in Downloads, the older copy open beside it, and both opened on the same day. The app shows build `ab4086d65e76` at the bottom.
+
+1. My Decks → Import or export. Open "My decks are in an older copy without export" and read it.
+2. Choose a file → `flashcards-app-data.json`.
+3. Compare the figures with the older copy. Open "Show its cards" and compare a few cards.
+4. Press "Import 1 deck…" once **without** the check mark. Then set the check mark, press it again, and press Import.
+5. Open My Decks → tide-clock. Then open Progress.
+
+**Expected:** 10 cards, 1 session, 10 answers, recall 50%. Step 4 first refuses and asks to compare. Then "The import is finished. 1 deck added." The deck says "Moved here from an older copy on …". Cards, due cards and Progress are as in the older copy.
+
+- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- Comment, screenshot of the deck page:
+
+### E-02 Export and import on the phone (iPhone, A then B)
+
+1. Open A in the Claude app. My Decks → tide-clock. Compare it with the desktop.
+2. Study deck → Classic → All cards → Start studying. Rate 3 cards Good, then Exit.
+3. My Decks → the three dots at tide-clock → Export → Export as a file. Save it to Files.
+4. Open B in the Claude app. My Decks → Import or export → Choose a file → the file from step 3.
+5. Import 1 deck… → Import → Open My Decks → tide-clock. Then open Progress.
+
+**Expected:** A shows the deck that was imported on the desktop. The export says 1 deck, 10 cards, 2 sessions, 13 answers, and so does the preview in B. In B: a session paused at card 4 of 10; Progress with 2 sessions and 13 cards reviewed; "Imported on …" on the deck page. Everything can be read and pressed, nothing is cut off.
+
+- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- Comment, screenshots of the preview and of the deck in B:
+
+### E-03 An update, and the same file twice (desktop, B, A, B)
+
+1. B: tide-clock → "How many teeth does the main wheel …" → three dots → Edit. Answer `98` → "Put them back to review" → Save changes → Small correction → Save changes.
+2. A: the same with `97`.
+3. A: My Decks → Import or export → Export the whole library → Export as a file.
+4. B: My Decks → Import or export → Choose a file → that file. Look at the preview; set the check mark at tide-clock; Import 1 deck… → Import.
+5. B: Import another file → choose the same file again.
+
+**Expected:** the preview says "Already here" and that 1 card was changed differently; the deck is **not** chosen beforehand. The confirmation says that an update can't be undone. Afterwards: "Some cards have different versions". Step 5: "There is nothing to import."
+
+- Desktop: ☐ Pass ☐ Fail ☐ Not Tested
+- Comment:
+
+### E-04 Choosing a version (iPhone, B)
+
+1. B: My Decks → tide-clock → Compare versions. Look at both versions, then press Decide later.
+2. Compare versions again → the version with `97` → Keep this version.
+3. Desktop, B: look at the same card.
+
+**Expected:** both versions show question, answer and wrong answers, and only the answer is marked as different. After step 1 nothing has changed. After step 2 the notice is gone, the card shows `97` on both devices, and it has kept its progress.
+
+- iPhone: ☐ Pass ☐ Fail ☐ Not Tested
+- Desktop, step 3: ☐ Pass ☐ Fail ☐ Not Tested
+- Comment, screenshot of the comparison:
+
+### E-05 Approval of the screens (owner)
+
+The wording, placement and layout are still [P]. Most of it is seen in E-01 to E-04. Pictures of all of it, also of what can't be caused by hand, are in `dist/dck-04-screens/index.html` on the owner's computer (made by the tests, not in the repository).
+
+| | Screens | Approved | Change wanted |
+|---|---|---|---|
+| A | Page "Import and export", its link on My Decks, "Export" in the deck menu | ☐ | |
+| B | Export dialog, partial export | ☐ | |
+| C | Preview, confirmation, result, line on the deck page | ☐ | |
+| D | Progress, stopped and unfinished imports, too little room | ☐ | |
+| E | Instructions and comparison for older copies | ☐ | |
+| F | Comparing versions of a card | ☐ | |
+
+A wish that does not block the release can wait for a later version.
+
+**After the update of the public beta** (its own approval): the owner opens it once, and checks the build id and that the decks there are as before. Claude compares the files and the document count.
+
+**Not covered by hand:** interrupted imports, full storage, partial exports, a rollback on the platform, large libraries, a Free account, a screen reader, transfer to ChatGPT.
+
 ## Before you start
 
 | Need | Details |
