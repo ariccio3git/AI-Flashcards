@@ -59,6 +59,6 @@ Approved by the product owner on 2026-12-24. Measurements and configuration: [wo
 
 Off-machine copy: the private GitHub repository <https://github.com/ariccio3git/AI-Flashcards> (`origin`). Push `main` after each milestone with `node tools/push-main.js`; this needs no separate approval (owner, 2026-12-27). The [script](../tools/push-main.js) pushes only `main`, never forced, and stops if the tree is not clean, the push is not a fast-forward, or the repository is not confirmed as private. If it stops, report why; do not push another way without approval. Never force-push.
 
-A local bundle in the sibling folder `AI-Flashcards-backups` was made before the 2026-12-21 email rewrite. It holds the old commit metadata: keep it local and never push from it.
+A local backup from before the first push also exists. Keep it local and never push from it.
 
 Recovery: clone from `origin`. Undo committed changes with `git revert` rather than rewriting history. Stored user data is not in git: export decks before any change to the stored data shape, and never unpublish or delete an Artifact without approval.

@@ -2,7 +2,9 @@
 
 Production storage layer (PLT-06, PLT-09, STU-06, DCK-01 to DCK-03, the stored data behind PRG-02 to PRG-07). Step 1.6.2, corrected 2026-12-23 to the [seven approved decisions](requirements.md#approved-decisions-2026-12-23-step-162-architecture-review) and to [Q-44, Q-48 and Q-49](requirements.md#approved-decisions-2026-12-23-step-162-outstanding-decisions), **implementation accepted** by the product owner ([scope](requirements.md#step-162-checkpoint-acceptance-2026-12-23)), **not production-validated**.
 
-**Tested in memory and in private platform runs.** The adapter's basic behaviour passed there on 2026-12-24 ([PV-10](validation.md#pv-10-results), with six scenarios not tested). Synchronization and maintenance passed [on a test page](validation.md#early-maintenance-validation-step-163) the same day; recovery of offline work on the iPhone failed there. None of it is validated in the application, and full capacity is untested ([dependencies](#unverified-platform-dependencies), [results](validation.md#production-storage-layer-step-162)).
+**Status, 2026-12-30:** in use in the public beta, with automatic compaction on and permanent deletion locked. The [release checks](beta-acceptance.md#results) passed online, for two accounts and small decks. This is not a full production validation: offline recovery is [unresolved](validation.md#offline-recovery-failure-on-the-iphone-td-11), and full capacity is untested ([dependencies](#unverified-platform-dependencies)).
+
+**Before the application used it (2026-12-24):** tested in memory and in private platform runs. The adapter's basic behaviour passed there on 2026-12-24 ([PV-10](validation.md#pv-10-results), with six scenarios not tested). Synchronization and maintenance passed [on a test page](validation.md#early-maintenance-validation-step-163) the same day; recovery of offline work on the iPhone failed there ([results](validation.md#production-storage-layer-step-162)).
 
 ## Files
 
@@ -17,7 +19,7 @@ Plain scripts, as in [engine.md](engine.md). Load after the four engine files, i
 | [storage/memory-adapter.js](../src/storage/memory-adapter.js) | The adapter contract in memory, with several devices and injected failures |
 | [storage/recovery.js](../src/storage/recovery.js) | Best-effort copy of unsaved work in browser storage |
 | [storage/outbox.js](../src/storage/outbox.js) | Work waiting to be saved: retry, backoff, combining |
-| [storage/maintenance.js](../src/storage/maintenance.js) | Compaction and permanent deletion, both off |
+| [storage/maintenance.js](../src/storage/maintenance.js) | Compaction, on for Claude, and permanent deletion, locked ([activation](#activation-q-49)) |
 | [core/transfer.js](../src/core/transfer.js), [core/sha256.js](../src/core/sha256.js), [core/import-area.js](../src/core/import-area.js) | The [file of exported decks](import-export.md#the-file) and the documents of the import area. Pure; loaded after `core/samples.js` |
 | [storage/transfers.js](../src/storage/transfers.js) | [Export and import](import-export.md#step-2-as-built) of decks. Loaded before `workspace.js` |
 | [storage/artifact-adapter.js](../src/storage/artifact-adapter.js) | The adapter contract on the platform's `db` |
@@ -207,7 +209,7 @@ A damaged progress entry holds only its own card (`progressDamaged`). A confirme
 
 ## Maintenance
 
-Compaction and permanent deletion remove documents. **Both are built for testing and off.**
+Compaction and permanent deletion remove documents. **Compaction is on for Claude since 2026-12-29; permanent deletion is built but locked.**
 
 ### Activation (Q-49)
 

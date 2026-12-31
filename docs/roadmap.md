@@ -25,7 +25,7 @@ Requirement IDs: [requirements.md](requirements.md). Validation IDs (PV, T, E): 
 
 ### Proposed release gates [P]
 
-**Replaced on 2026-12-29 by the accepted [acceptance plan](beta-acceptance.md);** this table is kept as background. Proposed 2026-12-28; the owner accepted none of it in this form. A "candidate" is not a deferral until the owner accepts it, one by one. Nothing here is newly passed. [What each PV covers](validation.md#required-production-validation).
+**Historical. Replaced on 2026-12-29 by the accepted [acceptance plan](beta-acceptance.md);** this table is kept as background and shows the state of that time. Proposed 2026-12-28; the owner accepted none of it in this form. A "candidate" is not a deferral until the owner accepts it, one by one. Nothing here is newly passed. [What each PV covers](validation.md#required-production-validation).
 
 | Gate | Proposed beta blocker | Candidate for deferral | Evidence today |
 |---|---|---|---|
@@ -55,11 +55,11 @@ Requirement IDs: [requirements.md](requirements.md). Validation IDs (PV, T, E): 
 
 **Candidates for deferral, outside PV:** choosing between conflicting cards (Q-51), Flag incorrect card (Q-54), reset of unreadable progress, REL-02.
 
-**Order matters for the date [P]:** the save status that stage 6 needs and the compaction evidence were accepted on 2026-12-29; [release readiness](handoff-public-beta.md) is next on the path to January 8.
+**Order matters for the date [P]:** the save status that stage 6 needs and the compaction evidence were accepted on 2026-12-29; release readiness was next. The beta was released the same day.
 
 ## Compaction readiness
 
-As of 2026-12-29. **Compaction was activated for Claude that day, by the owner's approval; items 6 and 7 ended with [checks 1 to 3](beta-acceptance.md#results), all Pass.** Needed before the mandatory automatic compaction can be activated, in order:
+As of 2026-12-29. **Complete, kept as a record: compaction was activated for Claude that day, by the owner's approval; items 6 and 7 ended with [checks 1 to 3](beta-acceptance.md#results), all Pass.** What was needed before, in order:
 
 | # | Prerequisite | State |
 |---|---|---|
@@ -68,10 +68,10 @@ As of 2026-12-29. **Compaction was activated for Claude that day, by the owner's
 | 3 | A way to run stage 6: the application itself, on a private test area, with automatic maintenance on | **[Built](validation.md#stage-6-test-build) and accepted 2026-12-29**, [in the test Artifact](validation.md#stage-6-build-in-the-test-artifact) |
 | 4 | Owner decisions on how stage 6 is run | **[Decided](requirements.md#approved-decisions-2026-12-28-compaction-validation-and-publication) 2026-12-28:** one focused session, compaction only; extended-duration testing deferred |
 | 5 | [Stage 6](validation.md#private-maintenance-test), one session, including PV-12 in the app | **[Run](validation.md#stage-6-run-1-on-the-platform) 2026-12-29: Incomplete** (12 Pass, 2 Not Tested, 0 Fail). [Accepted](requirements.md#approved-decisions-2026-12-29-milestone-19-closed) within its scope, no full repeat |
-| 6 | Final validation (1.6.7) and the owner's [activation approval](storage.md#activation-q-49) | Open |
-| 7 | Release build: lock opened for Claude only, compaction and automatic upkeep switched on in the app, the package check adjusted; validated again, PV-11 included | Not built |
+| 6 | Final validation (1.6.7) and the owner's [activation approval](storage.md#activation-q-49) | **Done** 2026-12-29, [within limits](beta-acceptance.md#compaction-what-activation-needed) |
+| 7 | Release build: lock opened for Claude only, compaction and automatic upkeep switched on in the app, the package check adjusted; validated again, PV-11 included | **[Done](validation.md#activation-of-automatic-compaction)** 2026-12-29. PV-11 in the app is [deferred](beta-acceptance.md#deferrals) (D-b) |
 
-**Calendar to January 8 [P], not an estimate of effort:** items 6 and 7 by January 4; January 5–7 spare for a failure and its retest. Items 1 to 5 were done by December 29, ahead of this plan.
+**Calendar to January 8 [P], as planned then:** items 6 and 7 by January 4; January 5–7 spare for a failure and its retest. Items 1 to 5 were done by December 29, ahead of this plan.
 
 ## Sequence
 
@@ -79,17 +79,19 @@ As of 2026-12-29. **Compaction was activated for Claude that day, by the owner's
 |---|---|---|
 | A (done) | Early ChatGPT feasibility test | [FT-1](#ft-1-early-chatgpt-feasibility), before any production interface or AI generation |
 | B (done) | Platform foundation and adapter contract tests | First part of [1.6.3](#platform-foundation-first) |
-| C | Claude deployment | Rest of 1.6.3, then 1.6.4 to 1.6.8 |
-| D | ChatGPT deployment | [1.7](#17-chatgpt-deployment) |
+| C (public beta released) | Claude deployment | Rest of 1.6.3, then 1.6.4 to 1.6.8 |
+| D (not started) | ChatGPT deployment | [1.7](#17-chatgpt-deployment) |
 
 FT-1 passed on 2026-12-23. Stage B was [accepted](requirements.md#stage-b-acceptance-2026-12-23) the same day.
 
+The table gives the current status. The sections of the single steps further down are records of their time.
+
 | Step | Status |
 |---|---|
-| 1.6.1 Scheduling and mastery engine | **Complete at the engine level** (2026-12-22): [tested](validation.md#production-engine-step-161) in Node, not yet used by an application |
-| 1.6.2 Storage, synchronization and session persistence | **Accepted as an implementation checkpoint** (2026-12-23, [scope](requirements.md#step-162-checkpoint-acceptance-2026-12-23)), **not production-validated**: [178 of 178 tests](validation.md#production-storage-layer-step-162) passed against simulated storage. Compaction and permanent deletion are locked |
+| 1.6.1 Scheduling and mastery engine | **Complete at the engine level** (2026-12-22): [tested](validation.md#production-engine-step-161) in Node. In use in the application since 2026-12-27 |
+| 1.6.2 Storage, synchronization and session persistence | **Accepted as an implementation checkpoint** (2026-12-23, [scope](requirements.md#step-162-checkpoint-acceptance-2026-12-23)), **not production-validated**: [178 of 178 tests](validation.md#production-storage-layer-step-162) passed against simulated storage. In use in the public beta; compaction is [on for Claude](storage.md#activation-q-49) since 2026-12-29, permanent deletion locked |
 | [FT-1 ChatGPT feasibility test](#ft-1-early-chatgpt-feasibility) | **Complete, accepted as Pass** (2026-12-23), [within its limits](chatgpt-feasibility.md#result) |
-| [1.6.3 Core Application & Artifact Integration](#163-core-application--artifact-integration) | Platform foundation (Stage B) [complete and accepted](#stage-b-result) (2026-12-23), tested in simulation only. TD-03 and PV-10 [checked on the platform](#stage-c-checks) (2026-12-24), with limits. Early maintenance validation [ran](#early-maintenance-validation) the same day: stages 1 to 5 passed, offline recovery on the iPhone failed (TD-11). The [application shell, sample decks and My Decks](#application-shell-and-my-decks) are built and passed the owner's local acceptance test (2026-12-27). [Study screens](#study-screens) are built and tested locally the same day, and provisionally accepted by the owner. Design decisions approved, [technical dependencies](requirements.md#technical-dependencies) open |
+| [1.6.3 Core Application & Artifact Integration](#163-core-application--artifact-integration) | Platform foundation (Stage B) [complete and accepted](#stage-b-result) (2026-12-23), in simulation; in use in the public beta since 2026-12-29. TD-03 and PV-10 [checked on the platform](#stage-c-checks) (2026-12-24), with limits. Early maintenance validation [ran](#early-maintenance-validation) the same day: stages 1 to 5 passed, offline recovery on the iPhone failed (TD-11). The [application shell, sample decks and My Decks](#application-shell-and-my-decks) are built and passed the owner's local acceptance test (2026-12-27). [Study screens](#study-screens) are built and tested locally the same day, and provisionally accepted by the owner. Design decisions approved, [technical dependencies](requirements.md#technical-dependencies) open |
 | [1.6.4 AI Flashcard Generation](#164-ai-flashcard-generation) | [Generate and review](#generate-and-study-guides) built 2026-12-27, [worked with the real Claude](claude-app-validation.md#results) and provisionally accepted on 2026-12-28. Regenerating stored cards, flagging and measuring card quality are open |
 | [1.6.5 Document Upload & Import/Export](#165-document-upload--importexport) | [Document upload](#generate-and-study-guides) built 2026-12-27; [worked on desktop and iPhone](claude-app-validation.md#results). Import, export and transfer: [released](beta-acceptance.md#update-with-import-and-export) 2026-12-30, tested on the platform with one small deck; not across platforms |
 | [1.6.6 Progress & Learning Analytics](#166-progress--learning-analytics) | [Dashboard built](validation.md#progress-dashboard-step-166) 2026-12-28; [owner's checks passed](claude-app-validation.md#fifth-round-progress-dashboard), Milestone 17 [closed](requirements.md#approved-decisions-2026-12-28-milestone-17-closed). PRG-08 and removing a permanently deleted deck's history are open |
@@ -313,12 +315,32 @@ From the [audit of 22.2](validation.md#repository-security-and-privacy-audit-222
 - [x] **Third-party notices** in the repository: [all components found](validation.md#third-party-code-in-pdfjs) (2026-12-30)
 - [ ] **Notices in the beta:** the owner decides on the [licensing-only update](beta-acceptance.md#proposed-licensing-only-update-p), proposed before the portfolio launch
 - [ ] **Feasibility prototype:** decide on sharing or cleanup in 22.7. It is still public, and [test-instructions.md](test-instructions.md) links to it. Not to be deleted without a review of its data
-- [ ] **Internal documents:** decide on their presentation in 22.4
+- [x] **Internal documents:** [reviewed and corrected](#presentation-of-the-documents-p) in 22.4 (2026-12-30), except test-instructions.md, which follows in 22.7
 - [ ] **Push transition:** the owner decides on the recommendation that every push to the public repository needs approval ([proposal](workflow-optimization.md#proposed-push-transition-for-a-public-repository-p))
 - [ ] **Commits since `916b210`** checked for secrets and personal data
 - [ ] **Fresh clone** of the final commit passes `npm test` (22.8)
 - [ ] **The owner's explicit approval** to make the repository public (22.9)
 - [ ] **Right after publication:** switch on secret scanning and push protection, or confirm that they are on; read their first results; view the repository signed out
+
+### Presentation of the documents [P]
+
+Review of 22.4, 2026-12-30. No evidence or decision was deleted, and headings keep their names, because hundreds of links point to them.
+
+| # | Document | Change | State |
+|---|---|---|---|
+| 1 | [storage.md](storage.md), [architecture.md](architecture.md), status tables above, [storage-analytics.md](storage-analytics.md), [claude-app-validation.md](claude-app-validation.md) | Status lines older than the beta corrected | Done |
+| 2 | [validation.md](validation.md) | Summary at the top | Done |
+| 3 | [requirements.md](requirements.md) | Index of the decisions by milestone | Done |
+| 4 | [Proposed release gates](#proposed-release-gates-p), [compaction readiness](#compaction-readiness) | Marked as history where they are | Done. Moving them to the end: not done, for the owner to decide |
+| 5 | [workflow-optimization.md](workflow-optimization.md) | First line says that it is an internal record | Done |
+| 6 | [project-playbook.md](project-playbook.md#backup-and-recovery) | Note on the local backup shortened | Done |
+| 7 | [test-instructions.md](test-instructions.md) | Mark as history | Deferred to 22.7, with the decision on the prototype |
+| 8 | Links to private Artifacts | One sentence in [validation.md](validation.md) | Done |
+| 9 | [handoff](handoff-public-beta.md), [CLAUDE.md](../CLAUDE.md) | None: they show how the work is directed | Kept |
+
+**Pictures and video (22.5).** The README has two places for them, as comments that readers don't see: one picture and the video link under the introduction, up to three pictures under Features. Files go in `docs/images/`; made-up or sample decks only, no account names, with alternative text.
+
+**GitHub page (owner):** a description, the beta's link and topics. Suggested description: "Flashcard app in Claude: AI card generation, spaced repetition, multi-device sync and progress analytics. Public beta."
 
 ## 1.7 ChatGPT Deployment
 

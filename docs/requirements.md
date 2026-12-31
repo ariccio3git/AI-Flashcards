@@ -10,6 +10,13 @@ Three kinds of content, kept separate:
 
 "Copy" below means a user's own duplicate of the public Artifact (see [architecture.md](architecture.md)). PLT-02, PLT-06 and PLT-07 and the older decisions that mention a copy or the Artifact describe the **Claude deployment**. Learning, study, deck and interface requirements apply to every deployment (PLT-10).
 
+**Decisions by milestone.** The dated sections record what was decided then; a later one can replace an earlier one.
+
+- Foundation and design: [platform](#approved-decisions-2026-12-21-step-157), [learning rules](#approved-decisions-2026-12-21-step-159), [design closure](#approved-decisions-2026-12-22-step-1511-design-closure)
+- Data and storage: [engine](#approved-decisions-2026-12-22-step-161), [storage review](#approved-decisions-2026-12-23-step-162-architecture-review), [platform independence](#approved-decisions-2026-12-23-platform-independence)
+- Application: [study screens](#approved-decisions-2026-12-27-release-priority-and-study-screens), [generation](#approved-decisions-2026-12-27-generation-and-document-upload), [Progress](#approved-decisions-2026-12-28-milestone-17-closed), [saving](#approved-decisions-2026-12-29-milestone-18-closed), [compaction](#approved-decisions-2026-12-29-milestone-19-closed)
+- Release: [public beta](#approved-decisions-2026-12-29-public-beta-release), [import and export](#approved-decisions-2026-12-30-deck-import-and-export-dck-04), [portfolio launch](#approved-decisions-2026-12-30-milestone-22-scope)
+
 ## Product principle
 
 Approved 2026-12-22. A smooth and reliable user experience is the priority. Backend complexity is justified when it delivers meaningful user benefit, reliability or data integrity; simplicity for the user is not the same as a simple implementation. Features are simplified or removed when that improves the experience, not merely to ease development. Owner-funded services still need explicit approval (PLT-05).
@@ -645,8 +652,8 @@ The owner approved the scope of Milestone 22, Portfolio Launch. Goal: show AI Fl
 | Part | Subject |
 |---|---|
 | 22.1 | Launch planning |
-| 22.2 | Security and privacy audit ([result](validation.md#repository-security-and-privacy-audit-222)) |
-| 22.3 | Recruiter experience verification |
+| 22.2 | Security and privacy audit. **Closed 2026-12-30** ([result](validation.md#repository-security-and-privacy-audit-222)) |
+| 22.3 | Recruiter experience verification. **Closed 2026-12-30** ([result](validation.md#recruiter-experience-verification-223)) |
 | 22.4 | Repository presentation. Also decides how the internal documents are presented |
 | 22.5 | Visual demonstration |
 | 22.6 | LinkedIn preparation |
@@ -655,6 +662,8 @@ The owner approved the scope of Milestone 22, Portfolio Launch. Goal: show AI Fl
 | 22.9 | Portfolio launch |
 
 Each part needs its own assignment. This approves no publication, change of visibility, deletion or change of the push rules: each keeps its [own approval](project-playbook.md#approval-required).
+
+**22.2 and 22.3 closed (2026-12-30).** ChatGPT reviewed checkpoint `01dc799` on GitHub and accepted the remediation of 22.2. The audit verdict stays "Ready after remediation and completion of outstanding checks"; publication of the repository is not authorized. The owner reported RE-01 and RE-02 of 22.3 as passed. All unchecked items of the [publication checklist](roadmap.md#repository-publication-checklist) and the [open validation](validation.md#required-production-validation) stay open.
 
 ## Future requirements
 

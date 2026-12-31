@@ -1,5 +1,7 @@
 # Workflow optimization
 
+**Internal record** of how the AI tools were set up for this project. It is not needed to understand or use the application.
+
 Record of the AI-assisted development workflow audit of 2026-12-24: measurements, configuration changes, rollback and known limitations. The working rules that came out of it are in the [playbook](project-playbook.md#ai-assisted-workflow). Nothing here changes requirements, scope, architecture or approval gates.
 
 ## Token baseline

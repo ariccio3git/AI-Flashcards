@@ -1,6 +1,6 @@
 # Storage and analytics specification
 
-For PLT-06, DCK-01 to DCK-04 and PRG-01 to PRG-06. The data layer is implemented in Step 1.6.2, without analytics, export or import, and tested only in memory ([storage.md](storage.md)). Approved by the product owner (2026-12-21): what is marked **[A]**, including separate content and progress, retention, limits and export behaviour. Everything else is proposed. Learning rules: [learning-model.md](learning-model.md).
+For PLT-06, DCK-01 to DCK-04 and PRG-01 to PRG-06. The data layer was implemented in Step 1.6.2 ([storage.md](storage.md)), the Progress dashboard [on 2026-12-28](validation.md#progress-dashboard-step-166), import and export [on 2026-12-30](import-export.md); all are in the public beta, tested [within limits](beta-acceptance.md#deferrals). Approved by the product owner (2026-12-21): what is marked **[A]**, including separate content and progress, retention, limits and export behaviour. Everything else is proposed. Learning rules: [learning-model.md](learning-model.md).
 
 ## Platform facts and assumptions
 

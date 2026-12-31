@@ -1,5 +1,19 @@
 # Validation and feasibility
 
+**Summary, 2026-12-30.** This is the full record, in the order of the work; each section describes the state at its date.
+
+| Subject | Result | Where |
+|---|---|---|
+| Public beta, release checks | 5 of 5 Pass, by the owner, online | [Acceptance](beta-acceptance.md#results) |
+| Automated tests, last full run | 823: 809 passed, 14 skipped, 0 failed; mostly simulated | [Release candidate](#correction-a-record-with-missing-parts), [tests since](#correction-a-deck-that-is-not-offered-covered-the-page) |
+| Automatic compaction | On for Claude. Stage 6: 12 Pass, 2 Not Tested; accepted within its scope | [Stage 6](#stage-6-run-1-on-the-platform), [activation](#activation-of-automatic-compaction) |
+| Import and export | Pass for small decks, after one correction | [Manual checks](claude-app-validation.md#ninth-round-import-and-export-dck-04) |
+| Offline recovery on the iPhone | **Fail,** cause unresolved | [TD-11](#offline-recovery-failure-on-the-iphone-td-11) |
+| Production validation | **Open:** no item is closed as a whole | [Required](#required-production-validation), [deferrals](beta-acceptance.md#deferrals) |
+| Security and privacy of the repository | Ready after remediation and completion of outstanding checks | [Audit](#repository-security-and-privacy-audit-222) |
+
+Several documents link to test Artifacts that only the owner can open. They are private on purpose.
+
 Result values: **Pass**, **Fail**, **Not Tested**. Evidence types:
 
 - **Documented**: stated by an official source. Not proof that it works for us.
@@ -1398,6 +1412,8 @@ One small deck. The [limits of such files](import-export.md#copies-made-before-t
 
 2026-12-30, at `916b210`, by Claude; read-only. Question: can this repository be made public with its history (PLT-03)?
 
+**Closed 2026-12-30:** ChatGPT reviewed checkpoint `01dc799` on GitHub and accepted the remediation. The verdict is unchanged.
+
 **Verdict: Ready after remediation and completion of outstanding checks.** This does not clear the repository for public release. What is open is in the [launch checklist](roadmap.md#repository-publication-checklist); making it public needs the owner's approval.
 
 **Recommendation:** keep this repository and its complete history. Nothing was found that would have to be removed. A sanitized copy would break harnesses that read old commits and leave the 33 commits cited in the files without a target.
@@ -1452,6 +1468,19 @@ One small deck. The [limits of such files](import-export.md#copies-made-before-t
 - **Adobe Glyph List:** PDF.js does not name this origin. 4,200 of the 4,281 entries of Adobe's list are in its table with the same value, so the notice is included.
 - **Left as upstream has it:** PDF.js calls one step of its JPEG decoder a port of the method in Poppler, a GPL project, and publishes the file under the Apache License 2.0. Its font width tables name no source. We found no notice to add for either.
 - This is a careful review, not legal advice. Origins that PDF.js does not mention can be missed.
+
+## Recruiter experience verification (22.3)
+
+**Closed 2026-12-30.** Owner-reported, on the live public beta, build `f1eec91bb066`. Claude did not observe the checks.
+
+| Check | Visitor | Result |
+|---|---|---|
+| RE-01 | Signed out | **Pass** |
+| RE-02 | Interested recruiter with a free Claude account | **Pass** |
+
+- Owner's comments: none. Devices, browsers and single steps were not reported.
+- ChatGPT reviewed a screenshot that shows the signed-out instructions and the access to the sample decks. It is not in the repository, and Claude has not seen it.
+- **Scope:** these two visitors, once each. It closes no PV item and says nothing about other accounts, paid plans, devices, or import and export on a free account.
 
 ## Required production validation
 

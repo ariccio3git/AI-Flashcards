@@ -63,7 +63,7 @@ Approved by the product owner on 2026-12-23 (Option B; [decision](requirements.m
 
 ### Platform interface
 
-Built in Stage B, tested in simulation only ([results](validation.md#platform-foundation-step-163-stage-b)). Each deployment gives the shared code one object ([platform.js](../src/platform/platform.js)):
+Built in Stage B and [tested in simulation](validation.md#platform-foundation-step-163-stage-b). The Claude platform is in use in the public beta since 2026-12-29, checked there [within limits](beta-acceptance.md#results). Each deployment gives the shared code one object ([platform.js](../src/platform/platform.js)):
 
 | Member | Content |
 |---|---|
@@ -175,7 +175,7 @@ Core logic (no platform calls): decks, scheduling, stats, import/export, quality
 | D-03 | Plain HTML, CSS and JavaScript; no framework, no bundler | Smallest footprint; publishable as files | UI updates are hand-written; revisit if that becomes error-prone. Prototype code is not to be reused as is |
 | D-04 | Core logic is pure and tested with Node's built-in test runner | No dependencies | Clock, local date and random source are passed in |
 | D-05 | Git is the source of truth; publishing is a deliberate deploy step | F-15 | Publishing needs its own approval |
-| D-06 | **Revised 2026-12-23: write-once documents.** Every operation writes one new document of immutable facts, never changed afterwards; reading merges them. Content, progress and deletion markers stay separate. Recovery handling for damaged and missing data. Replaces two shared documents per deck (2026-12-21) and documents per writer (2026-12-22) | The platform has no transactions, and late writes were observed. Without overwriting, retries, late writes and compaction cannot destroy anything | One document per save until compacted. Compaction and permanent deletion are built but locked, and must be accepted before release ([storage.md](storage.md#activation-q-49)) |
+| D-06 | **Revised 2026-12-23: write-once documents.** Every operation writes one new document of immutable facts, never changed afterwards; reading merges them. Content, progress and deletion markers stay separate. Recovery handling for damaged and missing data. Replaces two shared documents per deck (2026-12-21) and documents per writer (2026-12-22) | The platform has no transactions, and late writes were observed. Without overwriting, retries, late writes and compaction cannot destroy anything | One document per save until compacted. Compaction is on for Claude since 2026-12-29; permanent deletion is built but locked ([storage.md](storage.md#activation-q-49)) |
 | D-10 | **Added 2026-12-23:** nothing is destroyed by time. Decks are permanently deleted only by the user (Q-44), and history is kept exactly (Q-48) | No reliable clock is documented, and summing up history cannot be exact | Storage grows with use and is limited; deleted decks take up space until the user acts |
 | D-07 | **Amended:** versioned JSON for storage and for export, which includes progress and distractors. Every version imports all earlier export formats. **Amended 2026-12-30:** imports add facts; a deck that is already here is updated only after the user confirms ([design](import-export.md)) | Copies do not update, so export and import are the upgrade path (A-05) | Each schema change needs a migration and a test with old files |
 | D-09 | **Added 2026-12-22:** saved data synchronizes across a user's devices, unfinished sessions resume, and changes merge automatically when safe (PLT-09, STU-06) | Smooth continuity between devices | Built in the data layer; remaining [platform assumptions](storage.md#unverified-platform-dependencies) |
@@ -187,9 +187,11 @@ Details: [storage-analytics.md](storage-analytics.md), [learning-model.md](learn
 
 ## Status
 
+**2026-12-30:** the Claude deployment is a [public beta](beta-acceptance.md), with import and export. There is no ChatGPT deployment. The paragraphs below give the way there.
+
 The UI/UX design milestone was completed and approved on 2026-12-22. Production development starts fresh (D-03): neither prototype's code is reused as is.
 
-Steps, scope and status: [roadmap.md](roadmap.md). The [extended sync feasibility](sync-feasibility.md) work is closed; production synchronization in the application [passed the owner's online test](claude-app-validation.md#results) and is otherwise not validated. On test pages, the storage adapter's [basic behaviour](validation.md#pv-10-results) and [two-device use](validation.md#early-maintenance-validation-step-163) passed, for one account.
+Steps, scope and status: [roadmap.md](roadmap.md). The [extended sync feasibility](sync-feasibility.md) work is closed; production synchronization in the application [passed the owner's online test](claude-app-validation.md#results) and the [release checks](beta-acceptance.md#results), and is otherwise not validated. On test pages, the storage adapter's [basic behaviour](validation.md#pv-10-results) and [two-device use](validation.md#early-maintenance-validation-step-163) passed, for one account.
 
 Design approval does not verify platform behaviour; see [required production validation](validation.md#required-production-validation).
 

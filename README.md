@@ -1,59 +1,152 @@
 # AI Flashcards
 
-A flashcard app for any subject: generate cards from a topic or your own study material, review them before saving, and study with spaced repetition.
+**Turn a topic, your notes or a study guide into flashcards, then learn them with spaced repetition.** The app runs inside Claude, Anthropic's AI assistant. You review every generated card before it is saved, and a dashboard shows what you have mastered and what is due.
 
-**Status: public beta, released 2026-12-29: <https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz>.** Tested online with a few accounts and devices; [what was checked and what is deferred](docs/beta-acceptance.md). The UI/UX design milestone is complete, and the first production parts, the [scheduling and mastery engine](docs/engine.md) and the [storage layer](docs/storage.md) (with sync, session resumption and recovery of unsaved work; accepted as an implementation; tested in memory, and its basic platform access in one private test), are built. Navigation, three sample decks, managing your own decks and cards, studying in three modes, and generating cards from a topic, notes or a study guide, and the progress dashboard, are built. An earlier private build passed the owner's [manual tests](docs/claude-app-validation.md#results) on a desktop and an iPhone while online. Platform feasibility was tested with a throwaway [prototype](prototype/), and the design was validated with an [interactive design prototype](design-prototype/) that uses mock data and simulated behaviour. Import and export of decks, with their study progress, are part of the beta since 2026-12-30, [checked with one small deck](docs/beta-acceptance.md#update-with-import-and-export). [Part of the production validation](docs/validation.md#required-production-validation) is still open.
+### [▶ Try the live beta](https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz) (sample decks, no account needed)
 
-## How it will work
+- **Status:** public beta since December 29, 2026
+- **Technical focus:** data modeling, synchronization between devices, data quality, progress analytics and AI integration
+- **My role:** Anthony Riccio, product owner. I led the project from requirements to release, using an [AI-assisted workflow](#how-it-was-built)
 
-One application, with two planned deployments: a Claude Artifact first, then a ChatGPT version. A private test showed that ChatGPT can create cards for the app on the user's own plan; how the ChatGPT version will be offered is not decided. In the Claude version:
+<!-- 22.5: one screenshot of the app here (made-up or sample decks only), then a link to the demonstration video. -->
 
-| You want to | You need |
+## Try it
+
+| You want to | What to do |
 |---|---|
-| Study the sample decks | Just the link |
-| Generate and save your own cards | A Claude account: make your own copy of the app and allow it to use Claude |
+| **Study sample decks** | Open the [live beta](https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz). Nothing from the visit is kept |
+| **Generate and save your own cards** | Sign in to Claude, open the live beta and select **Duplicate**. In your private copy, open **Generate** and allow the app to use Claude |
 
-Your copy is your workspace. AI generation uses your own Claude plan's usage.
+Generating uses your own Claude plan's allowance. Stay online, and wait for "All changes saved" before closing.
 
-Good to know:
+## Features
 
-- Without signing in, AI generation is not available.
-- A copy may not update when the app does. You can export your decks and import them into a newer copy, with their progress. Copies made before 2026-12-31 may not have the export yet: look for "Import or export" under My Decks.
-- It is a beta: work online, and wait for "All changes saved" before closing.
+- **Generate** cards from a topic, notes, or a PDF, Word or text file, with a chosen number, difficulty, detail and focus
+- **Review** each card before saving, with hints on possible duplicates and weak cards
+- **Study** in classic, reverse or multiple-choice mode, and resume unfinished sessions
+- **Spaced repetition:** your ratings decide when each card is due
+- **Progress dashboard:** mastery, recall, due cards and study history over 7, 30 or 90 days
+- **Manage** decks: search, sort, edit, delete, restore, import and export
+- **Use several devices** with one account, with a visible save status
 
-## Planned features
+<!-- 22.5: up to three screenshots here: reviewing generated cards, a study session, the Progress dashboard. -->
 
-- Generate flashcards from a topic, pasted text or an uploaded document (Word, text-based PDF or plain text), with chosen count, difficulty, focus and detail
-- Classic, reverse and multiple-choice study, with confidence ratings
-- Deck editing, restoring deleted decks, import and export (built)
-- Progress tracking and spaced repetition
-- Sync across your devices, and resume an unfinished study session (built in the data layer; not yet validated on the platform)
-- Responsive, accessible interface
-- Moving a whole workspace between the Claude and ChatGPT versions
+## Architecture
 
-Order and scope of the work: [roadmap](docs/roadmap.md).
+The shared application reaches its host only through a small platform interface, with two implementations today: Claude for the live app, memory for tests and local development.
 
-## Development
+```mermaid
+flowchart TB
+    user(["User in a browser"]) --> screens
 
-Run `npm start` and open the address it prints to try the app, including generating cards and uploading a study guide. **The AI there is simulated:** it writes made-up cards. Nothing is saved: decks and study progress are gone after a reload. Opening `src/index.html` directly also works, without generating.
+    subgraph app["Shared application, independent of the platform"]
+        screens["Screens: decks, study, generate, progress, import and export"]
+        reader["Document reader: PDF, Word, text"]
+        cards["Card generation: request, checks, review hints"]
+        engine["Learning engine: scheduling, mastery, recall"]
+        workspace["Workspace: merges stored facts, handles conflicts"]
+        transfer["Import and export: versioned, checked file"]
+        outbox["Outbox: retries unconfirmed saves"]
+        compaction["Automatic compaction"]
+    end
 
-Run the tests with `npm test` (Node 22 or later and Microsoft Edge; no packages to install).
+    subgraph platform["Platform interface"]
+        claude["Claude adapter"]
+        memory["Memory adapter: tests and local use"]
+    end
 
-- [Roadmap](docs/roadmap.md)
-- [Requirements](docs/requirements.md)
-- [Architecture](docs/architecture.md)
-- [Design specification](docs/design.md)
-- [Learning model](docs/learning-model.md)
-- [Scheduling and mastery engine](docs/engine.md)
-- [Storage and analytics](docs/storage-analytics.md)
-- [Storage layer](docs/storage.md)
-- [Feasibility and validation](docs/validation.md)
-- [Sync feasibility findings](docs/sync-feasibility.md)
-- [ChatGPT feasibility](docs/chatgpt-feasibility.md)
-- [Project playbook](docs/project-playbook.md)
+    screens --> reader --> cards
+    screens --> cards
+    screens --> workspace
+    screens --> transfer --> workspace
+    workspace --> engine
+    workspace --> outbox
+    workspace --> compaction
+    workspace -->|"reads, live updates"| platform
+    outbox -->|"saves"| platform
+    compaction --> platform
+    cards --> platform
+    claude --> model[("Claude AI, on the user's plan")]
+    claude --> db[("Private storage in the user's copy")]
+```
 
-Repository: <https://github.com/ariccio3git/AI-Flashcards>
+Details: [architecture](docs/architecture.md), [storage design](docs/storage.md).
+
+## Technical highlights
+
+- **Scheduling engine:** pure, separately tested functions with review intervals from 1 to 60 days and an explicit mastery rule. [Rules](docs/learning-model.md#scheduling)
+- **Storage and synchronization:** each change is a new, never overwritten document, so repeated or late writes count once. Conflicting edits of a card are both kept until the user chooses. [Design](docs/storage.md#reconciliation)
+- **Automatic compaction:** many small documents become verified checkpoints before the originals are removed. In one check on the live platform, 35 documents became 3 with every noted figure unchanged. [Result](docs/beta-acceptance.md#results)
+- **Data portability:** a versioned file with checksum and strict validation; importing it twice changes nothing. [Design](docs/import-export.md#principles)
+- **AI integration:** study material is passed to the AI as quoted data, not as instructions, and replies are checked before review. [Approach](docs/architecture.md#application-screens)
+- **Platform independence:** shared code asks what is available, not where it runs; an automated test checks this. [Interface](docs/architecture.md#platform-interface)
+
+### Transferable data skills
+
+| Skill | Shown here by |
+|---|---|
+| **Data architecture** | [Append-only data model](docs/storage.md#layout), schema versions, idempotent writes, compaction |
+| **Analytics** | [Written metric definitions](docs/learning-model.md#recall) for recall and mastery; figures worked out from stored study data each time they are shown |
+| **Data quality** | Validation before import, reconciliation of conflicting changes, damaged data reported instead of guessed |
+| **Requirements and evidence** | [Requirement IDs](docs/requirements.md) followed through design, tests and acceptance |
+
+The app uses Claude's document storage. It contains no SQL database, data warehouse or BI tool.
+
+## Technology
+
+- **Application:** HTML, CSS and JavaScript, without a framework, build step or npm dependencies
+- **Hosting, storage and AI:** Claude Artifacts
+- **PDF reading:** [PDF.js](src/vendor/pdfjs/README.md) by Mozilla
+- **Testing:** Node.js test runner and headless Microsoft Edge
+
+## How it was built
+
+I led the end-to-end development of AI Flashcards using an AI-assisted software engineering workflow. I defined the product vision and requirements, directed architectural decisions, managed development milestones, and performed acceptance testing. ChatGPT supported project management, business analysis, architecture and independent QA, while Claude Code implemented the application, including its automated tests and documentation.
+
+Every step had an assignment and needed my approval: [workflow](docs/project-playbook.md), [decisions](docs/requirements.md).
+
+## Testing
+
+| Evidence | Result | Scope |
+|---|---|---|
+| [Automated](docs/validation.md#correction-a-record-with-missing-parts) | 823 tests: 809 passed, 14 skipped, 0 failed | Last full run, December 30, 2026; mostly on a simulated platform with simulated AI. Two files changed later, covered by [112 related tests](docs/validation.md#correction-a-deck-that-is-not-offered-covered-the-page) |
+| [Release checks](docs/beta-acceptance.md#results) | 5 of 5 passed | Manual, live platform: two accounts, desktop and iPhone, online |
+| [Import and export](docs/claude-app-validation.md#ninth-round-import-and-export-dck-04) | Passed after one correction | Manual, live platform, small decks |
+| [Visitor experience](docs/validation.md#recruiter-experience-verification-223) | 2 of 2 passed | Manual: signed out, and with a free Claude account |
+
+I performed the manual checks. One stopped a release: an invisible element blocked the page. The defect was reproduced, fixed, covered by a new test and checked again.
+
+## Known limitations
+
+This is a beta, not a production-validated product.
+
+- **Online only:** in iPhone tests, unsaved work was lost when the app closed; the cause is [unresolved](docs/validation.md#offline-recovery-failure-on-the-iphone-td-11).
+- **Generated cards can be wrong.** Their quality has not been measured.
+- **Your copy may not receive updates.** Decks can be exported and imported into a newer copy; copies made before December 31, 2026 may lack the export.
+- **Narrow testing:** few accounts and devices, small decks. [Deferred checks](docs/beta-acceptance.md#deferrals), [open validation](docs/validation.md#required-production-validation)
+- **ChatGPT version:** planned, not available. Only a [private feasibility test](docs/chatgpt-feasibility.md#result) was done.
+
+## Run it locally
+
+Needs Node.js 22 or later; the tests also need Microsoft Edge. There is nothing to install.
+
+```
+npm start    # opens a local server and prints its address
+npm test     # runs the automated tests
+```
+
+The local version uses a **simulated AI** that writes made-up cards, and forgets everything after a reload.
+
+The application is in `src/`, its tests in `tests/`, and the Claude packaging in `deploy/claude/`. The prototype and feasibility folders are early experiments, kept as a record.
+
+## Documentation
+
+- **Design:** [architecture](docs/architecture.md), [storage](docs/storage.md), [learning model](docs/learning-model.md), [analytics](docs/storage-analytics.md), [import and export](docs/import-export.md), [interface](docs/design.md)
+- **Project:** [requirements and decisions](docs/requirements.md), [roadmap](docs/roadmap.md), [workflow](docs/project-playbook.md)
+- **Evidence:** [validation](docs/validation.md), [release acceptance](docs/beta-acceptance.md), [manual tests](docs/claude-app-validation.md)
+
+These are working records: dated entries describe the state at that time.
 
 ## License
 
-[MIT](LICENSE) © 2026 Anthony Riccio. [PDF.js](src/vendor/pdfjs/README.md) by Mozilla is included under the Apache License 2.0.
+[MIT](LICENSE) © 2026 Anthony Riccio. PDF.js is under the [Apache License 2.0](src/vendor/pdfjs/LICENSE), with [third-party notices](src/vendor/pdfjs/THIRD-PARTY-NOTICES.txt).
