@@ -313,7 +313,7 @@ From the [audit of 22.2](validation.md#repository-security-and-privacy-audit-222
 - [ ] **Account email privacy** (owner): "Keep my email addresses private" and "Block command line pushes that expose my email" are on
 - [ ] **Global Git email** (owner): set to the GitHub `noreply` address. Today only this folder sets it, so a new clone would not
 - [x] **Third-party notices** in the repository: [all components found](validation.md#third-party-code-in-pdfjs) (2026-12-30)
-- [ ] **Notices in the beta:** the owner decides on the [licensing-only update](beta-acceptance.md#proposed-licensing-only-update-p), proposed before the portfolio launch
+- [x] **Notices in the beta:** [published](validation.md#the-beta-artifact) 2026-12-31 UTC and accepted by the owner (22.8.1)
 - [x] **Feasibility prototype:** its data reviewed and archived, then [deleted](validation.md#artifact-cleanup-227) in 22.7 (2026-12-30)
 - [x] **Internal documents:** [reviewed and corrected](#presentation-of-the-documents-p) in 22.4 (2026-12-30); test-instructions.md marked as history in 22.7
 - [ ] **Push transition:** the owner decides on the recommendation that every push to the public repository needs approval ([proposal](workflow-optimization.md#proposed-push-transition-for-a-public-repository-p))

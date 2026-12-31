@@ -1,6 +1,6 @@
 # Claude Artifact package
 
-**Public beta, released 2026-12-29:** build `f1eec91bb066` from commit `87d85f4`, with import and export, is in its [Artifact](https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz) since 2026-12-30, 23:11 UTC: slug `2580b00a-e328-402b-8113-6223f888abcd`, version `1798672273-a044` (before it: `7cfc8510d390` from commit `6e7b6fe`, version `1798598875-a8a3`; first: `42fc459039bc` from commit `d312ef7`, version `1798588852-ab8d`), contract 0.2.113, **public** ([evidence](../../docs/validation.md#the-beta-artifact), [results](../../docs/beta-acceptance.md#results)). Every new version needs the owner's approval and reaches everyone who opens the link; the one existing copy that was checked [did not receive it](../../docs/validation.md#existing-duplicate-after-the-update). Never delete or unshare it without approval.
+**Public beta, released 2026-12-29:** build `fba60c8aa7b9` from commit `2e87e98`, with the notices for PDF.js, is in its [Artifact](https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz) since 2026-12-31, 02:48 UTC: slug `2580b00a-e328-402b-8113-6223f888abcd`, version `1798685339-f5bf` (before it: `f1eec91bb066` from commit `87d85f4`, version `1798672273-a044`; `7cfc8510d390` from commit `6e7b6fe`, version `1798598875-a8a3`; first: `42fc459039bc` from commit `d312ef7`, version `1798588852-ab8d`), contract 0.2.113, **public** ([evidence](../../docs/validation.md#the-beta-artifact), [results](../../docs/beta-acceptance.md#results)). Every new version needs the owner's approval and reaches everyone who opens the link; the one existing copy that was checked [did not receive it](../../docs/validation.md#existing-duplicate-after-the-update). Never delete or unshare it without approval.
 
 **It is the only Artifact of the project.** The older private Artifact and all test Artifacts were [deleted on 2026-12-30](../../docs/validation.md#artifact-cleanup-227). There is no routine update any more: Claude Code asks before every publication.
 
@@ -17,12 +17,14 @@ This folder makes the application ready for an Artifact. The first build was pub
 
 ## Release with import and export
 
-**Live in the public beta since 2026-12-30** ([release checklist](../../docs/beta-acceptance.md#update-with-import-and-export)), after the manual checks in [two private Artifacts](../../docs/validation.md#the-candidate-in-two-private-artifacts). It corrects the build before it, `222df72ac46b`, which [failed E-03](../../docs/validation.md#correction-a-deck-that-is-not-offered-covered-the-page). From commit `87d85f4`; once `src/` or `deploy/*.js` change, build both ids from that commit in a separate clone.
+**In the public beta since 2026-12-30** ([release checklist](../../docs/beta-acceptance.md#update-with-import-and-export)), after the manual checks in [two private Artifacts](../../docs/validation.md#the-candidate-in-two-private-artifacts). It corrects the build before it, `222df72ac46b`, which [failed E-03](../../docs/validation.md#correction-a-deck-that-is-not-offered-covered-the-page). From commit `87d85f4`; once `src/` or `deploy/*.js` change, build both ids from that commit in a separate clone.
 
 | Package | Command | Build | |
 |---|---|---|---|
-| Live | `node deploy/claude/build.js` | `f1eec91bb066` | 46 files; 6 new and 16 changed against the beta before it, none removed. Same capabilities |
-| Rollback | `node deploy/claude/rollback.js` | `f303a9eafe46` | The live build with one setting changed. Reads, studies and exports imported decks, starts no import |
+| Release | `node deploy/claude/build.js` | `f1eec91bb066` | 46 files; 6 new and 16 changed against the beta before it, none removed. Same capabilities |
+| Rollback | `node deploy/claude/rollback.js` | `f303a9eafe46` | That build with one setting changed. Reads, studies and exports imported decks, starts no import |
+
+**Licensing-only update (22.8.1),** from commit `2e87e98`: live `fba60c8aa7b9`, 47 files, and its rollback package `9332dc8bcf88`. Each is the package above with `THIRD-PARTY-NOTICES.txt` added and another build id ([record](../../docs/validation.md#the-beta-artifact)).
 
 **If it has to be taken back,** with the owner's approval: publish the rollback package there as a new version, with the live version as base, **never the old beta `7cfc8510d390`,** which would hide imported decks until a newer build returns. Copies that others made meanwhile keep the version they have. Going back has never been tried on the platform.
 
@@ -84,7 +86,7 @@ So a slug in the prompt does not by itself mean that something is overwritten. C
 
 ## Rollback reference
 
-**For the public beta:** the rollback package `f303a9eafe46`, [above](#release-with-import-and-export). Never tried on the platform.
+**For the public beta:** the rollback package `f303a9eafe46`, or `9332dc8bcf88` with the notices, [above](#release-with-import-and-export). To undo only the licensing update: `f1eec91bb066`. None of this has been tried on the platform.
 
 **History, no longer usable:** build `ab18ec7654b4`, from commit `a941a51`, version `1798516717-d998`, was the reference for the older private Artifact, accepted by the owner on 2026-12-29 after its [checks](../../docs/claude-app-validation.md#seventh-round-results), [within limits](../../docs/validation.md#save-status-checks-on-the-platform-milestone-18). That Artifact is deleted, with its decks. Never publish this build to the public beta: like the old beta, it cannot show imported decks. Keep the commit in the history.
 

@@ -92,7 +92,7 @@ The final release checklist for the first update of the public beta that brings 
 
 | | Build | From |
 |---|---|---|
-| **Live now** | `f1eec91bb066` | commit `87d85f4`, version `1798672273-a044` |
+| **Live** until the [licensing-only update](#proposed-licensing-only-update-p) | `f1eec91bb066` | commit `87d85f4`, version `1798672273-a044` |
 | Rollback package | `f303a9eafe46` | the same commit: the live build with new imports switched off. Never used |
 | Live before | `7cfc8510d390` | version `1798598875-a8a3`. **Not to go back to** |
 
@@ -150,7 +150,7 @@ All are accepted by the owner. **Before the update:** [deferrals](#deferrals) D-
 
 ## Proposed licensing-only update [P]
 
-Proposed 2026-12-30 (22.2), to be done before the portfolio launch. **State (22.8.1, 2026-12-30): the change to build.js is made, and approved by the owner after ChatGPT's QA. Not published: that needs its own approval.** The live package holds the PDF.js license but not the [notices for the code inside PDF.js](validation.md#third-party-code-in-pdfjs).
+Proposed 2026-12-30 (22.2), to be done before the portfolio launch. **State (22.8.1): published 2026-12-31, 02:48 UTC, with the owner's approval, as version `1798685339-f5bf` ([record](validation.md#the-beta-artifact)). All steps are done; the owner's live check: Pass. Closed.** The text below is the proposal as approved. The package before it held the PDF.js license but not the [notices for the code inside PDF.js](validation.md#third-party-code-in-pdfjs).
 
 **Change:** one entry more in `PDF_READER` of [build.js](../deploy/claude/build.js), and nothing else:
 
@@ -160,7 +160,7 @@ Proposed 2026-12-30 (22.2), to be done before the portfolio launch. **State (22.
 
 **Checked in 22.8.1,** from the working files, against the SHA-256 of all 46 live files (version `1798672273-a044`). Same ids as in the first try in a scratch copy:
 
-| | Live now | Proposed |
+| | Before | This update |
 |---|---|---|
 | Build | `f1eec91bb066`, 46 files | `fba60c8aa7b9`, 47 files |
 | Files that differ | | The notices (new) and `start.js` (only the build id) |
@@ -178,7 +178,7 @@ Any change of the notices or the app changes these ids.
 4. Check: the SHA-256 of every file, capabilities, public sharing, other Artifacts unchanged.
 5. The owner opens the beta once: it loads and shows the new build id. No other functional tests, because no application code changes.
 
-**Effects:** every open page of the beta reloads. Existing copies may not receive the update. **Going back:** the present build `f1eec91bb066`, which has the same application code.
+**Effects:** every open page of the beta reloads. Existing copies may not receive the update. **Going back:** the build before it, `f1eec91bb066`, which has the same application code.
 
 ## For the announcement
 

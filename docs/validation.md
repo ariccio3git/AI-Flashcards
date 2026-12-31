@@ -1154,6 +1154,17 @@ Found with them: a page closed after the finishing compaction, but before its re
 
 The other four Artifacts kept their versions and stayed private. Not opened by Claude. **Final live check by the owner the same day: Pass,** all five checks confirmed on this build and version, no open concerns. The [release checks](beta-acceptance.md#results) of the first build were not repeated.
 
+**Updated 2026-12-31, 02:48 UTC,** licensing only (22.8.1), with the owner's approval: build `fba60c8aa7b9` from commit `2e87e98`, version `1798685339-f5bf`. Compared by Claude before and after:
+
+| | Before | After |
+|---|---|---|
+| Version | `1798672273-a044` | `1798685339-f5bf` |
+| Files | 46 | 47: the [notices for the code inside PDF.js](#third-party-code-in-pdfjs) new, `start.js` changed (only the build id), none removed; all with the SHA-256 of the build |
+| Stored documents, count only | 14 (28,493 bytes) | 14 (28,493 bytes) |
+| Sharing, capabilities, contract | Public; the four; 0.2.113 | The same |
+
+No stored content was read. The two Artifacts of other projects kept their versions. Not opened by Claude. **Live check by the owner: Pass,** on this build and version; 22.8.1 is closed. Application tests were not repeated, because no application code changed.
+
 ### Existing duplicate after the update
 
 2026-12-30, **owner-reported** with screenshots, which the owner holds; Claude has not seen them. The Free account's [duplicate from check 5](beta-acceptance.md#results), made before the DEF-04 update, was opened again after it. Nothing was published or changed for this.
@@ -1447,7 +1458,7 @@ One small deck. The [limits of such files](import-export.md#copies-made-before-t
 **Remediation**
 
 - Done: [notices](../src/vendor/pdfjs/THIRD-PARTY-NOTICES.txt) for everything found in the [review of the PDF.js files](#third-party-code-in-pdfjs). PDF.js itself is unchanged.
-- Open: the live beta has the PDF.js license but not these notices. A [licensing-only update](beta-acceptance.md#proposed-licensing-only-update-p) is proposed.
+- Done: the live beta holds these notices since the [licensing-only update](#the-beta-artifact) of 2026-12-31 UTC (22.8.1).
 - Everything else: [launch checklist](roadmap.md#repository-publication-checklist).
 
 ### Third-party code in PDF.js
