@@ -32,7 +32,7 @@ Read only what the task needs: search `docs/` for the ID or heading, then read t
 - [chatgpt-feasibility](docs/chatgpt-feasibility.md): ChatGPT findings, the FT-1 result and its limits
 - [validation](docs/validation.md): platform findings, risks, test results
 - [claude-app-validation](docs/claude-app-validation.md): manual test plan for the application on Claude
-- [test-instructions](docs/test-instructions.md): testing the prototype as each persona
+- [test-instructions](docs/test-instructions.md): history, how the deleted feasibility prototype was tested
 - [workflow-optimization](docs/workflow-optimization.md): token audit, Claude Code configuration, rollback, limitations
 
 Always:

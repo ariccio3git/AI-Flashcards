@@ -1,6 +1,6 @@
 # Stage 6, run 1: stored evidence
 
-The report of the [stage 6 run](../validation.md#stage-6-run-1-on-the-platform) of 2026-12-29 (UTC). Claude made it again on the same day with the build's own [report.js](../../deploy/claude/test-build/report.js), from the 79 evidence documents in the test Artifact, which were only read. Its "report made" time is that of the last evidence document. Below, only the heading levels are changed. The evidence documents and the untouched originals themselves are still only in the Artifact.
+The report of the [stage 6 run](../validation.md#stage-6-run-1-on-the-platform) of 2026-12-29 (UTC). Claude made it again on the same day with the build's own [report.js](../../deploy/claude/test-build/report.js), from the 79 evidence documents in the test Artifact, which were only read. Its "report made" time is that of the last evidence document. Below, only the heading levels are changed. The Artifact was [deleted on 2026-12-30](../validation.md#artifact-cleanup-227). All its 511 documents, with the evidence documents and the untouched originals, are in the private archive outside this repository.
 
 How the app was closed (owner): the desktop page was closed after the iPhone app had been opened; the Claude app on the iPhone was force-closed as instructed.
 

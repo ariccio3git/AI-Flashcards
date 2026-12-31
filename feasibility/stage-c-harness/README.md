@@ -1,6 +1,6 @@
 # Stage C test harness: TD-03 and PV-10
 
-One private test page for two separate questions:
+**The Artifact was [deleted on 2026-12-30](../../docs/validation.md#artifact-cleanup-227); this page is kept as history.** One private test page for two separate questions:
 
 - **TD-03:** can a storage lease tell the platform's time, whatever the device clock says? (needed by Q-56 / PRG-08)
 - **PV-10:** does the real Artifact adapter behave as its [contract](../../docs/storage.md#contract-tests) says? (reading, paging, saving, subscriptions, error codes)

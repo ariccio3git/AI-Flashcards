@@ -1,6 +1,6 @@
 # Maintenance test harness
 
-One private test page for the [early maintenance validation](../../docs/roadmap.md#early-maintenance-validation), on a laptop and a physical iPhone, with made-up data only. **Status: run twice on the platform on 2026-12-24. The [first run](#run-1) stopped with a Fail in A4. In the [retest](#retest) with a corrected build A1 to A8, H1 and H2 passed, H3 failed, and H4 to H6 are Not Tested.** A pass unlocks nothing.
+**Both Artifacts were [deleted on 2026-12-30](../../docs/validation.md#artifact-cleanup-227); this page is kept as history.** One private test page for the [early maintenance validation](../../docs/roadmap.md#early-maintenance-validation), on a laptop and a physical iPhone, with made-up data only. **Status: run twice on the platform on 2026-12-24. The [first run](#run-1) stopped with a Fail in A4. In the [retest](#retest) with a corrected build A1 to A8, H1 and H2 passed, H3 failed, and H4 to H6 are Not Tested.** A pass unlocks nothing.
 
 It runs the production files unchanged, taken from a commit, and opens them through `src/storage/private-test.js`. Faults such as a held request or a hidden answer are made below the production adapter, in `guard.js`.
 
@@ -35,7 +35,7 @@ Every record says `platform` or `simulated`. Only a hosted page on a platform th
 
 ## Run 1
 
-Build `0ab538f36f51`, SHA-256 `b5c8eebcd30d31eb1f90a8c7da12fda618fec23bc214fe84905a173844ac452d`, kept in commit `a3ed4de`. A1 to A3: Pass. **A4: Fail, and it stays a Fail.** All others: Not Tested. Its Artifact and records are not changed.
+Build `0ab538f36f51`, SHA-256 `b5c8eebcd30d31eb1f90a8c7da12fda618fec23bc214fe84905a173844ac452d`, kept in commit `a3ed4de`. A1 to A3: Pass. **A4: Fail, and it stays a Fail.** All others: Not Tested. Its 117 evidence records are archived unchanged.
 
 - The iPhone did not meet `nothing-lost` in rounds 1 and 2, although every answer and card was there.
 - Most likely cause, a fault of the harness: the devices did not wait for each other after the last look of a round. The laptop had begun the next session when the slower iPhone looked. The old page fails in the same way in simulation.

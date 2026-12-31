@@ -1,6 +1,6 @@
 # Manual validation: the application on Claude
 
-For the owner. **Status: V-01 to V-08 passed**, reported by the owner on 2026-12-28 ([results](#results)); the later rounds for the UX improvements ([second](#second-round-ux-improvements), [third](#third-round-refinements), [fourth](#fourth-round-final-refinements)) are done, with one [failure](#second-round-ux-improvements) since resolved. The [fifth round](#fifth-round-progress-dashboard), for Progress, passed. So did the [sixth](#sixth-round-card-order-and-mastery-explanations), for the card order and the mastery explanations, the [seventh](#seventh-round-results), for the save status, and the [ninth](#ninth-round-import-and-export-dck-04), for import and export, after one correction. The [eighth](#eighth-round-results), for compaction, ended Incomplete and was accepted within its scope. The private Artifact exists since 2026-12-27 ([evidence](validation.md#private-publication)).
+For the owner. **Status: V-01 to V-08 passed**, reported by the owner on 2026-12-28 ([results](#results)); the later rounds for the UX improvements ([second](#second-round-ux-improvements), [third](#third-round-refinements), [fourth](#fourth-round-final-refinements)) are done, with one [failure](#second-round-ux-improvements) since resolved. The [fifth round](#fifth-round-progress-dashboard), for Progress, passed. So did the [sixth](#sixth-round-card-order-and-mastery-explanations), for the card order and the mastery explanations, the [seventh](#seventh-round-results), for the save status, and the [ninth](#ninth-round-import-and-export-dck-04), for import and export, after one correction. The [eighth](#eighth-round-results), for compaction, ended Incomplete and was accepted within its scope. **History:** the private Artifact ([published](validation.md#private-publication) 2026-12-27), the test Artifact and Migration TEST A and B were [deleted on 2026-12-30](validation.md#artifact-cleanup-227), so these rounds can't be repeated there. A new test needs a new Artifact, with its own approval.
 
 It covers what cannot be tested without a real account and real devices. Not repeated, because [automated tests](validation.md#claude-package-private-development-build) cover it: form checks, error messages, unusable files, study rules, layout at fixed widths. **Not part of it:** offline work and force-closing (TD-11 is suspended), compaction, permanent deletion, sharing, duplicates and other accounts.
 
@@ -30,7 +30,7 @@ Reported by the owner on 2026-12-28, for build `a5eaffd90f1a` in the private Art
 
 ## Second round: UX improvements
 
-**Status: done, reported by the owner on 2026-12-28:** all passed, except U-04 on the iPhone held sideways. No reason, screenshots or versions were recorded. For the changes of UI-1 to UI-8 (not UI-4), build `05385de0102d`, in the [same Artifact](https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn) since 2026-12-28 ([evidence](validation.md#private-update)). Reload any page that was already open, and check the build id at the bottom of the app first. Same rules as [below](#before-you-start): stay online, use decks you can do without, and leave the app open about 30 seconds after a change. U-02 uses your Claude plan for two generations.
+**Status: done, reported by the owner on 2026-12-28:** all passed, except U-04 on the iPhone held sideways. No reason, screenshots or versions were recorded. For the changes of UI-1 to UI-8 (not UI-4), build `05385de0102d`, in the [same Artifact](validation.md#artifact-cleanup-227) since 2026-12-28 ([evidence](validation.md#private-update)). Reload any page that was already open, and check the build id at the bottom of the app first. Same rules as [below](#before-you-start): stay online, use decks you can do without, and leave the app open about 30 seconds after a change. U-02 uses your Claude plan for two generations.
 
 ### U-01 Opening and existing decks
 
@@ -261,13 +261,13 @@ Press Study deck on a deck without a paused session, then on one with a paused s
 
 ## Seventh round: save status, Retry and Export
 
-**Status: done. All 14 checks Pass, reported by the owner on 2026-12-29** ([results](#seventh-round-results)). Build `ab18ec7654b4` is in the [same private Artifact](https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn), with the new [capability](../deploy/claude/README.md#capabilities) `downloads` ([evidence](validation.md#private-update-with-save-status-and-the-test-artifact)). R-06 runs in the [test Artifact](https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW), build `dd69c67cc2f7`. Check the build id at the bottom of the app first.
+**Status: done. All 14 checks Pass, reported by the owner on 2026-12-29** ([results](#seventh-round-results)). Build `ab18ec7654b4` was in the [same private Artifact](validation.md#artifact-cleanup-227), with the new [capability](../deploy/claude/README.md#capabilities) `downloads` ([evidence](validation.md#private-update-with-save-status-and-the-test-artifact)). R-06 ran in the [test Artifact](validation.md#artifact-cleanup-227), build `dd69c67cc2f7`. Check the build id at the bottom of the app first.
 
 **Data:** only a new deck `Save test` with made-up cards `Test 1` to `Test 6`. Make it, and wait for "All changes saved", before going offline. Don't touch other decks. **Failures** are made by cutting the connection: Airplane mode on the iPhone, Wi-Fi or cable off on the desktop. Note the time, what the app showed, and screenshots. A loss that the app announced beforehand is recorded, not hidden: note exactly what was lost.
 
 ### R-01 Normal saving
 
-**Before:** desktop and iPhone on the same Claude account, both online. Open <https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn> on the desktop; on the iPhone, open it in the Claude app. The bottom of the app shows build `ab18ec7654b4`. There is no deck called `Save test`.
+**Before:** desktop and iPhone on the same Claude account, both online. Open `claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn` ([deleted](validation.md#artifact-cleanup-227)) on the desktop; on the iPhone, open it in the Claude app. The bottom of the app shows build `ab18ec7654b4`. There is no deck called `Save test`.
 
 **Watch** the status line above the page, and in a session the word after the card count. Stop if anything stored disappears.
 
@@ -336,7 +336,7 @@ Press Study deck on a deck without a paused session, then on one with a paused s
 
 ### R-06 Online interruption with delayed saves
 
-TD-11 also occurred **online**, with saves held back (L2). This repeats that in the app. It runs in the [test build](../deploy/claude/README.md#test-build), in the **separate, disposable [test Artifact](https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW)**, build `dd69c67cc2f7`, since replaced there by the [stage 6 build](#eighth-round-automatic-compaction-stage-6). Its bar reads "TEST BUILD". Made-up data only. Stay online throughout.
+TD-11 also occurred **online**, with saves held back (L2). This repeats that in the app. It runs in the [test build](../deploy/claude/README.md#test-build), in the **separate, disposable [test Artifact](validation.md#artifact-cleanup-227)**, build `dd69c67cc2f7`, since replaced there by the [stage 6 build](#eighth-round-automatic-compaction-stage-6). Its bar reads "TEST BUILD". Made-up data only. Stay online throughout.
 
 **Prepare:** make the deck `Save test` with 6 cards and wait for "All changes saved".
 
@@ -374,7 +374,7 @@ What it covers, and what it does not: [scope](validation.md#save-status-checks-o
 
 ## Eighth round: automatic compaction (stage 6)
 
-**Run once, 2026-12-29: Incomplete.** 12 Pass, 2 Not Tested, 0 Fail ([results](#eighth-round-results)). The [stage 6 build](../deploy/claude/README.md#stage-6-build) `28b5a5c60cf9` is in the [test Artifact](https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW) ([evidence](validation.md#stage-6-build-in-the-test-artifact)). Made-up data only; [what it shows](validation.md#stage-6-test-build). Both devices with the same account, online, screens on, and nothing else open in that Artifact.
+**Run once, 2026-12-29: Incomplete.** 12 Pass, 2 Not Tested, 0 Fail ([results](#eighth-round-results)). The [stage 6 build](../deploy/claude/README.md#stage-6-build) `28b5a5c60cf9` was in the [test Artifact](validation.md#artifact-cleanup-227) ([evidence](validation.md#stage-6-build-in-the-test-artifact)). Made-up data only; [what it shows](validation.md#stage-6-test-build). Both devices with the same account, online, screens on, and nothing else open in that Artifact.
 
 | # | Device | Do |
 |---|---|---|
@@ -422,10 +422,10 @@ E-01 and E-02 were not repeated on `f1eec91bb066`. It differs from the build bef
 
 The plan was written for build `222df72ac46b` ([evidence so far](validation.md#release-candidate-with-import-and-export-dck-04-step-5)). Four checks and one approval; the first Fail stops the release. They run **before** the public beta is updated, because copies that others make of it can't be rolled back.
 
-**Before:** this build is in two new **private** Artifacts, A and B, both empty, since 2026-12-30 ([evidence](validation.md#the-candidate-in-two-private-artifacts)). B plays the "new copy". No existing Artifact is touched. The figures below hold if the checks are done in this order, with made-up content only. Be online, and wait for "All changes saved" before changing device or Artifact.
+**Before:** this build is in two new **private** Artifacts, A and B, both empty, since 2026-12-30, and deleted later that day ([evidence](validation.md#the-candidate-in-two-private-artifacts)). B plays the "new copy". No existing Artifact is touched. The figures below hold if the checks are done in this order, with made-up content only. Be online, and wait for "All changes saved" before changing device or Artifact.
 
-- A: [AI Flashcards — Migration TEST A](https://claude.ai/artifact/XuJ7KkZ1nMREtzZKySkscQ)
-- B: [AI Flashcards — Migration TEST B](https://claude.ai/artifact/R9wUe5kCgEmSF2LiYaqfxF)
+- A: [AI Flashcards — Migration TEST A](validation.md#artifact-cleanup-227)
+- B: [AI Flashcards — Migration TEST B](validation.md#artifact-cleanup-227)
 
 ### E-01 A deck from an older copy (desktop, A)
 
@@ -505,7 +505,7 @@ A wish that does not block the release can wait for a later version.
 | Need | Details |
 |---|---|
 | Build | `a5eaffd90f1a`, shown at the bottom of the app |
-| Link | <https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn>, only for the owner |
+| Link | `claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn` ([deleted](validation.md#artifact-cleanup-227)), only for the owner |
 | Desktop and iPhone | Same Claude account. On the iPhone, use the Claude app |
 | Test files | [tide-clock.pdf](../deploy/claude/test-files/tide-clock.pdf), [lantern-moth.docx](../deploy/claude/test-files/lantern-moth.docx), [salt-trade.txt](../deploy/claude/test-files/salt-trade.txt). Put them in the Files app of the iPhone too. Their subject is invented, so a fact that is not in the file was made up by the AI |
 

@@ -657,7 +657,7 @@ The owner approved the scope of Milestone 22, Portfolio Launch. Goal: show AI Fl
 | 22.4 | Repository presentation. Also decides how the internal documents are presented. README review by ChatGPT: accepted 2026-12-30, subject to two minor corrections, made |
 | 22.5 | Visual demonstration. **Closed 2026-12-30** ([result](validation.md#visual-demonstration-materials-225)); signed-out video playback stays a publication gate |
 | 22.6 | LinkedIn preparation. **Prepared 2026-12-30** ([project entry](beta-acceptance.md#linkedin-project)); publication waits for the final launch approval |
-| 22.7 | Test Artifact cleanup review. Also decides on the sharing or cleanup of the public feasibility prototype |
+| 22.7 | Final Artifact cleanup, the public feasibility prototype included. **Closed 2026-12-30** ([result](validation.md#artifact-cleanup-227)) |
 | 22.8 | Final launch readiness |
 | 22.9 | Portfolio launch |
 
@@ -671,6 +671,13 @@ Each part needs its own assignment. This approves no publication, change of visi
 - A video inside the application is no longer required.
 - LinkedIn Projects presents the portfolio project, with an [approved name, description and media plan](beta-acceptance.md#linkedin-project). The Featured section is excluded. A separate launch post is optional and not required.
 - Nothing is published on LinkedIn before the final launch approval (22.9).
+
+**22.7 closed, Artifact cleanup (2026-12-30).** Approved by the owner after ChatGPT's QA review. Decided by the owner:
+
+- Only the public beta is kept. Eleven Artifacts, named one by one, are deleted for good ([list and result](validation.md#artifact-cleanup-227)).
+- The older private Artifact is among them. The owner accepts the permanent loss of its personal decks, study progress and history. This replaces the earlier decisions to preserve it.
+- The evidence is archived outside the repository. Its [gaps](validation.md#artifact-cleanup-227) are accepted; open validation stays open.
+- Every future publication of an Artifact, a new version of the beta included, needs the owner's explicit approval. The prompt-free routine update has ended.
 
 ## Future requirements
 

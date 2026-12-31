@@ -10,7 +10,7 @@
 
 ## Approval required
 
-Scope changes, architectural changes, destructive operations, remote pushes other than the [routine push](#backup-and-recovery) of `main`, making the repository public, external costs, public deployment (publishing an Artifact, plugin or site, or changing who can see it), external accounts and keys, recurring hosting, and any responsibility for public users' stored data. Accepted decisions are not reopened without material new evidence. A [routine update](../deploy/claude/README.md#a-new-version-of-the-artifact) of the private AI Flashcards Artifact still needs the owner's approval, given in the conversation; Claude Code no longer asks a second time.
+Scope changes, architectural changes, destructive operations, remote pushes other than the [routine push](#backup-and-recovery) of `main`, making the repository public, external costs, public deployment (publishing an Artifact, plugin or site, or changing who can see it), external accounts and keys, recurring hosting, and any responsibility for public users' stored data. Accepted decisions are not reopened without material new evidence. Every publication of an Artifact, [a new version of the public beta](../deploy/claude/README.md#a-new-version-of-the-artifact) included, needs the owner's explicit approval in the conversation, and Claude Code asks as well (since 2026-12-30 without exception).
 
 ## Working rules
 
@@ -43,7 +43,7 @@ Approved by the product owner on 2026-12-24. Measurements and configuration: [wo
 
 - Compaction and permanent deletion of decks remove stored documents. Permanent deletion is [locked](storage.md#activation-q-49); compaction is open for Claude since 2026-12-29. Unlocking either on a platform needs the [private maintenance test](validation.md#private-maintenance-test), final production validation and the owner's explicit approval, and is required before public release.
 - Each deployment platform needs its own validation and its own approval; one never authorizes another ([rule](storage.md#other-platforms)).
-- Publishing the private test Artifact needs its own approval.
+- Each new test Artifact needs its own approval; the earlier ones are [deleted](validation.md#artifact-cleanup-227).
 - Never test them on real user data.
 - The feasibility harnesses are closed. Remaining platform checks run in the app itself.
 

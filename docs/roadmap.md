@@ -153,7 +153,7 @@ TD-04 can be examined locally at any time. It is needed before Q-56, not before 
 
 **Late deletion marker:** [corrected](storage.md#restore-against-permanent-deletion) on 2026-12-24, before step 2, and passed in the platform run. [Accepted](requirements.md#acceptance-of-the-permanent-deletion-safeguards-2026-12-24) as an implementation the same day.
 
-**Still open:** TD-11, first of all ([interim diagnosis results](validation.md#td-11-interim-results-2026-12-27), L5 pending); H4 to H6 (sleep, a real clock change, offline study overnight with Restore). The synthetic documents of Stage C and of both maintenance runs stay stored until their removal is approved. Both maintenance locks stay on.
+**Still open:** TD-11, first of all ([interim diagnosis results](validation.md#td-11-interim-results-2026-12-27), L5 never completed); H4 to H6 (sleep, a real clock change, offline study overnight with Restore). The Artifacts of Stage C and of both maintenance runs were [deleted on 2026-12-30](validation.md#artifact-cleanup-227), with the owner's approval. Both maintenance locks stay on.
 
 #### Application shell and My Decks
 
@@ -303,7 +303,7 @@ Final validation of the complete application **on Claude**. Its results do not c
 
 Also for the public beta. More items may be added when the release is prepared.
 
-- [ ] **Clean up test Artifacts** (owner, 2026-12-28), such as those of the feasibility, platform and maintenance tests. First preserve the evidence still needed from each, outside the Artifact and its browser storage. Deleting is permanent: list them, and the owner approves which. **Never the application's Artifact**, which holds the decks (R-07). With the stage 6 test Artifact, also remove its [exception in the permission hook](workflow-optimization.md#configuration-changes).
+- [x] **Clean up test Artifacts** (owner, 2026-12-28): [11 deleted on 2026-12-30](validation.md#artifact-cleanup-227), each approved by the owner, after their evidence was archived within accepted limits. The exceptions in the [permission hook](workflow-optimization.md#configuration-changes) are removed. **Never delete the public beta** (R-07).
 
 ### Repository publication checklist
 
@@ -314,8 +314,8 @@ From the [audit of 22.2](validation.md#repository-security-and-privacy-audit-222
 - [ ] **Global Git email** (owner): set to the GitHub `noreply` address. Today only this folder sets it, so a new clone would not
 - [x] **Third-party notices** in the repository: [all components found](validation.md#third-party-code-in-pdfjs) (2026-12-30)
 - [ ] **Notices in the beta:** the owner decides on the [licensing-only update](beta-acceptance.md#proposed-licensing-only-update-p), proposed before the portfolio launch
-- [ ] **Feasibility prototype:** decide on sharing or cleanup in 22.7. It is still public, and [test-instructions.md](test-instructions.md) links to it. Not to be deleted without a review of its data
-- [x] **Internal documents:** [reviewed and corrected](#presentation-of-the-documents-p) in 22.4 (2026-12-30), except test-instructions.md, which follows in 22.7
+- [x] **Feasibility prototype:** its data reviewed and archived, then [deleted](validation.md#artifact-cleanup-227) in 22.7 (2026-12-30)
+- [x] **Internal documents:** [reviewed and corrected](#presentation-of-the-documents-p) in 22.4 (2026-12-30); test-instructions.md marked as history in 22.7
 - [ ] **Push transition:** the owner decides on the recommendation that every push to the public repository needs approval ([proposal](workflow-optimization.md#proposed-push-transition-for-a-public-repository-p))
 - [x] **Soundtrack of the demonstration video:** AI-generated for it, [source and terms recorded](validation.md#visual-demonstration-materials-225) (2026-12-30)
 - [x] **Pictures and diagram on GitHub, signed in:** [passed for the owner](validation.md#visual-demonstration-materials-225) (2026-12-30)
@@ -340,8 +340,8 @@ Review of 22.4, 2026-12-30. ChatGPT accepted the README, subject to two minor co
 | 4 | [Proposed release gates](#proposed-release-gates-p), [compaction readiness](#compaction-readiness) | Marked as history where they are | Done. Moving them to the end: not done, for the owner to decide |
 | 5 | [workflow-optimization.md](workflow-optimization.md) | First line says that it is an internal record | Done |
 | 6 | [project-playbook.md](project-playbook.md#backup-and-recovery) | Note on the local backup shortened | Done |
-| 7 | [test-instructions.md](test-instructions.md) | Mark as history | Deferred to 22.7, with the decision on the prototype |
-| 8 | Links to private Artifacts | One sentence in [validation.md](validation.md) | Done |
+| 7 | [test-instructions.md](test-instructions.md) | Mark as history | Done in 22.7 |
+| 8 | Links to private Artifacts | One sentence in [validation.md](validation.md) | Done. Since 22.7 the Artifacts are deleted, and the links lead to the [record](validation.md#artifact-cleanup-227) |
 | 9 | [handoff](handoff-public-beta.md), [CLAUDE.md](../CLAUDE.md) | None: they show how the work is directed | Kept |
 
 **Pictures and video (22.5).** In the README since 2026-12-30: the Progress dashboard and the video (player and download) under the introduction, three pictures under Features. Files are in `docs/images/` and `docs/video/`; made-up or sample decks only, no account names, with alternative text ([check](validation.md#visual-demonstration-materials-225)). ChatGPT's QA: Conditional Pass; corrections made. Closed by the owner 2026-12-30.

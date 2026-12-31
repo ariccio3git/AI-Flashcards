@@ -1,6 +1,6 @@
 # TD-11 diagnosis
 
-One private test page that finds out why offline answers were [lost on the iPhone](../../docs/validation.md#offline-recovery-failure-on-the-iphone-td-11). Made-up data only. **Status: [published privately](../../docs/validation.md#td-11-diagnosis-prepared) on 2026-12-27 and run in part ([interim results](../../docs/validation.md#td-11-interim-results-2026-12-27)), L5 pending. TD-11 is unresolved.** It fixes nothing and unlocks nothing.
+**The Artifact was [deleted on 2026-12-30](../../docs/validation.md#artifact-cleanup-227); this page is kept as history.** One private test page that was to find out why offline answers were [lost on the iPhone](../../docs/validation.md#offline-recovery-failure-on-the-iphone-td-11). Made-up data only. **Status: [published privately](../../docs/validation.md#td-11-diagnosis-prepared) on 2026-12-27 and run in part ([interim results](../../docs/validation.md#td-11-interim-results-2026-12-27)), L5 never completed. TD-11 is unresolved.** It fixes nothing and unlocks nothing.
 
 It runs the committed production files unchanged, with the guard and evidence store of the [maintenance harness](../maintenance-harness/README.md), also unchanged.
 
@@ -56,7 +56,7 @@ Commit the page before publishing it: results belong to one build. Publish as a 
 
 ## Manual plan (after approval to publish)
 
-Page: <https://claude.ai/artifact/2TZTpshzkvaZmekNHcwbvo>
+Page: `claude.ai/artifact/2TZTpshzkvaZmekNHcwbvo` ([deleted](../../docs/validation.md#artifact-cleanup-227))
 
 About 15 minutes on the iPhone in the Claude app, then one night. **Before every test:** open the page in the Claude app, choose "iPhone, Claude app", press Check and start, wait for "Ready." After reopening do the same, then press the same test button again. For each test note Pass, Fail or Not Tested, a comment, and a screenshot of the result.
 

@@ -9,10 +9,11 @@
 | Automatic compaction | On for Claude. Stage 6: 12 Pass, 2 Not Tested; accepted within its scope | [Stage 6](#stage-6-run-1-on-the-platform), [activation](#activation-of-automatic-compaction) |
 | Import and export | Pass for small decks, after one correction | [Manual checks](claude-app-validation.md#ninth-round-import-and-export-dck-04) |
 | Offline recovery on the iPhone | **Fail,** cause unresolved | [TD-11](#offline-recovery-failure-on-the-iphone-td-11) |
+| Test Artifacts | Deleted, evidence archived with gaps | [Cleanup](#artifact-cleanup-227) |
 | Production validation | **Open:** no item is closed as a whole | [Required](#required-production-validation), [deferrals](beta-acceptance.md#deferrals) |
 | Security and privacy of the repository | Ready after remediation and completion of outstanding checks | [Audit](#repository-security-and-privacy-audit-222) |
 
-Several documents link to test Artifacts that only the owner can open. They are private on purpose.
+The Artifacts of the tests below, and the older private Artifact of the app, were [deleted on 2026-12-30](#artifact-cleanup-227). "Private Artifact" and "test Artifact" in earlier sections mean these; what the sections say about them holds for their date. Only the [public beta](#the-beta-artifact) is left.
 
 Result values: **Pass**, **Fail**, **Not Tested**. Evidence types:
 
@@ -26,7 +27,7 @@ The duplication workflow is feasible for the tested accounts, and is the [approv
 
 ## Manual acceptance (user-reported)
 
-Prototype version `1797888576-3f8e`, runtime contract 0.2.111, at <https://claude.ai/artifact/RoQkN852vqq5AzdoVevJwU>. No screenshots are stored in the repository.
+Prototype version `1797888576-3f8e`, runtime contract 0.2.111, at `claude.ai/artifact/RoQkN852vqq5AzdoVevJwU` ([deleted](#artifact-cleanup-227)). No screenshots are stored in the repository.
 
 | ID | Check | Result |
 |---|---|---|
@@ -149,7 +150,7 @@ Found by reading build B's code after F01–F15. Both were **reproduced on uncha
 | T-09 | Web search: source links, and whether declaring it affects public sharing or duplication | AIQ-04 |
 | T-06 | Browser storage in the Artifact, across reload and force-close. Still Not Tested as such: in Stage C evidence survived a reload on both devices, and later [went missing on the iPhone](#lost-evidence), cause unknown | Now needed: [recovery of unsaved work](storage.md#unsaved-work) uses it |
 
-How to run them: [test-instructions.md](test-instructions.md).
+How they were run on the feasibility prototype, since deleted: [test-instructions.md](test-instructions.md).
 
 ## Automated and service checks
 
@@ -258,7 +259,7 @@ Two separate checks on one private test page, run by the product owner on 2026-1
 
 | Published page | |
 |---|---|
-| Artifact | "Stage C — Storage & Time Reference Validation", <https://claude.ai/artifact/VdW5U9yLjRTXQ5Bx3c8yJS>, private, owner only |
+| Artifact | "Stage C — Storage & Time Reference Validation", `claude.ai/artifact/VdW5U9yLjRTXQ5Bx3c8yJS` ([deleted](#artifact-cleanup-227)), private, owner only |
 | Version and contract | `1798122156-98f7`, runtime contract 0.2.111, capabilities `db` and `user` |
 | Build | `0764b4efaf40`, from production source `e32a858` |
 | SHA-256, local `index.html` | `a72b9cc7fc407fd69a94dc69e2e9fd673f585022d1074430976ad3b1788f76aa` |
@@ -358,7 +359,7 @@ Read by Claude from the Artifact's database. Pages cannot see these times of wri
 | PV10-02 (iPhone), 06, 07 | The expected documents of each device |
 | PV10-08 | On both devices the document saved offline exists, written once |
 
-Not examined: PV10-01, 03, 04, 05, 09 and 10. The Artifact holds 312 small documents (0.3 MB). They stay; removing them needs its own approval.
+Not examined: PV10-01, 03, 04, 05, 09 and 10. The Artifact held 312 small documents (0.3 MB); 93 of them were [archived](#artifact-cleanup-227) before it was deleted on 2026-12-30. The basic, error and offline documents of PV-10 are not among them.
 
 ### Offline saves that failed and still arrived
 
@@ -392,7 +393,7 @@ Two separate problems of the test page. Neither is a loss of stored data: the te
 
 ## Cross-device feasibility (Step 1.6.2)
 
-**User-reported manual testing** by the product owner on 2026-12-22 (Mountain Time). Claude did not witness it. Private Artifact "Storage Sync Test Harness", <https://claude.ai/artifact/QPE9CpdSd29nppqTvMf1fV>, version `1797984116-ea6b`, runtime contract 0.2.111, capabilities `db` and `user`. A Windows laptop with Claude Desktop and a physical iPhone with the Claude app, same account. All 14 manual checks passed within the tested scope, and all nine stages were marked Pass.
+**User-reported manual testing** by the product owner on 2026-12-22 (Mountain Time). Claude did not witness it. Private Artifact "Storage Sync Test Harness", `claude.ai/artifact/QPE9CpdSd29nppqTvMf1fV` ([deleted](#artifact-cleanup-227)), version `1797984116-ea6b`, runtime contract 0.2.111, capabilities `db` and `user`. A Windows laptop with Claude Desktop and a physical iPhone with the Claude app, same account. All 14 manual checks passed within the tested scope, and all nine stages were marked Pass.
 
 | Stage | Observed | Not established |
 |---|---|---|
@@ -520,7 +521,7 @@ Also covered: unreadable and old-format markers, repeated presses, partial remov
 
 **An earlier run stays recorded as a Fail:** build `0ab538f36f51` failed A4 the same day ([details](../feasibility/maintenance-harness/README.md#run-1)). The retest passed with `visible` met in all rounds and equal fingerprints before and after rounds 1 and 2. This supports a harness fault as the cause of the first failure. It does not prove it, because that build did not record what the iPhone had read.
 
-**Evidence:** 427 records of this build, all marked `platform`, with no number missing; the results above were worked out again from them with the harness's own rules. The originals are in the private Artifact. The local copy is not in the repository (SHA-256 `6e7e0b16b0d71bae6ec10e35991ca77c3adbce8d1882c5341e8a50cc0ce2b897`). "Force-closed", "offline" and "Restore declined" are the person's or the browser's word.
+**Evidence:** 427 records of this build, all marked `platform`, with no number missing; the results above were worked out again from them with the harness's own rules. All 427 were read again from the private Artifact into the [archive](#artifact-cleanup-227) before it was deleted. The earlier local copy (SHA-256 `6e7e0b16b0d71bae6ec10e35991ca77c3adbce8d1882c5341e8a50cc0ce2b897`) was never in the repository and was not found again. "Force-closed", "offline" and "Restore declined" are the person's or the browser's word.
 
 ### Offline recovery failure on the iPhone (TD-11)
 
@@ -558,13 +559,15 @@ Build `1c7b5b47fb67`, production source `2d3d867`, SHA-256 `f96f42307d42e1f69a55
 
 | Publication | |
 |---|---|
-| Artifact | "TD-11 Offline Recovery Diagnosis", <https://claude.ai/artifact/2TZTpshzkvaZmekNHcwbvo>, new, visible to the owner only |
+| Artifact | "TD-11 Offline Recovery Diagnosis", `claude.ai/artifact/2TZTpshzkvaZmekNHcwbvo` ([deleted](#artifact-cleanup-227)), new, visible to the owner only |
 | Version and contract | `1798400310-576b`, runtime contract **0.2.113**, capabilities `db` and `user` only. H3 failed on 0.2.111: if TD-11 does not recur, the newer runtime is one possible reason |
 | Source | Commit `2570b37`. The served page differs only in its `<title>`; with the committed title put back, the SHA-256 is the one above. Served file: `86dda79b5ae06569b31cc3204cb947c9c7612933fae17ab9326013b5e05fa096` |
 
 #### TD-11 interim results (2026-12-27)
 
-**Real platform, reported by the product owner; L5 is pending.** Build `1c7b5b47fb67`, runtime contract 0.2.113. Claude did not witness the run and has not read its records. The full report still has to be copied out of the Artifact.
+**Real platform, reported by the product owner; L5 is pending.** Build `1c7b5b47fb67`, runtime contract 0.2.113. Claude did not witness the run and has not evaluated its records.
+
+**Since 2026-12-30:** L5 was never completed and is **Not Tested**. The page was [deleted](#artifact-cleanup-227); its 42 evidence records are archived, not evaluated. Another run needs a new test Artifact, with its own approval.
 
 | Test | Where | Result | Answers back |
 |---|---|---|---|
@@ -731,7 +734,7 @@ PDF.js 6.5.438 was the newest version on npm that day, with no advisory listed t
 
 | Item | Value |
 |---|---|
-| Link | <https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn> |
+| Link | `claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn` ([deleted](#artifact-cleanup-227)) |
 | Slug | `70848699-06d9-455f-9a24-b63c5328f635`, new |
 | Build and commit | `a5eaffd90f1a`, from `350a969` |
 | Versions | `1798423157-47dd` (files), `1798423225-5e16` (capabilities declared; live) |
@@ -957,7 +960,7 @@ The [rollback reference](../deploy/claude/README.md#rollback-reference) is uncha
 
 | Item | Private Artifact | Test Artifact (new) |
 |---|---|---|
-| Link | <https://claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn> | <https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW> |
+| Link | `claude.ai/artifact/EtrxsEyiDgGFG8WDGpR9Vn` ([deleted](#artifact-cleanup-227)) | `claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW` ([deleted](#artifact-cleanup-227)) |
 | Build | `ab18ec7654b4` | `dd69c67cc2f7` (TEST) |
 | Version | `1798502805-7f13` → `1798516706-74bd` (capability only) → `1798516717-d998` (live) | `1798516802-2403` (live) |
 | Sent | 12 changed or new files; the other 28 were kept | All 41 files |
@@ -1027,7 +1030,7 @@ A document is removed only when its copy is in the originals. This makes removal
 
 | Item | Before | After |
 |---|---|---|
-| Link | <https://claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW> | The same |
+| Link | `claude.ai/artifact/YMJTcy9YQbNerud9fu4GgW` ([deleted](#artifact-cleanup-227)) | The same |
 | Build | `dd69c67cc2f7` | `28b5a5c60cf9`, from the pushed commit `2d63b89` |
 | Version | `1798516802-2403` | `1798582712-7479` (live) |
 | Files | 41 | 45: 5 changed, 5 new, `test/hold.js` removed, the other 35 kept |
@@ -1328,7 +1331,7 @@ Independent QA of `017ed1f` asked whether a fresh workspace shows part of an imp
 
 2026-12-30, with the owner's approval, for the [manual checks](claude-app-validation.md#ninth-round-import-and-export-dck-04): build `222df72ac46b`, contract 0.2.113 as in the public beta.
 
-| | [Migration TEST A](https://claude.ai/artifact/XuJ7KkZ1nMREtzZKySkscQ) | [Migration TEST B](https://claude.ai/artifact/R9wUe5kCgEmSF2LiYaqfxF) |
+| | [Migration TEST A](#artifact-cleanup-227) | [Migration TEST B](#artifact-cleanup-227) |
 |---|---|---|
 | Slug | `fa3f6130-b1bb-48c9-8330-730e92f9dad5` | `c39ad9b1-3b52-4a7d-bb53-d4e0534c1d8c` |
 | Version | `1798667852-3da5` | `1798667854-9578` |
@@ -1528,6 +1531,57 @@ The owner reported M-05A to M-05C for commit `aa6566b`.
 
 Claude read these terms on 2026-12-30 (effective January 1, 2026). Between the user and OpenAI, and as far as the law permits, the user owns the output; it may not be unique, and it must not be presented as made by a human. The policies that they link to were not read. No separate license terms are set for the pictures and the video; that would need the owner's approval.
 
+## Artifact cleanup (22.7)
+
+2026-12-30 local time (2026-12-31 UTC), by Claude. The owner approved exactly these 11 deletions, and accepted the permanent loss of the personal decks, study progress and history in no. 11. **All 11 deleted.** Deleting cannot be undone.
+
+**Closed 2026-12-30:** the owner approved the cleanup and the repository changes after ChatGPT's QA review.
+
+| # | Artifact | Identifier | Last version | Evidence kept in the archive |
+|---|---|---|---|---|
+| 1 | Migration TEST A | `fa3f6130-b1bb-48c9-8330-730e92f9dad5` | `1798670297-2dc2` | All 9 documents |
+| 2 | Migration TEST B | `c39ad9b1-3b52-4a7d-bb53-d4e0534c1d8c` | `1798670299-8933` | All 9 documents |
+| 3 | AI Flashcards TEST (R-06, then stage 6) | `fde0eeee-c698-4637-9abc-0d44ce5a4f87` | `1798582712-7479` | All 511 documents |
+| 4 | TD-11 Offline Recovery Diagnosis | `0bce7b7f-475c-415f-ab27-e1b428e2ae58` | `1798400310-576b` | 42 of 93: all evidence records |
+| 5 | Maintenance Test Harness, accepted run | `851f2e0b-79e7-46f7-bc31-70f541710e13` | `1798164786-1ad5` | 427 of 730: all evidence records |
+| 6 | Maintenance Test Harness, first run | `4b5e6409-6e3b-4c0d-b7b1-b8bdf5ad78fe` | `1798158901-b341` | 117 of 147: all evidence records |
+| 7 | Stage C, storage and time reference | `e7d893db-06df-4b1f-b701-37f79991f21b` | `1798122156-98f7` | 93 of 312: clock readings, shared and live documents |
+| 8 | Storage Sync Test Harness | `bd5ca69c-5658-4548-8984-59728f5c7d88` | `1797984116-ea6b` | 7 of 107: all but the filler of the size test |
+| 9 | Extended Storage Sync Test Harness | `abaaf17c-5b86-474a-9dc2-03614a81ef0c` | `1797995589-e25e` | All 1,114 documents, and the laptop's report |
+| 10 | Flashcard feasibility check (was public) | `c8d62d20-4b93-4091-bad9-605949bb0353` | `1797888576-3f8e` | Its 1 document |
+| 11 | AI Flashcards, private development | `70848699-06d9-455f-9a24-b63c5328f635` | `1798516717-d998` | **None.** The owner's decks were not exported |
+
+**Before:** the archive and its second copy were identical and matched their SHA-256 list; title, identifier and version of every target matched the reviewed list. The archive holds 2,330 made-up test documents. It is private and outside this repository; its list, `SHA256SUMS.txt`, has the SHA-256 `1ad4089a1e58a639e9548c4be02b16a5970e7d06653cb53e269a0beeed5a1e62`.
+
+**After:**
+
+| Check | Result |
+|---|---|
+| Artifacts of this project in the owner's account | One: the public beta. Two Artifacts of other projects were not touched |
+| Public beta, before and after | Unchanged: version `1798672273-a044`, contract 0.2.113, four capabilities, public, 14 documents (28,493 bytes) |
+| Its 46 files | Same SHA-256 values before and after, equal to build `f1eec91bb066` |
+
+These are service checks; the app was not opened. Copies in other accounts, such as the [Free account's duplicate](#existing-duplicate-after-the-update), cannot be seen from here.
+
+**Evidence limitations accepted by the owner**
+
+- The reports copied by hand from Stage C, the first sync harness and the iPhone in the extended harness were not found. Their results are only in the documents.
+- Of Stage C, the basic, error and offline documents of PV-10 were not archived.
+- What was only in the browsers' own storage is gone.
+- The earlier local copy of the maintenance evidence was not found; the archive has the same 427 records, read again.
+
+**Not resolved by this.** No result changes, and nothing is passed or closed by the deletion:
+
+- TD-11: cause unknown. L5 (H6, overnight) was never completed; H4 (sleep) and H5 (real clock change) were not run.
+- Stage 6: run 1 stays Incomplete, with two steps Not Tested (D-a).
+- E18 stays Partial. E20 is a fault of the harness, not a pass.
+- PV10-G1 to G6 stay Not Tested, and no PV item is closed as a whole.
+- The rollback package `f303a9eafe46` was never tried on the platform.
+
+Any of these tests now needs a new test Artifact, with its own approval.
+
+**Repository:** the exceptions for single Artifacts are gone from the [permission hook](workflow-optimization.md#configuration-changes), so every publication asks; `deploy/claude/artifact.json`, the version record of no. 11, is removed. No application code changed. Hook tests: 9 of 9 passed. The rest of the tests were not run again.
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed as a whole; for the public beta the owner accepted the [five release checks](beta-acceptance.md#results) and the [deferrals](beta-acceptance.md#deferrals) (2026-12-29).** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).
@@ -1596,7 +1650,7 @@ The accepted Claude feasibility results are unchanged, including the partial res
 | R-04 | 100 MB / 25,000-document ceiling per artifact, and a per-collection quota (F-07) | Every save is a document, so a heavy user reaches the ceiling in months without compaction ([cost](storage.md#measured-cost)) | Capacity safeguards built; accept compaction before release (Q-49) |
 | R-05 | Platform rules are new, changing and inconsistently documented | Duplication or capabilities could stop working | Re-run duplication tests before each release; isolate platform calls |
 | R-06 | Model-generated errors presented as facts | Learner harm, reputation | Review before save, uncertainty labels, sourced-only references |
-| R-07 | Unpublish or delete destroys stored data | Irrecoverable loss | Never unpublish without export and approval |
+| R-07 | Unpublish or delete destroys stored data | Irrecoverable loss | Never unpublish without export and approval. Accepted once by the owner, for the [older private Artifact](#artifact-cleanup-227) |
 | R-08 | Off-machine copy covers only what has been pushed | Loss of recent work | Push after each milestone; see playbook, Backup and recovery |
 | R-09 | Old copies keep old defects, and data may be stranded | Users miss fixes | Export/import across versions; visible version number |
 | R-11 | That a confirmed write is durable and visible to every later read rests on observation, not a documented guarantee. No counter-example in the [platform trials](#early-maintenance-validation-step-163) | Loss of work believed saved; a deck could be both restored and permanently deleted | Export; re-test before each release |

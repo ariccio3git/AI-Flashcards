@@ -1,6 +1,6 @@
 # Testing the feasibility prototype
 
-Link: <https://claude.ai/artifact/RoQkN852vqq5AzdoVevJwU>
+**History, not instructions to follow.** The prototype was at `claude.ai/artifact/RoQkN852vqq5AzdoVevJwU` and was [deleted on 2026-12-30](validation.md#artifact-cleanup-227). Its code stays in `prototype/`. The public beta is a different application, and this page does not describe it. The text below is unchanged, to show how the [reported results](validation.md#manual-acceptance-user-reported) were made; tests listed as remaining there stay open.
 
 Owner, anonymous and Free-account duplication tests were reported on 2026-12-21. What remains is listed under [Remaining validation](validation.md#remaining-validation).
 

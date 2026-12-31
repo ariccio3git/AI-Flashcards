@@ -6,7 +6,7 @@
 
 - The application with UI-4 and the final sample decks ([evidence](validation.md#release-candidate-ui-4-and-activation-rehearsal)). Title "AI Flashcards", footer "Beta" and the build id, no development notice.
 - Automatic compaction is on, permanent deletion locked.
-- **A [new Artifact](https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz),** first build `42fc459039bc`, public since the owner shared it (decision 6, 2026-12-29). The private one, with the owner's decks, is neither shared nor updated. So the owner's data is not compacted, and there is none of it in the Artifact that strangers duplicate.
+- **A [new Artifact](https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz),** first build `42fc459039bc`, public since the owner shared it (decision 6, 2026-12-29). The private one, with the owner's decks, was neither shared nor updated, and was [deleted on 2026-12-30](validation.md#artifact-cleanup-227). So the owner's data is not compacted, and there is none of it in the Artifact that strangers duplicate.
 
 ## Decisions for the owner
 
@@ -84,7 +84,7 @@ None of these is a pass.
 | D-g | ~~Deck import and export (DCK-04, PV-05)~~ **Closed 2026-12-30** with the [update](#update-with-import-and-export), within its [tested scope](#never-tested-on-the-real-platform) | Decks can be moved, with their progress. Copies made before the update have no export |
 | D-h | PRG-08, Flag incorrect card (Q-54), reset of unreadable progress. ~~Choosing between conflicting cards (Q-51)~~: **closed 2026-12-30** with the update, tested by hand with one card that was edited differently | Rare cases have no screen of their own; nothing is deleted |
 | D-i | Permanent deletion | Already decided. Deleted decks stay restorable and keep taking up space |
-| D-j | Making the repository public (PLT-03) and cleaning up the test Artifacts ([checklist](roadmap.md#final-release-checklist)) | None; soon after the launch |
+| D-j | Making the repository public (PLT-03, [checklist](roadmap.md#repository-publication-checklist)). ~~Cleaning up the test Artifacts~~: [done 2026-12-30](validation.md#artifact-cleanup-227) | None; soon after the launch |
 
 ## Update with import and export
 
