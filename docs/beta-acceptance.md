@@ -150,7 +150,7 @@ All are accepted by the owner. **Before the update:** [deferrals](#deferrals) D-
 
 ## Proposed licensing-only update [P]
 
-Proposed 2026-12-30 (22.2), to be done before the portfolio launch. **Not approved, not built for release, not published.** The live package holds the PDF.js license but not the [notices for the code inside PDF.js](validation.md#third-party-code-in-pdfjs).
+Proposed 2026-12-30 (22.2), to be done before the portfolio launch. **State (22.8.1, 2026-12-30): the change to build.js is made, and approved by the owner after ChatGPT's QA. Not published: that needs its own approval.** The live package holds the PDF.js license but not the [notices for the code inside PDF.js](validation.md#third-party-code-in-pdfjs).
 
 **Change:** one entry more in `PDF_READER` of [build.js](../deploy/claude/build.js), and nothing else:
 
@@ -158,7 +158,7 @@ Proposed 2026-12-30 (22.2), to be done before the portfolio launch. **Not approv
 "vendor/pdfjs/THIRD-PARTY-NOTICES.txt": "vendor/pdfjs/THIRD-PARTY-NOTICES.txt"
 ```
 
-**Tried in a scratch copy,** with the notices as they are now:
+**Checked in 22.8.1,** from the working files, against the SHA-256 of all 46 live files (version `1798672273-a044`). Same ids as in the first try in a scratch copy:
 
 | | Live now | Proposed |
 |---|---|---|
@@ -172,7 +172,7 @@ Any change of the notices or the app changes these ids.
 
 **Steps,** after the owner's approval of the change and, separately, of the publication:
 
-1. Change `build.js` with the file tools, run the two package tests, commit, push.
+1. ~~Change `build.js` with the file tools, run the two package tests~~ (done), commit, push.
 2. Build from the committed code. Compare with the live package: only the two files above may differ.
 3. Publish only these two files to the beta Artifact, on the expected base version.
 4. Check: the SHA-256 of every file, capabilities, public sharing, other Artifacts unchanged.

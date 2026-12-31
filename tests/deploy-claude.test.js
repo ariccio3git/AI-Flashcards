@@ -23,6 +23,7 @@ test("the package: production files unchanged, the Claude platform, nothing for 
   const own = new Set(["index.html", "start.js", "vendor/pdfjs/LICENSE.txt"]);
   for (const [name, text] of files) if (!own.has(name)) assert.equal(text, read(`src/${name}`), name);
   assert.equal(files.get("vendor/pdfjs/LICENSE.txt"), read("src/vendor/pdfjs/LICENSE"));
+  assert.ok(files.has("vendor/pdfjs/THIRD-PARTY-NOTICES.txt"), "the notices for the code inside PDF.js");
   assert.ok(files.get("start.js").includes(`build: "${id}"`));
   assert.ok(files.get("index.html").includes(`<title>${title}</title>`));
 

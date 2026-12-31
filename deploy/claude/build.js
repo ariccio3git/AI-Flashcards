@@ -24,8 +24,8 @@ const ABOUT = "A flashcard app, in public beta. Make flashcards from a topic, pa
 const CAPABILITIES = { sample: {}, db: {}, user: {}, downloads: true };
 
 // index.html names every other file. These two are loaded by files/pdf.js when a PDF is
-// chosen, and the license has to go with them.
-const PDF_READER = { "vendor/pdfjs/pdf.min.js": "vendor/pdfjs/pdf.min.js", "vendor/pdfjs/pdf.worker.min.js": "vendor/pdfjs/pdf.worker.min.js", "vendor/pdfjs/LICENSE.txt": "vendor/pdfjs/LICENSE" };
+// chosen, and the license and the notices for the code inside them have to go with them.
+const PDF_READER = { "vendor/pdfjs/pdf.min.js": "vendor/pdfjs/pdf.min.js", "vendor/pdfjs/pdf.worker.min.js": "vendor/pdfjs/pdf.worker.min.js", "vendor/pdfjs/LICENSE.txt": "vendor/pdfjs/LICENSE", "vendor/pdfjs/THIRD-PARTY-NOTICES.txt": "vendor/pdfjs/THIRD-PARTY-NOTICES.txt" };
 // The maintenance lock of this platform as the owner approved it on 2026-12-29: open for
 // compaction, closed for permanent deletion. And every place that has a say in it. Each
 // must be there exactly so, and nothing else in the package may mention an approval.
