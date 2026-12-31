@@ -56,13 +56,14 @@ What these figures do not show:
 | Reading guidance, the database count and routine updates of the private Artifact no longer ask (2026-12-28): 3 `ask` rules removed, 1 added, 55 in total, and the hook rewritten | [.claude/settings.json](../.claude/settings.json), [ask-artifact.js](../.claude/hooks/ask-artifact.js), `deploy/claude/artifact.json` (since removed) | Yes |
 | Listing the stage 6 test evidence no longer asks (2026-12-29): the hook only, no rule changed | [ask-artifact.js](../.claude/hooks/ask-artifact.js) | Yes |
 | **Exceptions for single Artifacts ended** (22.7, 2026-12-30): database count, stage 6 evidence and routine updates ask again; 2 `ask` rules for publishing added, 57 in total; `artifact.json` removed | [.claude/settings.json](../.claude/settings.json), [ask-artifact.js](../.claude/hooks/ask-artifact.js) | Yes |
+| **Every push asks** (22.8.4, 2026-12-31 UTC): 2 `allow` rules removed, 8 left; 10 `ask` rules added, 67 in total; a second hook | [.claude/settings.json](../.claude/settings.json), [ask-push.js](../.claude/hooks/ask-push.js), [push-main.js](../tools/push-main.js), [push-check.js](../tools/push-check.js) | Yes |
 | Integrations off: Power BI Authoring, Microsoft 365, Claude Docs | `.claude/settings.local.json`: `enabledPlugins`, `deniedMcpServers` | No, this computer only |
 | 11 skills hidden | `.claude/settings.local.json`: `skillOverrides`, each `"off"` | No, this computer only |
 | Status shortened, targeted reading | [CLAUDE.md](../CLAUDE.md) | Yes |
 
 - **Safeguards:** `git push`, and `git commit` with `--amend`, `--no-verify`, `-n` or a git option before `commit` (such as `-C` or `-c`), in Bash and PowerShell, and Artifact creation, publishing, changes, deletion and storage writes, ask for approval even in auto mode (from 2026-12-28 to 2026-12-30 with one exception, the routine update below). The approval rules in the [playbook](project-playbook.md#approval-required) still decide; the prompts only back them up.
 - **Routine commits, changed by the owner 2026-12-27:** the rules for every `git commit` were removed. No `allow` rule was added, so other settings and the permission mode now decide whether a plain commit asks. The push, Artifact and storage rules and the `allow` list are unchanged.
-- **Routine pushes** (owner, 2026-12-27): an `ask` rule always wins over a narrower `allow` rule ([documentation](https://code.claude.com/docs/en/permissions.md)), so `git push origin main` itself cannot be excepted without removing the rule that protects every other push. All push rules therefore stay, and only `node tools/push-main.js`, without arguments, is allowed. The script does the checks listed in the [playbook](project-playbook.md#backup-and-recovery) itself. Making the repository public ends the exception, because the script then refuses.
+- **Routine pushes** (2026-12-27 to 2026-12-31): while the repository was private, `node tools/push-main.js` ran without a prompt. Ended with the [public push workflow](#push-workflow-of-the-public-repository).
 - **Read-only Artifact tools, corrected 2026-12-27:** publishing the TD-11 page brought prompts for calls that only read, because no rule allowed them. Allowed by exact name, without wildcards, each described by the server as reading only: `guide`, `list_artifacts`, `get_artifact`, `read_artifact`, `list_files`, `read_file`, `read_declaration`, `describe_capabilities`. The `ask` rules are unchanged. Reading stored data (`db_get`, `db_list`, `db_query`) and other people's Artifacts (`read_shared_artifact`) is left out on purpose.
 - **Broad `Artifact` rule removed, 2026-12-27** (owner): Claude Code also applies a rule or hook for `Artifact` to the tools of the Artifact server. We observed this; we did not find it documented. As `ask` wins over `allow`, the rule made every read ask. Exact rules now hold the changing tools, including comments and pins, which had none before.
 - **Artifact hook** (owner, 2026-12-27, rewritten 2026-12-28, simplified 2026-12-30): decides every Artifact call. **Publishing, unknown and new tools ask**, and so does reading stored data, for every Artifact. Rules alone cannot do this: an `ask` rule wins over an `allow` rule and over a hook's approval, and the built-in tool publishes when its `action` is left out, which no rule can match. If the hook fails, the call is meant to be blocked (`onFailure`). To approve another reading tool, change both the hook and `allow`.
@@ -75,34 +76,39 @@ What these figures do not show:
 - **GitHub:** the ChatGPT integration is set to ask before making changes. This is an account setting, not in git.
 - **Unchanged:** global settings, account connections, other projects, notification hooks, Claude Artifacts, and the development, review, browser and document skills.
 
-## Proposed push transition for a public repository [P]
+## Push workflow of the public repository
 
-Proposed 2026-12-30 (22.2). **Nothing of this is implemented or approved.** Until the owner decides, [push-main.js](../tools/push-main.js), the permission rules and the approvals stay as they are.
+Built 2026-12-31 UTC (22.8.4), as [recommended](validation.md#final-security-verification-2282-2283) and assigned by the owner: **every push needs the owner's explicit approval.** The repository is public, so a push publishes at once and can't be taken back. No real push has been made with it yet.
 
-**Why:** the script pushes only if GitHub answers 404 to a visitor, that is, while the repository is private. Once it is public, the script stops at every push. That is intended: each push then publishes at once, and the prompt-free push was approved for a private backup.
+**One way to push:** `node tools/push-main.js`, on its own, after the owner's approval in the conversation. Claude Code asks as well.
 
-**Recommendation (QA and Claude, 2026-12-30): choice A.** Prompt-free pushes end when the repository becomes public; from then on every push needs the owner's approval.
+| Step | [push-main.js](../tools/push-main.js) stops unless |
+|---|---|
+| Local state | No arguments; branch `main`; clean tree; `origin` resolves to the project's address only, for reading and pushing |
+| GitHub | Without signing in it answers 200 and describes `ariccio3git/AI-Flashcards`, public. Private, renamed or unclear stops |
+| History | A fast-forward of GitHub's current `main` |
+| Content | [push-check.js](../tools/push-check.js) finds nothing in the outgoing commits (below) |
+| Push | Exactly the checked commit to `main`: never forced, no tags, no other branch, whatever git is configured to do |
+| After it | GitHub `main`, `origin/main` and the pushed commit are the same |
 
-| Choice | Prompt | For and against |
-|---|---|---|
-| **A, recommended** | Every push asks | The owner sees each publication. Remove the 2 `allow` rules for the script, and add `ask` rules for it, because without a rule the permission mode would decide |
-| B | None, as today | Less interruption, but commits become public unseen. Rests on the script's checks alone |
+**What the content check looks at:** every outgoing commit by itself, so something added and removed again is found. Only added lines count. A finding names commit, place and rule, never the value.
 
-**Script, for both choices.** Kept: no arguments, `main` only, clean tree, exact `origin`, fast-forward only, no tags, never forced, check after the push. Changed:
+- Author and committer: GitHub `noreply` addresses only.
+- Files that `.gitignore` excludes, and kinds that never belong here (`.env`, keys, certificates, local settings, logs, session records).
+- In text, messages and file names: keys and tokens, credentials, email addresses, phone numbers, platform user ids, user folders, and the user and computer name of the computer that it runs on. In other files, such as pictures: keys, user folders and those names.
+- **Made-up test data** passes if the value says so itself (`example`, `canary`, `dummy`, `placeholder`), uses a reserved example address, or a general folder name (`you`, `user`). There is no switch to skip the check: change the text, or the rule with the owner's approval.
 
-- The visibility check expects a public repository: answer 200, the exact name `ariccio3git/AI-Flashcards`, and `private: false`. Anything else stops the push. The script accepts one state, never both.
-- New, on the commits about to be pushed: every author and committer address is a GitHub `noreply` address (GitHub's own `noreply@github.com` included).
-- New, on the same commits: no file that `.gitignore` excludes, and no text that looks like a key, token, private key or user folder. This backs up GitHub's push protection and does not replace it.
+`node tools/push-check.js` runs the check alone, to see the result before asking for approval. It cannot push.
 
-**Order**
+**How Claude Code asks**
 
-1. Finish the [publication checklist](roadmap.md#repository-publication-checklist); last push with the present script.
-2. With the owner's approval, the repository is made public. The present script now refuses, so nothing can be pushed by routine.
-3. With the owner's approval, change the script and `.claude/settings.json` with the file tools, so that their prompts appear. Test on throwaway local repositories as [before](#validation), with the new refusals.
-4. Update the text that says the repository is private or describes the push: the [playbook](project-playbook.md#backup-and-recovery), [CLAUDE.md](../CLAUDE.md), [requirements](requirements.md), [beta-acceptance](beta-acceptance.md#for-the-portfolio) and this document.
-5. Commit, and push with the new script after the owner's approval.
+- The 2 `allow` rules for the script are gone. `ask` rules hold the script, `git push` in its plain forms, and `gh`.
+- A second hook, [ask-push.js](../.claude/hooks/ask-push.js), looks at the whole command in Bash, PowerShell and Monitor, because rules compare only its beginning: `bash -c "git push"`, a full path to git, `git send-pack`, an alias, `Start-Process`, code on the command line. It never allows anything. If it fails, the command is meant to be blocked.
+- Changes to both scripts, the hooks and the settings ask.
 
-**Going back:** if the repository is made private again, the new script refuses. Restoring the old one needs the owner's approval.
+**Going back:** if the repository is made private again, the script refuses. The old one is in the history; restoring it needs the owner's approval.
+
+**Optional, for the owner:** a GitHub ruleset for `main` that blocks force pushes and deletion. It would hold on every computer, which nothing here does.
 
 ## Validation
 
@@ -122,6 +128,7 @@ Claude Code 2.1.358 on Windows. No real Artifact change or storage write was mad
 | Stage 6 exception (2026-12-29): [12 local tests](../tests/ask-artifact.test.js), 1 new | Pass: the two kinds of collection run; other paths, Artifacts, tools, arguments and mismatched calls ask |
 | The same in Claude Code 2.1.358, auto mode | The session record shows the hook's `allow` for a list of the run index, and for one of the evidence with `limit` and `as_file`. The first version asked for the latter, because paging arrives as `query`; found with a temporary note in the hook, since removed |
 | Exceptions ended (22.7, 2026-12-30): [9 local tests](../tests/ask-artifact.test.js), in place of the 12 before | Pass: publishing asks for the public beta, another and a new Artifact, also when shaped like the former routine update; stored data asks for every Artifact; the 8 reading tools are unchanged. Local only: not repeated inside Claude Code |
+| Public push workflow (22.8.4, 2026-12-31 UTC): [13 local tests](../tests/push-main.test.js) on throwaway repositories, GitHub simulated | Pass, see the [record](validation.md#public-push-workflow-2284). The new rules and the hook were not tried inside Claude Code |
 | Live `git commit` and `git push` prompts | Both passed; evidence: owner screenshots, not stored in the repository |
 | GitHub access, private visibility and commit contents | Verified independently by ChatGPT |
 | Integrations | Off in a new session here, still on in another project |
@@ -141,7 +148,7 @@ Start a new session after any change. The first two rows need no commit.
 | A hidden skill | Remove its `skillOverrides` line or set it to `"on"`. `"user-invocable-only"` keeps it for the owner but hides it from Claude |
 | Permission safeguards | `git revert 8726d0c`, only with the owner's approval: it removes the enforced prompts. Later commits changed the same file, so expect a conflict |
 | Prompt at every commit again | In `.claude/settings.json`, put `Bash(git commit *)` and `PowerShell(git commit *)` back in `ask`, with the owner's approval |
-| Prompt at every push again | Remove the 2 `node tools/push-main.js` rules from `allow` in `.claude/settings.json` |
+| The push workflow of 22.8.4 | `git revert` of its commit, only with the owner's approval. The script before it refuses every push while the repository is public |
 | Read-only Artifact tools | Put `"Artifact"` back in `ask` in `.claude/settings.json`: every Artifact call asks again. The other rules and the hook can stay |
 | `guide` and `describe_capabilities` without a prompt | Put `Artifact(action:quickstart)` in `ask`: it wins over the hook |
 | `CLAUDE.md` and playbook changes | `git revert` of their commit, with approval |
@@ -158,9 +165,11 @@ Known gaps:
 
 - **Safeguard files:** the rules for `.claude/settings.json` and the hook cover the file tools. A shell command that changes them is not reliably held. This happened with `build.js` on 2026-12-29: Claude changed it by script in 19.1 and at first in 19.2, so the prompt was skipped. Safeguard files are to be changed with the file tools only. `.claude/settings.local.json` has no rule; it cannot undo an `ask` rule, but we did not check whether it can switch off hooks.
 - **Hooks switched off:** the `ask` rules for publishing should still hold (not tested), but not a call of the built-in tool without `action`, which no rule can match; the permission mode would decide it. We did not test what switches hooks off.
-- **Bypasses:** `bash -c "git commit"` and `cmd /c "git commit"` were not held. Scripts and full paths to git can also get past the rules.
-- **Push script:** its `ask` rule covers the file tools. A shell command that changes the file is not reliably held.
-- **Not covered:** `git merge`, `revert`, `cherry-pick`, `rebase`, `gh`.
+- **Bypasses, commits:** `bash -c "git commit"` and `cmd /c "git commit"` were not held. Scripts and full paths to git can also get past the rules.
+- **Bypasses, pushes:** the hook sees only the command itself. Not held: a script file that pushes, a command put together at run time, another program with access to the GitHub sign-in, a push from another folder or session, and pushes made outside Claude Code. GitHub's push protection and email setting still apply to those, the content check does not.
+- **Push scripts:** their `ask` rules cover the file tools. A shell command that changes the file is not reliably held.
+- **Not covered:** `git merge`, `revert`, `cherry-pick`, `rebase`.
+- **Content check:** patterns can miss a secret of an unusual form, a name or address in plain words, and anything inside pictures, video or compressed files. The rules of `.gitignore` are those of the checkout, so a commit that removes a line there also changes the check; the fixed list of file kinds stays.
 - **Extra prompts:** some harmless commands that mention a commit or push also ask, for example a commit whose message contains `--amend` or ` -n`.
 - **Commit flags not matched:** by their wording the rules miss `-n` combined after another letter (`-an`) and shortened long options (`--amen`, `--no-veri`). The playbook still requires approval for amending and skipping hooks.
 - **Local file:** a new clone or worktree may lack `.claude/settings.local.json`, so integrations and skills would be on again.

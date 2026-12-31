@@ -96,7 +96,7 @@ The table gives the current status. The sections of the single steps further dow
 | [1.6.5 Document Upload & Import/Export](#165-document-upload--importexport) | [Document upload](#generate-and-study-guides) built 2026-12-27; [worked on desktop and iPhone](claude-app-validation.md#results). Import, export and transfer: [released](beta-acceptance.md#update-with-import-and-export) 2026-12-30, tested on the platform with one small deck; not across platforms |
 | [1.6.6 Progress & Learning Analytics](#166-progress--learning-analytics) | [Dashboard built](validation.md#progress-dashboard-step-166) 2026-12-28; [owner's checks passed](claude-app-validation.md#fifth-round-progress-dashboard), Milestone 17 [closed](requirements.md#approved-decisions-2026-12-28-milestone-17-closed). PRG-08 and removing a permanently deleted deck's history are open |
 | [1.6.7 Production Validation](#167-production-validation) | Done for the public beta as far as the [acceptance plan](beta-acceptance.md) asks; the [deferrals](beta-acceptance.md#deferrals) are open |
-| [1.6.8 Public Release](#168-public-release) (Claude) | **Public beta released** 2026-12-29, updated with import and export 2026-12-30. Making the repository public (PLT-03) and the [checklist](#final-release-checklist) are deferred (D-j) |
+| [1.6.8 Public Release](#168-public-release) (Claude) | **Public beta released** 2026-12-29, updated with import and export 2026-12-30. The repository is public since 2026-12-31 UTC; its [checklist](#repository-publication-checklist) is not complete (PLT-03, D-j) |
 | [1.7 ChatGPT Deployment](#17-chatgpt-deployment) | Not started |
 
 ## FT-1: early ChatGPT feasibility
@@ -307,26 +307,27 @@ Also for the public beta. More items may be added when the release is prepared.
 
 ### Repository publication checklist
 
-From the [audit of 22.2](validation.md#repository-security-and-privacy-audit-222). All before the repository is made public (PLT-03), except where stated. The [parts of Milestone 22](requirements.md#approved-decisions-2026-12-30-milestone-22-scope) are assigned one by one.
+From the [audit of 22.2](validation.md#repository-security-and-privacy-audit-222). All were meant to be done before the repository is made public (PLT-03), except where stated. **The owner made it public on 2026-12-31 UTC, before they were complete** ([record](validation.md#final-security-verification-2282-2283)); the open items stay open. The [parts of Milestone 22](requirements.md#approved-decisions-2026-12-30-milestone-22-scope) are assigned one by one.
 
-- [ ] **GitHub settings** (owner): collaborators, deploy keys, connected apps, webhooks, Actions settings and secrets, draft releases, branch rules
-- [ ] **Account email privacy** (owner): "Keep my email addresses private" and "Block command line pushes that expose my email" are on
-- [ ] **Global Git email** (owner): set to the GitHub `noreply` address. Today only this folder sets it, so a new clone would not
+- [x] **GitHub settings** (owner): collaborators, deploy keys, connected apps, webhooks, Actions settings and secrets, releases, branch rules: [reported by the owner](validation.md#final-security-verification-2282-2283) (2026-12-31 UTC)
+- [x] **Account email privacy** (owner): "Keep my email addresses private" and "Block command line pushes that expose my email" are on, reported by the owner (2026-12-31 UTC)
+- [x] **Global Git email** (owner): set to the GitHub `noreply` address with the owner's approval, and [checked](validation.md#final-security-verification-2282-2283) (2026-12-31 UTC)
 - [x] **Third-party notices** in the repository: [all components found](validation.md#third-party-code-in-pdfjs) (2026-12-30)
 - [x] **Notices in the beta:** [published](validation.md#the-beta-artifact) 2026-12-31 UTC and accepted by the owner (22.8.1)
 - [x] **Feasibility prototype:** its data reviewed and archived, then [deleted](validation.md#artifact-cleanup-227) in 22.7 (2026-12-30)
 - [x] **Internal documents:** [reviewed and corrected](#presentation-of-the-documents-p) in 22.4 (2026-12-30); test-instructions.md marked as history in 22.7
-- [ ] **Push transition:** the owner decides on the recommendation that every push to the public repository needs approval ([proposal](workflow-optimization.md#proposed-push-transition-for-a-public-repository-p))
+- [ ] **Push workflow:** every push needs the owner's approval. [Built and tested locally](validation.md#public-push-workflow-2284) (22.8.4, 2026-12-31 UTC); accepted by ChatGPT; the first real push is outstanding
 - [x] **Soundtrack of the demonstration video:** AI-generated for it, [source and terms recorded](validation.md#visual-demonstration-materials-225) (2026-12-30)
 - [x] **Pictures and diagram on GitHub, signed in:** [passed for the owner](validation.md#visual-demonstration-materials-225) (2026-12-30)
 - [ ] **Pictures and diagram on GitHub, signed out:** right after publication
 - [x] **Video player in the README, signed in:** [passed for the owner](validation.md#visual-demonstration-materials-225) (M-05A to M-05C, 2026-12-30)
 - [ ] **Video player in the README, signed out** (publication gate, right after the repository is public and before the LinkedIn project goes online): the same check in a private browser window. If it fails, first upload the video again to the then public repository, with the owner's approval, and use the new address; only if that fails too, keep just the download
 - [ ] **LinkedIn project** ([text and media approved](beta-acceptance.md#linkedin-project)): publish after the final launch approval, with the repository public
-- [ ] **Commits since `916b210`** checked for secrets and personal data
+- [x] **Commits since `916b210`** checked for secrets and personal data: [none found](validation.md#final-security-verification-2282-2283), up to `5226429`, after publication. Later commits need their own check
 - [ ] **Fresh clone** of the final commit passes `npm test` (22.8)
-- [ ] **The owner's explicit approval** to make the repository public (22.9)
-- [ ] **Right after publication:** switch on secret scanning and push protection, or confirm that they are on; read their first results; view the repository signed out
+- [x] **The owner's decision** to make the repository public: carried out by the owner in person, ahead of 22.9. The final launch approval is still to come
+- [x] **Right after publication:** secret scanning and push protection are on, with no open alerts, reported by the owner (2026-12-31 UTC)
+- [ ] **Repository viewed signed out** by the owner
 
 ### Presentation of the documents [P]
 

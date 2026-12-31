@@ -110,7 +110,7 @@ Approved 2026-12-22. A smooth and reliable user experience is the priority. Back
 - Accepted: users must duplicate the Artifact, and existing copies may not receive later updates automatically.
 - Accepted: anonymous visitors cannot use AI generation.
 - License: MIT.
-- The GitHub repository is private for now. PLT-03 is met only once it is public.
+- The GitHub repository was private until 2026-12-31 UTC. It is public since then; PLT-03 is met only once a fresh clone also passes the tests.
 
 ## Approved decisions (2026-12-21, Step 1.5.7)
 
@@ -658,7 +658,7 @@ The owner approved the scope of Milestone 22, Portfolio Launch. Goal: show AI Fl
 | 22.5 | Visual demonstration. **Closed 2026-12-30** ([result](validation.md#visual-demonstration-materials-225)); signed-out video playback stays a publication gate |
 | 22.6 | LinkedIn preparation. **Prepared 2026-12-30** ([project entry](beta-acceptance.md#linkedin-project)); publication waits for the final launch approval |
 | 22.7 | Final Artifact cleanup, the public feasibility prototype included. **Closed 2026-12-30** ([result](validation.md#artifact-cleanup-227)) |
-| 22.8 | Final launch readiness |
+| 22.8 | Final launch readiness. 22.8.1 closed; 22.8.2 and 22.8.3, [final security verification](validation.md#final-security-verification-2282-2283), **closed**. 22.8.4, [public push workflow](validation.md#public-push-workflow-2284), accepted by ChatGPT; its live check is outstanding. 22.8.5: final test run |
 | 22.9 | Portfolio launch |
 
 Each part needs its own assignment. This approves no publication, change of visibility, deletion or change of the push rules: each keeps its [own approval](project-playbook.md#approval-required).
@@ -671,6 +671,8 @@ Each part needs its own assignment. This approves no publication, change of visi
 - A video inside the application is no longer required.
 - LinkedIn Projects presents the portfolio project, with an [approved name, description and media plan](beta-acceptance.md#linkedin-project). The Featured section is excluded. A separate launch post is optional and not required.
 - Nothing is published on LinkedIn before the final launch approval (22.9).
+
+**Repository made public (2026-12-31 UTC),** by the owner in person, ahead of the planned readiness checks ([order of events](validation.md#final-security-verification-2282-2283)). This is not the final launch approval, and the open checks are not waived. ChatGPT accepted 22.8.2 and 22.8.3 and the corrected global Git email; both are closed. **Every push to the public repository needs the owner's explicit approval** ([workflow](workflow-optimization.md#push-workflow-of-the-public-repository)).
 
 **22.7 closed, Artifact cleanup (2026-12-30).** Approved by the owner after ChatGPT's QA review. Decided by the owner:
 

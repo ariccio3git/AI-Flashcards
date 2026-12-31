@@ -1,6 +1,6 @@
 # AI Flashcards
 
-AI-powered flashcard app: one platform-independent codebase with separate Claude Artifact and ChatGPT deployments ([D-11](docs/architecture.md#platform-independence-d-11)), with a public GitHub repository (private for now). MIT license.
+AI-powered flashcard app: one platform-independent codebase with separate Claude Artifact and ChatGPT deployments ([D-11](docs/architecture.md#platform-independence-d-11)), with a public GitHub repository (public since 2026-12-31 UTC). MIT license.
 
 **Priority** (owner, 2026-12-27): a Claude-powered [public beta](docs/roadmap.md#public-beta) first, **released 2026-12-29** ([results and deferrals](docs/beta-acceptance.md)), with deck import and export since 2026-12-30; one app for Claude and ChatGPT stays the objective. The beta is online-first with automatic compaction ([Q-65 decisions](docs/requirements.md#approved-decisions-2026-12-28-public-beta-q-65), 2026-12-28; [tested once on the platform](docs/validation.md#stage-6-run-1-on-the-platform), activated for Claude on 2026-12-29, for the new beta Artifact).
 
@@ -38,7 +38,7 @@ Read only what the task needs: search `docs/` for the ID or heading, then read t
 Always:
 
 - A smooth, reliable user experience comes first; backend complexity is justified when it delivers that ([principle](docs/requirements.md#product-principle)).
-- Get owner approval before scope or architecture changes, destructive operations, external costs, publishing or sharing, and every push except the [routine one](docs/project-playbook.md#backup-and-recovery): `node tools/push-main.js`, exactly so and on its own.
+- Get owner approval before scope or architecture changes, destructive operations, external costs, publishing or sharing, and **every push**: the repository is public, so a push publishes at once. The only way is `node tools/push-main.js`, on its own ([workflow](docs/workflow-optimization.md#push-workflow-of-the-public-repository)).
 - Don't call a platform capability verified until we have observed it.
 - Test evidence never lives only in browser storage ([why](docs/validation.md#lost-evidence)).
-- No credentials or personal data in the repository; it is intended to be public.
+- No credentials or personal data in the repository; it is public, with its whole history.

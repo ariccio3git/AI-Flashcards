@@ -98,7 +98,7 @@ test("input that cannot be read asks", () => {
 // ---- Settings -------------------------------------------------------------------------
 
 test("the settings send every Artifact tool to the hook, and no other tool", () => {
-  const [entry, ...others] = settings.hooks.PreToolUse;
+  const [entry, ...others] = settings.hooks.PreToolUse.filter(({ hooks }) => hooks.some(({ args }) => args[0].endsWith("/ask-artifact.js")));
   assert.equal(others.length, 0);
   assert.equal(entry.hooks[0].onFailure, "block");
   // Claude Code reads a matcher with such characters as a regular expression.

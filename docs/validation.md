@@ -11,7 +11,7 @@
 | Offline recovery on the iPhone | **Fail,** cause unresolved | [TD-11](#offline-recovery-failure-on-the-iphone-td-11) |
 | Test Artifacts | Deleted, evidence archived with gaps | [Cleanup](#artifact-cleanup-227) |
 | Production validation | **Open:** no item is closed as a whole | [Required](#required-production-validation), [deferrals](beta-acceptance.md#deferrals) |
-| Security and privacy of the repository | Ready after remediation and completion of outstanding checks | [Audit](#repository-security-and-privacy-audit-222) |
+| Security and privacy of the repository | **Public since 2026-12-31 UTC,** before all checks were done. Every push now needs approval and is [checked](#public-push-workflow-2284). No secrets or private data found in the whole history; some readiness checks are open | [Final verification](#final-security-verification-2282-2283), [audit](#repository-security-and-privacy-audit-222) |
 
 The Artifacts of the tests below, and the older private Artifact of the app, were [deleted on 2026-12-30](#artifact-cleanup-227). "Private Artifact" and "test Artifact" in earlier sections mean these; what the sections say about them holds for their date. Only the [public beta](#the-beta-artifact) is left.
 
@@ -1442,7 +1442,7 @@ One small deck. The [limits of such files](import-export.md#copies-made-before-t
 | Files only in the history | List of all paths ever committed | Two old handoffs and one test, harmless. No backup, log, screenshot or package was ever committed |
 | Test data | Read; both transfer fixtures made again from the test code | Made up; fixtures identical |
 | Linked Artifacts | Sharing state of all nine | Public: the beta and the [feasibility prototype](test-instructions.md). Seven are visible to the owner only |
-| Protections | `.gitignore` and [push-main.js](../tools/push-main.js) read | Adequate while private. The script stops once the repository is public ([proposed transition](workflow-optimization.md#proposed-push-transition-for-a-public-repository-p)) |
+| Protections | `.gitignore` and [push-main.js](../tools/push-main.js) read | Adequate while private. The script stops once the repository is public ([proposed transition](workflow-optimization.md#push-workflow-of-the-public-repository)) |
 | Third-party code | PDF.js files compared with the npm package `pdfjs-dist` 6.5.438 | Identical. License included; notices for bundled components were missing |
 
 **Reported by ChatGPT's independent review:** the checkpoint, private visibility, file and commit counts, `noreply` addresses and single branch confirmed; no issues, pull requests, Actions runs or Actions artifacts, and no releases returned.
@@ -1592,6 +1592,94 @@ These are service checks; the app was not opened. Copies in other accounts, such
 Any of these tests now needs a new test Artifact, with its own approval.
 
 **Repository:** the exceptions for single Artifacts are gone from the [permission hook](workflow-optimization.md#configuration-changes), so every publication asks; `deploy/claude/artifact.json`, the version record of no. 11, is removed. No application code changed. Hook tests: 9 of 9 passed. The rest of the tests were not run again.
+
+## Final security verification (22.8.2, 22.8.3)
+
+2026-12-31 UTC, by Claude, at `5226429`; read-only. **Closed:** accepted by ChatGPT, with the global Git email corrected. The repository was already public when this was done; the order of events and the limits below stay as they are.
+
+**What happened, in order**
+
+1. 22.2 set the checks to be done **before** publication ([checklist](roadmap.md#repository-publication-checklist)).
+2. The last push, of `5226429`, was at 02:51 UTC. Right after it GitHub still answered 404 to a visitor.
+3. The owner made the repository public by hand, ahead of the plan. GitHub shows a change of the repository at 02:56 UTC, which fits; the exact time was not seen.
+4. **Not yet done at that moment:** the check of the commits since `916b210`, the tests from a fresh clone, the decision on the push workflow, the global Git email, and the final readiness review (22.8).
+5. The commits were checked afterwards, below. Nothing was found that would have had to stay private.
+
+GitHub's public event list also has a "made public" event dated 2026-12-21, 22:56 UTC, the minute the repository was created. We can't explain it. Every routine push since 2026-12-27 went through only because a visitor got 404 then. The owner's GitHub security log shows each change of visibility.
+
+**Seen from outside, signed out**
+
+| Check | Result |
+|---|---|
+| Visibility | Public, MIT license recognized, `main` is the only branch, no tags |
+| Synchronization | Local `main`, `origin/main` and GitHub `main` at `5226429`, working tree clean |
+| Issues, pull requests, releases, forks, Actions runs | None |
+| Branch protection, rulesets | None, as the owner reported |
+| Pictures | The four files are delivered, identical to the repository |
+| Video player | The page holds a player, and its address delivers the approved file (same SHA-256). The address written in the README answers 404 by itself |
+| Diagram | The page holds it as a Mermaid diagram |
+
+How the page **looks** signed out, and whether the video plays, was not seen: both stay on the [checklist](roadmap.md#repository-publication-checklist).
+
+**Settings, reported by the owner;** Claude can't see them:
+
+- No collaborators, deploy keys or webhooks. The only installed GitHub App is the ChatGPT Codex Connector.
+- Actions disabled; no Actions secrets or variables.
+- No branch protection rules or rulesets. No issues, pull requests or releases.
+- Secret Protection and push protection on; no open secret scanning alerts.
+- Both email privacy settings on.
+
+**Git email**
+
+| Where | Address |
+|---|---|
+| This repository | GitHub `noreply` |
+| Global | **Not** a `noreply` address at the check. Changed to GitHub `noreply` the same day, with the owner's approval; a new repository on this computer now uses it |
+| Author and committer of all 93 commits | GitHub `noreply` |
+
+**Audit of the content**
+
+| Checked | How | Result |
+|---|---|---|
+| The 8 commits `916b210..5226429` | All 67 file versions that they added, later changed or deleted ones included, and their messages. Patterns for keys, tokens, passwords, addresses, phone numbers, local paths, user folders, platform ids, the private archive and Artifacts of other projects; a search for random-looking text; a direct search for the private email address | None |
+| The complete public history | The same patterns over all 984 text file versions and 93 messages | None. The hits are test values, such as a deliberate fake key, and wording, such as a check named "pass" |
+| The scanner | Planted values | Found |
+| Portfolio media | Metadata of the 4 pictures and the video; what they show was [looked at in 22.5](#visual-demonstration-materials-225), and the files are the same | Only size and resolution, and the names of the encoders |
+| Documents, workflow and licensing changes | Included above. `deploy/claude/artifact.json`, since deleted, held only the id and version of a deleted Artifact | Nothing private |
+| Files that do not belong here | Archive files, ignored files | None |
+
+**Visible to everyone, not a finding:** the owner's name, the time zone of the commits, ids of deleted Artifacts, and the [known gaps](workflow-optimization.md#known-limitations) of the permission prompts, which concern only Claude Code on the owner's computer.
+
+**Limits:** patterns and reading can miss a secret of an unusual form. The sound of the video was not listened to. Copies that others may have made since publication can't be seen or recalled.
+
+**Open:** the [checklist](roadmap.md#repository-publication-checklist) and the [push workflow](workflow-optimization.md#push-workflow-of-the-public-repository). PLT-03 is not met yet: it also asks for a fresh clone that passes the tests.
+
+## Public push workflow (22.8.4)
+
+2026-12-31 UTC, by Claude, on `5226429`. **Accepted by ChatGPT for commit and a controlled live check; that check, the first real push, is outstanding.** What it does: [push workflow](workflow-optimization.md#push-workflow-of-the-public-repository). **No real push was made, and GitHub was only read.**
+
+[push-main.test.js](../tests/push-main.test.js): **13 of 13 passed.** Throwaway repositories, a folder in place of GitHub, simulated answers about the repository.
+
+| Subject | Cases |
+|---|---|
+| Push | Clean commits arrive; no tag, no other branch and no force, though git was configured for all three; nothing to push |
+| GitHub's answer | Stops at 404, 301, 403, 429, 500, private, unclear, another name, no network |
+| Local state | Stops at another branch, a changed tree, another, second or rewritten address |
+| History | Stops at rewritten history and at newer commits on GitHub, also when the local record is old |
+| Addresses | Private, look-alike and other addresses of author and committer, below the last commit |
+| Content | Keys, credentials, email, phone, user ids, folders and names of the computer: in files, messages, file names, binary and UTF-16 files; removed again later; hidden by git attributes or replacement objects; in a merge. The value is never repeated |
+| Files | Ignored ones added by force, and kinds that never belong here, also when removed again |
+| Harmless | Made-up values, reserved addresses and ordinary code pass; lines that are already public are not reported again |
+| Hook | Asks for 36 forms of a push or of `gh`, and for unreadable input; 13 ordinary commands are left alone |
+| Rules | No `allow` rule for a shell command is left; the `ask` rules and the hook are in place |
+
+[ask-artifact.test.js](../tests/ask-artifact.test.js), changed for the second hook: 9 of 9 passed.
+
+**On the real history:** the content check found nothing in the eight commits since `916b210`. Over all 93 commits it had one hit, a piece of minified PDF.js code that looks like an address; the rule was corrected.
+
+**Rehearsal** with the pending changes of 22.8.2 to 22.8.4 in a scratch copy, with a folder as GitHub: the first try was refused, because of an address in the new test file itself. Corrected; the second passed.
+
+**Not tested:** a push to the real GitHub with this script; the new rules and the hook inside Claude Code; GitHub's own push protection and email setting. The [known gaps](workflow-optimization.md#known-limitations) stay.
 
 ## Required production validation
 

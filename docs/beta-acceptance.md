@@ -84,7 +84,7 @@ None of these is a pass.
 | D-g | ~~Deck import and export (DCK-04, PV-05)~~ **Closed 2026-12-30** with the [update](#update-with-import-and-export), within its [tested scope](#never-tested-on-the-real-platform) | Decks can be moved, with their progress. Copies made before the update have no export |
 | D-h | PRG-08, Flag incorrect card (Q-54), reset of unreadable progress. ~~Choosing between conflicting cards (Q-51)~~: **closed 2026-12-30** with the update, tested by hand with one card that was edited differently | Rare cases have no screen of their own; nothing is deleted |
 | D-i | Permanent deletion | Already decided. Deleted decks stay restorable and keep taking up space |
-| D-j | Making the repository public (PLT-03, [checklist](roadmap.md#repository-publication-checklist)). ~~Cleaning up the test Artifacts~~: [done 2026-12-30](validation.md#artifact-cleanup-227) | None; soon after the launch |
+| D-j | Making the repository public (PLT-03): public since 2026-12-31 UTC, with [checks still open](roadmap.md#repository-publication-checklist). ~~Cleaning up the test Artifacts~~: [done 2026-12-30](validation.md#artifact-cleanup-227) | None; soon after the launch |
 
 ## Update with import and export
 
@@ -208,7 +208,7 @@ What the evidence supports, for the owner's own texts. Every claim should keep t
 | Measured quality of the generated cards | Not measured (D-e) |
 | Decks of older copies can always be moved | One rescue, on one account |
 
-Use made-up decks in pictures, and no account names. The approved pictures and video are [checked and in the README](validation.md#visual-demonstration-materials-225). While the repository is private, a link to it leads nowhere for others.
+Use made-up decks in pictures, and no account names. The approved pictures and video are [checked and in the README](validation.md#visual-demonstration-materials-225). The repository is public since 2026-12-31 UTC, so links to it work for others.
 
 ### LinkedIn project
 

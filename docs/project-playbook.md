@@ -10,7 +10,7 @@
 
 ## Approval required
 
-Scope changes, architectural changes, destructive operations, remote pushes other than the [routine push](#backup-and-recovery) of `main`, making the repository public, external costs, public deployment (publishing an Artifact, plugin or site, or changing who can see it), external accounts and keys, recurring hosting, and any responsibility for public users' stored data. Accepted decisions are not reopened without material new evidence. Every publication of an Artifact, [a new version of the public beta](../deploy/claude/README.md#a-new-version-of-the-artifact) included, needs the owner's explicit approval in the conversation, and Claude Code asks as well (since 2026-12-30 without exception).
+Scope changes, architectural changes, destructive operations, [every push](#backup-and-recovery) to the public repository, changing the visibility of the repository, external costs, public deployment (publishing an Artifact, plugin or site, or changing who can see it), external accounts and keys, recurring hosting, and any responsibility for public users' stored data. Accepted decisions are not reopened without material new evidence. Every publication of an Artifact, [a new version of the public beta](../deploy/claude/README.md#a-new-version-of-the-artifact) included, needs the owner's explicit approval in the conversation, and Claude Code asks as well (since 2026-12-30 without exception).
 
 ## Working rules
 
@@ -52,12 +52,14 @@ Approved by the product owner on 2026-12-24. Measurements and configuration: [wo
 1. Confirm the assignment and its requirement IDs.
 2. Implement and test.
 3. Update documents; record decisions as approved only when the owner approved them.
-4. Commit locally with a clean tree. For an approved assignment this needs no separate approval (owner, 2026-12-27). The [routine push](#backup-and-recovery) of `main` needs none either, unless the assignment says not to push. Any other push, rewriting history (also `--amend`), skipping hooks, destructive operations, Artifact publication and storage changes still do. The [permission rules](workflow-optimization.md#configuration-changes) match this since the same day: they do not ask at a plain commit or the routine push, and still ask for every other push, amending, skipped hooks and Artifact changes.
+4. Commit locally with a clean tree. For an approved assignment this needs no separate approval (owner, 2026-12-27). [Every push](#backup-and-recovery) needs the owner's explicit approval (since 2026-12-31 UTC). Rewriting history (also `--amend`), skipping hooks, destructive operations, Artifact publication and storage changes need it too. The [permission rules](workflow-optimization.md#configuration-changes) match this: they do not ask at a plain commit, and ask for every push, amending, skipped hooks and Artifact changes.
 5. Report briefly; stop.
 
 ## Backup and recovery
 
-Off-machine copy: the private GitHub repository <https://github.com/ariccio3git/AI-Flashcards> (`origin`). Push `main` after each milestone with `node tools/push-main.js`; this needs no separate approval (owner, 2026-12-27). The [script](../tools/push-main.js) pushes only `main`, never forced, and stops if the tree is not clean, the push is not a fast-forward, or the repository is not confirmed as private. If it stops, report why; do not push another way without approval. Never force-push.
+Off-machine copy: the GitHub repository <https://github.com/ariccio3git/AI-Flashcards> (`origin`), **public since 2026-12-31 UTC. A push publishes at once and can't be taken back, so each one needs the owner's explicit approval** in the conversation; an approved assignment covers it only if it says to push.
+
+After each milestone: commit, run `node tools/push-check.js`, report what it says, and after the approval push with `node tools/push-main.js` on its own. The [script](../tools/push-main.js) pushes only `main`, never forced, and [stops](workflow-optimization.md#push-workflow-of-the-public-repository) at anything unusual or private. If it stops, report why; do not push another way. A finding in a commit that is not pushed yet is the one case where the commit may have to be made again; that needs approval too, like any rewriting. Never force-push.
 
 A local backup from before the first push also exists. Keep it local and never push from it.
 
