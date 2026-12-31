@@ -655,8 +655,8 @@ The owner approved the scope of Milestone 22, Portfolio Launch. Goal: show AI Fl
 | 22.2 | Security and privacy audit. **Closed 2026-12-30** ([result](validation.md#repository-security-and-privacy-audit-222)) |
 | 22.3 | Recruiter experience verification. **Closed 2026-12-30** ([result](validation.md#recruiter-experience-verification-223)) |
 | 22.4 | Repository presentation. Also decides how the internal documents are presented. README review by ChatGPT: accepted 2026-12-30, subject to two minor corrections, made |
-| 22.5 | Visual demonstration. Media approved by the owner and [integrated](validation.md#visual-demonstration-materials-225) 2026-12-30. QA: Conditional Pass, corrections made; approved by the owner 2026-12-30. Scope extension, a video player in the README: approved 2026-12-30; playback there not yet verified |
-| 22.6 | LinkedIn preparation |
+| 22.5 | Visual demonstration. **Closed 2026-12-30** ([result](validation.md#visual-demonstration-materials-225)); signed-out video playback stays a publication gate |
+| 22.6 | LinkedIn preparation. **Prepared 2026-12-30** ([project entry](beta-acceptance.md#linkedin-project)); publication waits for the final launch approval |
 | 22.7 | Test Artifact cleanup review. Also decides on the sharing or cleanup of the public feasibility prototype |
 | 22.8 | Final launch readiness |
 | 22.9 | Portfolio launch |
@@ -664,6 +664,13 @@ The owner approved the scope of Milestone 22, Portfolio Launch. Goal: show AI Fl
 Each part needs its own assignment. This approves no publication, change of visibility, deletion or change of the push rules: each keeps its [own approval](project-playbook.md#approval-required).
 
 **22.2 and 22.3 closed (2026-12-30).** ChatGPT reviewed checkpoint `01dc799` on GitHub and accepted the remediation of 22.2. The audit verdict stays "Ready after remediation and completion of outstanding checks"; publication of the repository is not authorized. The owner reported RE-01 and RE-02 of 22.3 as passed. All unchecked items of the [publication checklist](roadmap.md#repository-publication-checklist) and the [open validation](validation.md#required-production-validation) stay open.
+
+**22.5 closed, 22.6 prepared (2026-12-30).** Decided by the owner:
+
+- M-05A, M-05B and M-05C passed. Signed-out playback of the video on GitHub is still to be checked, as a [publication gate](roadmap.md#repository-publication-checklist).
+- A video inside the application is no longer required.
+- LinkedIn Projects presents the portfolio project, with an [approved name, description and media plan](beta-acceptance.md#linkedin-project). The Featured section is excluded. A separate launch post is optional and not required.
+- Nothing is published on LinkedIn before the final launch approval (22.9).
 
 ## Future requirements
 

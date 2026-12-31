@@ -209,3 +209,38 @@ What the evidence supports, for the owner's own texts. Every claim should keep t
 | Decks of older copies can always be moved | One rescue, on one account |
 
 Use made-up decks in pictures, and no account names. The approved pictures and video are [checked and in the README](validation.md#visual-demonstration-materials-225). While the repository is private, a link to it leads nowhere for others.
+
+### LinkedIn project
+
+**Approved by the owner on 2026-12-30 (22.6). Not published:** it goes online only after the owner's final launch approval (22.9), and after the repository is public, because the text and a link point to it.
+
+- **Where:** LinkedIn Projects. The Featured section is not used. A separate launch post is optional and not needed for the launch.
+- **Name:** AI Flashcards — AI-Powered Learning Application
+- **Skills** (proposed): Data Architecture, Data Modeling, Business Analysis, Software Quality Assurance, Artificial Intelligence (AI)
+
+**Description:**
+
+> I led the end-to-end development of AI Flashcards, an AI-powered learning application that transforms topics, notes and study documents into interactive flashcards, with spaced repetition and progress analytics.
+>
+> The project demonstrates my ability to translate business requirements into a working solution, combining:
+>
+> - Data architecture and modeling
+> - Analytics and performance metrics
+> - Data synchronization, integrity and validation
+> - AI integration and platform-independent architecture
+> - Requirements management and quality assurance
+>
+> I directed the product vision, architectural decisions, development milestones and acceptance testing through an AI-assisted engineering workflow using ChatGPT and Claude Code.
+>
+> AI Flashcards is available as a public beta, with interactive sample decks accessible without an account. The project repository includes architectural documentation, source code, testing evidence and a video demonstration.
+
+**Media:**
+
+| Item | Source |
+|---|---|
+| Demonstration video | [MP4](video/ai-flashcards-portfolio-demo.mp4). If LinkedIn Projects does not take an MP4, link to the video in the public GitHub README instead |
+| Live beta | <https://claude.ai/artifact/5dbf2d9AU3aL64Yu3847Kz> |
+| GitHub repository | <https://github.com/ariccio3git/AI-Flashcards>, once public |
+| Progress dashboard | [Picture](images/progress-dashboard.png) |
+
+Not tried: which media LinkedIn Projects accepts. The music in the video is AI-generated and must not be presented as made by a human ([terms](validation.md#visual-demonstration-materials-225)).

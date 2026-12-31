@@ -1,6 +1,6 @@
 # Handoff: 22 — Portfolio Launch
 
-As of 2026-12-30: **the public beta is live with deck import and export, and 21 — Data Portability & Version Migration is [closed](requirements.md#milestone-21-closed-2026-12-30).** Milestone 22 has its [scope](requirements.md#approved-decisions-2026-12-30-milestone-22-scope); 22.2 and 22.3 are closed, 22.4 is accepted, and 22.5 is approved, with a video player in the README. The linked documents decide. (The file keeps its name, because other documents link to it.)
+As of 2026-12-30: **the public beta is live with deck import and export, and 21 — Data Portability & Version Migration is [closed](requirements.md#milestone-21-closed-2026-12-30).** Milestone 22 has its [scope](requirements.md#approved-decisions-2026-12-30-milestone-22-scope); 22.2 and 22.3 are closed, 22.4 is accepted, 22.5 is closed, and 22.6 is prepared and approved. The linked documents decide. (The file keeps its name, because other documents link to it.)
 
 ## Where we stand
 
@@ -15,13 +15,14 @@ As of 2026-12-30: **the public beta is live with deck import and export, and 21 
 
 ## Open
 
-Nothing is assigned beyond the check of the video player in the README on GitHub. Everything else needs its own assignment.
+Nothing is assigned. Next in the plan: 22.7, test Artifact cleanup review. Everything else needs its own assignment.
 
-1. **22 — Portfolio Launch,** target January 8, 2027. 22.2, security and privacy audit: **[Ready after remediation and completion of outstanding checks](validation.md#repository-security-and-privacy-audit-222)**, not cleared for public release. 22.3: [passed](validation.md#recruiter-experience-verification-223) for two kinds of visitor. 22.4: README rewritten, [other documents](roadmap.md#presentation-of-the-documents-p) corrected; ChatGPT accepted the README, subject to two minor corrections, now made. 22.5: four pictures and the approved video, with AI-generated music, [are in the README](validation.md#visual-demonstration-materials-225); pictures and diagram passed on GitHub, signed in. [Still to be checked](roadmap.md#repository-publication-checklist): the player, and everything signed out after publication. Prepared: [what can and can't be said](beta-acceptance.md#for-the-portfolio), the [announcement](beta-acceptance.md#for-the-announcement), and the [README](../README.md).
+1. **22 — Portfolio Launch,** target January 8, 2027. 22.2, security and privacy audit: **[Ready after remediation and completion of outstanding checks](validation.md#repository-security-and-privacy-audit-222)**, not cleared for public release. 22.3: [passed](validation.md#recruiter-experience-verification-223) for two kinds of visitor. 22.4: README rewritten, [other documents](roadmap.md#presentation-of-the-documents-p) corrected; ChatGPT accepted the README, subject to two minor corrections, now made. 22.5: four pictures and the approved video, with AI-generated music, [are in the README](validation.md#visual-demonstration-materials-225); pictures, diagram and video player passed on GitHub, signed in. Signed out, they are a [publication gate](roadmap.md#repository-publication-checklist). 22.6: the [LinkedIn project](beta-acceptance.md#linkedin-project) is prepared, not published. Prepared: [what can and can't be said](beta-acceptance.md#for-the-portfolio), the [announcement](beta-acceptance.md#for-the-announcement), and the [README](../README.md).
 2. **Decisions it will need from the owner,** each its own approval:
    - Making the repository public (PLT-03, D-j). Before that: the [publication checklist](roadmap.md#repository-publication-checklist). The audit found no secrets or private data up to `916b210`; the tests from a fresh clone are still to be run.
    - The [licensing-only update](beta-acceptance.md#proposed-licensing-only-update-p) of the beta, before the launch: proposed only.
    - The [push rules for a public repository](workflow-optimization.md#proposed-push-transition-for-a-public-repository-p): every push needs approval. Proposed only.
+   - Publishing the [LinkedIn project](beta-acceptance.md#linkedin-project): with the final launch approval (22.9), after the repository is public.
    - Cleaning up the test Artifacts ([checklist](roadmap.md#final-release-checklist)): list them, preserve evidence, then delete only what the owner names. The feasibility prototype is still public (22.7).
 3. The other [deferrals](beta-acceptance.md#deferrals): D-a to D-f, the rest of D-h, D-i, D-j.
 4. Open for later: [required production validation](validation.md#required-production-validation), where no PV item is closed as a whole; settling of finished imports; [open concerns](import-export.md#open-concerns) of import and export.
