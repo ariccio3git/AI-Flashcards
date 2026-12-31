@@ -1482,6 +1482,33 @@ One small deck. The [limits of such files](import-export.md#copies-made-before-t
 - ChatGPT reviewed a screenshot that shows the signed-out instructions and the access to the sample decks. It is not in the repository, and Claude has not seen it.
 - **Scope:** these two visitors, once each. It closes no PV item and says nothing about other accounts, paid plans, devices, or import and export on a free account.
 
+## Visual demonstration materials (22.5)
+
+2026-12-30, by Claude. The owner supplied the media and approved the video. This checks the files, not the application.
+
+| File | Shows | Size | Before |
+|---|---|---|---|
+| [progress-dashboard.png](images/progress-dashboard.png) | Progress, 2468 × 1561 | 123,721 bytes | 160,628 |
+| [generate-cards.png](images/generate-cards.png) | Generate, 2494 × 1561 | 105,637 bytes | 139,453 |
+| [my-decks.png](images/my-decks.png) | My Decks, 2495 × 1561 | 90,509 bytes | 117,469 |
+| [multiple-choice-study.png](images/multiple-choice-study.png) | Multiple choice, 1365 × 1377 | 53,364 bytes | 68,511 |
+| [ai-flashcards-portfolio-demo.mp4](video/ai-flashcards-portfolio-demo.mp4) | Demonstration, 1:38, 1920 × 1080, H.264 and AAC | 7,964,781 bytes | Unchanged |
+
+- **Pictures:** compressed without loss; every pixel is the same as in the originals. The metadata that named the screenshot tool was removed.
+- **Video:** an exact copy of the approved file, SHA-256 `fcdd2df19be84846c85a230134a585873a2af430c861d797fbf307346d2c654e`.
+- **Private data:** none seen. All four pictures were looked at, and the video at one frame every two seconds, with a comparison every 0.2 seconds for changes in between. They show sample or example decks, an invented study guide, the owner's name in the title and the public beta link. The video metadata names only the encoding software.
+- **Content:** the build shown is the released one, `f1eec91bb066`. The captions claim nothing about offline work, ChatGPT or production readiness.
+- **Not checked:** the sound was not listened to, only decoded, over the full length. How GitHub shows the pictures and the video link is [checked after the push](roadmap.md#repository-publication-checklist).
+- **QA by ChatGPT:** Conditional Pass (2026-12-30). The corrections asked for are made. A Generate picture without the mouse pointer and the notice on unsaved cards was not found, so the current one stays. The length of the README is accepted.
+
+**Soundtrack.** Stated by the owner on 2026-12-30:
+
+- Instrumental music, generated with OpenAI Sound in ChatGPT for this demonstration. It is AI-generated, not a human recording.
+- No existing commercial recording was downloaded or incorporated.
+- Publishing it on GitHub and LinkedIn is considered consistent with OpenAI's [Terms of Use](https://openai.com/policies/terms-of-use/), subject to applicable law and third-party rights. This is not legal advice.
+
+Claude read these terms on 2026-12-30 (effective January 1, 2026). Between the user and OpenAI, and as far as the law permits, the user owns the output; it may not be unique, and it must not be presented as made by a human. The policies that they link to were not read. No separate license terms are set for the pictures and the video; that would need the owner's approval.
+
 ## Required production validation
 
 None of this is established by the design milestone: the design prototype simulates AI, storage and files. **No item is closed as a whole; for the public beta the owner accepted the [five release checks](beta-acceptance.md#results) and the [deferrals](beta-acceptance.md#deferrals) (2026-12-29).** PV-10 passed in part, and the storage part of PV-11, PV-12 and PV-14 to PV-16 [passed on a test page](#early-maintenance-validation-step-163); PV-13 failed there in part. They concern the **Claude deployment**; ChatGPT needs its own validation in [Step 1.7](roadmap.md#17-chatgpt-deployment), and no result carries over. The step in which each is checked: [roadmap.md](roadmap.md).

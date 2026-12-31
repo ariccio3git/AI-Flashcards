@@ -208,4 +208,4 @@ What the evidence supports, for the owner's own texts. Every claim should keep t
 | Measured quality of the generated cards | Not measured (D-e) |
 | Decks of older copies can always be moved | One rescue, on one account |
 
-Use made-up decks in pictures, and no account names. While the repository is private, a link to it leads nowhere for others.
+Use made-up decks in pictures, and no account names. The approved pictures and video are [checked and in the README](validation.md#visual-demonstration-materials-225). While the repository is private, a link to it leads nowhere for others.

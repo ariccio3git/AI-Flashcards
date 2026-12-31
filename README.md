@@ -8,7 +8,11 @@
 - **Technical focus:** data modeling, synchronization between devices, data quality, progress analytics and AI integration
 - **My role:** Anthony Riccio, product owner. I led the project from requirements to release, using an [AI-assisted workflow](#how-it-was-built)
 
-<!-- 22.5: one screenshot of the app here (made-up or sample decks only), then a link to the demonstration video. -->
+**[▶ Watch the demo video](docs/video/ai-flashcards-portfolio-demo.mp4)** (1:38, with on-screen captions and AI-generated music): generating and reviewing cards, studying, progress, document input, and import and export.
+
+[![Progress dashboard: 3 study sessions, 55 cards reviewed, 80% successful recall and 0 of 30 cards mastered, with charts of reviews and recall, card mastery and results by deck](docs/images/progress-dashboard.png)](docs/images/progress-dashboard.png)
+
+*The Progress dashboard after a few sessions with an example deck.*
 
 ## Try it
 
@@ -25,11 +29,17 @@ Generating uses your own Claude plan's allowance. Stay online, and wait for "All
 - **Review** each card before saving, with hints on possible duplicates and weak cards
 - **Study** in classic, reverse or multiple-choice mode, and resume unfinished sessions
 - **Spaced repetition:** your ratings decide when each card is due
-- **Progress dashboard:** mastery, recall, due cards and study history over 7, 30 or 90 days
+- **Progress dashboard:** current mastery and due cards, plus reviews, recall and study history for the last 7, 30 or 90 days
 - **Manage** decks: search, sort, edit, delete, restore, import and export
 - **Use several devices** with one account, with a visible save status
 
-<!-- 22.5: up to three screenshots here: reviewing generated cards, a study session, the Progress dashboard. -->
+| Generate cards from a topic | Organize decks |
+|---|---|
+| [![Generate page while Claude writes 10 cards on Chemistry 101, with options for number of cards, difficulty, answer detail and subtopic](docs/images/generate-cards.png)](docs/images/generate-cards.png) | [![My Decks page with a 30-card deck, The Water Cycle, its due cards and mastery bar, and three sample decks](docs/images/my-decks.png)](docs/images/my-decks.png) |
+
+**Study in multiple-choice mode**
+
+<a href="docs/images/multiple-choice-study.png"><img src="docs/images/multiple-choice-study.png" width="420" alt="Multiple-choice question about how water vapor becomes liquid, with four answers, session progress and rating counts"></a>
 
 ## Architecture
 
@@ -122,7 +132,7 @@ This is a beta, not a production-validated product.
 
 - **Online only:** in iPhone tests, unsaved work was lost when the app closed; the cause is [unresolved](docs/validation.md#offline-recovery-failure-on-the-iphone-td-11).
 - **Generated cards can be wrong.** Their quality has not been measured.
-- **Your copy may not receive updates.** Decks can be exported and imported into a newer copy; copies made before December 31, 2026 may lack the export.
+- **Your copy may not receive updates.** Decks can be exported and imported into a newer copy; copies made before the import and export update lack both.
 - **Narrow testing:** few accounts and devices, small decks. [Deferred checks](docs/beta-acceptance.md#deferrals), [open validation](docs/validation.md#required-production-validation)
 - **ChatGPT version:** planned, not available. Only a [private feasibility test](docs/chatgpt-feasibility.md#result) was done.
 
