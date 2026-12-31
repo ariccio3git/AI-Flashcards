@@ -1,6 +1,6 @@
 # Handoff: 22 — Portfolio Launch
 
-As of 2026-12-30: **the public beta is live with deck import and export, and 21 — Data Portability & Version Migration is [closed](requirements.md#milestone-21-closed-2026-12-30).** Milestone 22 has its [scope](requirements.md#approved-decisions-2026-12-30-milestone-22-scope); 22.2 and 22.3 are closed, 22.4 is accepted, and 22.5 is approved. The linked documents decide. (The file keeps its name, because other documents link to it.)
+As of 2026-12-30: **the public beta is live with deck import and export, and 21 — Data Portability & Version Migration is [closed](requirements.md#milestone-21-closed-2026-12-30).** Milestone 22 has its [scope](requirements.md#approved-decisions-2026-12-30-milestone-22-scope); 22.2 and 22.3 are closed, 22.4 is accepted, and 22.5 is approved, with a video player in the README. The linked documents decide. (The file keeps its name, because other documents link to it.)
 
 ## Where we stand
 
@@ -15,9 +15,9 @@ As of 2026-12-30: **the public beta is live with deck import and export, and 21 
 
 ## Open
 
-Nothing is assigned beyond the look at 22.5 on GitHub after its push. Everything else needs its own assignment.
+Nothing is assigned beyond the check of the video player in the README on GitHub. Everything else needs its own assignment.
 
-1. **22 — Portfolio Launch,** target January 8, 2027. 22.2, security and privacy audit: **[Ready after remediation and completion of outstanding checks](validation.md#repository-security-and-privacy-audit-222)**, not cleared for public release. 22.3: [passed](validation.md#recruiter-experience-verification-223) for two kinds of visitor. 22.4: README rewritten, [other documents](roadmap.md#presentation-of-the-documents-p) corrected; ChatGPT accepted the README, subject to two minor corrections, now made. 22.5: four pictures and the approved video, with AI-generated music, [are in the README](validation.md#visual-demonstration-materials-225); after the push, look at them on GitHub. Prepared: [what can and can't be said](beta-acceptance.md#for-the-portfolio), the [announcement](beta-acceptance.md#for-the-announcement), and the [README](../README.md).
+1. **22 — Portfolio Launch,** target January 8, 2027. 22.2, security and privacy audit: **[Ready after remediation and completion of outstanding checks](validation.md#repository-security-and-privacy-audit-222)**, not cleared for public release. 22.3: [passed](validation.md#recruiter-experience-verification-223) for two kinds of visitor. 22.4: README rewritten, [other documents](roadmap.md#presentation-of-the-documents-p) corrected; ChatGPT accepted the README, subject to two minor corrections, now made. 22.5: four pictures and the approved video, with AI-generated music, [are in the README](validation.md#visual-demonstration-materials-225); pictures and diagram passed on GitHub, signed in. [Still to be checked](roadmap.md#repository-publication-checklist): the player, and everything signed out after publication. Prepared: [what can and can't be said](beta-acceptance.md#for-the-portfolio), the [announcement](beta-acceptance.md#for-the-announcement), and the [README](../README.md).
 2. **Decisions it will need from the owner,** each its own approval:
    - Making the repository public (PLT-03, D-j). Before that: the [publication checklist](roadmap.md#repository-publication-checklist). The audit found no secrets or private data up to `916b210`; the tests from a fresh clone are still to be run.
    - The [licensing-only update](beta-acceptance.md#proposed-licensing-only-update-p) of the beta, before the launch: proposed only.

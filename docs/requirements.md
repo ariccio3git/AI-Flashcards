@@ -655,7 +655,7 @@ The owner approved the scope of Milestone 22, Portfolio Launch. Goal: show AI Fl
 | 22.2 | Security and privacy audit. **Closed 2026-12-30** ([result](validation.md#repository-security-and-privacy-audit-222)) |
 | 22.3 | Recruiter experience verification. **Closed 2026-12-30** ([result](validation.md#recruiter-experience-verification-223)) |
 | 22.4 | Repository presentation. Also decides how the internal documents are presented. README review by ChatGPT: accepted 2026-12-30, subject to two minor corrections, made |
-| 22.5 | Visual demonstration. Media approved by the owner and [integrated](validation.md#visual-demonstration-materials-225) 2026-12-30. QA: Conditional Pass, corrections made; approved by the owner 2026-12-30 |
+| 22.5 | Visual demonstration. Media approved by the owner and [integrated](validation.md#visual-demonstration-materials-225) 2026-12-30. QA: Conditional Pass, corrections made; approved by the owner 2026-12-30. Scope extension, a video player in the README: approved 2026-12-30; playback there not yet verified |
 | 22.6 | LinkedIn preparation |
 | 22.7 | Test Artifact cleanup review. Also decides on the sharing or cleanup of the public feasibility prototype |
 | 22.8 | Final launch readiness |

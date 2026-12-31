@@ -8,7 +8,11 @@
 - **Technical focus:** data modeling, synchronization between devices, data quality, progress analytics and AI integration
 - **My role:** Anthony Riccio, product owner. I led the project from requirements to release, using an [AI-assisted workflow](#how-it-was-built)
 
-**[▶ Watch the demo video](docs/video/ai-flashcards-portfolio-demo.mp4)** (1:38, with on-screen captions and AI-generated music): generating and reviewing cards, studying, progress, document input, and import and export.
+**Demo video** (1:38, with on-screen captions and AI-generated music): generating and reviewing cards, studying, progress, document input, and import and export.
+
+https://github.com/user-attachments/assets/93c07915-9ce3-46c5-9375-e9a06d44dc38
+
+[Download the video](docs/video/ai-flashcards-portfolio-demo.mp4) (MP4, 8 MB)
 
 [![Progress dashboard: 3 study sessions, 55 cards reviewed, 80% successful recall and 0 of 30 cards mastered, with charts of reviews and recall, card mastery and results by deck](docs/images/progress-dashboard.png)](docs/images/progress-dashboard.png)
 

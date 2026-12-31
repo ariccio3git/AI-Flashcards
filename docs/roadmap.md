@@ -318,7 +318,10 @@ From the [audit of 22.2](validation.md#repository-security-and-privacy-audit-222
 - [x] **Internal documents:** [reviewed and corrected](#presentation-of-the-documents-p) in 22.4 (2026-12-30), except test-instructions.md, which follows in 22.7
 - [ ] **Push transition:** the owner decides on the recommendation that every push to the public repository needs approval ([proposal](workflow-optimization.md#proposed-push-transition-for-a-public-repository-p))
 - [x] **Soundtrack of the demonstration video:** AI-generated for it, [source and terms recorded](validation.md#visual-demonstration-materials-225) (2026-12-30)
-- [ ] **Pictures and video on GitHub:** see how GitHub shows them after the push, and signed out after publication
+- [x] **Pictures and diagram on GitHub, signed in:** [passed for the owner](validation.md#visual-demonstration-materials-225) (2026-12-30)
+- [ ] **Pictures and diagram on GitHub, signed out:** right after publication
+- [ ] **Video player in the README, signed in:** after the push, it appears and plays to the end with sound, and the download works
+- [ ] **Video player in the README, signed out** (required, right after publication): the same check in a private browser window. If it fails, first upload the video again to the then public repository, with the owner's approval, and use the new address; only if that fails too, keep just the download
 - [ ] **Commits since `916b210`** checked for secrets and personal data
 - [ ] **Fresh clone** of the final commit passes `npm test` (22.8)
 - [ ] **The owner's explicit approval** to make the repository public (22.9)
@@ -340,7 +343,7 @@ Review of 22.4, 2026-12-30. ChatGPT accepted the README, subject to two minor co
 | 8 | Links to private Artifacts | One sentence in [validation.md](validation.md) | Done |
 | 9 | [handoff](handoff-public-beta.md), [CLAUDE.md](../CLAUDE.md) | None: they show how the work is directed | Kept |
 
-**Pictures and video (22.5).** In the README since 2026-12-30: the Progress dashboard and the video link under the introduction, three pictures under Features. Files are in `docs/images/` and `docs/video/`; made-up or sample decks only, no account names, with alternative text ([check](validation.md#visual-demonstration-materials-225)). ChatGPT's QA: Conditional Pass; corrections made, approved by the owner 2026-12-30.
+**Pictures and video (22.5).** In the README since 2026-12-30: the Progress dashboard and the video (player and download) under the introduction, three pictures under Features. Files are in `docs/images/` and `docs/video/`; made-up or sample decks only, no account names, with alternative text ([check](validation.md#visual-demonstration-materials-225)). ChatGPT's QA: Conditional Pass; corrections made, approved by the owner 2026-12-30.
 
 **GitHub page (owner):** a description, the beta's link and topics. Suggested description: "Flashcard app in Claude: AI card generation, spaced repetition, multi-device sync and progress analytics. Public beta."
 

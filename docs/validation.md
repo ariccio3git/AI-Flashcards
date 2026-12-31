@@ -1498,8 +1498,20 @@ One small deck. The [limits of such files](import-export.md#copies-made-before-t
 - **Video:** an exact copy of the approved file, SHA-256 `fcdd2df19be84846c85a230134a585873a2af430c861d797fbf307346d2c654e`.
 - **Private data:** none seen. All four pictures were looked at, and the video at one frame every two seconds, with a comparison every 0.2 seconds for changes in between. They show sample or example decks, an invented study guide, the owner's name in the title and the public beta link. The video metadata names only the encoding software.
 - **Content:** the build shown is the released one, `f1eec91bb066`. The captions claim nothing about offline work, ChatGPT or production readiness.
-- **Not checked:** the sound was not listened to, only decoded, over the full length. How GitHub shows the pictures and the video link is [checked after the push](roadmap.md#repository-publication-checklist).
+- **Not checked:** the sound was not listened to, only decoded, over the full length. The owner's checks on GitHub are below.
+- **Video player in the README** (scope extension approved by the owner, 2026-12-30): the README holds the address of a [copy uploaded to GitHub](https://github.com/user-attachments/assets/93c07915-9ce3-46c5-9375-e9a06d44dc38), alone on its line, so that GitHub can show a player. The MP4 in the repository stays as a download. **Not Tested:** that the player appears in the README and plays with sound, signed in and signed out. Claude could not open the uploaded copy to compare it with the approved file. Signed out, its address answers 404 today, while the repository is private; whether that changes with publication is not known, so signed-out playback must be [checked after publication](roadmap.md#repository-publication-checklist).
 - **QA by ChatGPT:** Conditional Pass (2026-12-30). The corrections asked for are made. A Generate picture without the mouse pointer and the notice on unsaved cards was not found, so the current one stays. The length of the README is accepted.
+
+**On GitHub, signed in.** Reported by the owner on 2026-12-30, for commit `4d6d405`; Claude did not observe it.
+
+| Check | Subject | Result |
+|---|---|---|
+| M-01 | The four screenshots | **Pass** |
+| M-02 | The video file, opened from the README link | Presentation needed improvement; led to the player in the README |
+| M-03 | The architecture diagram | **Pass** |
+| M-04 | Light and dark mode | **Pass** |
+| Preview | The uploaded video, in the preview of a draft issue | **Pass,** it played. The draft was cancelled, not submitted |
+| Player in the README | | **Not Tested** until after the push |
 
 **Soundtrack.** Stated by the owner on 2026-12-30:
 
